@@ -3,12 +3,13 @@
 For pulling stranded vehicles out of snow, mud and shallow ditches with the Titan, mostly alone. Built around this
 gear:
 
-- kinetic recovery rope
-- tow strap
-- soft shackle
-- receiver-hitch shackle mount on the Titan
-- sand and a shovel
-- two traction boards
+- **kinetic recovery rope:** AXSIPEIX, 7/8" × 30 ft. Its label says 31,700 lb minimum breaking strength, 10,566 lb
+  working load limit and 35% stretch. It came with **two soft shackles**.
+- **tow strap:** loop ends, no hooks
+- **receiver shackle mount with a metal D-shackle** in the Titan's hitch
+- **factory front tow hooks** on the Titan
+- **sand and a shovel**
+- **two traction boards:** X-BULL recovery tracks, 3rd gen
 
 The roadside version is [recovery-quick-card.md](recovery-quick-card.md). The table of where each car's tow eye lives
 is [tow-eye-lookup.md](tow-eye-lookup.md).
@@ -35,9 +36,12 @@ Most snow and mud situations end without a line. Try these in order, and stop as
      reposition**: spinning on a board melts and wrecks it (source 7).
    - Everyone stands well clear. Boards can shoot out from under a tire. One maker says at least 15 m (about 50 ft)
      (source 8).
-   - Tie a cord or leash to each board so you can find it after it's driven over and buried.
-   - ⚠️ Check your boards' cold rating. MAXTRAX says not to use theirs below −20 °C (−4 °F) (source 7). Plastic gets
-     brittle in a North Dakota winter.
+   - Your X-BULLs don't come with leashes. Tie a bright cord through one of each board's holes so you can find it
+     after it's been driven over and buried.
+   - **Cold limit: about −4 °F.** Retailer and review listings give the X-BULL 3rd-gen working range as −20 °C to
+     60 °C (−4 °F to 140 °F) (source 25). MAXTRAX gives the same −20 °C limit for theirs (source 7). Nylon boards get
+     brittle and can crack in a North Dakota cold snap. Below about −4 °F, use sand, digging and the strap instead.
+     ⚠️ Check: no X-BULL instruction sheet turned up, so this figure is secondhand.
 6. **Gentle rocking** (drive forward a little, then reverse a little, repeat) only if the driver can do it smoothly.
    Hard shifting while the wheels are spinning can hurt the transmission.
 
@@ -76,16 +80,26 @@ truck is the safer option. Go ahead only if they want your help.
 ![Where to attach: pickups and body-on-frame SUVs vs cars and crossovers](img/attach-points.svg)
 
 ### On the Titan
-- **The receiver shackle mount** is your main point. Use a **quality steel 5/8" hitch pin** with its clip, and pull
-  **straight in line with the receiver**, not at an angle. Factor 55, for example, warns never to exceed the factory
-  receiver's pull rating and never to side-load the shackle (source 4).
+- **The receiver shackle mount with its D-shackle** is your main point for pulling.
+  - Use a **quality steel 5/8" hitch pin** with its clip.
+  - Pull **straight in line with the receiver**, not at an angle. Factor 55, for example, warns never to exceed the
+    factory receiver's pull rating and never to side-load the shackle (source 4).
+  - A metal D-shackle is the right choice here: hard shackles suit steel recovery points with sharp edges, where a soft
+    shackle could be cut (source 6).
+  - **Screw the D-shackle's pin all the way in and snug it** before every pull. Keep the threads clean, tighten it until it can't
+    be loosened by hand, and check it hasn't backed out (source 26).
+  - **Load it straight through the bow**, never sideways across the pin.
 - The Titan's receiver is a Class IV trailer hitch, rated **10,000 lb maximum** in the 2008 owner's manual
   (source 1). That is a **trailer** rating, not a recovery rating. No maker publishes a recovery rating for a factory
   receiver. Treat it as strong but not unlimited, and keep pulls gentle.
-- ⚠️ Check whether your Titan has the factory **front tow hooks**. The 2008 manual lists them "if so equipped", and the
-  press kit says they come with the Traction Package and on the LE (sources 1, 2). Nissan's own instruction for them:
-  use the hooks "only to free a vehicle stuck in sand, snow, mud, etc." and "never pull the hook at an angle"
-  (source 1).
+- **Front tow hooks (yours has them).** Nissan's instruction: use the hooks "only to free a vehicle stuck in sand,
+  snow, mud, etc." Never pull them at an angle; pull "straight out from the front" (source 1). They're how someone
+  else gets *your* truck out if the Titan is the one stuck.
+  - They also let you face the stuck car and back away from it in reverse, if that's the only way to get a straight
+    line. You'd see the car and its driver the whole time.
+  - The receiver is still the better choice for most pulls: driving forward gives you more control.
+  - Put the rope's eye or a soft shackle over the hook so it can't slide off, and check the hook for sharp edges first
+    (sources 6, 20).
 - **Never the hitch ball or ball mount.** A ball can snap off its shank and fly like a bullet (sources 3, 5, 6). Take
   the ball mount out of the receiver before you put the shackle mount in.
 
@@ -94,9 +108,10 @@ Examples: Silverado, Sierra, F-150, Ram, Tundra, Titan, Tahoe, Suburban, Expedit
 - **Frame-mounted front tow hooks** (common on 4x4 trims) are the right point. Ford, GM and Ram manuals call these
   recovery or emergency hooks for freeing a stuck vehicle. They say never to pull them from the side, never to use
   them for towing on the road, never to use chains or metal-hook straps, and to use both front hooks where the truck
-  has two (source 24). Put the soft shackle or the line's eye
-  on the hook so it can't slide off, and check for sharp edges that could cut a soft shackle (sources 6, 12).
+  has two (source 24). Put a soft shackle or the line's eye on the hook so it can't slide off, and check for sharp
+  edges that could cut a soft shackle (sources 6, 12).
 - **A rated shackle mount in *their* receiver** is also good. You only carry one mount, so this needs a second one.
+  Don't move yours over to their truck mid-recovery: it's your only rated point on the Titan's back end.
 - **Never their hitch ball**, the bumper, the bumper step, or the safety-chain loops on their hitch (sources 3, 5).
 
 ### Cars and crossovers: the screw-in tow eye
@@ -158,10 +173,23 @@ The Titan manual adds that the line must not touch any suspension, steering, bra
   - Factor 55 says 4–6 times the GVWR of the **lighter** vehicle.
   - TRED and ARB say 2–3 times the lighter vehicle's gross weight.
   - Bubba Rope says about 3.5–4 times the **stuck** vehicle's weight (sources 3, 4, 5, 10).
-  - ⚠️ Check your rope's tag for its breaking strength and the maker's sizing rule, and follow that maker.
   - A rope that is **too strong for a light car won't stretch properly**. It acts more like a strap and puts more
-    stress on the car's recovery point (source 10). Your rope is probably sized for trucks, so on a small car, use the
-    strap.
+    stress on the car's recovery point (source 10).
+- **Your rope (31,700 lb breaking strength)**, by each maker's rule:
+
+  | Rule | Fits vehicles of about |
+  |---|---|
+  | Factor 55: 4–6 × the lighter vehicle's GVWR | 5,300–7,900 lb |
+  | Bubba Rope: 3.5–4 × the stuck vehicle | 7,900–9,000 lb |
+  | TRED / ARB: 2–3 × the lighter vehicle | 10,600–15,800 lb |
+
+  - **It's sized for full-size pickups and SUVs** (roughly 5,000–8,000 lb loaded), including the Titan itself.
+  - Most cars and small crossovers are 3,000–4,500 lb, so for them it's 7–10 times their weight. That's well past
+    every rule, so it won't stretch the way it's meant to. **On cars and small crossovers, use the strap.**
+  - Its label's working load limit (10,566 lb) is exactly one-third of the breaking strength. Don't read it as a
+    rating for the vehicle.
+  - ⚠️ Check: no AXSIPEIX instructions turned up online. If an instruction card came in the bag, its sizing rule and
+    speed limit win over the numbers here.
 - **Speed:** 5 mph is the most any maker allows (sources 6, 9). Start slower: the rope's stretch does the work.
   "You can only go too fast once" (source 6).
 - **Slack:** for a real kinetic pull on rated points, leave about 2–3 m (6–10 ft) of slack, not more (sources 5, 10).
@@ -177,9 +205,8 @@ The Titan manual adds that the line must not touch any suspension, steering, bra
   If it's damaged, retire it (sources 6, 10). Log each pull in the Chase tab's rope counter.
 
 ### The tow strap
-- ⚠️ Check whether your strap has **metal hooks** on the ends. Hooks can slip off, and if anything fails they become
-  projectiles (sources 9, 18). Only use a hook-end strap where the hook can't come off and nobody is in line with it.
-  Better: replace it with a loop-end strap.
+- Yours has loop ends, which is right. **Never use a hook-end strap for recovery** (including one borrowed from the
+  stuck driver). Hooks slip off, and if anything fails they become projectiles (sources 9, 18).
 - **Take the slack out slowly first** (walking pace, until the strap is just tight), then pull with steady, gentle
   throttle. No running starts (source 19).
 - No knots, and don't tie two straps together (source 19).
@@ -189,9 +216,10 @@ The Titan manual adds that the line must not touch any suspension, steering, bra
 - Join them with a **soft shackle** through both eyes (sources 6, 10).
 - Avoid joining at all if you can: move the Titan closer instead.
 
-### The soft shackle
-- **Keep it away from sharp edges.** That includes the hole in a receiver mount (sources 4, 12, 20). Factor 55's
-  mount has a radiused hole made for soft shackles. ⚠️ Check that yours does.
+### The soft shackles
+- **You have two** (from the rope kit). Use them at the stuck vehicle's end (through a tow eye or around a frame
+  hook) and for joining two lines. Your receiver end uses the metal D-shackle.
+- **Keep them away from sharp edges** (sources 4, 12, 20).
 - **Load it straight.** One maker derates its soft shackle by 30% at 6–45° off straight and 50% at 46–90°, and says
   not to load it past 90° (source 20).
 - **Inspect it before each use**, and retire it if it's frayed, cut, burned, melted or unbraided (source 20). That
@@ -209,12 +237,10 @@ The Titan manual adds that the line must not touch any suspension, steering, bra
 4. **Position the Titan** on firm ground, **straight in line** with the stuck car's recovery point. Stay within about
    10° of a straight line (source 9). Leave the distance short enough that you won't need to join lines.
 5. **Rig it:**
-   - **Titan end:** soft shackle through the receiver shackle mount, then through the line's eye. Pin and clip
-     checked.
+   - **Titan end:** the line's eye on the D-shackle in the receiver mount. D-shackle pin screwed fully in, hitch pin
+     and clip checked.
    - **Stuck end:** a frame hook or rated receiver mount on trucks and SUVs, or a soft shackle through the fully
      seated tow eye on cars.
-   - ⚠️ Check: you carry one soft shackle, and most setups need two (one at each end). A second soft shackle is cheap
-     and worth adding.
 6. **Damper on the line.** Hang a recovery blanket, or a heavy coat or bag, **about midway** along the line (sources
    5, 10). If something breaks, it pulls the line down instead of letting it whip.
    ⚠️ A damper isn't in your gear list. Add a recovery blanket, or set aside an old heavy coat for this.
@@ -242,7 +268,7 @@ The Titan manual adds that the line must not touch any suspension, steering, bra
    - Stop once the car is on firm ground, and **stop at the first sign of trouble**: a creak from a bumper, the eye
      bending, the car sliding sideways.
 10. **After.** Engines in Park, parking brakes on, then disconnect. Remove the tow eye and refit its cover. Inspect
-    the rope, strap and soft shackle, and log the pull in the Chase tab.
+    the rope, strap and shackles, and log the pull in the Chase tab.
 
 ### Gentle tug with the kinetic rope on a tow eye
 If the strap isn't working and the owner wants to try again, the most a screw-in eye should see is this: rope laid out
@@ -267,14 +293,18 @@ the last try before a tow truck.
 
 ## Needs Xavier's check
 
-- ⚠️ Does your Titan have the factory front tow hooks (Traction Package or LE)? What's its GVWR? The door-jamb sticker
-  has it; third-party listings say roughly 7,000–7,200 lb.
-- ⚠️ Your kinetic rope's tag: breaking strength, and the maker's sizing rule and speed limit.
-- ⚠️ Does your tow strap have metal hooks? If so, plan to replace it with a loop-end strap.
-- ⚠️ Does your receiver shackle mount have a radiused (rounded) hole for soft shackles? What's its rating? Is your hitch
-  pin a 5/8" steel pin with a clip?
-- ⚠️ Cold-weather limits for your traction boards and your soft shackle.
-- ⚠️ Gear to add: a second soft shackle, and a recovery damper or a dedicated heavy blanket.
+Already answered (December 2026): the Titan has factory front tow hooks; the rope is an AXSIPEIX 7/8" × 30 ft
+(31,700 lb) with two soft shackles; the strap has no hooks; the receiver mount uses a metal D-shackle; the boards are
+X-BULL 3rd gen.
+
+Still open:
+- ⚠️ The Titan's GVWR, from the door-jamb sticker. Third-party listings say roughly 7,000–7,200 lb.
+- ⚠️ The **ratings stamped on the D-shackle** (look for "WLL" and a number, often in tons) and on the receiver shackle
+  block. Is the hitch pin a 5/8" steel pin with a clip? Is the mount a solid block that slides into the receiver? It
+  shouldn't be a shackle hung on a ball mount or a safety-chain loop.
+- ⚠️ Any instruction card that came with the AXSIPEIX rope: its sizing rule and speed limit.
+- ⚠️ The X-BULL cold limit (−4 °F, secondhand), and any cold-weather guidance for the soft shackles.
+- ⚠️ Gear to add: a recovery damper (or a dedicated heavy blanket), and leashes for the traction boards.
 - ⚠️ The Titan manual contradicts itself on straps. It says to "use a tow strap or other device designed specifically
   for vehicle recovery", then that "ropes or canvas straps are not recommended for use in vehicle towing or recovery"
   (source 1). Modern recovery ropes and straps are designed for this. Follow their maker's instructions.
@@ -334,3 +364,8 @@ maker's own page. Pages fetched December 2026.
 24. Vehicle owner's manuals for the domestic models in the tow-eye lookup: Ford F-150 (2017, 2021), Fusion (2017),
     Bronco Sport (2021); Chevrolet Silverado (2017, 2020), Equinox (2018), Tahoe (2020, 2022); GMC Acadia (2022); Ram
     1500 (2022); Jeep Grand Cherokee (2021). Per-model links are in [tow-eye-lookup.md](tow-eye-lookup.md#sources).
+25. X-BULL 3rd-gen recovery tracks: specifications from retailer and review listings (secondhand; no maker
+    instruction sheet found). https://frontdeskreview.com/product/traction-boards/x-bull-recovery-tracks-gen3/ ,
+    https://www.americantrucks.com/x-bull-uat-gen3-off-road-recovery-traction-boards-yellow-pair-recovery-tracks-gen3-yellow.html
+26. Rhino USA, *D-ring shackles guide*. https://rhinousa.onsitesupport.io/knowledge-base/article/d-ring-shackles-guide;
+    DV8 Offroad, *UNSK-01 install guide*. https://dv8offroad.com/cdn/shop/files/UNSK-01_Install_Guide.pdf
