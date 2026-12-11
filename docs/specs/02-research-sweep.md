@@ -51,4 +51,7 @@ products) and which free data sources to use, so the build sessions copy what wo
 Every spec 01–19 has a research file and SUMMARY.md exists. Open one pull request.
 
 ## Status
-_Not started._
+_Done 2026-12-11._ `docs/research/` has one file for each of specs 00, 01 and 03–19, plus `SUMMARY.md`. Specs 02 and
+99 are process specs and have no research file. Map work ran as two agents (map core; map layers) instead of one,
+and the 00 foundation research was added to the dashboard/radio group. Decisions that change the plan are listed in
+`docs/research/SUMMARY.md`; `docs/PLAN.md` itself was not edited.
