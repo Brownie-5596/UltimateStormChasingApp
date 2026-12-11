@@ -75,6 +75,6 @@ Nothing makes our version unnecessary. No free tool gives "first storm time in t
 - **WoFS is view-only**: show it as a link or image in the Dashboard. Don't include it in the computed timeline.
 - **Backtests before Aug 2026 can only use HRRR and the NAM nest.**
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 - What target box size does he want by default (50, 100 or 150 km), and should the box follow his GPS or a target he sets on the map?
 - Which UH threshold reads as "real storm" to him? Start at 75 m²/s² for 2–5 km and let him tune it in settings.

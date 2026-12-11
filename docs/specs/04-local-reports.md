@@ -23,13 +23,13 @@ and always know who to call.
 ## Who-to-call card
 - For wherever you are: NWS office (spotter line if public, otherwise main number), county sheriff non-emergency,
   electric utility (downed lines / outages), state DOT/highway patrol road-condition line, nearest ER.
-- One tap to call. Data bundled per state and editable by Xavier; the research sweep says where it comes from.
+- One tap to call. Data bundled per state and editable by the owner; the research sweep says where it comes from.
 
 ## Report formatter
 - Pick what you saw (tornado, funnel, wall cloud, hail with size, wind damage, flooding, downed lines, vehicle in
   ditch…), auto-fill location ("3 mi SW of Larimore, Grand Forks County"), time and details, and produce:
   1. A clean script to read when calling the NWS or sheriff.
-  2. A ready-to-paste post for X (Xavier already has a Shortcut for posting; offer the text to the share sheet).
+  2. A ready-to-paste post for X (the owner already has a Shortcut for posting; offer the text to the share sheet).
   3. A SpotterNetwork / mPING report if those are set up.
 
 ## Done when

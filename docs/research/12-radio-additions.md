@@ -156,7 +156,7 @@ Build on these. Don't rebuild them.
 - **Widget and Live Activity need App Group work in CI** (ad-hoc signing with entitlements + runtime group discovery);
   see 00 research. That's more than "add a target".
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Which sideloader do you use (SideStore on device or Sideloadly from the PC)? The widget's App Group behaviour has
   only been traced in SideStore's code.

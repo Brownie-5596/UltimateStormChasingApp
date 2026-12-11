@@ -1,0 +1,17 @@
+{
+  "format": "ultimate-chase-layers",
+  "version": 1,
+  "package": "basemap",
+  "title": "Base map",
+  "built": "2026-12-01T00:00:00Z",
+  "dataVersion": "2026-12-01",
+  "preferCombined": true,
+  "someFutureField": "ignored",
+  "files": [
+    { "name": "basemap-nd.pmtiles", "region": "ND", "bytes": 100, "kind": "vector", "maxzoom": 14 },
+    { "name": "basemap-ne.pmtiles", "region": "NE", "bytes": 120, "kind": "vector", "maxzoom": 14 },
+    { "name": "basemap-sd.pmtiles", "region": "SD", "bytes": 90, "kind": "vector", "maxzoom": 14 },
+    { "name": "basemap-north.pmtiles", "region": "NORTH", "states": ["ND", "SD", "MN"], "bytes": 300, "kind": "vector" },
+    { "name": "basemap-chase.pmtiles", "region": "CHASE", "bytes": 700, "kind": "vector", "version": "v7" }
+  ]
+}

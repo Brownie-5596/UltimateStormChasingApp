@@ -16,7 +16,7 @@ the **report formatter** targets.
 | SPC storm reports | https://www.spc.noaa.gov/climo/reports/today.csv ✅ 200 | Preliminary filtered reports (torn/wind/hail) | US Gov, public domain | Already-deduped national list; lag is longer than LSRs. Optional source. |
 | mPING app / API | https://mping.ou.edu/ ✅ 200 | Crowd reports; API v2 at `/mping/api/v2/reports` (401 without token) | licensed per tier (see §2) | Report formatter can submit only with an "App" or "Commercial" license key. |
 | SpotterNetwork | https://www.spotternetwork.org/ ✅ 200 | Positions + storm reports for registered spotters | SN terms | The old public API was announced as discontinued in a 2020 newsletter (StormTrack thread, unverified exact date). No current public report-submission API found → formatter should open SN's web reporting page instead. |
-| X / Facebook native notifications | (in the X and Facebook iPhone apps) | Per-account "bell" notifications in X; "All posts" notifications for a followed Facebook Page | free, inside ToS | **Makes the "ping me" part of local reports partly unnecessary**: Xavier can turn on per-account notifications for Omaha Scanner, sheriff pages, etc. on the iPhone at zero account risk. Our feed is still needed for the map, merge, ranking and replay. (Feature exists in both apps; not tested here — needs a login.) |
+| X / Facebook native notifications | (in the X and Facebook iPhone apps) | Per-account "bell" notifications in X; "All posts" notifications for a followed Facebook Page | free, inside ToS | **Makes the "ping me" part of local reports partly unnecessary**: the owner can turn on per-account notifications for Omaha Scanner, sheriff pages, etc. on the iPhone at zero account risk. Our feed is still needed for the map, merge, ranking and replay. (Feature exists in both apps; not tested here — needs a login.) |
 | Commercial aggregators (Dataminr, X Pro/TweetDeck) | — | Real-time social alerting | paid (X Pro needs Premium) | Out of scope (free only). |
 
 Nothing found that already combines NWS LSRs + local social posts + who-to-call for the Plains, so spec 04 is not redundant.
@@ -53,7 +53,7 @@ Legend: ✅ covers · ⚠️ partial · ❌ no · ? unknown.
 
 Main numbers copied from each office's official page footer (✅ fetched 2026-12-11). Spotter lines are **not published**
 on any office page we checked — they are given out at spotter training; leave a per-office "spotter line" field that
-Xavier fills in by hand.
+the owner fills in by hand.
 
 | WFO | Office | Main number | Counties served |
 |---|---|---|---|
@@ -123,7 +123,7 @@ archives (no free live feed found).
   (it has a real "Non-Emergency" column, best of all), MN/SD/IA/KS seeded from the HIFLD 2019 archive and marked
   "verify", then hand-edited. Ship as editable per-state JSON.
 - **Utility polygons are coarse.** HIFLD retail territories fall back to whole counties where ORNL lacked geometry.
-  Workaround: show *all* utilities EIA-861 lists for the county (usually 2–6) and let Xavier star the right one.
+  Workaround: show *all* utilities EIA-861 lists for the county (usually 2–6) and let the owner star the right one.
 - **Spotter lines aren't public.** Leave a hand-filled field.
 - **Geocoding place names offline.** Census Gazetteer places + the county file give a free offline gazetteer; "3 mi SW of
   Larimore" style text needs a small parser. Nominatim's public server (usage policy ✅ 200) allows max 1 request/s and
@@ -154,7 +154,7 @@ archives (no free live feed found).
   CMS hospitals with `emergency_services == "Yes"` geocoded once with the Census batch geocoder. Ship ND and NE fully
   checked first (spec's "done when").
 - **Report formatter:** NWS/sheriff phone script (TTS-friendly, spell "N W S"), X post text to the share sheet, mPING
-  only if Xavier has a key (POST `/mping/api/v2/reports` with `description_id`, `obtime`, GeoJSON point), otherwise
+  only if the owner has a key (POST `/mping/api/v2/reports` with `description_id`, `obtime`, GeoJSON point), otherwise
   copy + open; SpotterNetwork = copy + open web reporting page.
 - **Skip:** PowerOutage.us scraping, Nitter, building our own LSR fetcher.
 
@@ -164,11 +164,11 @@ archives (no free live feed found).
   use ND POST (ND), NE PSC PSAP list (NE, has non-emergency numbers), EIA-861 2025 (utilities) and CMS hospitals; other
   states seeded from the frozen 2019 HIFLD archive and flagged unverified.
 - **Bluesky:** spec says "public posts (no key)" — true for author feeds; search must use `api.bsky.app` and can't page.
-- **Spotter phone lines are not public**; the card shows the office main number unless Xavier enters the spotter line.
+- **Spotter phone lines are not public**; the card shows the office main number unless the owner enters the spotter line.
 - **Native X/Facebook app notifications** can cover "ping me when Omaha Scanner posts" with no ToS risk; the app/engine
   focus should be map, merge, ranking and replay.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Which X accounts, Facebook pages and Bluesky accounts to start with (the Storm Radio scanner-account list is a start).
 - The spotter phone numbers from your training cards for FGF, OAX and any other offices.

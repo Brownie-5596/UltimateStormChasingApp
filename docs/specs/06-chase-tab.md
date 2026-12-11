@@ -1,6 +1,6 @@
 # 06 — Chase tab
 
-**Goal:** everything about Xavier's own chase: marking moments, logging the chase, timers for winter recoveries, and
+**Goal:** everything about the owner's own chase: marking moments, logging the chase, timers for winter recoveries, and
 reference guides, in one tab. Storm Radio's Chasers (livestreams) stays as a section of this tab (moved by spec 00).
 
 **Owns:** `App/Features/Chase/`, `Packages/ChaseLogCore/`.
@@ -17,12 +17,12 @@ reference guides, in one tab. Storm Radio's Chasers (livestreams) stays as a sec
 - Start/stop chase (or automatic: leaving home area with chasing profile on). Shared GPS track from ChaseKit.
 - Automatically filled: start/end time, hours out, miles, counties and states, max distance from home, **every
   warning you were inside and how long**, storm reports near your route, sunset time.
-- Added by Xavier: target and why (the **decision journal**: target, reasoning, backup target, where he set up, what
+- Added by the owner: target and why (the **decision journal**: target, reasoning, backup target, where he set up, what
   happened, lessons), tornado count, largest hail measured, notes, photos.
 - Fuel and cost per chase (fill-ups entered by hand; cost per mile).
 - **Kestrel readings**: quick entry (temp, dewpoint, wind, pressure) stamped with time and place; import from the
   Kestrel app/LiNK export if his model supports it.
-- Export: GPX/JSON/CSV per chase and for the season (for Chase Wrapped, spec 13). Optional upload to a folder Xavier
+- Export: GPX/JSON/CSV per chase and for the season (for Chase Wrapped, spec 13). Optional upload to a folder the owner
   chooses (Files / iCloud Drive / Google Drive via the share sheet).
 - Season view: totals, map of all routes, heat map.
 
