@@ -13,6 +13,11 @@ packages:
     path: Packages/ChaseKit
   LocalCore:
     path: Packages/LocalCore
+  MapCore:
+    path: Packages/MapCore
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    from: 7.1.0
   # Modules add their package here, e.g.
   # LocalCore:
   #   path: Packages/LocalCore
@@ -29,6 +34,10 @@ targets:
         product: ChaseKit
       - package: LocalCore
         product: LocalCore
+      - package: MapCore
+        product: MapCore
+      - package: MapLibre
+        product: MapLibre
       # Modules add their product here, e.g.
       # - package: LocalCore
       #   product: LocalCore

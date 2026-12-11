@@ -1,0 +1,158 @@
+# Storm chase engine settings. setup copies this to config.yaml (git-ignored), which is the file you edit,
+# either here in Notepad or on the engine's web page (Settings). Lines starting with # are notes.
+# Passwords, the mailbox login and the private ntfy topic names are NOT here: they're in the .env file.
+# Anything you leave out uses the built-in default, so you can delete sections you don't care about.
+
+home:
+  # When a town name exists in several states, prefer these.
+  states: [ND, SD, NE, MN, IA, KS]
+  # Your bases, by town name. Used for "near home" winter alerts and urgent reports when the app
+  # hasn't sent a position. Town names only (no addresses).
+  places: ["Grand Forks, ND", "Omaha, NE"]
+  near_home_miles: 40
+
+chasing:
+  # The iPad app's position counts as "chasing" for this long after it was sent.
+  position_max_age_minutes: 30
+  # A source with an area is only watched while you're within this many miles of it.
+  watch_radius_miles: 150
+
+web:
+  # 127.0.0.1 = only this PC can open the page (safest). See README "Reading the feed over Tailscale".
+  host: 127.0.0.1
+  port: 8765
+  open_browser: true
+
+tray: true   # show an icon by the clock (Windows)
+
+publish:
+  file: true              # feed files in engine/data/feeds (also at http://127.0.0.1:8765/feeds/...)
+  folder: ""              # optional: also copy the feed files to this folder
+  ntfy_feed: true         # send new reports to the private ntfy feed topic for the iPad app
+  keep_hours: 24
+  min_seconds_between_ntfy: 60
+  status_every_minutes: 60
+
+ntfy:
+  daily_budget: 220       # ntfy.sh allows 250 messages a day from one internet address without an account
+  reserve_for_pings: 40   # feed messages stop before using these, so pings always get through
+
+pings:
+  enabled: true
+  # No pings between these times except priority 5 (life safety). Leave both empty for no quiet hours.
+  quiet_hours: {start: "", end: "", let_through_priority: 5}
+  daily_limit: 60
+  max_age_minutes: 60     # never ping about posts older than this
+  types:
+    local-urgent:  {on: true,  near_miles: 30}   # trapped, injuries, power lines down, tornado on the ground…
+    local-damage:  {on: false, near_miles: 15}   # trees down, hail, flooding… (only with a position from the app)
+    nws-winter:    {on: true}                    # blizzard / snow squall warnings, ground blizzard wording
+    nws-warning:   {on: false}                   # warnings you're in or near (the app already announces these)
+    first-storm:   {on: true}                    # from the storm initiation detector (spec 14)
+    lightning:     {on: true}                    # close lightning (glm source below)
+    module:        {on: true}                    # anything else another tool sends
+    engine-health: {on: true}                    # X/Facebook stopped, a source keeps failing
+
+urgency:
+  # Top = life safety, high = damage and hazards, weather = weather talk. * matches any ending.
+  # "No injuries" / "non-injury" don't count.
+  top: [trapped, "entrap*", "injur*", "collaps*", rollover, rolled over, power lines down, power line down,
+        lines down, wires down, tornado on the ground, tornado touchdown, confirmed tornado, "fatal*", pinned, cpr]
+  high: [trees down, tree down, tree on, limbs down, hail, "flood*", water over the road, road closed, roof,
+         "damage*", funnel, wall cloud, blown over, "jackknif*", in the ditch, in a ditch, stranded, stuck,
+         whiteout, zero visibility, no travel, "power out*", "outage*", spotters, sirens]
+
+dedupe:
+  window_minutes: 30      # same thing reported within this time…
+  distance_miles: 6       # …this close together…
+  similarity: 0.5         # …with this share of the same words = one event
+
+browser:
+  channel: chrome         # uses your installed Google Chrome (falls back to Playwright's Chromium)
+  headless: false         # keep the window visible; minimize it if you like
+  min_seconds_between_loads: 75   # gap between ANY two X/Facebook page loads (plus random extra)
+  idle_close_minutes: 20
+  pause_hours_on_warning: 2
+  active_hours: {start: "", end: ""}   # e.g. {start: "10:00", end: "02:00"}; empty = any time
+
+# ---------------------------------------------------------------------------------------------
+# Sources. Each has a kind, a name, and optional:
+#   enabled: false         turn it off without deleting it
+#   every_minutes: 5       how often to check
+#   active_when: always | chasing | chasing_or_warnings
+#   area: {near: "Omaha, NE", counties: ["Douglas, NE", "Sarpy, NE"], states: [NE, IA], radius_miles: 60}
+#        where it reports from: helps place posts that only say "72nd and Dodge", and decides when to watch
+#   include_keywords: [...] / exclude_keywords: [...]   keep only / drop posts with these words
+# ---------------------------------------------------------------------------------------------
+sources:
+
+  # NWS alerts: wakes the X/Facebook watchers when warnings cover their area, and sends winter pings.
+  - kind: nws
+    name: NWS alerts
+    states: [ND, SD, NE, MN, IA, KS]
+
+  # X: one List on the watcher account with every account to watch. Make the List on x.com
+  # (Lists > New List), add Omaha Scanner etc., then paste its address here.
+  - kind: x
+    name: X watch list
+    url: https://x.com/i/lists/PUT-YOUR-LIST-NUMBER-HERE
+    every_minutes: 5        # 4–6 min with random jitter; never faster
+    daily_limit: 150        # page loads per day
+    active_when: chasing_or_warnings
+    enabled: false          # set to true after logging in and pasting the List address
+
+  # Facebook Pages (county sheriffs, emergency management). One page is opened per check;
+  # each page at most every page_min_minutes.
+  - kind: facebook
+    name: Facebook pages
+    every_minutes: 3
+    page_min_minutes: 25
+    daily_limit: 150
+    active_when: chasing_or_warnings
+    enabled: false          # set to true after logging in
+    pages:
+      - name: Douglas County Sheriff (example)
+        url: https://www.facebook.com/PUT-PAGE-NAME-HERE
+        area: {near: "Omaha, NE", radius_miles: 40}
+      - name: Grand Forks County Sheriff (example)
+        url: https://www.facebook.com/PUT-PAGE-NAME-HERE
+        area: {counties: ["Grand Forks, ND"]}
+
+  # Bluesky: free, no login. Accounts by handle; optional keyword searches.
+  - kind: bluesky
+    name: Bluesky
+    every_minutes: 2
+    accounts: [oax.nws-bot.us, fgf.nws-bot.us]   # unofficial NWS office bots; add scanner/news accounts
+    exclude_keywords: ["(AFD)", "Area Forecast Discussion"]
+    # search: ["tornado Nebraska", "hail Omaha"]
+
+  # County alert emails in a separate mailbox (login in .env). Remove "enabled: false" after setting it up.
+  - kind: email
+    name: County alert emails
+    every_minutes: 1
+    enabled: false
+
+  # Any RSS feed. IEMBot office feeds carry every NWS product; keep just storm reports and statements.
+  - kind: rss
+    name: NWS Omaha storm reports (IEMBot)
+    url: https://weather.im/iembot-rss/wfo/oaxchat.xml
+    include_keywords: ["(LSR)", "(SPS)"]
+    area: {near: "Omaha, NE", radius_miles: 120}
+  - kind: rss
+    name: NWS Grand Forks storm reports (IEMBot)
+    url: https://weather.im/iembot-rss/wfo/fgfchat.xml
+    include_keywords: ["(LSR)", "(SPS)"]
+    area: {near: "Grand Forks, ND", radius_miles: 120}
+
+  # Close lightning from the GOES-East lightning mapper, only while chasing. Downloads ~70–90 MB an hour on
+  # the PC's internet while you chase.
+  - kind: glm
+    name: Close lightning (GOES)
+    within_miles: 30
+    ping_miles: 10
+    enabled: true
+
+  # OPTIONAL, COSTS MONEY: X's official API instead of the browser (pay per post read). See README.
+  # - kind: x_api
+  #   name: X list via API
+  #   list_id: "1234567890"

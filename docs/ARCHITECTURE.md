@@ -13,13 +13,14 @@ App/                         SwiftUI app (iOS 17+, Swift 5 language mode), gener
   Shared/                    spec 00's app-side services: ChaseServices, AppModule, FoundationModule, SectionedTabView,
                              ChaseSettingsViews (Settings › Chasing pages)
   Modules/AppModules.swift   THE list of modules (one line per module)
-  Map/MapTab.swift           the Map tab seam (spec 01 owns App/Map/)
+  Map/                       the MapLibre map (spec 01): MapTab, MapController, layer menu, cards, offline maps
   Features/<Module>/         each module's screens and app-side code (owned by that module)
   Views/, Services/,         Storm Radio's screens and services (the radio; see docs/STORM_RADIO_NOTES.md)
   Intents/
 Packages/
   StormRadioCore/            the radio engine (Foundation only, Linux-testable)
   ChaseKit/                  shared models and services for every module (Foundation only, Linux-testable; spec 00)
+  MapCore/                   the map's style builder, layer protocol, imagery list, PMTiles/manifests (spec 01)
   <Module>Core/              each module's Linux-testable logic and tests
 ```
 
@@ -32,7 +33,7 @@ CoreLocation or MapLibre, so `swift test` runs in cloud sessions on Linux.
 |---|---|---|
 | Radio | `RadioView` (Storm Radio) | spec 12 only, through small hooks |
 | Feed | `FeedView` (Storm Radio): segments Radio, NWS offices, **Local** | register section `feed.local` (spec 04) |
-| Map | `MapTab` → `MapScreen` (Apple Maps for now) | spec 01 replaces `MapTab`'s body; layers via `MapLayerInfo` (below) |
+| Map | `MapTab` → `ChaseMapScreen` (MapLibre, spec 01) | map layers: `MapLayerInfo` + a `MapLayerModule` (see "Map layers") |
 | Dashboard | `SectionedTabView(tab: .dashboard)` | register `ModuleSection`s with `tab: .dashboard` |
 | Chase | `SectionedTabView(tab: .chase)` | register `ModuleSection`s with `tab: .chase` |
 
@@ -192,11 +193,129 @@ App-side, `ChaseServices.shared` (`App/Shared/ChaseServices.swift`, `@MainActor`
 `JSONEncoder.chaseKit` (ISO 8601 dates, sorted keys, pretty) / `.chaseKitCompact`, `JSONDecoder.chaseKit` (ISO 8601
 with or without fractional seconds). `JSONValue` holds free-form JSON; `a.merged(with: b)` is the lenient merge.
 
-## Map layers (until spec 01 lands)
-Declare layers as `MapLayerInfo` in your manifest (`id`, `title`, `group`, `systemImage`, `defaultVisible`, `offline`,
-`order`). Spec 01 builds the drawing side (`MapLayerModule` in MapCore + App/Map) and will add a "Map layers" section
-here describing how a module supplies sources, styles, legends and tap cards for its layer ids. Until then, keep the
-drawing code behind your own types in your package and app folder.
+## Map layers
+The Map tab is MapLibre Native (spec 01). Everything on it, including the old map's alerts, reports, MDs, chasers and
+monitoring area, is a **map layer**: a `MapLayerModule` (pure data, in a package, Linux-testable) that the app's
+`MapLayerCenter` collects and the `MapStyleComposer` turns into one MapLibre style. `Packages/MapCore` has the protocol
+and helpers; `App/Map` has the map view, layer menu, cards, driving alerts and the offline download manager.
+
+### Adding a layer (step by step)
+1. Your package depends on MapCore: `.package(path: "../MapCore")` and `.product(name: "MapCore", package: "MapCore")`.
+   In project.yml your app target already gets MapCore (spec 01 added it).
+2. Declare the layer in your manifest: `MapLayerInfo(id: "roads.railroads", title: "Railroads", group: .roads,
+   systemImage: "tram", defaultVisible: false, offline: true, order: 10)`. Ids are `<module>.<layer>`.
+3. Describe how it's drawn, in your package:
+   ```swift
+   import MapCore
+   public struct RailroadsLayer: MapLayerModule {
+       public init() {}
+       public var info: MapLayerInfo { RoadsInfo.railroads }          // the same MapLayerInfo as in the manifest
+       public var presets: Set<String> { [MapPreset.chaseID] }       // optional: joins the Chase preset
+       public var legend: [MapLegendItem] { [MapLegendItem("Railroad", color: "#8E8E93", swatch: .dashed)] }
+       public var images: [MapImage] { [MapImage(name: "roads.railroads.crossing", systemName: "xmark", background: "#8E8E93")] }
+
+       public func sources(in env: MapEnvironment) -> [MapSource] {
+           // One vector source per downloaded state file (ids "roads.railroads.nd", …).
+           MapLayerKit.perFileSources(layerID: info.id, files: env.files(for: "roads"))
+       }
+
+       public func styleLayers(in env: MapEnvironment) -> [MapStyleLayer] {
+           let line = MapStyleLayer(id: "roads.railroads.line", kind: .line, source: "", sourceLayer: "railroads",
+                                    minzoom: 9, paint: ["line-color": env.pick(onImagery: "#FFFFFF", onMap: "#6E6E73"),
+                                                        "line-width": .num(1.5 * env.scale), "line-dasharray": [3, 2]])
+           return MapLayerKit.perFileLayers(layerID: info.id, files: env.files(for: "roads"), templates: [line])
+       }
+
+       public func card(for f: MapFeature) -> MapDetailCard? {
+           MapDetailCard(id: "rail:\(f.featureID ?? "")", title: f.string("name") ?? "Railroad", systemImage: "tram",
+                         rows: [.init("Owner", f.string("owner") ?? "Unknown")])
+       }
+
+       public func drivingAlerts(_ ahead: AheadContext) -> [DrivingAlert] {
+           // `crossings`: your own list of crossing points, loaded once.
+           AheadOfMe.points(crossings, ctx: ahead) { $0.point }.prefix(1).map { hit in
+               DrivingAlert(id: "roads.railroads.\(hit.item.id)", title: "Railroad crossing · \(AheadOfMe.shortDistance(hit.miles))",
+                            spoken: "Railroad crossing \(AheadOfMe.spokenDistance(hit.miles))", miles: hit.miles,
+                            systemImage: "tram", priority: 3)
+           }
+       }
+   }
+   ```
+4. Register it from your `AppModule.start(services:)`: `MapLayerCenter.shared.register(RailroadsLayer())`.
+5. Live data (anything not in a downloaded file): use `MapSource.liveGeoJSON("roads.closures")` and push data whenever it
+   changes: `MapLayerCenter.shared.setGeoJSON(builder, source: "roads.closures")` (`GeoJSONBuilder` has `point`, `line`,
+   `shape`; or pass a `JSONValue`/`Data`). The map keeps the latest copy and re-sends it after every style rebuild.
+6. Downloadable files: `LayerDownloadCenter.shared.register(LayerPackage(id: "roads", title: "Roads", detail: "…"))` in
+   `start`, then publish the files (below). The download manager (Map tab › arrow button, or Settings › Map) lists it.
+
+### Rules
+- **Ids.** Every source id and style layer id starts with your layer id (`roads.railroads…`). Anything else, duplicates
+  and layers pointing at missing sources are skipped and listed in Settings › Map › Map layer problems.
+- **Stacking.** Each style layer has a zone: `.shapes` (fill, line, raster…) draws above imagery and the base map's
+  roads but **under** the base map's place labels; `.points` (symbol, circle, heatmap; the default for those types)
+  draws on top of everything. Within a zone, groups stack roads → hazards → places → tools → weather (weather on top),
+  then by `info.order`, then in your order. Override with `MapStyleLayer(..., zone: .points)`.
+- **Visibility** belongs to the engine: don't set `layout.visibility`. The layer menu shows/hides your style layers
+  live, saved per radio profile. `MapSettings.isVisible(info, profile:)` tells you if a layer is on.
+- **Fonts:** only `MapFonts.regular`, `.bold`, `.italic` (Noto Sans, bundled so labels work offline).
+- **Icons:** list them in `images` (an SF Symbol, optionally on a colored circle; the app draws them) and use the name in
+  `icon-image`. The OpenFreeMap sprite's icons are also available.
+- **Look:** use `env.overImagery` / `env.pick(onImagery:onMap:)` for colors that read on both, `env.night` for the
+  dark style and `env.scale` (bigger in big-text mode) for text and icon sizes. Sizes and colors are plain style JSON:
+  `JSONValue` has literals, so `["interpolate", ["linear"], ["zoom"], 8, 1, 14, 4]` works as written.
+- **Cards:** `card(for:)` gets the tapped feature's properties (from your GeoJSON or vector tiles), the tap point and
+  the style layer it was found in. Card buttons: `.openURL`, `.speak(text)` (TTS-friendly, no URLs), `.directions(point)`
+  and `.route("prefix:id")`. The engine knows `alert:<id>`, `chaser:<id>` and `scanners:<county FIPS>`; add your own
+  with `MapLayerCenter.shared.registerRoute(prefix: "roads") { id in AnyView(…) }`.
+- **Driving alerts:** called with each location fix while moving 5 mph or faster, only for visible layers. Keep it fast
+  (index your features once). `AheadContext` has position, heading, speed and the look-ahead distance from
+  Settings › Map. Helpers: `AheadOfMe.points` (point features in a corridor ahead), `AheadOfMe.firstCrossing` (where
+  the line ahead crosses a line or polygon edge), `spokenDistance`/`shortDistance`. Give each alert a stable `id`
+  (it is not repeated for 15 minutes), a `priority` and `speak: false` for banner-only hints. Spoken hints never talk
+  over warnings. The county-lines layer (`CountyLinesLayer` in MapCore) is a complete small example.
+- **Presets:** list preset ids in `presets` (`MapPreset.chaseID`, `.winterID`, `.nightID`); the preset button turns
+  exactly the member layers on.
+
+### Map files (PMTiles) on GitHub releases
+- One release per package in this repo, tag **`layers-<package>`** (e.g. `layers-roads`), marked pre-release. Assets:
+  `manifest.json` plus the files. URLs: `https://github.com/Brownie-5596/UltimateStormChasingApp/releases/download/layers-roads/manifest.json`.
+- File names `<package>-<region>.pmtiles`: region is the state (`roads-nd.pmtiles`) or `chase` for one file with all six
+  states (region `CHASE`). Each file under 2 GiB (GitHub's limit).
+- Tiles must be **gzip-compressed or uncompressed** (MapLibre Native can't read brotli or zstd PMTiles; the app refuses
+  those files). Vector tiles' source-layer names are your choice; tell your style layers (`sourceLayer:`).
+- `manifest.json`:
+  ```json
+  {"format": "ultimate-chase-layers", "version": 1, "package": "roads", "title": "Roads",
+   "built": "2026-05-01T00:00:00Z", "dataVersion": "2026-05-01",
+   "files": [{"name": "roads-nd.pmtiles", "region": "ND", "title": "North Dakota roads", "bytes": 123456,
+              "sha256": "<hex>", "kind": "vector", "minzoom": 5, "maxzoom": 14, "bounds": [-104.05, 45.93, -96.55, 49.0]}]}
+  ```
+  Unknown fields are ignored; a higher `version` is refused. `states` (list) overrides `region` for multi-state files.
+  `"preferCombined": true` makes the app take one file covering all picked states (used by the base map, which can
+  draw only one file). A file's `version` (else its `sha256`, else `dataVersion`) is compared with the downloaded
+  copy to show "update available"; the app checks twice a day.
+- The app downloads to `OfflineStore` folder `<package>` (`Application Support/Offline/roads/roads-nd.pmtiles`), checks
+  the size, SHA-256 and PMTiles header, and the map rebuilds with the new file (`env.files(for: "roads")`).
+- Built-in packages: `basemap` (an OpenMapTiles-schema extract, e.g. from OpenFreeMap's planet file, drawn instead of
+  online tiles when present), `terrain` (Terrarium raster-dem for hillshade) and `test` (county lines for ND and NE,
+  built by `Packages/MapCore/tools/make_test_pmtiles.py`, which also shows how to write a manifest).
+- Publishing: cloud sessions can't create releases. Build the files (data pipelines, spec 03), then the owner creates the
+  release (GitHub › Releases › Draft a new release › tag `layers-<package>` › attach the files › pre-release › Publish).
+
+### Imagery and the base map
+- Imagery sources are a list in `MapCore/Imagery.swift` (`ImageryCatalog`): USGS Imagery Only (default, with the
+  sharper NAIP layer above zoom 16), USGS Topo, and Esri World Imagery once a key is saved (Keychain account
+  `map.key.esri`, never exported). Adding a keyed source (MapTiler, Mapbox) is one entry with `keyAccount` and a
+  `{key}` placeholder in the tile URL.
+- The base map is OpenFreeMap (OpenMapTiles schema; styles Streets, Light, Dark, Dark blue) with glyphs and sprites
+  bundled. Modes: Map, Hybrid (imagery with roads and labels) and Imagery only.
+- Saved imagery areas use MapLibre offline packs (USGS only; Esri's terms don't allow it). The map's cache keeps
+  recently viewed tiles (400 MB) so imagery you've looked at shows without signal.
+
+### Map settings
+`MapSettings` (module id `map`, in ChaseSettings): imagery, base mode and style, night, opacity, hillshade, layers per
+profile (`layersByProfile`), follow mode, alert/scanner tap options, driving alerts and look-ahead miles, download
+states. Read it with `services.chase.module(MapSettings.self)`.
 
 ## Folder ownership
 

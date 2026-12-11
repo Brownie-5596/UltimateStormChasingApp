@@ -61,13 +61,19 @@ public enum LocalPlacePrecision: String, Codable, CaseIterable, Hashable, Sendab
     case town
     /// A county's center.
     case county
+    /// Only the source's home area is known (the engine's `area`): rough, not a real pin.
+    case area
     case state
     case unknown
 
     public init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
-        self = LocalPlacePrecision(rawValue: raw) ?? .unknown
+        // The engine calls "N mi DIR of Town" places `offset`.
+        self = raw == "offset" ? .exact : (LocalPlacePrecision(rawValue: raw) ?? .unknown)
     }
+
+    /// Too rough to merge reports by distance or to draw as an exact pin.
+    public var isRough: Bool { self == .area || self == .state }
 }
 
 /// Where a report is. Every field is optional: sources know different things.
@@ -110,11 +116,16 @@ public struct LocalPlace: Codable, Hashable, Sendable {
         return point.flatMap(CountyDirectory.nearest(to:))
     }
 
-    /// "3 mi SW of Larimore, Grand Forks Co., ND" (whatever parts are known).
+    /// "3 mi SW of Larimore, Grand Forks Co., ND" (whatever parts are known). The engine's names already end in the
+    /// state ("Fremont, NE") or name the county ("Cass County, ND"), so those parts aren't repeated.
     public var label: String {
         var parts: [String] = []
-        if let n = name, !n.isEmpty { parts.append(n) }
-        if let c = county, !c.isEmpty { parts.append("\(CountyDirectory.shortName(c)) Co.") }
+        var n = (name ?? "").trimmingCharacters(in: .whitespaces)
+        if let s = state, !s.isEmpty, n.hasSuffix(", \(s)") { n = String(n.dropLast(s.count + 2)) }
+        if !n.isEmpty { parts.append(n) }
+        if let c = county, !c.isEmpty, !n.localizedCaseInsensitiveContains("county") {
+            parts.append("\(CountyDirectory.shortName(c)) Co.")
+        }
         if let s = state, !s.isEmpty { parts.append(s) }
         return parts.joined(separator: ", ")
     }
@@ -138,7 +149,7 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
     public var hasPhoto: Bool
     public var hasVideo: Bool
     public var place: LocalPlace?
-    /// Urgency the engine worked out (0–3). The app ranks again with Xavier's own keyword lists.
+    /// Urgency the engine worked out (0–3). The app ranks again with the owner's own keyword lists.
     public var urgency: Int?
     public var keywordsMatched: [String]?
     /// The engine's duplicate group, if it merged reports itself.

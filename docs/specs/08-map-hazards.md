@@ -7,10 +7,10 @@ Uses: spec 01 layer protocol, spec 03 road layer (surface, bridges).
 
 ## Layers
 - **Mud risk**: rainfall in the last 24/48/72 h (MRMS) × road surface (dirt/gravel/minimum maintenance) × soil clay
-  content (Red River Valley clay is worst) × days since rain; spring thaw soft-road season. Xavier's own "muddy here"
+  content (Red River Valley clay is worst) × days since rain; spring thaw soft-road season. The owner's own "muddy here"
   reports raise the risk.
 - **Flood-prone spots and low-water crossings**: NWS flood inundation mapping where available, roads that cross
-  low spots/streams, known low-water crossings, plus Xavier's marks. Highlight when recent heavy rain is upstream.
+  low spots/streams, known low-water crossings, plus the owner's marks. Highlight when recent heavy rain is upstream.
 - **Hydroplaning risk**: heavy rain rate (radar) on fast roads; spoken caution.
 - **Deer and animal zones**: river corridors, shelterbelts and woods next to roads; higher at dawn/dusk and in the fall
   rut; a dusk reminder when driving through them.

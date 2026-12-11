@@ -36,10 +36,10 @@ public struct LocalCluster: Identifiable, Hashable, Sendable {
 
     /// The best-known place: the most exact one.
     public var place: LocalPlace? {
-        let ranked: [LocalPlacePrecision] = [.exact, .town, .county, .state, .unknown]
+        let ranked: [LocalPlacePrecision] = [.exact, .town, .county, .area, .state, .unknown]
         return reports.compactMap(\.place).min { a, b in
-            (ranked.firstIndex(of: a.precision ?? .unknown) ?? 4, a.point == nil ? 1 : 0)
-                < (ranked.firstIndex(of: b.precision ?? .unknown) ?? 4, b.point == nil ? 1 : 0)
+            (ranked.firstIndex(of: a.precision ?? .unknown) ?? 5, a.point == nil ? 1 : 0)
+                < (ranked.firstIndex(of: b.precision ?? .unknown) ?? 5, b.point == nil ? 1 : 0)
         }
     }
 
@@ -119,7 +119,7 @@ public struct LocalMerger: Sendable {
         let unique = reports.filter { seen.insert($0.id).inserted }.sorted { $0.postedAt < $1.postedAt }
         let prepared = unique.map { r -> Prepared in
             let tokens = Set(LocalText.contentTokens(r.text))
-            return Prepared(report: r, tokens: tokens, fips: r.place?.countyFIPS, point: r.point,
+            return Prepared(report: r, tokens: tokens, fips: r.place?.countyFIPS, point: (r.place?.precision?.isRough ?? false) ? nil : r.point,
                             event: Self.event(tokens, category: r.category))
         }
         var groups: [[Prepared]] = []

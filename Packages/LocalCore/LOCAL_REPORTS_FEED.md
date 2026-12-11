@@ -1,8 +1,13 @@
 # `local-reports` feed (engine → app)
 
 The background engine (spec 05) publishes local reports in ChaseKit's standard feed envelope. The app reads it with
-`services.remoteFeeds.fetch("local-reports", as: LocalReport.self)` (ChaseKit `RemoteFeedClient`). Spec 05 should copy
-this into `engine/FEED_FORMAT.md` and keep the two in step.
+`services.remoteFeeds.fetch("local-reports", as: LocalReport.self)` (ChaseKit `RemoteFeedClient`).
+
+**The engine's own description, `engine/FEED_FORMAT.md`, is the reference now that spec 05 is merged.** `LocalReport`
+decodes it as is (tested in `testEngineFeedExampleDecodes`): the engine's `offset` precision reads as `exact`, `area`
+is kept as rough (not used for distance merging), and `sourceId`, `author`, `urgencyLabel`, `alsoFrom` and
+`timeApproximate` are ignored (duplicates are merged by `clusterId`). The notes below are what this module was
+built against before the engine existed.
 
 ```json
 {
@@ -54,7 +59,7 @@ ignored, so the engine can add fields at any time.
 | `place.county`, `place.countyFIPS`, `place.state` | string | County name without "County", 5-digit FIPS, two-letter state. FIPS is what county mutes and "under warnings" use. |
 | `place.lat`, `place.lon` | number | Point, WGS84. |
 | `place.precision` | string | `exact`, `town`, `county`, `state`, `unknown`. |
-| `urgency` | int 0–3 | The engine's own ranking (0 low, 1 normal, 2 notable, 3 urgent). The app ranks again with Xavier's keyword lists; this is kept for the engine's ntfy pings. |
+| `urgency` | int 0–3 | The engine's own ranking (0 low, 1 normal, 2 notable, 3 urgent). The app ranks again with the owner's keyword lists; this is kept for the engine's ntfy pings. |
 | `keywordsMatched` | [string] | Words that set the engine's urgency. |
 | `clusterId` | string | The engine's duplicate group. Items with the same `clusterId` are always merged in the app. |
 | `lsrType` | string | For NWS storm reports: the LSR type text (`TORNADO`, `HAIL`, `TSTM WND DMG`…). |

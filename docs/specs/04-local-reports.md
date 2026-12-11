@@ -23,13 +23,13 @@ and always know who to call.
 ## Who-to-call card
 - For wherever you are: NWS office (spotter line if public, otherwise main number), county sheriff non-emergency,
   electric utility (downed lines / outages), state DOT/highway patrol road-condition line, nearest ER.
-- One tap to call. Data bundled per state and editable by Xavier; the research sweep says where it comes from.
+- One tap to call. Data bundled per state and editable by the owner; the research sweep says where it comes from.
 
 ## Report formatter
 - Pick what you saw (tornado, funnel, wall cloud, hail with size, wind damage, flooding, downed lines, vehicle in
   ditch…), auto-fill location ("3 mi SW of Larimore, Grand Forks County"), time and details, and produce:
   1. A clean script to read when calling the NWS or sheriff.
-  2. A ready-to-paste post for X (Xavier already has a Shortcut for posting; offer the text to the share sheet).
+  2. A ready-to-paste post for X (the owner already has a Shortcut for posting; offer the text to the share sheet).
   3. A SpotterNetwork / mPING report if those are set up.
 
 ## Done when
@@ -64,12 +64,12 @@ Done:
 Decisions changed (from the research):
 - Who-to-call sources follow `docs/research/04-local-reports.md` §5 (HIFLD is gone): ND POST list, NE PSC PSAP list,
   EIA-861 2025, CMS hospitals. SD/MN/IA/KS sheriffs are not bundled (the 2019 HIFLD archive wasn't reachable); the card
-  says so and Xavier can add numbers.
+  says so and the owner can add numbers.
 - SpotterNetwork has no public report API: the formatter copies the text and opens the site.
 - The Storm Radio scanner news accounts stay in the radio's settings (not moved, so the radio's files aren't touched);
   Feed › Local › Sources lists them as links. The engine reads X/Facebook.
 
 Not done / later:
 - Spec 01 map layer drawing (waits for the map engine; data is ready).
-- Bluesky handles, RSS feeds and spotter lines must be filled in by Xavier.
+- Bluesky handles, RSS feeds and spotter lines must be filled in by the owner.
 - 27 small Nebraska counties have no dispatch number in the NE PSC list.

@@ -301,7 +301,7 @@ the last try before a tow truck.
 - **Long waits in the cold.** NWS and CDC guidance: run the engine about 10 minutes an hour for heat, with a window
   slightly open and the exhaust kept clear of snow (sources 21, 22, 23).
 
-## Needs Xavier's check
+## Needs the owner's check
 
 Already answered (December 2026): the Titan has factory front tow hooks; the rope is an AXSIPEIX 7/8" × 30 ft
 (31,700 lb) with two soft shackles; the strap has no hooks; the receiver mount is a block pinned into the

@@ -1,0 +1,20 @@
+{"type": "FeatureCollection", "features": [
+ {"id": "https://api.weather.gov/alerts/urn:oid:1", "type": "Feature", "geometry": null,
+  "properties": {"id": "urn:oid:1", "event": "Blizzard Warning", "headline": "Blizzard Warning issued for the Red River Valley",
+   "areaDesc": "Grand Forks; Polk", "description": "Ground blizzard with visibility near zero.",
+   "geocode": {"SAME": ["038035", "027119"], "UGC": ["NDZ030", "MNZ002"]}, "severity": "Severe",
+   "ends": "2099-01-01T00:00:00+00:00", "expires": "2099-01-01T00:00:00+00:00"}},
+ {"id": "https://api.weather.gov/alerts/urn:oid:2", "type": "Feature",
+  "geometry": {"type": "Polygon", "coordinates": [[[-96.2, 41.1], [-95.9, 41.1], [-95.9, 41.4], [-96.2, 41.4], [-96.2, 41.1]]]},
+  "properties": {"id": "urn:oid:2", "event": "Tornado Warning", "headline": "Tornado Warning for Douglas County",
+   "areaDesc": "Douglas, NE", "description": "A tornado was observed.", "geocode": {"SAME": ["031055"]},
+   "severity": "Extreme", "expires": "2099-01-01T00:00:00+00:00"}},
+ {"id": "https://api.weather.gov/alerts/urn:oid:3", "type": "Feature", "geometry": null,
+  "properties": {"id": "urn:oid:3", "event": "Winter Weather Advisory", "headline": "Winter Weather Advisory",
+   "areaDesc": "Cass", "description": "Light snow. Roads slippery.", "geocode": {"SAME": ["038017"]},
+   "expires": "2099-01-01T00:00:00+00:00"}},
+ {"id": "https://api.weather.gov/alerts/urn:oid:4", "type": "Feature", "geometry": null,
+  "properties": {"id": "urn:oid:4", "event": "Special Weather Statement", "headline": "Areas of blowing snow",
+   "areaDesc": "Traill", "description": "Patchy ground blizzard conditions this evening.", "geocode": {"SAME": ["038097"]},
+   "expires": "2099-01-01T00:00:00+00:00"}}
+]}

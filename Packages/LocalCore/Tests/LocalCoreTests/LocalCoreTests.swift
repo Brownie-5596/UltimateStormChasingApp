@@ -291,7 +291,7 @@ final class WhoToCallTests: XCTestCase {
 
 final class FormatterTests: XCTestCase {
     var formatter: ReportFormatter {
-        ReportFormatter(reporter: ReporterInfo(name: "Xavier", spotterID: "FGF12", hashtags: ["ndwx"]),
+        ReportFormatter(reporter: ReporterInfo(name: "Test Spotter", spotterID: "FGF12", hashtags: ["ndwx"]),
                         timeZone: TimeZone(identifier: "America/Chicago")!)
     }
     let larimore = LocalGazetteer.shared.find("Larimore", state: "ND")[0].point
@@ -515,5 +515,41 @@ final class SettingsAndSpeechTests: XCTestCase {
         let obj = try JSONSerialization.jsonObject(with: geo) as! [String: Any]
         XCTAssertEqual(obj["type"] as? String, "FeatureCollection")
         XCTAssertEqual((obj["features"] as? [Any])?.count, 4)
+    }
+
+    /// The example item from `engine/FEED_FORMAT.md` (spec 05) decodes and reads well.
+    func testEngineFeedExampleDecodes() throws {
+        let json = """
+        {"format": "ultimate-chase-feed", "version": 1, "feed": "local-reports", "generated": "2026-12-11T20:06:12Z",
+         "items": [{"id": "x:1866000000000000001", "source": "Omaha Scanner", "sourceKind": "x", "sourceId": "x-watch-list",
+          "author": "@OmahaScanner", "text": "Two people trapped after a rollover on Highway 36 near Bennington",
+          "postedAt": "2026-12-11T20:05:00Z", "fetchedAt": "2026-12-11T20:06:12Z",
+          "url": "https://x.com/OmahaScanner/status/1866000000000000001", "hasPhoto": true, "hasVideo": false,
+          "place": {"name": "Bennington, NE", "lat": 41.3676, "lon": -96.1617, "precision": "town",
+                    "town": "Bennington", "county": "Douglas", "countyFIPS": "31055", "state": "NE"},
+          "urgency": 3, "urgencyLabel": "top", "keywordsMatched": ["trapped", "rollover"],
+          "clusterId": "x:1866000000000000001", "timeApproximate": false,
+          "alsoFrom": [{"id": "facebook:pfbid0abc", "source": "Douglas County Sheriff", "sourceKind": "facebook"}]},
+          {"id": "rss:abc", "source": "County EM", "sourceKind": "rss", "text": "Road closed 3 mi SW of Larimore",
+           "postedAt": "2026-12-11T20:01:00Z", "fetchedAt": "2026-12-11T20:02:00Z", "hasPhoto": false, "hasVideo": false,
+           "place": {"name": "3 mi SW of Larimore, ND", "lat": 47.87, "lon": -97.68, "precision": "offset",
+                     "county": "Grand Forks", "state": "ND"},
+           "urgency": 2, "urgencyLabel": "high", "keywordsMatched": [], "clusterId": "rss:abc"},
+          {"id": "facebook:z", "source": "Cass County Sheriff", "sourceKind": "facebook", "text": "Ground blizzard, no travel",
+           "postedAt": "2026-12-11T20:00:00Z", "fetchedAt": "2026-12-11T20:03:00Z", "hasPhoto": false, "hasVideo": false,
+           "place": {"name": "Cass County, ND", "lat": 46.93, "lon": -97.25, "precision": "area", "county": "Cass", "state": "ND"},
+           "urgency": 2, "urgencyLabel": "high", "keywordsMatched": ["blizzard"], "clusterId": "facebook:z"}]}
+        """
+        let feed = try JSONDecoder.chaseKit.decode(RemoteFeed<LocalReport>.self, from: Data(json.utf8))
+        XCTAssertEqual(feed.items.count, 3)
+        let a = feed.items[0]
+        XCTAssertEqual(a.sourceKind, .x)
+        XCTAssertEqual(a.place?.label, "Bennington, Douglas Co., NE")
+        XCTAssertEqual(a.place?.resolvedCounty?.fips, "31055")
+        XCTAssertEqual(UrgencyRanker().rank(a).level, .critical)
+        XCTAssertEqual(feed.items[1].place?.precision, .exact)
+        XCTAssertEqual(feed.items[1].place?.label, "3 mi SW of Larimore, Grand Forks Co., ND")
+        XCTAssertEqual(feed.items[2].place?.precision, .area)
+        XCTAssertEqual(feed.items[2].place?.label, "Cass County, ND")
     }
 }

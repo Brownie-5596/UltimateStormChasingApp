@@ -30,7 +30,7 @@ public enum LocalCountyScope: String, Codable, CaseIterable, Hashable, Sendable 
     public static let nearYouMiles = 40.0
 }
 
-/// What Xavier muted.
+/// What the owner muted.
 public struct LocalMuteRules: Codable, Hashable, Sendable {
     /// Source names (as shown on items).
     public var sources: [String]

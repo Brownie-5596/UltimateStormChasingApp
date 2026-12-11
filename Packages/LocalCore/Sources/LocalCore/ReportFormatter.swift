@@ -126,7 +126,7 @@ public struct Observation: Codable, Hashable, Sendable {
 
 /// Who's reporting (from Settings › Local reports › Report formatter).
 public struct ReporterInfo: Codable, Hashable, Sendable {
-    /// Name used on the phone ("Xavier Martindale").
+    /// Name used on the phone (the owner's name, typed in Settings).
     public var name: String
     /// "trained storm spotter", "storm chaser"
     public var role: String

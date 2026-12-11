@@ -16,7 +16,7 @@ Run (Python 3.11+, `pip install -r requirements.txt`, `pdftotext` from poppler f
     python build_whotocall.py --cache ./cache
 
 Downloads go to --cache (not committed). The output files are meant to be edited by hand afterwards too; the app also
-lets Xavier override any number on the iPad.
+lets the owner override any number on the iPad.
 """
 from __future__ import annotations
 
