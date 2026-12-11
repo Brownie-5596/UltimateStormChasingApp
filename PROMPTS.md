@@ -19,7 +19,7 @@ The details live in `docs/specs/`, so the prompts stay short.
 5. Your original **stormRadio** repo is never touched. The new app installs as a separate app called "Ultimate Chase"
    (it needs its own app slot; when it does everything Storm Radio does, you can swap Storm Radio out).
 
-**How to run the waves:** start the prompts in a wave together (2–3 at a time is plenty at first). Each session merges its own pull request when its build and tests pass, following `docs/MERGING.md` (every merge can be undone, and history is never rewritten). When a wave is finished, run the **Integration** prompt: it merges anything left open, checks the whole app, tags a restore point and opens a "ready to test" issue with an iPad checklist. Install the latest build, test, then start the next wave.
+**How to run the waves:** start the prompts in a wave together (2–3 at a time is plenty at first). Each session merges its own pull request when its build and tests pass, following `docs/MERGING.md` (every merge can be undone, and history is never rewritten). When a wave is finished, run the **Integration** prompt: it merges anything left open, checks the whole app, saves a restore point and opens a "ready to test" issue with an iPad checklist. Install the latest build, test, then start the next wave.
 
 ---
 
@@ -248,8 +248,8 @@ When the build and tests pass, merge your pull request yourself by following doc
 ```
 Read CLAUDE.md, docs/MERGING.md, docs/PLAN.md and docs/specs/99-integration.md, then do spec 99 for wave <N>:
 merge any pull requests the sessions left open (fixing conflicts and builds, following docs/MERGING.md), check that
-main builds and the app works as a whole (radio keeps talking while the scanner plays and tabs switch), tag the
-restore point wave-<N>-good, and open a GitHub issue "Wave <N> is ready to test" with a plain-language summary and
+main builds and the app works as a whole (radio keeps talking while the scanner plays and tabs switch), save the
+restore point branch restore/wave-<N>-good, and open a GitHub issue "Wave <N> is ready to test" with a plain-language summary and
 an iPad test checklist.
 ```
 
