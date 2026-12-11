@@ -40,10 +40,8 @@ One page. The reasons and sources are in [recovery-hookup-guide.md](recovery-hoo
 1. **Ask first.** Hazards on, both vehicles.
 2. Titan **straight in line**, on firm ground, in **4LO**.
 3. Rig both ends. **Damper (blanket or heavy coat) mid-line.**
-4. Stuck driver:
-   - **engine on, belt on, wheels straight**
-   - **in gear with gentle gas** (Neutral only if its engine is dead)
-   - **brakes as soon as you stop**
+4. Stuck driver: **engine on, belt on, wheels straight; in gear with gentle gas** (Neutral only if its engine is
+   dead); **brakes as soon as you stop**.
 5. Signals agreed: horn, brake lights, phone on speaker. **STOP from anyone stops everything.**
 6. **Everyone else out of the vehicles and 1.5 × the line length away, to the side. Nobody between the vehicles or
    stepping over the line.**
