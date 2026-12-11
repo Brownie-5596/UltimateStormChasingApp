@@ -1,18 +1,21 @@
 # 99 — Integration (run after each wave)
 
-**Goal:** merge the wave's pull requests into `main`, fix conflicts and breakage, and get a build Xavier can install.
+**Goal:** after each wave, make sure everything is merged into `main`, `main` builds, the app works as a whole, and
+there's a restore point. Sessions merge their own pull requests (see `docs/MERGING.md`); this session handles what
+they left open and checks the whole app.
 
 ## Steps
-1. List open pull requests. For each, in dependency order (see `docs/PLAN.md`): read its description, check it stayed
-   in its own folders, review "Shared files touched".
-2. Merge one at a time into an integration branch `integrate/wave-N`; after each merge run `swift test` for every
-   package and Python tests for touched folders; push and let the iOS build run; fix compile errors.
-3. Resolve shared-file conflicts (tab bar, settings, ChaseKit, map layer registry) carefully, keeping every module's
-   registration.
-4. Check the app as a whole: radio still talks with scanner playing while switching tabs; settings import; offline
-   map with downloaded layers; no secrets in the repo.
-5. Open one pull request `integrate/wave-N → main` with a plain-language summary and an **iPad test checklist** (what
-   to tap, what should happen). After Xavier approves and it merges, `main` publishes the new `latest` build.
+1. List open pull requests (`gh api "repos/Brownie-5596/UltimateStormChasingApp/pulls?state=open"`). Read the comments
+   on any a session left open, and why.
+2. For each one, in dependency order (see `docs/PLAN.md`): bring it up to date with `main`, fix conflicts (keep every
+   module's registration in shared files), fix the build, and merge it following `docs/MERGING.md`.
+3. Check `main` as a whole: all package tests and Python tests pass; the iOS build on `main` passed and a `latest`
+   release exists; radio still talks with the scanner playing while switching tabs; settings import; offline map with
+   downloaded layers (once they exist); no secrets in the repo. Fix anything broken through a pull request.
+4. Tag the last good commit on `main` as `wave-<N>-good` (a restore point):
+   `gh api repos/Brownie-5596/UltimateStormChasingApp/git/refs -f ref=refs/tags/wave-<N>-good -f sha=<sha>`
+5. Open a GitHub issue titled "Wave <N> is ready to test" with a plain-language summary of what's new and an
+   **iPad test checklist** (what to tap, what should happen). Xavier reports problems there.
 6. Update each merged spec's Status and `docs/PLAN.md` if anything changed.
 
 ## Status
