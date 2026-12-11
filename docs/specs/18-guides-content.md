@@ -35,4 +35,16 @@ Be accurate and conservative on safety. Use public-domain or original wording, c
 and mark anything that needs Xavier's check.
 
 ## Status
-_Not started._
+**Done (first version, December 2026), on branch `feat/18-guides`.** Everything is in `docs/guides/` (see its README):
+- recovery hookup guide, one-page quick card, and tow-eye lookup with a CSV copy for spec 06's search
+- EF-scale damage field guide and one-page documentation checklist
+- three SVG diagrams
+
+Changes from this spec:
+- **Grain bins and center pivots are not EF damage indicators** in the 28-DI scale the NWS still uses. They're
+  covered as evidence to document, not rate. A revision in development (ASCE/SEI/AMS, "ASCE 83") would add them.
+- **Many current cars have no tow eye at all**, and most car manuals say the tow eye isn't for pulling a car out of
+  snow, mud or a ditch. The guide treats tow-eye pulls as steady, strap-only, owner's-choice pulls, and "no eye, no
+  hooks" as a tow-truck job.
+
+Items needing Xavier's check are listed at the end of each guide.

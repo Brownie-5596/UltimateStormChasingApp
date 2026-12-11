@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <title>Photo sequence for each damaged structure: wide, medium, close-up with scale, then the debris direction</title>
+  <rect width="900" height="360" fill="#ffffff"/>
+  <!-- frame 1 -->
+  <rect x="20" y="40" width="200" height="140" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+  <rect x="20" y="150" width="200" height="30" fill="#a5d6a7"/>
+  <rect x="90" y="115" width="50" height="35" fill="#8d6e63"/><path d="M85 117 L115 95 L145 117" fill="#6d4c41"/>
+  <rect x="160" y="128" width="25" height="22" fill="#bdbdbd"/>
+  <text x="120" y="30" text-anchor="middle" font-weight="bold">1. WIDE</text>
+  <text x="120" y="205" text-anchor="middle">whole site + neighbors,</text>
+  <text x="120" y="223" text-anchor="middle">a road or landmark</text>
+  <!-- frame 2 -->
+  <rect x="245" y="40" width="200" height="140" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+  <rect x="245" y="160" width="200" height="20" fill="#a5d6a7"/>
+  <rect x="280" y="95" width="130" height="65" fill="#8d6e63"/><path d="M270 100 L330 60 L355 75" fill="none" stroke="#6d4c41" stroke-width="8"/>
+  <text x="345" y="30" text-anchor="middle" font-weight="bold">2. MEDIUM</text>
+  <text x="345" y="205" text-anchor="middle">one structure, every side</text>
+  <text x="345" y="223" text-anchor="middle">you can safely reach</text>
+  <!-- frame 3 -->
+  <rect x="470" y="40" width="200" height="140" fill="#efebe9" stroke="#1565c0" stroke-width="2"/>
+  <rect x="520" y="60" width="16" height="110" fill="#a1887f"/>
+  <circle cx="528" cy="85" r="5" fill="#424242"/>
+  <rect x="560" y="70" width="12" height="90" fill="#fdd835" stroke="#000"/>
+  <path d="M560 80 h6 M560 90 h4 M560 100 h6 M560 110 h4 M560 120 h6 M560 130 h4 M560 140 h6 M560 150 h4" stroke="#000"/>
+  <text x="582" y="120" font-size="13">tape or</text><text x="582" y="137" font-size="13">known object</text>
+  <text x="570" y="30" text-anchor="middle" font-weight="bold">3. CLOSE-UP</text>
+  <text x="570" y="205" text-anchor="middle">connection that failed:</text>
+  <text x="570" y="223" text-anchor="middle">nails, straps, bolts + scale</text>
+  <!-- frame 4 -->
+  <rect x="695" y="40" width="185" height="140" fill="#f1f8e9" stroke="#1565c0" stroke-width="2"/>
+  <line x1="720" y1="150" x2="760" y2="110" stroke="#6d4c41" stroke-width="5"/>
+  <line x1="760" y1="160" x2="800" y2="120" stroke="#6d4c41" stroke-width="5"/>
+  <line x1="800" y1="165" x2="840" y2="125" stroke="#6d4c41" stroke-width="5"/>
+  <text x="860" y="70" text-anchor="middle" font-weight="bold">N</text>
+  <line x1="860" y1="100" x2="860" y2="75" stroke="#000" stroke-width="2"/>
+  <text x="787" y="30" text-anchor="middle" font-weight="bold">4. DIRECTION</text>
+  <text x="787" y="205" text-anchor="middle">which way trees and</text>
+  <text x="787" y="223" text-anchor="middle">debris fell (compass)</text>
+  <!-- footer -->
+  <rect x="20" y="250" width="860" height="95" rx="8" fill="#fafafa" stroke="#9e9e9e"/>
+  <text x="40" y="278" font-weight="bold">Every photo: location services ON (GPS in the photo), clock correct, note the time.</text>
+  <text x="40" y="303">Shoot each frame in landscape. Say or write what you are looking at and which way you are facing.</text>
+  <text x="40" y="328">Stay out of buildings, off private property without permission, and away from downed lines.</text>
+</svg>
