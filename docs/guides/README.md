@@ -16,8 +16,8 @@ into the app). Everything here is plain Markdown with simple SVG diagrams, so it
 - One guide per `.md` file. The first `#` heading is the guide's title. `##` headings are its sections (good for a
   table of contents).
 - Images are relative links to SVG files in the guide's `img/` folder.
-- **⚠️ Check:** marks a fact that is not verified from a primary source, or that Xavier should confirm before relying on
-  it. Every guide ends with a **Sources** list and a **Needs Xavier's check** list.
+- **⚠️ Check:** marks a fact that is not verified from a primary source, or that the owner should confirm before relying on
+  it. Every guide ends with a **Sources** list and a **Needs the owner's check** list.
 - The quick card and checklist are written to fit one iPad screen (or one printed page) in big-text mode. Keep them
   short: if something new goes on them, something else comes off.
 - `recovery/tow-eye-lookup.csv` holds the same data as the tow eye table, for the Chase tab's make/model search
@@ -28,5 +28,5 @@ into the app). Everything here is plain Markdown with simple SVG diagrams, so it
 
 ## Not advice from a professional
 
-These guides are a careful summary of public sources for Xavier's own use. They don't replace the vehicle owner's
+These guides are a careful summary of public sources for the owner's own use. They don't replace the vehicle owner's
 manual, the recovery gear maker's instructions, or a professional tow operator. When in doubt, don't pull: call a tow.

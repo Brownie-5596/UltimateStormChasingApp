@@ -3,7 +3,7 @@
 **Goal:** turn a chase into an Instagram-ready recap, and give videos a heads-up-display overlay.
 
 **Owns:** `tools/media/wrapped/`, `tools/media/hud/`.
-Xavier is also building a radar overlay in a separate repo (`Brownie-5596/stormChaseRadarOutput`). Read it to reuse
+The owner is also building a radar overlay in a separate repo (`Brownie-5596/stormChaseRadarOutput`). Read it to reuse
 its approach and inputs; **don't change that repo**.
 
 ## Chase Wrapped
@@ -12,7 +12,7 @@ its approach and inputs; **don't change that repo**.
 - Output: an Instagram carousel (1080×1350 images): cover, route map with the storm's track and warnings, stats cards
   (miles, hours, warnings you were in, largest hail, closest approach to a tornado), the **storm timeline** (first echo,
   warnings, reports, your marks, NWS survey result), and the chosen photos. A caption with hashtags.
-- Optional short vertical video version; Xavier can put his longer video at the start or end.
+- Optional short vertical video version; the owner can put his longer video at the start or end.
 - **Season Wrapped** at the end of the year from all chases.
 - One command or drag-and-drop on Windows.
 

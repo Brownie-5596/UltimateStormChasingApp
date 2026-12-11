@@ -13,7 +13,7 @@ helping stranded drivers. Nobody publishes a public road-by-road drift map, so w
 - **Open fetch**: for each road segment, how much open, unsheltered ground lies upwind (land cover, shelterbelts,
   trees, cuts and fills). Minnesota DOT treats more than about 1,000 ft of open ground on the windward side as a drift
   problem; use that as a starting rule and generalize it to any wind direction.
-- Known problem spots from DOT plow operators where public, plus Xavier's own drift reports.
+- Known problem spots from DOT plow operators where public, plus the owner's own drift reports.
 
 ## Outputs
 - **Driftability grid** (how easily the current snowpack drifts).

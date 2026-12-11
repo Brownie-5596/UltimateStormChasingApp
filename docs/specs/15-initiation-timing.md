@@ -1,6 +1,6 @@
 # 15 — Initiation timing (side project, PC)
 
-**Goal:** on a chase day, compare when each model starts storms over the target, so Xavier knows the likely window and
+**Goal:** on a chase day, compare when each model starts storms over the target, so the owner knows the likely window and
 how much the models disagree.
 
 **Owns:** `research/initiation-timing/`.

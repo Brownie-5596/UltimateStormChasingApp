@@ -4,7 +4,7 @@
 
 Covers the three parked projects with external dependencies: **hail impact counter**, **GR2Analyst placefiles** and
 the **SDR scanner + transcription**. The other parked ideas (OBD2, mesonet logging, dashcam etc.) were not researched;
-start a research pass when Xavier picks one.
+start a research pass when the owner picks one.
 
 ## 1. Already exists
 
@@ -25,7 +25,7 @@ start a research pass when Xavier picks one.
 | GRLevelX placefile spec | https://www.grlevelx.com/manuals/gis/files_places.htm ✅ | The format (below) | – | Single source of truth. |
 | IEM placefiles | https://mesonet.agron.iastate.edu/request/grx/ ✅ | LSRs, storm attributes (`l3attr.txt`), RWIS, ASOS, webcams, watches by county, TIME…MOT…LOC, road conditions, range-ring generator | IEM | Copy its layout. Its `l3attr.txt` header: `Refresh: 3`, `Threshold: 45`, `Title: …`, `IconFile:`, `Font:`, then `Object:` / `Icon:` / `Line:` / `END:` blocks. |
 | SpotterNetwork positions placefile | https://www.spotternetwork.org/feeds/gr.txt ✅ | Live chaser positions | SN terms | Shows `Refresh: 1`, `Title:`, `IconFile: n, w, h, hotX, hotY, "url"`, `Object: lat,lon` … `Icon: 0,0,angle,file,icon,"hover\nlines"` … `End:`. |
-| PlacefileNation | https://www.placefilenation.com/ ✅ | Directory of public placefiles | – | Where Xavier finds more. |
+| PlacefileNation | https://www.placefilenation.com/ ✅ | Directory of public placefiles | – | Where the owner finds more. |
 
 ### SDR scanner
 
@@ -80,7 +80,7 @@ start a research pass when Xavier picks one.
   Energy → diameter uses a hail terminal-velocity law (e.g. Heymsfield-type v ∝ D^0.8; exact coefficients to pick from
   the literature, unverified here). The ESP32's ADC is fine for counting. For energy, a Pi + USB audio interface /
   ADS1115 is easier. A microphone inside the cab is simpler but can't measure energy, only onset and duration.
-- **Placefiles while chasing:** Xavier uses the iPad, and GR2Analyst is Windows-only. Placefiles only help at home or
+- **Placefiles while chasing:** The owner uses the iPad, and GR2Analyst is Windows-only. Placefiles only help at home or
   for a nowcaster partner. The engine already runs on the PC, so serving placefiles costs almost nothing:
   - plain text over HTTP from the engine (e.g. `http://localhost:port/placefiles/bridges.txt`, or a public static file
     from the data factory for static layers);
@@ -111,7 +111,7 @@ start a research pass when Xavier picks one.
   "A Premium subscription does not grant these rights." **So Whisper transcription of Broadcastify feeds is out, and
   the SDR is the legitimate route.** This also bears on Storm Radio's existing Premium direct-stream player and
   state-page harvesting: flag it, don't change Storm Radio.
-- **Update 2026-12-11: Xavier reports that Broadcastify told him his use is OK.** So Storm Radio's mixer stays as it is.
+- **Update 2026-12-11: the owner reports that Broadcastify told him his use is OK.** So Storm Radio's mixer stays as it is.
   Keep that reply (email or ticket) somewhere safe. Transcribing Broadcastify audio is fine only if what they OK'd covers
   transcription; otherwise use our own SDR audio for that part.
 
@@ -138,19 +138,19 @@ start a research pass when Xavier picks one.
     unless its audio is fed into a PC.
   - Before buying, check on RadioReference which ND/NE/SD/MN/IA/KS talkgroups along the usual chase areas are **not**
     encrypted.
-- **Skip:** trying to run an SDR inside the iOS app. Transcribe Broadcastify audio only if Broadcastify's OK to Xavier
+- **Skip:** trying to run an SDR inside the iOS app. Transcribe Broadcastify audio only if Broadcastify's OK to the owner
   covers transcription (see the update in section 3).
 
 ## 5. Decisions that change the plan
 
 - **Broadcastify:** the published terms forbid automated access, recording and relaying without a commercial license,
-  even with Premium. **Xavier reports Broadcastify OK'd his use (2026-12-11)**, so the existing mixer stays. Whisper
+  even with Premium. **The owner reports Broadcastify OK'd his use (2026-12-11)**, so the existing mixer stays. Whisper
   transcription of Broadcastify feeds needs that OK to cover transcription; otherwise use our own SDR audio.
 - **SDR value is limited in North Dakota**: law-enforcement traffic on SIRN is AES-encrypted. Set expectations before
   spending the ~$700 budget.
 - **The iPad side of the SDR scanner = Rdio Scanner's web UI** (or a stream into the app), not SDR hardware on the iPad.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Which counties/systems would you actually listen to, and are they clear (unencrypted) on RadioReference?
 - Hail counter: hood or roof, and is drilling or a magnet mount OK on the Titan?

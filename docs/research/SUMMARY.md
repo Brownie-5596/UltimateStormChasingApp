@@ -28,7 +28,7 @@
 | [16 Damage finder](16-damage-finder.md) | MRMS rotation/MESH tracks + LSR clusters first, then Sentinel-2 dNDVI (Earth Search, no key). Verify against NWS DAT tracks (downloadable as GeoJSON). Sentinel-1 is optional. |
 | [17 Drift map](17-drift-map.md) | Driftability = NWS Aberdeen/Grand Forks blowing-snow model (Baggaley–Hanesiak), with snow age derived from SNODAS + HRRR/RRFS. Times Tabler's fetch factor from 1 m canopy height and NLCD. WSSI Blowing Snow is only a cross-check. |
 | [18 Guides content](18-guides-content.md) | Recovery guide from the 2008 Titan owner's manual plus rope/strap makers' guides: kinetic pulls only on frame-mounted rated points. Damage guide uses the 2007 EF scale's 28 DIs; the ASCE 83 standard is still unpublished. |
-| [19 Later](19-later.md) | Hail counter copies a published piezo-plate design. Placefiles are served by the engine. SDR scanner = Trunk Recorder / SDRTrunk + Rdio Scanner. Broadcastify's published terms forbid automated recording and transcription, but Xavier reports Broadcastify OK'd his use. |
+| [19 Later](19-later.md) | Hail counter copies a published piezo-plate design. Placefiles are served by the engine. SDR scanner = Trunk Recorder / SDRTrunk + Rdio Scanner. Broadcastify's published terms forbid automated recording and transcription, but the owner reports Broadcastify OK'd his use. |
 | 99 Integration | Process spec; nothing to research. |
 
 ## Decisions that change the plan
@@ -56,14 +56,14 @@
 - **Never use Overpass in pipelines** (03/09): it returned 504s, resets and an IP ban during the sweep. Use Geofabrik
   extracts + osmium.
 - **State DOT layers are the main road-surface source** for ND, SD, MN, IA and KS (03); county GIS isn't needed. No state
-  has a GIS field for legal minimum-maintenance roads: use the closest classes, TIGER 4WD trails and Xavier's marks.
+  has a GIS field for legal minimum-maintenance roads: use the closest classes, TIGER 4WD trails and the owner's marks.
   Stop signs are mostly inferred and must be labelled "assumed".
 - **The roads release must also publish a routing graph per state** (03/10). Spec 10 routes with a small Swift
   Dijkstra over it.
 - **No WSSI Ground Blizzard layer** (08/12/17): NWS folded it into Blowing Snow in 2025. Its GIS file is stale since
   2025-10-20 and it's missing from the MapServer. Use WSSI Blowing Snow (MapServer layers 23–27).
 - **Low-water crossings must be derived** (08): no official list exists for any of the six states. Layer = "possible
-  low-water crossing" (OSM fords + road/stream crossings with no bridge or culvert + Xavier's marks).
+  low-water crossing" (OSM fords + road/stream crossings with no bridge or culvert + the owner's marks).
 - **Soil and deer risk become road-segment attributes** baked by the pipeline (08). The app combines them with live
   rain and never ships soil rasters.
 - **Rain overlay via the MRMS QPE ImageServer** (`exportImage` / `getSamples`), not GRIB2, in the app (08). Check its
@@ -95,7 +95,7 @@
 - **Turn on per-account notifications in the X and Facebook phone apps** for instant pings (04/05). The engine's value
   is the map, de-duplication, ranking and replay.
 - **HIFLD Open shut down on 2025-08-26** (04): sheriff numbers come from state sources (ND POST, NE PSAP list),
-  utilities from EIA-861, ERs from CMS. NWS spotter phone lines aren't public: Xavier enters his own.
+  utilities from EIA-861, ERs from CMS. NWS spotter phone lines aren't public: the owner enters his own.
 - **Bluesky search without login only works on `api.bsky.app`** (04); `public.api.bsky.app` returns 403 for search.
 - **Storm-track ETAs from IEM `nexrad_attr.geojson`** plus ProbSevere v3 motion (12): no Level III decoding.
 - **Lightning is engine-first (GLM)** (11/12). No free live ground-strike feed exists, and Blitzortung needs a station.
@@ -110,7 +110,7 @@
   background marks.
 - **Automatic chase start needs "Always" location**, so it's optional; manual start needs only When In Use (06).
 - **iNWS was shut down on 2026-10-22** (06): link the NWS online report form and mPING instead.
-- **Kestrel = manual quick entry** (06). Xavier's meter is a Kestrel 3000: no Bluetooth, logging, export or pressure.
+- **Kestrel = manual quick entry** (06). The owner's meter is a Kestrel 3000: no Bluetooth, logging, export or pressure.
   CSV import from the Kestrel LiNK app is only for a future LiNK meter.
 - **Premiere can't import markers from CSV** (07): generate an FCP7 XML sequence and use File ▸ Import. A small UXP
   plugin is plan B.
@@ -143,7 +143,7 @@
 
 ### Rights and terms
 - **Broadcastify** (19): the published terms require a commercial license for automated access, recording, relaying
-  or use in third-party apps, and say Premium doesn't grant those rights. **Xavier reports Broadcastify told him his use
+  or use in third-party apps, and say Premium doesn't grant those rights. **The owner reports Broadcastify told him his use
   is OK (2026-12-11)**, so Storm Radio's mixer stays as it is. Keep that reply on file. Transcribing Broadcastify audio
   needs the OK to cover transcription; otherwise use our own SDR audio.
 - **North Dakota's SIRN P25 system encrypts law enforcement** (AES-256), so a scanner is of limited use there (19).
@@ -157,7 +157,7 @@ terms, Stadia docs, SpotterNetwork terms (404), Instagram Help Center. Also not 
 opening a local `pmtiles://file://` file, and the ad-hoc signing route for App Groups. Each file lists its own
 unverified items.
 
-## Answered by Xavier
+## Answered by the owner
 - **Engine host (05):** local reports are fine as long as the engine runs on his own computer. Build it for the home PC;
   no cloud VM.
 - **Broadcastify (19):** Broadcastify told him his use is OK. The mixer stays as it is.
@@ -167,7 +167,7 @@ unverified items.
 - **ND 511 (08):** ND has a 511 website (the NDDOT travel map). The research means there is no documented developer
   API; the app reads the same public GeoJSON files that site loads.
 
-## Questions for Xavier
+## Questions for the owner
 Each file ends with its own list; these are the ones that block or shape a build.
 - **SideStore on the iPad or Sideloadly from the PC?** It decides how the three-app limit and the widget App Group
   behave. (00, 12)
