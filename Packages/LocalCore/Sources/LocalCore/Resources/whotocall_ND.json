@@ -1,0 +1,2055 @@
+{
+ "counties": {
+  "38001": {
+   "name": "Adams County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Adams County Sheriff's Office",
+    "phone": "701-567-2530",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 17261,
+     "name": "Slope Electric Coop Inc"
+    }
+   ]
+  },
+  "38003": {
+   "name": "Barnes County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Barnes County Sheriff's Office",
+    "phone": "701-845-8530",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 24949,
+     "name": "Cass County Elec Coop Inc"
+    },
+    {
+     "eiaID": 19687,
+     "name": "City of Valley City"
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    }
+   ]
+  },
+  "38005": {
+   "name": "Benson County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Benson County Sheriff's Office",
+    "phone": "701-473-5357",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 11470,
+     "name": "City of Maddock - (ND)"
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    }
+   ]
+  },
+  "38007": {
+   "name": "Billings County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Billings County Sheriff's Office",
+    "phone": "701-623-4323",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 7318,
+     "name": "Goldenwest Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12087,
+     "name": "McKenzie Electric Coop Inc"
+    },
+    {
+     "eiaID": 55959,
+     "name": "Roughrider Electric Cooperativ"
+    }
+   ]
+  },
+  "38009": {
+   "name": "Bottineau County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Bottineau County Sheriff's Office",
+    "phone": "701-228-2740",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13694,
+     "name": "North Central Elec Coop, Inc - (ND)"
+    },
+    {
+     "eiaID": 19790,
+     "name": "Verendrye Electric Coop Inc"
+    }
+   ]
+  },
+  "38011": {
+   "name": "Bowman County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Bowman County Sheriff's Office",
+    "phone": "701-523-5421",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 17261,
+     "name": "Slope Electric Coop Inc"
+    }
+   ]
+  },
+  "38013": {
+   "name": "Burke County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Burke County Sheriff's Office",
+    "phone": "701-377-2311",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 2394,
+     "name": "Burke-Divide Electric Coop Inc"
+    },
+    {
+     "eiaID": 20413,
+     "name": "Mountrail-Williams Elec Coop"
+    }
+   ]
+  },
+  "38015": {
+   "name": "Burleigh County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Burleigh County Sheriff's Office",
+    "phone": "701-222-6651",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 2985,
+     "name": "Capital Electric Coop, Inc"
+    },
+    {
+     "eiaID": 10153,
+     "name": "KEM Electric Coop Inc"
+    }
+   ]
+  },
+  "38017": {
+   "name": "Cass County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Cass County Sheriff's Office",
+    "phone": "701-241-5800",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 24949,
+     "name": "Cass County Elec Coop Inc"
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    }
+   ]
+  },
+  "38019": {
+   "name": "Cavalier County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Cavalier County Sheriff's Office",
+    "phone": "701-256-2555",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 3138,
+     "name": "Cavalier Rural Elec Coop, Inc"
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    }
+   ]
+  },
+  "38021": {
+   "name": "Dickey County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Dickey County Sheriff's Office",
+    "phone": "701-349-3249",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 24949,
+     "name": "Cass County Elec Coop Inc"
+    },
+    {
+     "eiaID": 4717,
+     "name": "Dakota Valley Elec Coop Inc"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    }
+   ]
+  },
+  "38023": {
+   "name": "Divide County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Divide County Sheriff's Office",
+    "phone": "701-965-6461",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 2394,
+     "name": "Burke-Divide Electric Coop Inc"
+    },
+    {
+     "eiaID": 20413,
+     "name": "Mountrail-Williams Elec Coop"
+    },
+    {
+     "eiaID": 16759,
+     "name": "Sheridan Electric Coop, Inc"
+    }
+   ]
+  },
+  "38025": {
+   "name": "Dunn County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Dunn County Sheriff's Office",
+    "phone": "701-573-4449",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 12087,
+     "name": "McKenzie Electric Coop Inc"
+    },
+    {
+     "eiaID": 55959,
+     "name": "Roughrider Electric Cooperativ"
+    }
+   ]
+  },
+  "38027": {
+   "name": "Eddy County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Eddy County Sheriff's Office",
+    "phone": "701-947-5515",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    }
+   ]
+  },
+  "38029": {
+   "name": "Emmons County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Emmons County Sheriff's Office",
+    "phone": "701-254-4411",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 2985,
+     "name": "Capital Electric Coop, Inc"
+    },
+    {
+     "eiaID": 10153,
+     "name": "KEM Electric Coop Inc"
+    }
+   ]
+  },
+  "38031": {
+   "name": "Foster County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Foster County Sheriff's Office",
+    "phone": "701-652-2251",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    }
+   ]
+  },
+  "38033": {
+   "name": "Golden Valley County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Golden Valley County Sheriff's Office",
+    "phone": "701-872-4733",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 7318,
+     "name": "Goldenwest Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12087,
+     "name": "McKenzie Electric Coop Inc"
+    },
+    {
+     "eiaID": 55959,
+     "name": "Roughrider Electric Cooperativ"
+    }
+   ]
+  },
+  "38035": {
+   "name": "Grand Forks County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Grand Forks County Sheriff's Office",
+    "phone": "701-780-8280",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 13816,
+     "name": "City of Northwood - (ND)"
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    }
+   ]
+  },
+  "38037": {
+   "name": "Grant County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Grant County Sheriff's Office",
+    "phone": "701-622-3331",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 12899,
+     "name": "Mor-Gran-Sou Electric Coop Inc"
+    }
+   ]
+  },
+  "38039": {
+   "name": "Griggs County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Griggs County Sheriff's Office",
+    "phone": "701-797-2202",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    }
+   ]
+  },
+  "38041": {
+   "name": "Hettinger County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Hettinger County Sheriff's Office",
+    "phone": "701-824-2935",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 12899,
+     "name": "Mor-Gran-Sou Electric Coop Inc"
+    },
+    {
+     "eiaID": 55959,
+     "name": "Roughrider Electric Cooperativ"
+    },
+    {
+     "eiaID": 17261,
+     "name": "Slope Electric Coop Inc"
+    }
+   ]
+  },
+  "38043": {
+   "name": "Kidder County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Kidder County Sheriff's Office",
+    "phone": "701-475-2422",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 2985,
+     "name": "Capital Electric Coop, Inc"
+    },
+    {
+     "eiaID": 10153,
+     "name": "KEM Electric Coop Inc"
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    }
+   ]
+  },
+  "38045": {
+   "name": "LaMoure County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "LaMoure County Sheriff's Office",
+    "phone": "701-883-5720",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 24949,
+     "name": "Cass County Elec Coop Inc"
+    },
+    {
+     "eiaID": 4717,
+     "name": "Dakota Valley Elec Coop Inc"
+    }
+   ]
+  },
+  "38047": {
+   "name": "Logan County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Logan County Sheriff's Office",
+    "phone": "701-754-2495",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 4717,
+     "name": "Dakota Valley Elec Coop Inc"
+    },
+    {
+     "eiaID": 10153,
+     "name": "KEM Electric Coop Inc"
+    }
+   ]
+  },
+  "38049": {
+   "name": "McHenry County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "McHenry County Sheriff's Office",
+    "phone": "701-537-5633",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 12090,
+     "name": "McLean Electric Coop, Inc"
+    },
+    {
+     "eiaID": 13694,
+     "name": "North Central Elec Coop, Inc - (ND)"
+    },
+    {
+     "eiaID": 19790,
+     "name": "Verendrye Electric Coop Inc"
+    }
+   ]
+  },
+  "38051": {
+   "name": "McIntosh County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "McIntosh County Sheriff's Office",
+    "phone": "701-288-5160",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 4717,
+     "name": "Dakota Valley Elec Coop Inc"
+    },
+    {
+     "eiaID": 10153,
+     "name": "KEM Electric Coop Inc"
+    }
+   ]
+  },
+  "38053": {
+   "name": "McKenzie County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "McKenzie County Sheriff's Office",
+    "phone": "701-842-6010",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 11272,
+     "name": "Lower Yellowstone R E A, Inc"
+    },
+    {
+     "eiaID": 12087,
+     "name": "McKenzie Electric Coop Inc"
+    }
+   ]
+  },
+  "38055": {
+   "name": "McLean County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "McLean County Sheriff's Office",
+    "phone": "701-462-8103",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 2985,
+     "name": "Capital Electric Coop, Inc"
+    },
+    {
+     "eiaID": 16105,
+     "name": "City of Riverdale - (ND)"
+    },
+    {
+     "eiaID": 12090,
+     "name": "McLean Electric Coop, Inc"
+    },
+    {
+     "eiaID": 20413,
+     "name": "Mountrail-Williams Elec Coop"
+    },
+    {
+     "eiaID": 19790,
+     "name": "Verendrye Electric Coop Inc"
+    }
+   ]
+  },
+  "38057": {
+   "name": "Mercer County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Mercer County Sheriff's Office",
+    "phone": "701-745-3333",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 40440,
+     "name": "City of Stanton - (ND)"
+    },
+    {
+     "eiaID": 12087,
+     "name": "McKenzie Electric Coop Inc"
+    },
+    {
+     "eiaID": 12899,
+     "name": "Mor-Gran-Sou Electric Coop Inc"
+    },
+    {
+     "eiaID": 55959,
+     "name": "Roughrider Electric Cooperativ"
+    }
+   ]
+  },
+  "38059": {
+   "name": "Morton County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Morton County Sheriff's Office",
+    "phone": "701-667-3330",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 12899,
+     "name": "Mor-Gran-Sou Electric Coop Inc"
+    }
+   ]
+  },
+  "38061": {
+   "name": "Mountrail County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Mountrail County Sheriff's Office",
+    "phone": "701-628-2975",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 2394,
+     "name": "Burke-Divide Electric Coop Inc"
+    },
+    {
+     "eiaID": 12090,
+     "name": "McLean Electric Coop, Inc"
+    },
+    {
+     "eiaID": 20413,
+     "name": "Mountrail-Williams Elec Coop"
+    },
+    {
+     "eiaID": 19790,
+     "name": "Verendrye Electric Coop Inc"
+    }
+   ]
+  },
+  "38063": {
+   "name": "Nelson County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Nelson County Sheriff's Office",
+    "phone": "701-247-2474",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 10629,
+     "name": "City of Lakota - (ND)"
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    }
+   ]
+  },
+  "38065": {
+   "name": "Oliver County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Oliver County Sheriff's Office",
+    "phone": "701-794-3450",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 12899,
+     "name": "Mor-Gran-Sou Electric Coop Inc"
+    },
+    {
+     "eiaID": 55959,
+     "name": "Roughrider Electric Cooperativ"
+    }
+   ]
+  },
+  "38067": {
+   "name": "Pembina County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Pembina County Sheriff's Office",
+    "phone": "701-265-4122",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 3186,
+     "name": "City of Cavalier - (ND)"
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    }
+   ]
+  },
+  "38069": {
+   "name": "Pierce County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Pierce County Sheriff's Office",
+    "phone": "701-776-5245",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13694,
+     "name": "North Central Elec Coop, Inc - (ND)"
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    },
+    {
+     "eiaID": 19790,
+     "name": "Verendrye Electric Coop Inc"
+    }
+   ]
+  },
+  "38071": {
+   "name": "Ramsey County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Ramsey County Sheriff's Office",
+    "phone": "701-662-0700",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 3138,
+     "name": "Cavalier Rural Elec Coop, Inc"
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    }
+   ]
+  },
+  "38073": {
+   "name": "Ransom County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Ransom County Sheriff's Office",
+    "phone": "701-683-5255",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 24949,
+     "name": "Cass County Elec Coop Inc"
+    },
+    {
+     "eiaID": 4717,
+     "name": "Dakota Valley Elec Coop Inc"
+    }
+   ]
+  },
+  "38075": {
+   "name": "Renville County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Renville County Sheriff's Office",
+    "phone": "701-756-6386",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 2394,
+     "name": "Burke-Divide Electric Coop Inc"
+    },
+    {
+     "eiaID": 13694,
+     "name": "North Central Elec Coop, Inc - (ND)"
+    },
+    {
+     "eiaID": 19790,
+     "name": "Verendrye Electric Coop Inc"
+    }
+   ]
+  },
+  "38077": {
+   "name": "Richland County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Richland County Sheriff's Office",
+    "phone": "701-642-7711",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 24949,
+     "name": "Cass County Elec Coop Inc"
+    },
+    {
+     "eiaID": 4717,
+     "name": "Dakota Valley Elec Coop Inc"
+    },
+    {
+     "eiaID": 19060,
+     "name": "Traverse Electric Coop, Inc"
+    }
+   ]
+  },
+  "38079": {
+   "name": "Rolette County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Rolette County Sheriff's Office",
+    "phone": "701-477-5623",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13694,
+     "name": "North Central Elec Coop, Inc - (ND)"
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    }
+   ]
+  },
+  "38081": {
+   "name": "Sargent County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Sargent County Sheriff's Office",
+    "phone": "701-724-3302",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 24949,
+     "name": "Cass County Elec Coop Inc"
+    },
+    {
+     "eiaID": 4717,
+     "name": "Dakota Valley Elec Coop Inc"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    }
+   ]
+  },
+  "38083": {
+   "name": "Sheridan County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Sheridan County Sheriff's Office",
+    "phone": "701-363-2200",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 2985,
+     "name": "Capital Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12090,
+     "name": "McLean Electric Coop, Inc"
+    },
+    {
+     "eiaID": 19790,
+     "name": "Verendrye Electric Coop Inc"
+    }
+   ]
+  },
+  "38085": {
+   "name": "Sioux County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Sioux County Sheriff's Office",
+    "phone": "701-854-3481",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 12899,
+     "name": "Mor-Gran-Sou Electric Coop Inc"
+    }
+   ]
+  },
+  "38087": {
+   "name": "Slope County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Slope County Sheriff's Office",
+    "phone": "701-879-6271",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 7318,
+     "name": "Goldenwest Electric Coop, Inc"
+    },
+    {
+     "eiaID": 55959,
+     "name": "Roughrider Electric Cooperativ"
+    },
+    {
+     "eiaID": 17261,
+     "name": "Slope Electric Coop Inc"
+    }
+   ]
+  },
+  "38089": {
+   "name": "Stark County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Stark County Sheriff's Office",
+    "phone": "701-456-7610",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 55959,
+     "name": "Roughrider Electric Cooperativ"
+    }
+   ]
+  },
+  "38091": {
+   "name": "Steele County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Steele County Sheriff's Office",
+    "phone": "701-524-2742",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 9067,
+     "name": "City of Hope - (ND)"
+    },
+    {
+     "eiaID": 17045,
+     "name": "City of Sharon- (ND)"
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    }
+   ]
+  },
+  "38093": {
+   "name": "Stutsman County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Stutsman County Sheriff's Office",
+    "phone": "701-251-6200",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 4717,
+     "name": "Dakota Valley Elec Coop Inc"
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    }
+   ]
+  },
+  "38095": {
+   "name": "Towner County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Towner County Sheriff's Office",
+    "phone": "701-968-4350",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    }
+   ]
+  },
+  "38097": {
+   "name": "Traill County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Traill County Sheriff's Office",
+    "phone": "701-636-4510",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 24949,
+     "name": "Cass County Elec Coop Inc"
+    },
+    {
+     "eiaID": 8628,
+     "name": "City of Hillsboro - (ND)"
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    }
+   ]
+  },
+  "38099": {
+   "name": "Walsh County",
+   "offices": [
+    "FGF"
+   ],
+   "sheriff": {
+    "name": "Walsh County Sheriff's Office",
+    "phone": "701-352-2041",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 7444,
+     "name": "City of Grafton - (ND)"
+    },
+    {
+     "eiaID": 14474,
+     "name": "City of Park River - (ND)"
+    },
+    {
+     "eiaID": 12301,
+     "name": "Nodak Electric Coop Inc"
+    }
+   ]
+  },
+  "38101": {
+   "name": "Ward County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Ward County Sheriff's Office",
+    "phone": "701-857-6500",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 2394,
+     "name": "Burke-Divide Electric Coop Inc"
+    },
+    {
+     "eiaID": 12090,
+     "name": "McLean Electric Coop, Inc"
+    },
+    {
+     "eiaID": 20413,
+     "name": "Mountrail-Williams Elec Coop"
+    },
+    {
+     "eiaID": 19790,
+     "name": "Verendrye Electric Coop Inc"
+    }
+   ]
+  },
+  "38103": {
+   "name": "Wells County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Wells County Sheriff's Office",
+    "phone": "701-547-3211",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13196,
+     "name": "Northern Plains Electric Coop"
+    },
+    {
+     "eiaID": 19790,
+     "name": "Verendrye Electric Coop Inc"
+    }
+   ]
+  },
+  "38105": {
+   "name": "Williams County",
+   "offices": [
+    "BIS"
+   ],
+   "sheriff": {
+    "name": "Williams County Sheriff's Office",
+    "phone": "701-577-7700",
+    "source": "ND POST Board",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 2394,
+     "name": "Burke-Divide Electric Coop Inc"
+    },
+    {
+     "eiaID": 11272,
+     "name": "Lower Yellowstone R E A, Inc"
+    },
+    {
+     "eiaID": 20413,
+     "name": "Mountrail-Williams Elec Coop"
+    },
+    {
+     "eiaID": 16759,
+     "name": "Sheridan Electric Coop, Inc"
+    }
+   ]
+  }
+ },
+ "format": "ultimate-chase-whotocall",
+ "hospitals": [
+  {
+   "city": "Grand Forks",
+   "countyFIPS": "38035",
+   "lat": 47.9102,
+   "lon": -97.0665,
+   "name": "Altru Hospital",
+   "phone": "701-780-5000"
+  },
+  {
+   "city": "Ashley",
+   "countyFIPS": "38051",
+   "lat": 46.0397,
+   "lon": -99.3718,
+   "name": "Ashley Medical Center",
+   "phone": "701-288-3433"
+  },
+  {
+   "approximate": true,
+   "city": "Carrington",
+   "countyFIPS": "38031",
+   "lat": 47.471,
+   "lon": -98.873,
+   "name": "Carrington Health Center",
+   "phone": "701-652-3141"
+  },
+  {
+   "city": "Langdon",
+   "countyFIPS": "38019",
+   "lat": 48.7613,
+   "lon": -98.3666,
+   "name": "Cavalier County Memorial Hospital Association",
+   "phone": "701-256-6100"
+  },
+  {
+   "city": "Valley City",
+   "countyFIPS": "38003",
+   "lat": 46.9279,
+   "lon": -97.9952,
+   "name": "Chi Mercy Health",
+   "phone": "701-845-6400"
+  },
+  {
+   "city": "Oakes",
+   "countyFIPS": "38021",
+   "lat": 46.1461,
+   "lon": -98.0904,
+   "name": "Chi Oakes Hospital",
+   "phone": "701-742-3291"
+  },
+  {
+   "city": "Bismarck",
+   "countyFIPS": "38015",
+   "lat": 46.8065,
+   "lon": -100.7784,
+   "name": "Chi St Alexius Health",
+   "phone": "701-530-7000"
+  },
+  {
+   "city": "Devils Lake",
+   "countyFIPS": "38071",
+   "lat": 48.1148,
+   "lon": -98.8506,
+   "name": "Chi St Alexius Health Devils Lake",
+   "phone": "701-662-2131"
+  },
+  {
+   "city": "Dickinson",
+   "countyFIPS": "38089",
+   "lat": 46.8873,
+   "lon": -102.8196,
+   "name": "Chi St Alexius Health Dickinson",
+   "phone": "701-456-4000"
+  },
+  {
+   "city": "Turtle Lake",
+   "countyFIPS": "38055",
+   "lat": 47.518,
+   "lon": -100.8941,
+   "name": "Chi St Alexius Health Turtle Lake",
+   "phone": "701-448-2331"
+  },
+  {
+   "city": "Williston",
+   "countyFIPS": "38105",
+   "lat": 48.1551,
+   "lon": -103.6455,
+   "name": "Chi St Alexius Health Williston",
+   "phone": "701-774-7400"
+  },
+  {
+   "approximate": true,
+   "city": "Cooperstown",
+   "countyFIPS": "38039",
+   "lat": 47.456,
+   "lon": -98.232,
+   "name": "Cooperstown Medical Center",
+   "phone": "701-797-2221"
+  },
+  {
+   "city": "Fargo",
+   "countyFIPS": "38017",
+   "lat": 46.8325,
+   "lon": -96.8264,
+   "name": "Essentia Health",
+   "phone": "701-364-8000"
+  },
+  {
+   "city": "Fargo",
+   "countyFIPS": "38017",
+   "lat": 46.9061,
+   "lon": -96.7768,
+   "name": "Fargo Va Medical Center",
+   "phone": "701-232-3241"
+  },
+  {
+   "city": "Park River",
+   "countyFIPS": "38099",
+   "lat": 48.3993,
+   "lon": -97.7437,
+   "name": "First Care Health Center",
+   "phone": "701-284-7500"
+  },
+  {
+   "city": "Garrison",
+   "countyFIPS": "38055",
+   "lat": 47.6484,
+   "lon": -101.4104,
+   "name": "Garrison Memorial Hospital",
+   "phone": "701-463-2275"
+  },
+  {
+   "city": "Rugby",
+   "countyFIPS": "38069",
+   "lat": 48.3633,
+   "lon": -99.9962,
+   "name": "Heart of America Medical Center",
+   "phone": "701-776-5261"
+  },
+  {
+   "city": "Elgin",
+   "countyFIPS": "38037",
+   "lat": 46.4064,
+   "lon": -101.8421,
+   "name": "Jacobson Memorial Hospital Care Center",
+   "phone": "701-584-2792"
+  },
+  {
+   "approximate": true,
+   "city": "Jamestown",
+   "countyFIPS": "38093",
+   "lat": 46.972,
+   "lon": -98.956,
+   "name": "Jamestown Regional Medical Center",
+   "phone": "701-252-1050"
+  },
+  {
+   "city": "Linton",
+   "countyFIPS": "38029",
+   "lat": 46.2718,
+   "lon": -100.2332,
+   "name": "Linton Hospital - Cah",
+   "phone": "701-254-4511"
+  },
+  {
+   "city": "Lisbon",
+   "countyFIPS": "38073",
+   "lat": 46.4375,
+   "lon": -97.6813,
+   "name": "Lisbon Area Health Services",
+   "phone": "701-683-6400"
+  },
+  {
+   "city": "Watford City",
+   "countyFIPS": "38053",
+   "lat": 47.8046,
+   "lon": -103.2723,
+   "name": "Mckenzie County Healthcare Systems Inc",
+   "phone": "701-842-3000"
+  },
+  {
+   "city": "Stanley",
+   "countyFIPS": "38061",
+   "lat": 48.3134,
+   "lon": -102.3812,
+   "name": "Mountrail County Medical Center Inc",
+   "phone": "701-628-2424"
+  },
+  {
+   "city": "Mcville",
+   "countyFIPS": "38063",
+   "lat": 47.7657,
+   "lon": -98.1774,
+   "name": "Nelson County Health System",
+   "phone": "701-322-4328"
+  },
+  {
+   "approximate": true,
+   "city": "Northwood",
+   "countyFIPS": "38035",
+   "lat": 47.926,
+   "lon": -97.451,
+   "name": "Northwood Deaconess Health Center",
+   "phone": "701-587-6060"
+  },
+  {
+   "approximate": true,
+   "city": "Belcourt",
+   "countyFIPS": "38079",
+   "lat": 48.768,
+   "lon": -99.84,
+   "name": "P H S Indian Hosp at Belcourt-quentin N Burdick",
+   "phone": "701-477-6111"
+  },
+  {
+   "approximate": true,
+   "city": "Cavalier",
+   "countyFIPS": "38067",
+   "lat": 48.767,
+   "lon": -97.545,
+   "name": "Pembina County Memorial Hospital",
+   "phone": "701-265-8461"
+  },
+  {
+   "city": "Rolla",
+   "countyFIPS": "38079",
+   "lat": 48.8618,
+   "lon": -99.6151,
+   "name": "Presentation Medical Center",
+   "phone": "701-477-3161"
+  },
+  {
+   "city": "Hazen",
+   "countyFIPS": "38057",
+   "lat": 47.2994,
+   "lon": -101.6115,
+   "name": "Sakakawea Medical Center - Cah",
+   "phone": "701-748-2225"
+  },
+  {
+   "city": "Hillsboro",
+   "countyFIPS": "38097",
+   "lat": 47.4035,
+   "lon": -97.0566,
+   "name": "Sanford Hillsboro",
+   "phone": "701-636-3200"
+  },
+  {
+   "city": "Mayville",
+   "countyFIPS": "38097",
+   "lat": 47.5016,
+   "lon": -97.3173,
+   "name": "Sanford Mayville",
+   "phone": "701-788-3800"
+  },
+  {
+   "city": "Bismarck",
+   "countyFIPS": "38015",
+   "lat": 46.807,
+   "lon": -100.7817,
+   "name": "Sanford Medical Center Bismarck",
+   "phone": "701-323-6000"
+  },
+  {
+   "city": "Fargo",
+   "countyFIPS": "38017",
+   "lat": 46.8847,
+   "lon": -96.7877,
+   "name": "Sanford Medical Center Fargo",
+   "phone": "701-234-2000"
+  },
+  {
+   "city": "Harvey",
+   "countyFIPS": "38103",
+   "lat": 47.7676,
+   "lon": -99.9321,
+   "name": "Smp Health St Aloisius",
+   "phone": "701-324-4651"
+  },
+  {
+   "city": "Wishek",
+   "countyFIPS": "38051",
+   "lat": 46.2552,
+   "lon": -99.5517,
+   "name": "South Central Health",
+   "phone": "701-452-2326"
+  },
+  {
+   "city": "Bowman",
+   "countyFIPS": "38011",
+   "lat": 46.1843,
+   "lon": -103.4067,
+   "name": "Southwest Healthcare Services",
+   "phone": "701-523-6555"
+  },
+  {
+   "city": "Bottineau",
+   "countyFIPS": "38009",
+   "lat": 48.8293,
+   "lon": -100.4492,
+   "name": "St Andrews Health Center - Cah",
+   "phone": "701-228-9300"
+  },
+  {
+   "city": "Crosby",
+   "countyFIPS": "38023",
+   "lat": 48.9068,
+   "lon": -103.2983,
+   "name": "St Luke's Hospital",
+   "phone": "701-965-6384"
+  },
+  {
+   "approximate": true,
+   "city": "Fort Yates,",
+   "countyFIPS": "38085",
+   "lat": 46.111,
+   "lon": -101.061,
+   "name": "Standing Rock Service Unit",
+   "phone": "701-854-3831"
+  },
+  {
+   "city": "Tioga",
+   "countyFIPS": "38105",
+   "lat": 48.4024,
+   "lon": -102.9347,
+   "name": "Tioga Medical Center",
+   "phone": "701-664-3305"
+  },
+  {
+   "city": "Cando",
+   "countyFIPS": "38095",
+   "lat": 48.4938,
+   "lon": -99.2079,
+   "name": "Towner County Medical Center",
+   "phone": "701-968-4411"
+  },
+  {
+   "city": "Minot",
+   "countyFIPS": "38101",
+   "lat": 48.2325,
+   "lon": -101.2884,
+   "name": "Trinity Hospitals",
+   "phone": "701-857-5000"
+  },
+  {
+   "approximate": true,
+   "city": "Kenmare",
+   "countyFIPS": "38101",
+   "lat": 48.217,
+   "lon": -101.541,
+   "name": "Trinity Kenmare Community Hospital",
+   "phone": "701-385-4296"
+  },
+  {
+   "city": "Grafton",
+   "countyFIPS": "38099",
+   "lat": 48.4114,
+   "lon": -97.4143,
+   "name": "Unity Medical Center",
+   "phone": "701-352-1620"
+  },
+  {
+   "city": "Hettinger",
+   "countyFIPS": "38001",
+   "lat": 46.0012,
+   "lon": -102.6295,
+   "name": "West River Regional Medical Center",
+   "phone": "701-567-4561"
+  }
+ ],
+ "patrol": null,
+ "roads": {
+  "alt": "1-866-696-3511",
+  "name": "ND 511 road conditions",
+  "phone": "511"
+ },
+ "sources": {
+  "hospitals": "CMS Hospital General Information, emergency_services = Yes",
+  "offices": "NWS county table (StormRadioCore CountyData) + office pages (research 04)",
+  "sheriffs": "ND POST Board sheriffs list",
+  "utilities": "EIA-861 2025 Service_Territory (Counties_States)"
+ },
+ "state": "ND",
+ "version": 1
+}

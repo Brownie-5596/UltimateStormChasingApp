@@ -1,0 +1,2142 @@
+{
+ "counties": {
+  "46003": {
+   "name": "Aurora County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 3236,
+     "name": "Central Electric Coop, Inc - (SD)"
+    },
+    {
+     "eiaID": 15134,
+     "name": "City of Plankinton - (SD)"
+    },
+    {
+     "eiaID": 5328,
+     "name": "Douglas Electric Coop, Inc"
+    }
+   ]
+  },
+  "46005": {
+   "name": "Beadle County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 3850,
+     "name": "Codington-Clark Elec Coop, Inc"
+    },
+    {
+     "eiaID": 4720,
+     "name": "Dakota Energy Coop Inc"
+    },
+    {
+     "eiaID": 10329,
+     "name": "Kingsbury Electric Coop, Inc"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    }
+   ]
+  },
+  "46007": {
+   "name": "Bennett County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10558,
+     "name": "LaCreek Electric Assn, Inc"
+    }
+   ]
+  },
+  "46009": {
+   "name": "Bon Homme County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 1898,
+     "name": "Bon Homme Yankton El Assn, Inc"
+    },
+    {
+     "eiaID": 3315,
+     "name": "Charles Mix Electric Assn, Inc"
+    },
+    {
+     "eiaID": 19333,
+     "name": "City of Tyndall - (SD)"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46011": {
+   "name": "Brookings County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 831,
+     "name": "City of Arlington - (SD)"
+    },
+    {
+     "eiaID": 1004,
+     "name": "City of Aurora - (SD)"
+    },
+    {
+     "eiaID": 2285,
+     "name": "City of Brookings - (SD)"
+    },
+    {
+     "eiaID": 19896,
+     "name": "City of Volga - (SD)"
+    },
+    {
+     "eiaID": 40435,
+     "name": "City of White - (SD)"
+    },
+    {
+     "eiaID": 7870,
+     "name": "H-D Electric Coop Inc"
+    },
+    {
+     "eiaID": 10329,
+     "name": "Kingsbury Electric Coop, Inc"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    }
+   ]
+  },
+  "46013": {
+   "name": "Brown County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 7712,
+     "name": "City of Groton - (SD)"
+    },
+    {
+     "eiaID": 8379,
+     "name": "City of Hecla"
+    },
+    {
+     "eiaID": 10632,
+     "name": "Lake Region Electric Assn, Inc - (SD)"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    }
+   ]
+  },
+  "46015": {
+   "name": "Brule County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 3236,
+     "name": "Central Electric Coop, Inc - (SD)"
+    },
+    {
+     "eiaID": 3315,
+     "name": "Charles Mix Electric Assn, Inc"
+    }
+   ]
+  },
+  "46017": {
+   "name": "Buffalo County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3236,
+     "name": "Central Electric Coop, Inc - (SD)"
+    },
+    {
+     "eiaID": 4720,
+     "name": "Dakota Energy Coop Inc"
+    }
+   ]
+  },
+  "46019": {
+   "name": "Butte County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 19545,
+     "name": "Black Hills Energy",
+     "outagePhone": "1-888-890-5554",
+     "verified": true
+    },
+    {
+     "eiaID": 2655,
+     "name": "Butte Electric Coop, Inc"
+    },
+    {
+     "eiaID": 7484,
+     "name": "Grand Electric Coop, Inc"
+    }
+   ]
+  },
+  "46021": {
+   "name": "Campbell County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 2986,
+     "name": "Cam Wal Electric Coop, Inc"
+    }
+   ]
+  },
+  "46023": {
+   "name": "Charles Mix County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 3315,
+     "name": "Charles Mix Electric Assn, Inc"
+    },
+    {
+     "eiaID": 5328,
+     "name": "Douglas Electric Coop, Inc"
+    },
+    {
+     "eiaID": 58139,
+     "name": "Town of Pickstown - (SD)"
+    }
+   ]
+  },
+  "46025": {
+   "name": "Clark County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 3850,
+     "name": "Codington-Clark Elec Coop, Inc"
+    },
+    {
+     "eiaID": 7870,
+     "name": "H-D Electric Coop Inc"
+    },
+    {
+     "eiaID": 10329,
+     "name": "Kingsbury Electric Coop, Inc"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    }
+   ]
+  },
+  "46027": {
+   "name": "Clay County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 19788,
+     "name": "City of Vermillion - (SD)"
+    },
+    {
+     "eiaID": 3716,
+     "name": "Clay-Union Electric Corp"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46029": {
+   "name": "Codington County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 3850,
+     "name": "Codington-Clark Elec Coop, Inc"
+    },
+    {
+     "eiaID": 7870,
+     "name": "H-D Electric Coop Inc"
+    },
+    {
+     "eiaID": 20187,
+     "name": "Watertown Municipal Utilities"
+    },
+    {
+     "eiaID": 20422,
+     "name": "Whetstone Valley Elec Coop Inc"
+    }
+   ]
+  },
+  "46031": {
+   "name": "Corson County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 3633,
+     "name": "City of McLaughlin - (SD)"
+    },
+    {
+     "eiaID": 7484,
+     "name": "Grand Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12915,
+     "name": "Moreau-Grand Electric Coop Inc"
+    }
+   ]
+  },
+  "46033": {
+   "name": "Custer County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1769,
+     "name": "Black Hills Energy",
+     "outagePhone": "1-888-890-5554",
+     "verified": true
+    }
+   ]
+  },
+  "46035": {
+   "name": "Davison County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 3236,
+     "name": "Central Electric Coop, Inc - (SD)"
+    },
+    {
+     "eiaID": 5328,
+     "name": "Douglas Electric Coop, Inc"
+    }
+   ]
+  },
+  "46037": {
+   "name": "Day County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 3850,
+     "name": "Codington-Clark Elec Coop, Inc"
+    },
+    {
+     "eiaID": 10632,
+     "name": "Lake Region Electric Assn, Inc - (SD)"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    }
+   ]
+  },
+  "46039": {
+   "name": "Deuel County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 3850,
+     "name": "Codington-Clark Elec Coop, Inc"
+    },
+    {
+     "eiaID": 7870,
+     "name": "H-D Electric Coop Inc"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    },
+    {
+     "eiaID": 20422,
+     "name": "Whetstone Valley Elec Coop Inc"
+    }
+   ]
+  },
+  "46041": {
+   "name": "Dewey County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12915,
+     "name": "Moreau-Grand Electric Coop Inc"
+    }
+   ]
+  },
+  "46043": {
+   "name": "Douglas County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 3315,
+     "name": "Charles Mix Electric Assn, Inc"
+    },
+    {
+     "eiaID": 5328,
+     "name": "Douglas Electric Coop, Inc"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46045": {
+   "name": "Edmunds County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 6272,
+     "name": "FEM Electric Assn, Inc"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    }
+   ]
+  },
+  "46047": {
+   "name": "Fall River County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1769,
+     "name": "Black Hills Energy",
+     "outagePhone": "1-888-890-5554",
+     "verified": true
+    },
+    {
+     "eiaID": 13685,
+     "name": "Niobrara Electric Assn, Inc"
+    }
+   ]
+  },
+  "46049": {
+   "name": "Faulk County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 4720,
+     "name": "Dakota Energy Coop Inc"
+    },
+    {
+     "eiaID": 6272,
+     "name": "FEM Electric Assn, Inc"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    }
+   ]
+  },
+  "46051": {
+   "name": "Grant County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 1698,
+     "name": "City of Big Stone City - (SD)"
+    },
+    {
+     "eiaID": 3850,
+     "name": "Codington-Clark Elec Coop, Inc"
+    },
+    {
+     "eiaID": 7870,
+     "name": "H-D Electric Coop Inc"
+    },
+    {
+     "eiaID": 20422,
+     "name": "Whetstone Valley Elec Coop Inc"
+    }
+   ]
+  },
+  "46053": {
+   "name": "Gregory County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2534,
+     "name": "City of Burke - (SD)"
+    },
+    {
+     "eiaID": 16286,
+     "name": "Rosebud Electric Coop Inc"
+    }
+   ]
+  },
+  "46055": {
+   "name": "Haakon County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 20368,
+     "name": "West Central Electric Coop Inc - (SD)"
+    },
+    {
+     "eiaID": 20401,
+     "name": "West River Electric Assn Inc"
+    }
+   ]
+  },
+  "46057": {
+   "name": "Hamlin County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 2448,
+     "name": "City of Bryant - (SD)"
+    },
+    {
+     "eiaID": 5995,
+     "name": "City of Estelline - (SD)"
+    },
+    {
+     "eiaID": 3850,
+     "name": "Codington-Clark Elec Coop, Inc"
+    },
+    {
+     "eiaID": 7870,
+     "name": "H-D Electric Coop Inc"
+    },
+    {
+     "eiaID": 10329,
+     "name": "Kingsbury Electric Coop, Inc"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    }
+   ]
+  },
+  "46059": {
+   "name": "Hand County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 12580,
+     "name": "City of Miller - (SD)"
+    },
+    {
+     "eiaID": 4720,
+     "name": "Dakota Energy Coop Inc"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    }
+   ]
+  },
+  "46061": {
+   "name": "Hanson County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 3236,
+     "name": "Central Electric Coop, Inc - (SD)"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46063": {
+   "name": "Harding County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 7484,
+     "name": "Grand Electric Coop, Inc"
+    },
+    {
+     "eiaID": 17593,
+     "name": "Southeast Electric Coop, Inc"
+    }
+   ]
+  },
+  "46065": {
+   "name": "Hughes County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 15040,
+     "name": "City of Pierre - (SD)"
+    },
+    {
+     "eiaID": 13853,
+     "name": "Oahe Electric Coop Inc"
+    }
+   ]
+  },
+  "46067": {
+   "name": "Hutchinson County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 5328,
+     "name": "Douglas Electric Coop, Inc"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46069": {
+   "name": "Hyde County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 4720,
+     "name": "Dakota Energy Coop Inc"
+    }
+   ]
+  },
+  "46071": {
+   "name": "Jackson County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10558,
+     "name": "LaCreek Electric Assn, Inc"
+    },
+    {
+     "eiaID": 20368,
+     "name": "West Central Electric Coop Inc - (SD)"
+    },
+    {
+     "eiaID": 20401,
+     "name": "West River Electric Assn Inc"
+    }
+   ]
+  },
+  "46073": {
+   "name": "Jerauld County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 3236,
+     "name": "Central Electric Coop, Inc - (SD)"
+    },
+    {
+     "eiaID": 20359,
+     "name": "City of Wessington Springs"
+    },
+    {
+     "eiaID": 4720,
+     "name": "Dakota Energy Coop Inc"
+    }
+   ]
+  },
+  "46075": {
+   "name": "Jones County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 20368,
+     "name": "West Central Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46077": {
+   "name": "Kingsbury County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 831,
+     "name": "City of Arlington - (SD)"
+    },
+    {
+     "eiaID": 1080,
+     "name": "City of Badger - (SD)"
+    },
+    {
+     "eiaID": 3850,
+     "name": "Codington-Clark Elec Coop, Inc"
+    },
+    {
+     "eiaID": 4720,
+     "name": "Dakota Energy Coop Inc"
+    },
+    {
+     "eiaID": 10329,
+     "name": "Kingsbury Electric Coop, Inc"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    }
+   ]
+  },
+  "46079": {
+   "name": "Lake County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 11475,
+     "name": "City of Madison - (SD)"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46081": {
+   "name": "Lawrence County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1769,
+     "name": "Black Hills Energy",
+     "outagePhone": "1-888-890-5554",
+     "verified": true
+    },
+    {
+     "eiaID": 2655,
+     "name": "Butte Electric Coop, Inc"
+    }
+   ]
+  },
+  "46083": {
+   "name": "Lincoln County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 1601,
+     "name": "City of Beresford"
+    },
+    {
+     "eiaID": 3716,
+     "name": "Clay-Union Electric Corp"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46085": {
+   "name": "Lyman County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16286,
+     "name": "Rosebud Electric Coop Inc"
+    },
+    {
+     "eiaID": 20368,
+     "name": "West Central Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46087": {
+   "name": "McCook County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46089": {
+   "name": "McPherson County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 6272,
+     "name": "FEM Electric Assn, Inc"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    }
+   ]
+  },
+  "46091": {
+   "name": "Marshall County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 10632,
+     "name": "Lake Region Electric Assn, Inc - (SD)"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    },
+    {
+     "eiaID": 26120,
+     "name": "Town of Langford- (SD)"
+    },
+    {
+     "eiaID": 19060,
+     "name": "Traverse Electric Coop, Inc"
+    }
+   ]
+  },
+  "46093": {
+   "name": "Meade County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1769,
+     "name": "Black Hills Energy",
+     "outagePhone": "1-888-890-5554",
+     "verified": true
+    },
+    {
+     "eiaID": 2655,
+     "name": "Butte Electric Coop, Inc"
+    },
+    {
+     "eiaID": 6157,
+     "name": "City of Faith - (SD)"
+    },
+    {
+     "eiaID": 7484,
+     "name": "Grand Electric Coop, Inc"
+    },
+    {
+     "eiaID": 20401,
+     "name": "West River Electric Assn Inc"
+    }
+   ]
+  },
+  "46095": {
+   "name": "Mellette County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3435,
+     "name": "Cherry-Todd Electric Coop, Inc"
+    },
+    {
+     "eiaID": 10558,
+     "name": "LaCreek Electric Assn, Inc"
+    },
+    {
+     "eiaID": 16286,
+     "name": "Rosebud Electric Coop Inc"
+    },
+    {
+     "eiaID": 20368,
+     "name": "West Central Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46097": {
+   "name": "Miner County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 3236,
+     "name": "Central Electric Coop, Inc - (SD)"
+    },
+    {
+     "eiaID": 8919,
+     "name": "City of Howard - (SD)"
+    },
+    {
+     "eiaID": 4720,
+     "name": "Dakota Energy Coop Inc"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46099": {
+   "name": "Minnehaha County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 17265,
+     "name": "City of Sioux Falls - (SD)"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46101": {
+   "name": "Moody County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 3735,
+     "name": "City of Colman - (SD)"
+    },
+    {
+     "eiaID": 6390,
+     "name": "City of Flandreau"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    }
+   ]
+  },
+  "46102": {
+   "name": "Oglala Lakota County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1769,
+     "name": "Black Hills Energy",
+     "outagePhone": "1-888-890-5554",
+     "verified": true
+    },
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 10558,
+     "name": "LaCreek Electric Assn, Inc"
+    },
+    {
+     "eiaID": 20401,
+     "name": "West River Electric Assn Inc"
+    }
+   ]
+  },
+  "46103": {
+   "name": "Pennington County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1769,
+     "name": "Black Hills Energy",
+     "outagePhone": "1-888-890-5554",
+     "verified": true
+    },
+    {
+     "eiaID": 20401,
+     "name": "West River Electric Assn Inc"
+    }
+   ]
+  },
+  "46105": {
+   "name": "Perkins County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 7484,
+     "name": "Grand Electric Coop, Inc"
+    }
+   ]
+  },
+  "46107": {
+   "name": "Potter County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 2986,
+     "name": "Cam Wal Electric Coop, Inc"
+    }
+   ]
+  },
+  "46109": {
+   "name": "Roberts County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 3850,
+     "name": "Codington-Clark Elec Coop, Inc"
+    },
+    {
+     "eiaID": 10632,
+     "name": "Lake Region Electric Assn, Inc - (SD)"
+    },
+    {
+     "eiaID": 19060,
+     "name": "Traverse Electric Coop, Inc"
+    },
+    {
+     "eiaID": 20422,
+     "name": "Whetstone Valley Elec Coop Inc"
+    }
+   ]
+  },
+  "46111": {
+   "name": "Sanborn County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 3236,
+     "name": "Central Electric Coop, Inc - (SD)"
+    },
+    {
+     "eiaID": 4720,
+     "name": "Dakota Energy Coop Inc"
+    }
+   ]
+  },
+  "46115": {
+   "name": "Spink County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 3850,
+     "name": "Codington-Clark Elec Coop, Inc"
+    },
+    {
+     "eiaID": 4720,
+     "name": "Dakota Energy Coop Inc"
+    },
+    {
+     "eiaID": 10632,
+     "name": "Lake Region Electric Assn, Inc - (SD)"
+    },
+    {
+     "eiaID": 13750,
+     "name": "Northern Electric Coop, Inc"
+    }
+   ]
+  },
+  "46117": {
+   "name": "Stanley County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 6615,
+     "name": "City of Fort Pierre - (SD)"
+    },
+    {
+     "eiaID": 20368,
+     "name": "West Central Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46119": {
+   "name": "Sully County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14138,
+     "name": "City of Onida - (SD)"
+    },
+    {
+     "eiaID": 4720,
+     "name": "Dakota Energy Coop Inc"
+    },
+    {
+     "eiaID": 13853,
+     "name": "Oahe Electric Coop Inc"
+    }
+   ]
+  },
+  "46121": {
+   "name": "Todd County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3435,
+     "name": "Cherry-Todd Electric Coop, Inc"
+    },
+    {
+     "eiaID": 10558,
+     "name": "LaCreek Electric Assn, Inc"
+    }
+   ]
+  },
+  "46123": {
+   "name": "Tripp County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16286,
+     "name": "Rosebud Electric Coop Inc"
+    },
+    {
+     "eiaID": 20823,
+     "name": "Winner Municipal Utility"
+    }
+   ]
+  },
+  "46125": {
+   "name": "Turner County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 14489,
+     "name": "City of Parker - (SD)"
+    },
+    {
+     "eiaID": 3716,
+     "name": "Clay-Union Electric Corp"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46127": {
+   "name": "Union County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 1601,
+     "name": "City of Beresford"
+    },
+    {
+     "eiaID": 5771,
+     "name": "City of Elk Point"
+    },
+    {
+     "eiaID": 3716,
+     "name": "Clay-Union Electric Corp"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    },
+    {
+     "eiaID": 19493,
+     "name": "Union County Electric Coop Inc"
+    }
+   ]
+  },
+  "46129": {
+   "name": "Walworth County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12199,
+     "name": "Montana-Dakota Utilities",
+     "outagePhone": "1-800-638-3278",
+     "verified": false
+    },
+    {
+     "eiaID": 2986,
+     "name": "Cam Wal Electric Coop, Inc"
+    }
+   ]
+  },
+  "46135": {
+   "name": "Yankton County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13809,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 1898,
+     "name": "Bon Homme Yankton El Assn, Inc"
+    },
+    {
+     "eiaID": 3716,
+     "name": "Clay-Union Electric Corp"
+    },
+    {
+     "eiaID": 19293,
+     "name": "Southeastern Electric Coop Inc - (SD)"
+    }
+   ]
+  },
+  "46137": {
+   "name": "Ziebach County",
+   "offices": [
+    "UNR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 7484,
+     "name": "Grand Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12915,
+     "name": "Moreau-Grand Electric Coop Inc"
+    },
+    {
+     "eiaID": 20401,
+     "name": "West River Electric Assn Inc"
+    }
+   ]
+  }
+ },
+ "format": "ultimate-chase-whotocall",
+ "hospitals": [
+  {
+   "city": "De Smet",
+   "countyFIPS": "46077",
+   "lat": 44.3863,
+   "lon": -97.5617,
+   "name": "Avera De Smet Memorial Hospital - Cah",
+   "phone": "605-854-3329"
+  },
+  {
+   "city": "Dell Rapids",
+   "countyFIPS": "46099",
+   "lat": 43.8283,
+   "lon": -96.7154,
+   "name": "Avera Dells Area Hospital - Cah",
+   "phone": "605-428-5431"
+  },
+  {
+   "city": "Flandreau",
+   "countyFIPS": "46101",
+   "lat": 44.0506,
+   "lon": -96.5915,
+   "name": "Avera Flandreau Hospital - Cah",
+   "phone": "605-997-2433"
+  },
+  {
+   "approximate": true,
+   "city": "Gregory",
+   "countyFIPS": "46053",
+   "lat": 43.175,
+   "lon": -99.207,
+   "name": "Avera Gregory Hospital",
+   "phone": "605-835-8394"
+  },
+  {
+   "city": "Miller",
+   "countyFIPS": "46059",
+   "lat": 44.5206,
+   "lon": -98.9921,
+   "name": "Avera Hand County Memorial Hospital and Clinic",
+   "phone": "605-853-2421"
+  },
+  {
+   "city": "Sioux Falls",
+   "countyFIPS": "46083",
+   "lat": 43.49,
+   "lon": -96.7815,
+   "name": "Avera Heart Hospital of South Dakota",
+   "phone": "605-977-7000"
+  },
+  {
+   "city": "Sioux Falls",
+   "countyFIPS": "46099",
+   "lat": 43.5346,
+   "lon": -96.7114,
+   "name": "Avera Mckennan Hospital & University Health Center",
+   "phone": "605-322-8000"
+  },
+  {
+   "city": "Gettysburg",
+   "countyFIPS": "46107",
+   "lat": 45.0672,
+   "lon": -99.7975,
+   "name": "Avera Missouri River Health Center",
+   "phone": "605-765-2488"
+  },
+  {
+   "city": "Mitchell",
+   "countyFIPS": "46035",
+   "lat": 43.714,
+   "lon": -98.0074,
+   "name": "Avera Queen of Peace",
+   "phone": "605-995-2000"
+  },
+  {
+   "city": "Yankton",
+   "countyFIPS": "46135",
+   "lat": 42.8726,
+   "lon": -97.4071,
+   "name": "Avera Sacred Heart Hospital",
+   "phone": "605-668-8000"
+  },
+  {
+   "city": "Aberdeen",
+   "countyFIPS": "46013",
+   "lat": 45.4621,
+   "lon": -98.4792,
+   "name": "Avera St Lukes",
+   "phone": "605-622-5000"
+  },
+  {
+   "city": "Pierre",
+   "countyFIPS": "46065",
+   "lat": 44.3612,
+   "lon": -100.3422,
+   "name": "Avera St Mary's Hospital",
+   "phone": "605-224-3100"
+  },
+  {
+   "city": "Wessington Springs",
+   "countyFIPS": "46073",
+   "lat": 44.0805,
+   "lon": -98.5636,
+   "name": "Avera Weskota Memorial Medical Center - Cah",
+   "phone": "605-539-1201"
+  },
+  {
+   "city": "Martin",
+   "countyFIPS": "46007",
+   "lat": 43.1693,
+   "lon": -101.7317,
+   "name": "Bennett County Hospital and Nursing Home - Cah",
+   "phone": "605-685-6622"
+  },
+  {
+   "city": "Bowdle",
+   "countyFIPS": "46045",
+   "lat": 45.4485,
+   "lon": -99.6596,
+   "name": "Bowdle Hospital - Cah",
+   "phone": "605-285-6146"
+  },
+  {
+   "city": "Brookings",
+   "countyFIPS": "46011",
+   "lat": 44.3071,
+   "lon": -96.7681,
+   "name": "Brookings Health System",
+   "phone": "605-696-9000"
+  },
+  {
+   "city": "Burke",
+   "countyFIPS": "46053",
+   "lat": 43.1824,
+   "lon": -99.2937,
+   "name": "Community Memorial Hospital",
+   "phone": "605-775-2621"
+  },
+  {
+   "city": "Redfield",
+   "countyFIPS": "46115",
+   "lat": 44.8719,
+   "lon": -98.5203,
+   "name": "Community Memorial Hospital",
+   "phone": "605-472-1110"
+  },
+  {
+   "city": "Sisseton",
+   "countyFIPS": "46109",
+   "lat": 45.6584,
+   "lon": -97.0508,
+   "name": "Coteau Des Prairies Health Care System",
+   "phone": "605-698-7647"
+  },
+  {
+   "city": "Armour",
+   "countyFIPS": "46043",
+   "lat": 43.3249,
+   "lon": -98.3463,
+   "name": "Douglas County Memorial Hospital-cah",
+   "phone": "605-724-2159"
+  },
+  {
+   "approximate": true,
+   "city": "Eagle Butte",
+   "countyFIPS": "46041",
+   "lat": 45.148,
+   "lon": -100.838,
+   "name": "Eagle Butte Indian Health Service Hospital",
+   "phone": "605-964-3005"
+  },
+  {
+   "city": "Eureka",
+   "countyFIPS": "46089",
+   "lat": 45.7673,
+   "lon": -99.6132,
+   "name": "Eureka Community Health Services - Cah",
+   "phone": "605-284-2661"
+  },
+  {
+   "city": "Hot Springs",
+   "countyFIPS": "46047",
+   "lat": 43.4195,
+   "lon": -103.4778,
+   "name": "Fall River Hospital - Cah",
+   "phone": "605-745-8910"
+  },
+  {
+   "city": "Faulkton",
+   "countyFIPS": "46049",
+   "lat": 45.03,
+   "lon": -99.1317,
+   "name": "Faulkton Area Medical Center",
+   "phone": "605-598-6262"
+  },
+  {
+   "city": "Freeman",
+   "countyFIPS": "46067",
+   "lat": 43.3476,
+   "lon": -97.431,
+   "name": "Freeman Medical Center - Cah",
+   "phone": "605-925-4000"
+  },
+  {
+   "city": "Philip",
+   "countyFIPS": "46055",
+   "lat": 44.0395,
+   "lon": -101.6703,
+   "name": "Hans P Peterson Memorial Hospital - Cah",
+   "phone": "605-859-2511"
+  },
+  {
+   "city": "Huron",
+   "countyFIPS": "46005",
+   "lat": 44.362,
+   "lon": -98.2113,
+   "name": "Huron Regional Medical Center",
+   "phone": "605-353-6200"
+  },
+  {
+   "city": "Scotland",
+   "countyFIPS": "46009",
+   "lat": 43.1495,
+   "lon": -97.7281,
+   "name": "Landmann Jungman Memorial Hospital Corporation",
+   "phone": "605-583-2226"
+  },
+  {
+   "city": "Madison",
+   "countyFIPS": "46079",
+   "lat": 43.993,
+   "lon": -97.1172,
+   "name": "Madison Regional Health System",
+   "phone": "605-256-6551"
+  },
+  {
+   "city": "Britton",
+   "countyFIPS": "46091",
+   "lat": 45.7891,
+   "lon": -97.746,
+   "name": "Marshall County Healthcare Center - Cah",
+   "phone": "605-448-2253"
+  },
+  {
+   "approximate": true,
+   "city": "Milbank",
+   "countyFIPS": "46051",
+   "lat": 45.173,
+   "lon": -96.772,
+   "name": "Milbank Area Hospital/avera Health",
+   "phone": "605-432-4538"
+  },
+  {
+   "city": "Mobridge",
+   "countyFIPS": "46129",
+   "lat": 45.5463,
+   "lon": -100.4484,
+   "name": "Mobridge Regional Hospital - Cah",
+   "phone": "605-845-3692"
+  },
+  {
+   "approximate": true,
+   "city": "Custer",
+   "countyFIPS": "46033",
+   "lat": 43.685,
+   "lon": -103.462,
+   "name": "Monument Health Custer Hospital",
+   "phone": "605-673-9400"
+  },
+  {
+   "city": "Deadwood",
+   "countyFIPS": "46081",
+   "lat": 44.3701,
+   "lon": -103.7282,
+   "name": "Monument Health Lead-deadwood Hospital",
+   "phone": "605-717-6000"
+  },
+  {
+   "city": "Rapid City",
+   "countyFIPS": "46103",
+   "lat": 44.0547,
+   "lon": -103.2102,
+   "name": "Monument Health Rapid City Hospital",
+   "phone": "605-755-1000"
+  },
+  {
+   "city": "Spearfish",
+   "countyFIPS": "46081",
+   "lat": 44.498,
+   "lon": -103.8611,
+   "name": "Monument Health Spearfish Hospital",
+   "phone": "605-644-4000"
+  },
+  {
+   "city": "Sturgis",
+   "countyFIPS": "46093",
+   "lat": 44.4023,
+   "lon": -103.5091,
+   "name": "Monument Health Sturgis Hospital",
+   "phone": "605-720-2400"
+  },
+  {
+   "approximate": true,
+   "city": "Rosebud",
+   "countyFIPS": "46121",
+   "lat": 43.209,
+   "lon": -100.708,
+   "name": "Phs Indian Hospital at Rosebud",
+   "phone": "605-747-2231"
+  },
+  {
+   "approximate": true,
+   "city": "Pine Ridge",
+   "countyFIPS": "46102",
+   "lat": 43.333,
+   "lon": -102.561,
+   "name": "Pine Ridge Ihs Hospital",
+   "phone": "605-867-5131"
+  },
+  {
+   "city": "Viborg",
+   "countyFIPS": "46125",
+   "lat": 43.1736,
+   "lon": -97.0845,
+   "name": "Pioneer Memorial Hospital - Cah",
+   "phone": "605-326-5161"
+  },
+  {
+   "city": "Platte",
+   "countyFIPS": "46023",
+   "lat": 43.3842,
+   "lon": -98.8366,
+   "name": "Platte Health Center",
+   "phone": "605-337-3364"
+  },
+  {
+   "city": "Watertown",
+   "countyFIPS": "46029",
+   "lat": 44.911,
+   "lon": -97.1196,
+   "name": "Prairie Lakes Healthcare System, Inc",
+   "phone": "605-882-7000"
+  },
+  {
+   "city": "Canton",
+   "countyFIPS": "46083",
+   "lat": 43.3042,
+   "lon": -96.5575,
+   "name": "Sanford Canton-inwood Medical Center - Cah",
+   "phone": "605-764-1500"
+  },
+  {
+   "city": "Chamberlain",
+   "countyFIPS": "46015",
+   "lat": 43.7862,
+   "lon": -99.3239,
+   "name": "Sanford Chamberlain Medical Center",
+   "phone": "605-234-5511"
+  },
+  {
+   "approximate": true,
+   "city": "Clear Lake",
+   "countyFIPS": "46039",
+   "lat": 44.756,
+   "lon": -96.69,
+   "name": "Sanford Clear Lake Medical Center",
+   "phone": "605-874-2141"
+  },
+  {
+   "city": "Webster",
+   "countyFIPS": "46037",
+   "lat": 45.3394,
+   "lon": -97.5215,
+   "name": "Sanford Hospital Webster - Cah",
+   "phone": "605-345-3336"
+  },
+  {
+   "city": "Aberdeen",
+   "countyFIPS": "46013",
+   "lat": 45.4622,
+   "lon": -98.4483,
+   "name": "Sanford Medical Center Aberdeen",
+   "phone": "605-626-4200"
+  },
+  {
+   "city": "Sioux Falls",
+   "countyFIPS": "46099",
+   "lat": 43.5366,
+   "lon": -96.7426,
+   "name": "Sanford Usd Medical Center",
+   "phone": "605-333-1000"
+  },
+  {
+   "city": "Vermillion",
+   "countyFIPS": "46027",
+   "lat": 42.7785,
+   "lon": -96.9199,
+   "name": "Sanford Vermillion Medical Center",
+   "phone": "605-624-2611"
+  },
+  {
+   "city": "Sioux Falls",
+   "countyFIPS": "46099",
+   "lat": 43.533,
+   "lon": -96.7576,
+   "name": "Sioux Falls Va Medical Center",
+   "phone": "605-336-3230"
+  },
+  {
+   "city": "Tyndall",
+   "countyFIPS": "46009",
+   "lat": 42.9913,
+   "lon": -97.8677,
+   "name": "St Michael's Hospital - Cah",
+   "phone": "605-589-2100"
+  },
+  {
+   "city": "Fort Meade",
+   "countyFIPS": "46093",
+   "lat": 44.412,
+   "lon": -103.4677,
+   "name": "Va Black Hills Healthcare System",
+   "phone": "605-347-2511"
+  },
+  {
+   "city": "Wagner",
+   "countyFIPS": "46023",
+   "lat": 43.079,
+   "lon": -98.3011,
+   "name": "Wagner Community Memorial Hospital - Cah",
+   "phone": "605-384-3611"
+  },
+  {
+   "city": "Winner",
+   "countyFIPS": "46123",
+   "lat": 43.3708,
+   "lon": -99.8472,
+   "name": "Winner Regional Healthcare Center - Cah",
+   "phone": "605-842-7100"
+  }
+ ],
+ "patrol": null,
+ "roads": {
+  "alt": "1-866-697-3511",
+  "name": "SD 511 road conditions",
+  "phone": "511"
+ },
+ "sources": {
+  "hospitals": "CMS Hospital General Information, emergency_services = Yes",
+  "offices": "NWS county table (StormRadioCore CountyData) + office pages (research 04)",
+  "sheriffs": "not bundled yet: add by hand",
+  "utilities": "EIA-861 2025 Service_Territory (Counties_States)"
+ },
+ "state": "SD",
+ "version": 1
+}

@@ -11,6 +11,8 @@ packages:
     path: Packages/StormRadioCore
   ChaseKit:
     path: Packages/ChaseKit
+  LocalCore:
+    path: Packages/LocalCore
   # Modules add their package here, e.g.
   # LocalCore:
   #   path: Packages/LocalCore
@@ -25,6 +27,8 @@ targets:
         product: StormRadioCore
       - package: ChaseKit
         product: ChaseKit
+      - package: LocalCore
+        product: LocalCore
       # Modules add their product here, e.g.
       # - package: LocalCore
       #   product: LocalCore

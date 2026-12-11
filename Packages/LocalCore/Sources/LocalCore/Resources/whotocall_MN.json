@@ -1,0 +1,3828 @@
+{
+ "counties": {
+  "27001": {
+   "name": "Aitkin County",
+   "offices": [
+    "DLH"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 174,
+     "name": "Aitkin Public Utilities Comm"
+    },
+    {
+     "eiaID": 5574,
+     "name": "East Central Energy"
+    },
+    {
+     "eiaID": 10697,
+     "name": "Lake Country Power"
+    },
+    {
+     "eiaID": 12546,
+     "name": "Mille Lacs Energy Cooperative"
+    }
+   ]
+  },
+  "27003": {
+   "name": "Anoka County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 691,
+     "name": "City of Anoka"
+    },
+    {
+     "eiaID": 689,
+     "name": "Connexus Energy"
+    }
+   ]
+  },
+  "27005": {
+   "name": "Becker County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 5111,
+     "name": "City of Detroit Lakes - (MN)"
+    },
+    {
+     "eiaID": 10609,
+     "name": "City of Lake Park - (MN)"
+    },
+    {
+     "eiaID": 9475,
+     "name": "Itasca-Mantrap Co-op Electrical Assn"
+    },
+    {
+     "eiaID": 10618,
+     "name": "Lake Region Electric Cooperative - (MN)"
+    },
+    {
+     "eiaID": 27422,
+     "name": "Todd-Wadena Electric Coop"
+    },
+    {
+     "eiaID": 20639,
+     "name": "Wild Rice Electric Coop, Inc"
+    }
+   ]
+  },
+  "27007": {
+   "name": "Beltrami County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 1529,
+     "name": "Beltrami Electric Coop, Inc"
+    },
+    {
+     "eiaID": 3764,
+     "name": "Clearwater-Polk Elec Coop Inc"
+    },
+    {
+     "eiaID": 13700,
+     "name": "North Itasca Electric Coop Inc"
+    },
+    {
+     "eiaID": 26934,
+     "name": "Red Lake Electric Coop, Inc"
+    },
+    {
+     "eiaID": 16284,
+     "name": "Roseau Electric Coop, Inc"
+    }
+   ]
+  },
+  "27009": {
+   "name": "Benton County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 5574,
+     "name": "East Central Energy"
+    }
+   ]
+  },
+  "27011": {
+   "name": "Big Stone County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 155,
+     "name": "Agralite Electric Coop"
+    },
+    {
+     "eiaID": 14196,
+     "name": "City of Ortonville - (MN)"
+    },
+    {
+     "eiaID": 19060,
+     "name": "Traverse Electric Coop, Inc"
+    }
+   ]
+  },
+  "27013": {
+   "name": "Blue Earth County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 1884,
+     "name": "BENCO Electric Cooperative"
+    },
+    {
+     "eiaID": 2316,
+     "name": "Brown County Rural Elec Assn"
+    },
+    {
+     "eiaID": 10596,
+     "name": "City of Lake Crystal - (MN)"
+    },
+    {
+     "eiaID": 12651,
+     "name": "Minnesota Valley Electric Coop"
+    },
+    {
+     "eiaID": 17550,
+     "name": "South Central Electric Assn"
+    },
+    {
+     "eiaID": 18047,
+     "name": "Steele-Waseca Cooperative Electric"
+    }
+   ]
+  },
+  "27015": {
+   "name": "Brown County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 2316,
+     "name": "Brown County Rural Elec Assn"
+    },
+    {
+     "eiaID": 13488,
+     "name": "New Ulm Public Utilities Comm"
+    },
+    {
+     "eiaID": 15750,
+     "name": "Redwood Electric Coop"
+    },
+    {
+     "eiaID": 17320,
+     "name": "Sleepy Eye Public Utility Comm"
+    },
+    {
+     "eiaID": 17550,
+     "name": "South Central Electric Assn"
+    },
+    {
+     "eiaID": 17836,
+     "name": "Springfield Public Utils Comm - (MN)"
+    }
+   ]
+  },
+  "27017": {
+   "name": "Carlton County",
+   "offices": [
+    "DLH"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 10697,
+     "name": "Lake Country Power"
+    },
+    {
+     "eiaID": 12897,
+     "name": "Moose Lake Water & Light Comm"
+    }
+   ]
+  },
+  "27019": {
+   "name": "Carver County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 3400,
+     "name": "City of Chaska - (MN)"
+    },
+    {
+     "eiaID": 11910,
+     "name": "McLeod Cooperative Power Assn"
+    },
+    {
+     "eiaID": 12651,
+     "name": "Minnesota Valley Electric Coop"
+    },
+    {
+     "eiaID": 20996,
+     "name": "Wright-Hennepin Coop Elec Assn"
+    }
+   ]
+  },
+  "27021": {
+   "name": "Cass County",
+   "offices": [
+    "DLH"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 1529,
+     "name": "Beltrami Electric Coop, Inc"
+    },
+    {
+     "eiaID": 4577,
+     "name": "Crow Wing Cooperative Power & Light Comp"
+    },
+    {
+     "eiaID": 9475,
+     "name": "Itasca-Mantrap Co-op Electrical Assn"
+    },
+    {
+     "eiaID": 10697,
+     "name": "Lake Country Power"
+    },
+    {
+     "eiaID": 27422,
+     "name": "Todd-Wadena Electric Coop"
+    }
+   ]
+  },
+  "27023": {
+   "name": "Chippewa County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 155,
+     "name": "Agralite Electric Coop"
+    },
+    {
+     "eiaID": 7494,
+     "name": "City of Granite Falls - (MN)"
+    },
+    {
+     "eiaID": 9991,
+     "name": "Kandiyohi Power Coop"
+    },
+    {
+     "eiaID": 40304,
+     "name": "Minnesota Valley Coop L&P Assn"
+    },
+    {
+     "eiaID": 15845,
+     "name": "Renville-Sibley Coop Pwr Assn"
+    }
+   ]
+  },
+  "27025": {
+   "name": "Chisago County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 689,
+     "name": "Connexus Energy"
+    },
+    {
+     "eiaID": 5574,
+     "name": "East Central Energy"
+    }
+   ]
+  },
+  "27027": {
+   "name": "Clay County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 1233,
+     "name": "City of Barnesville - (MN)"
+    },
+    {
+     "eiaID": 12894,
+     "name": "City of Moorhead - (MN)"
+    },
+    {
+     "eiaID": 8307,
+     "name": "Hawley Public Utilities Comm"
+    },
+    {
+     "eiaID": 10618,
+     "name": "Lake Region Electric Cooperative - (MN)"
+    },
+    {
+     "eiaID": 26939,
+     "name": "Red River Valley Coop Pwr Assn"
+    },
+    {
+     "eiaID": 20639,
+     "name": "Wild Rice Electric Coop, Inc"
+    }
+   ]
+  },
+  "27029": {
+   "name": "Clearwater County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 1101,
+     "name": "Bagley Public Utilities Comm"
+    },
+    {
+     "eiaID": 1529,
+     "name": "Beltrami Electric Coop, Inc"
+    },
+    {
+     "eiaID": 3764,
+     "name": "Clearwater-Polk Elec Coop Inc"
+    },
+    {
+     "eiaID": 9475,
+     "name": "Itasca-Mantrap Co-op Electrical Assn"
+    },
+    {
+     "eiaID": 26934,
+     "name": "Red Lake Electric Coop, Inc"
+    },
+    {
+     "eiaID": 20639,
+     "name": "Wild Rice Electric Coop, Inc"
+    }
+   ]
+  },
+  "27031": {
+   "name": "Cook County",
+   "offices": [
+    "DLH"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 887,
+     "name": "Arrowhead Electric Coop, Inc"
+    },
+    {
+     "eiaID": 7487,
+     "name": "City of Grand Marais - (MN)"
+    }
+   ]
+  },
+  "27033": {
+   "name": "Cottonwood County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2316,
+     "name": "Brown County Rural Elec Assn"
+    },
+    {
+     "eiaID": 13048,
+     "name": "City of Mountain Lake - (MN)"
+    },
+    {
+     "eiaID": 20430,
+     "name": "City of Westbrook - (MN)"
+    },
+    {
+     "eiaID": 20806,
+     "name": "City of Windom (MN)"
+    },
+    {
+     "eiaID": 6258,
+     "name": "Federated Rural Electric Assn"
+    },
+    {
+     "eiaID": 13684,
+     "name": "Nobles Cooperative Electric"
+    },
+    {
+     "eiaID": 15750,
+     "name": "Redwood Electric Coop"
+    },
+    {
+     "eiaID": 17550,
+     "name": "South Central Electric Assn"
+    }
+   ]
+  },
+  "27035": {
+   "name": "Crow Wing County",
+   "offices": [
+    "DLH"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 2138,
+     "name": "Brainerd Public Utilities"
+    },
+    {
+     "eiaID": 4577,
+     "name": "Crow Wing Cooperative Power & Light Comp"
+    },
+    {
+     "eiaID": 12546,
+     "name": "Mille Lacs Energy Cooperative"
+    }
+   ]
+  },
+  "27037": {
+   "name": "Dakota County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 25177,
+     "name": "Dakota Electric Association"
+    },
+    {
+     "eiaID": 7460,
+     "name": "Goodhue County Coop Elec Assn"
+    },
+    {
+     "eiaID": 12651,
+     "name": "Minnesota Valley Electric Coop"
+    }
+   ]
+  },
+  "27039": {
+   "name": "Dodge County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 1871,
+     "name": "City of Blooming Prairie - (MN)"
+    },
+    {
+     "eiaID": 10040,
+     "name": "City of Kasson"
+    },
+    {
+     "eiaID": 6782,
+     "name": "Freeborn Mower Electric Cooperative"
+    },
+    {
+     "eiaID": 7460,
+     "name": "Goodhue County Coop Elec Assn"
+    },
+    {
+     "eiaID": 14468,
+     "name": "People's Cooperative Services"
+    },
+    {
+     "eiaID": 18047,
+     "name": "Steele-Waseca Cooperative Electric"
+    }
+   ]
+  },
+  "27041": {
+   "name": "Douglas County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 295,
+     "name": "City of Alexandria - (MN)"
+    },
+    {
+     "eiaID": 10618,
+     "name": "Lake Region Electric Cooperative - (MN)"
+    },
+    {
+     "eiaID": 16368,
+     "name": "Runestone Electric Assn"
+    },
+    {
+     "eiaID": 18019,
+     "name": "Stearns Cooperative Elec Assn"
+    },
+    {
+     "eiaID": 27422,
+     "name": "Todd-Wadena Electric Coop"
+    }
+   ]
+  },
+  "27043": {
+   "name": "Faribault County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 1884,
+     "name": "BENCO Electric Cooperative"
+    },
+    {
+     "eiaID": 1883,
+     "name": "Blue Earth Light & Water"
+    },
+    {
+     "eiaID": 29295,
+     "name": "City of Wells - (MN)"
+    },
+    {
+     "eiaID": 6258,
+     "name": "Federated Rural Electric Assn"
+    },
+    {
+     "eiaID": 6782,
+     "name": "Freeborn Mower Electric Cooperative"
+    },
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 18047,
+     "name": "Steele-Waseca Cooperative Electric"
+    }
+   ]
+  },
+  "27045": {
+   "name": "Fillmore County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 8131,
+     "name": "City of Harmony - (MN)"
+    },
+    {
+     "eiaID": 11424,
+     "name": "City of Mabel - (MN)"
+    },
+    {
+     "eiaID": 14841,
+     "name": "City of Peterson - (MN)"
+    },
+    {
+     "eiaID": 16427,
+     "name": "City of Rushford - (MN)"
+    },
+    {
+     "eiaID": 6782,
+     "name": "Freeborn Mower Electric Cooperative"
+    },
+    {
+     "eiaID": 10685,
+     "name": "Lanesboro Public Utility Comm"
+    },
+    {
+     "eiaID": 19157,
+     "name": "MiEnergy Cooperative"
+    },
+    {
+     "eiaID": 14468,
+     "name": "People's Cooperative Services"
+    },
+    {
+     "eiaID": 15348,
+     "name": "Preston Public Utilities Comm"
+    },
+    {
+     "eiaID": 17824,
+     "name": "Spring Valley Pub Utils Comm"
+    }
+   ]
+  },
+  "27047": {
+   "name": "Freeborn County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 6782,
+     "name": "Freeborn Mower Electric Cooperative"
+    },
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 18047,
+     "name": "Steele-Waseca Cooperative Electric"
+    }
+   ]
+  },
+  "27049": {
+   "name": "Goodhue County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 10595,
+     "name": "City of Lake City - (MN)"
+    },
+    {
+     "eiaID": 25177,
+     "name": "Dakota Electric Association"
+    },
+    {
+     "eiaID": 7460,
+     "name": "Goodhue County Coop Elec Assn"
+    },
+    {
+     "eiaID": 10179,
+     "name": "Kenyon Municipal Utilities - (MN)"
+    },
+    {
+     "eiaID": 18047,
+     "name": "Steele-Waseca Cooperative Electric"
+    }
+   ]
+  },
+  "27051": {
+   "name": "Grant County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 5732,
+     "name": "City of Elbow Lake - (MN)"
+    },
+    {
+     "eiaID": 10618,
+     "name": "Lake Region Electric Cooperative - (MN)"
+    },
+    {
+     "eiaID": 16368,
+     "name": "Runestone Electric Assn"
+    },
+    {
+     "eiaID": 19060,
+     "name": "Traverse Electric Coop, Inc"
+    }
+   ]
+  },
+  "27053": {
+   "name": "Hennepin County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 691,
+     "name": "City of Anoka"
+    },
+    {
+     "eiaID": 5773,
+     "name": "City of Elk River"
+    },
+    {
+     "eiaID": 689,
+     "name": "Connexus Energy"
+    },
+    {
+     "eiaID": 12651,
+     "name": "Minnesota Valley Electric Coop"
+    },
+    {
+     "eiaID": 20996,
+     "name": "Wright-Hennepin Coop Elec Assn"
+    }
+   ]
+  },
+  "27055": {
+   "name": "Houston County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 2810,
+     "name": "City of Caledonia - (MN)"
+    },
+    {
+     "eiaID": 5692,
+     "name": "City of Eitzen - (MN)"
+    },
+    {
+     "eiaID": 17823,
+     "name": "City of Spring Grove"
+    },
+    {
+     "eiaID": 19157,
+     "name": "MiEnergy Cooperative"
+    }
+   ]
+  },
+  "27057": {
+   "name": "Hubbard County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 1529,
+     "name": "Beltrami Electric Coop, Inc"
+    },
+    {
+     "eiaID": 3764,
+     "name": "Clearwater-Polk Elec Coop Inc"
+    },
+    {
+     "eiaID": 9475,
+     "name": "Itasca-Mantrap Co-op Electrical Assn"
+    },
+    {
+     "eiaID": 27422,
+     "name": "Todd-Wadena Electric Coop"
+    }
+   ]
+  },
+  "27059": {
+   "name": "Isanti County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 689,
+     "name": "Connexus Energy"
+    },
+    {
+     "eiaID": 5574,
+     "name": "East Central Energy"
+    }
+   ]
+  },
+  "27061": {
+   "name": "Itasca County",
+   "offices": [
+    "DLH"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 1529,
+     "name": "Beltrami Electric Coop, Inc"
+    },
+    {
+     "eiaID": 13219,
+     "name": "City of Nashwauk - (MN)"
+    },
+    {
+     "eiaID": 7489,
+     "name": "Grand Rapids Public Util Comm"
+    },
+    {
+     "eiaID": 10089,
+     "name": "Keewatin Public Utilities"
+    },
+    {
+     "eiaID": 10697,
+     "name": "Lake Country Power"
+    },
+    {
+     "eiaID": 13700,
+     "name": "North Itasca Electric Coop Inc"
+    }
+   ]
+  },
+  "27063": {
+   "name": "Jackson County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 266,
+     "name": "City of Alpha - (MN)"
+    },
+    {
+     "eiaID": 9599,
+     "name": "City of Jackson - (MN)"
+    },
+    {
+     "eiaID": 10622,
+     "name": "City of Lakefield - (MN)"
+    },
+    {
+     "eiaID": 6258,
+     "name": "Federated Rural Electric Assn"
+    },
+    {
+     "eiaID": 13684,
+     "name": "Nobles Cooperative Electric"
+    },
+    {
+     "eiaID": 17550,
+     "name": "South Central Electric Assn"
+    }
+   ]
+  },
+  "27065": {
+   "name": "Kanabec County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12900,
+     "name": "City of Mora - (MN)"
+    },
+    {
+     "eiaID": 5574,
+     "name": "East Central Energy"
+    }
+   ]
+  },
+  "27067": {
+   "name": "Kandiyohi County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 155,
+     "name": "Agralite Electric Coop"
+    },
+    {
+     "eiaID": 9991,
+     "name": "Kandiyohi Power Coop"
+    },
+    {
+     "eiaID": 11910,
+     "name": "McLeod Cooperative Power Assn"
+    },
+    {
+     "eiaID": 12227,
+     "name": "Meeker Coop Light & Power Assn"
+    },
+    {
+     "eiaID": 15845,
+     "name": "Renville-Sibley Coop Pwr Assn"
+    },
+    {
+     "eiaID": 18019,
+     "name": "Stearns Cooperative Elec Assn"
+    },
+    {
+     "eiaID": 20737,
+     "name": "Willmar Municipal Utilities (MN)"
+    }
+   ]
+  },
+  "27069": {
+   "name": "Kittson County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 14178,
+     "name": "P K M Electric Coop, Inc"
+    }
+   ]
+  },
+  "27071": {
+   "name": "Koochiching County",
+   "offices": [
+    "DLH"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 1529,
+     "name": "Beltrami Electric Coop, Inc"
+    },
+    {
+     "eiaID": 10697,
+     "name": "Lake Country Power"
+    },
+    {
+     "eiaID": 13700,
+     "name": "North Itasca Electric Coop Inc"
+    },
+    {
+     "eiaID": 13731,
+     "name": "North Star Electric Coop, Inc"
+    }
+   ]
+  },
+  "27073": {
+   "name": "Lac qui Parle County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 11482,
+     "name": "City of Madison - (MN)"
+    },
+    {
+     "eiaID": 7870,
+     "name": "H-D Electric Coop Inc"
+    },
+    {
+     "eiaID": 40304,
+     "name": "Minnesota Valley Coop L&P Assn"
+    }
+   ]
+  },
+  "27075": {
+   "name": "Lake County",
+   "offices": [
+    "DLH"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 887,
+     "name": "Arrowhead Electric Coop, Inc"
+    },
+    {
+     "eiaID": 19321,
+     "name": "City of Two Harbors- (MN)"
+    },
+    {
+     "eiaID": 4346,
+     "name": "Cooperative Light & Power"
+    },
+    {
+     "eiaID": 10697,
+     "name": "Lake Country Power"
+    }
+   ]
+  },
+  "27077": {
+   "name": "Lake of the Woods County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1353,
+     "name": "City of Baudette - (MN)"
+    },
+    {
+     "eiaID": 13731,
+     "name": "North Star Electric Coop, Inc"
+    },
+    {
+     "eiaID": 16284,
+     "name": "Roseau Electric Coop, Inc"
+    }
+   ]
+  },
+  "27079": {
+   "name": "Le Sueur County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 1884,
+     "name": "BENCO Electric Cooperative"
+    },
+    {
+     "eiaID": 10037,
+     "name": "City of Kasota - (MN)"
+    },
+    {
+     "eiaID": 10814,
+     "name": "City of Le Sueur - (MN)"
+    },
+    {
+     "eiaID": 17900,
+     "name": "City of Saint Peter"
+    },
+    {
+     "eiaID": 12651,
+     "name": "Minnesota Valley Electric Coop"
+    },
+    {
+     "eiaID": 13480,
+     "name": "New Prague Utilities Comm"
+    },
+    {
+     "eiaID": 18047,
+     "name": "Steele-Waseca Cooperative Electric"
+    }
+   ]
+  },
+  "27081": {
+   "name": "Lincoln County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 19332,
+     "name": "City of Tyler - (MN)"
+    },
+    {
+     "eiaID": 11345,
+     "name": "Lyon Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 40304,
+     "name": "Minnesota Valley Coop L&P Assn"
+    },
+    {
+     "eiaID": 13684,
+     "name": "Nobles Cooperative Electric"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    }
+   ]
+  },
+  "27083": {
+   "name": "Lyon County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 11731,
+     "name": "City of Marshall - (MN)"
+    },
+    {
+     "eiaID": 11345,
+     "name": "Lyon Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 40304,
+     "name": "Minnesota Valley Coop L&P Assn"
+    },
+    {
+     "eiaID": 13684,
+     "name": "Nobles Cooperative Electric"
+    },
+    {
+     "eiaID": 15750,
+     "name": "Redwood Electric Coop"
+    }
+   ]
+  },
+  "27085": {
+   "name": "McLeod County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 2412,
+     "name": "City of Brownton - (MN)"
+    },
+    {
+     "eiaID": 7292,
+     "name": "Glencoe Light & Power Comm"
+    },
+    {
+     "eiaID": 9130,
+     "name": "Hutchinson Utilities Comm"
+    },
+    {
+     "eiaID": 11910,
+     "name": "McLeod Cooperative Power Assn"
+    },
+    {
+     "eiaID": 12227,
+     "name": "Meeker Coop Light & Power Assn"
+    },
+    {
+     "eiaID": 20996,
+     "name": "Wright-Hennepin Coop Elec Assn"
+    }
+   ]
+  },
+  "27087": {
+   "name": "Mahnomen County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 3764,
+     "name": "Clearwater-Polk Elec Coop Inc"
+    },
+    {
+     "eiaID": 20639,
+     "name": "Wild Rice Electric Coop, Inc"
+    }
+   ]
+  },
+  "27089": {
+   "name": "Marshall County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 482,
+     "name": "City of Alvarado - (MN)"
+    },
+    {
+     "eiaID": 13495,
+     "name": "City of Newfolden - (MN)"
+    },
+    {
+     "eiaID": 18063,
+     "name": "City of Stephen - (MN)"
+    },
+    {
+     "eiaID": 20110,
+     "name": "City of Warren - (MN)"
+    },
+    {
+     "eiaID": 14178,
+     "name": "P K M Electric Coop, Inc"
+    },
+    {
+     "eiaID": 26934,
+     "name": "Red Lake Electric Coop, Inc"
+    },
+    {
+     "eiaID": 16284,
+     "name": "Roseau Electric Coop, Inc"
+    }
+   ]
+  },
+  "27091": {
+   "name": "Martin County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3356,
+     "name": "City of Ceylon - (MN)"
+    },
+    {
+     "eiaID": 6151,
+     "name": "Fairmont Public Utilities Comm"
+    },
+    {
+     "eiaID": 6258,
+     "name": "Federated Rural Electric Assn"
+    },
+    {
+     "eiaID": 17550,
+     "name": "South Central Electric Assn"
+    },
+    {
+     "eiaID": 19237,
+     "name": "Truman Public Utilities Comm"
+    }
+   ]
+  },
+  "27093": {
+   "name": "Meeker County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 7732,
+     "name": "City of Grove City"
+    },
+    {
+     "eiaID": 11064,
+     "name": "Litchfield Public Utilities"
+    },
+    {
+     "eiaID": 11910,
+     "name": "McLeod Cooperative Power Assn"
+    },
+    {
+     "eiaID": 12227,
+     "name": "Meeker Coop Light & Power Assn"
+    },
+    {
+     "eiaID": 20996,
+     "name": "Wright-Hennepin Coop Elec Assn"
+    }
+   ]
+  },
+  "27095": {
+   "name": "Mille Lacs County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 689,
+     "name": "Connexus Energy"
+    },
+    {
+     "eiaID": 5574,
+     "name": "East Central Energy"
+    },
+    {
+     "eiaID": 12546,
+     "name": "Mille Lacs Energy Cooperative"
+    },
+    {
+     "eiaID": 15387,
+     "name": "Princeton Public Utils Comm"
+    }
+   ]
+  },
+  "27097": {
+   "name": "Morrison County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 15041,
+     "name": "City of Pierz - (MN)"
+    },
+    {
+     "eiaID": 15665,
+     "name": "City of Randall - (MN)"
+    },
+    {
+     "eiaID": 4577,
+     "name": "Crow Wing Cooperative Power & Light Comp"
+    },
+    {
+     "eiaID": 5574,
+     "name": "East Central Energy"
+    },
+    {
+     "eiaID": 18019,
+     "name": "Stearns Cooperative Elec Assn"
+    },
+    {
+     "eiaID": 27422,
+     "name": "Todd-Wadena Electric Coop"
+    }
+   ]
+  },
+  "27099": {
+   "name": "Mower County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 1009,
+     "name": "City of Austin - (MN)"
+    },
+    {
+     "eiaID": 6782,
+     "name": "Freeborn Mower Electric Cooperative"
+    },
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 19157,
+     "name": "MiEnergy Cooperative"
+    },
+    {
+     "eiaID": 14468,
+     "name": "People's Cooperative Services"
+    }
+   ]
+  },
+  "27101": {
+   "name": "Murray County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 6258,
+     "name": "Federated Rural Electric Assn"
+    },
+    {
+     "eiaID": 11345,
+     "name": "Lyon Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 13684,
+     "name": "Nobles Cooperative Electric"
+    },
+    {
+     "eiaID": 15750,
+     "name": "Redwood Electric Coop"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    },
+    {
+     "eiaID": 17550,
+     "name": "South Central Electric Assn"
+    }
+   ]
+  },
+  "27103": {
+   "name": "Nicollet County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 1884,
+     "name": "BENCO Electric Cooperative"
+    },
+    {
+     "eiaID": 2316,
+     "name": "Brown County Rural Elec Assn"
+    },
+    {
+     "eiaID": 17900,
+     "name": "City of Saint Peter"
+    },
+    {
+     "eiaID": 15845,
+     "name": "Renville-Sibley Coop Pwr Assn"
+    }
+   ]
+  },
+  "27105": {
+   "name": "Nobles County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 150,
+     "name": "Adrian Public Utilities Comm"
+    },
+    {
+     "eiaID": 2206,
+     "name": "City of Brewster - (MN)"
+    },
+    {
+     "eiaID": 27026,
+     "name": "City of Round Lake - (MN)"
+    },
+    {
+     "eiaID": 16451,
+     "name": "City of Rushmore - (MN)"
+    },
+    {
+     "eiaID": 21013,
+     "name": "City of Worthington - (MN)"
+    },
+    {
+     "eiaID": 6258,
+     "name": "Federated Rural Electric Assn"
+    },
+    {
+     "eiaID": 13684,
+     "name": "Nobles Cooperative Electric"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    }
+   ]
+  },
+  "27107": {
+   "name": "Norman County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 87,
+     "name": "City of Ada - (MN)"
+    },
+    {
+     "eiaID": 7969,
+     "name": "City of Halstad - (MN)"
+    },
+    {
+     "eiaID": 17074,
+     "name": "City of Shelly - (MN)"
+    },
+    {
+     "eiaID": 26939,
+     "name": "Red River Valley Coop Pwr Assn"
+    }
+   ]
+  },
+  "27109": {
+   "name": "Olmsted County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 6782,
+     "name": "Freeborn Mower Electric Cooperative"
+    },
+    {
+     "eiaID": 7460,
+     "name": "Goodhue County Coop Elec Assn"
+    },
+    {
+     "eiaID": 19157,
+     "name": "MiEnergy Cooperative"
+    },
+    {
+     "eiaID": 14468,
+     "name": "People's Cooperative Services"
+    },
+    {
+     "eiaID": 16181,
+     "name": "Rochester Public Utilities"
+    }
+   ]
+  },
+  "27111": {
+   "name": "Otter Tail County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 8459,
+     "name": "City of Henning - (MN)"
+    },
+    {
+     "eiaID": 19947,
+     "name": "City of Wadena - (MN)"
+    },
+    {
+     "eiaID": 10618,
+     "name": "Lake Region Electric Cooperative - (MN)"
+    },
+    {
+     "eiaID": 16368,
+     "name": "Runestone Electric Assn"
+    },
+    {
+     "eiaID": 27422,
+     "name": "Todd-Wadena Electric Coop"
+    }
+   ]
+  },
+  "27113": {
+   "name": "Pennington County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 18820,
+     "name": "City of Thief River Falls - (MN)"
+    },
+    {
+     "eiaID": 26934,
+     "name": "Red Lake Electric Coop, Inc"
+    }
+   ]
+  },
+  "27115": {
+   "name": "Pine County",
+   "offices": [
+    "DLH"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 13815,
+     "name": "NorthWestern Energy",
+     "outagePhone": "1-800-245-6977",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 5574,
+     "name": "East Central Energy"
+    },
+    {
+     "eiaID": 10697,
+     "name": "Lake Country Power"
+    }
+   ]
+  },
+  "27117": {
+   "name": "Pipestone County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 11345,
+     "name": "Lyon Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 13684,
+     "name": "Nobles Cooperative Electric"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    }
+   ]
+  },
+  "27119": {
+   "name": "Polk County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 5575,
+     "name": "City of East Grand Forks - (MN)"
+    },
+    {
+     "eiaID": 6627,
+     "name": "City of Fosston - (MN)"
+    },
+    {
+     "eiaID": 13465,
+     "name": "City of Nielsville - (MN)"
+    },
+    {
+     "eiaID": 3764,
+     "name": "Clearwater-Polk Elec Coop Inc"
+    },
+    {
+     "eiaID": 14178,
+     "name": "P K M Electric Coop, Inc"
+    },
+    {
+     "eiaID": 26934,
+     "name": "Red Lake Electric Coop, Inc"
+    },
+    {
+     "eiaID": 26939,
+     "name": "Red River Valley Coop Pwr Assn"
+    },
+    {
+     "eiaID": 20639,
+     "name": "Wild Rice Electric Coop, Inc"
+    }
+   ]
+  },
+  "27121": {
+   "name": "Pope County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 155,
+     "name": "Agralite Electric Coop"
+    },
+    {
+     "eiaID": 16368,
+     "name": "Runestone Electric Assn"
+    },
+    {
+     "eiaID": 18019,
+     "name": "Stearns Cooperative Elec Assn"
+    }
+   ]
+  },
+  "27123": {
+   "name": "Ramsey County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 13730,
+     "name": "City of North St Paul - (MN)"
+    },
+    {
+     "eiaID": 689,
+     "name": "Connexus Energy"
+    }
+   ]
+  },
+  "27125": {
+   "name": "Red Lake County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 3764,
+     "name": "Clearwater-Polk Elec Coop Inc"
+    },
+    {
+     "eiaID": 26934,
+     "name": "Red Lake Electric Coop, Inc"
+    }
+   ]
+  },
+  "27127": {
+   "name": "Redwood County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 2316,
+     "name": "Brown County Rural Elec Assn"
+    },
+    {
+     "eiaID": 40304,
+     "name": "Minnesota Valley Coop L&P Assn"
+    },
+    {
+     "eiaID": 13684,
+     "name": "Nobles Cooperative Electric"
+    },
+    {
+     "eiaID": 15750,
+     "name": "Redwood Electric Coop"
+    },
+    {
+     "eiaID": 15793,
+     "name": "Redwood Falls Public Util Comm"
+    },
+    {
+     "eiaID": 15845,
+     "name": "Renville-Sibley Coop Pwr Assn"
+    },
+    {
+     "eiaID": 17550,
+     "name": "South Central Electric Assn"
+    }
+   ]
+  },
+  "27129": {
+   "name": "Renville County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 2316,
+     "name": "Brown County Rural Elec Assn"
+    },
+    {
+     "eiaID": 6138,
+     "name": "City of Fairfax - (MN)"
+    },
+    {
+     "eiaID": 14107,
+     "name": "City of Olivia - (MN)"
+    },
+    {
+     "eiaID": 11910,
+     "name": "McLeod Cooperative Power Assn"
+    },
+    {
+     "eiaID": 12227,
+     "name": "Meeker Coop Light & Power Assn"
+    },
+    {
+     "eiaID": 40304,
+     "name": "Minnesota Valley Coop L&P Assn"
+    },
+    {
+     "eiaID": 15845,
+     "name": "Renville-Sibley Coop Pwr Assn"
+    }
+   ]
+  },
+  "27131": {
+   "name": "Rice County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 25177,
+     "name": "Dakota Electric Association"
+    },
+    {
+     "eiaID": 7460,
+     "name": "Goodhue County Coop Elec Assn"
+    },
+    {
+     "eiaID": 12651,
+     "name": "Minnesota Valley Electric Coop"
+    },
+    {
+     "eiaID": 18047,
+     "name": "Steele-Waseca Cooperative Electric"
+    }
+   ]
+  },
+  "27133": {
+   "name": "Rock County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 11332,
+     "name": "City of Luverne - (MN)"
+    },
+    {
+     "eiaID": 13684,
+     "name": "Nobles Cooperative Electric"
+    },
+    {
+     "eiaID": 17267,
+     "name": "Sioux Valley SW Elec Coop"
+    }
+   ]
+  },
+  "27135": {
+   "name": "Roseau County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 16285,
+     "name": "City of Roseau - (MN)"
+    },
+    {
+     "eiaID": 20134,
+     "name": "City of Warroad"
+    },
+    {
+     "eiaID": 13731,
+     "name": "North Star Electric Coop, Inc"
+    },
+    {
+     "eiaID": 16284,
+     "name": "Roseau Electric Coop, Inc"
+    }
+   ]
+  },
+  "27137": {
+   "name": "St. Louis County",
+   "offices": [
+    "DLH"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 1753,
+     "name": "City of Biwabik - (MN)"
+    },
+    {
+     "eiaID": 2491,
+     "name": "City of Buhl - (MN)"
+    },
+    {
+     "eiaID": 5841,
+     "name": "City of Ely - (MN)"
+    },
+    {
+     "eiaID": 7194,
+     "name": "City of Gilbert"
+    },
+    {
+     "eiaID": 13044,
+     "name": "City of Mountain Iron - (MN)"
+    },
+    {
+     "eiaID": 19883,
+     "name": "City of Virginia - (MN)"
+    },
+    {
+     "eiaID": 4346,
+     "name": "Cooperative Light & Power"
+    },
+    {
+     "eiaID": 8543,
+     "name": "Hibbing Public Utilities Comm"
+    },
+    {
+     "eiaID": 10697,
+     "name": "Lake Country Power"
+    },
+    {
+     "eiaID": 13731,
+     "name": "North Star Electric Coop, Inc"
+    },
+    {
+     "eiaID": 15460,
+     "name": "Proctor Public Utilities Comm"
+    }
+   ]
+  },
+  "27139": {
+   "name": "Scott County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 25177,
+     "name": "Dakota Electric Association"
+    },
+    {
+     "eiaID": 12651,
+     "name": "Minnesota Valley Electric Coop"
+    },
+    {
+     "eiaID": 13480,
+     "name": "New Prague Utilities Comm"
+    },
+    {
+     "eiaID": 16971,
+     "name": "Shakopee Public Utilities Comm"
+    }
+   ]
+  },
+  "27141": {
+   "name": "Sherburne County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 5773,
+     "name": "City of Elk River"
+    },
+    {
+     "eiaID": 689,
+     "name": "Connexus Energy"
+    },
+    {
+     "eiaID": 5574,
+     "name": "East Central Energy"
+    },
+    {
+     "eiaID": 15387,
+     "name": "Princeton Public Utils Comm"
+    },
+    {
+     "eiaID": 20996,
+     "name": "Wright-Hennepin Coop Elec Assn"
+    }
+   ]
+  },
+  "27143": {
+   "name": "Sibley County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 1884,
+     "name": "BENCO Electric Cooperative"
+    },
+    {
+     "eiaID": 2316,
+     "name": "Brown County Rural Elec Assn"
+    },
+    {
+     "eiaID": 828,
+     "name": "City of Arlington - (MN)"
+    },
+    {
+     "eiaID": 10814,
+     "name": "City of Le Sueur - (MN)"
+    },
+    {
+     "eiaID": 20837,
+     "name": "City of Winthrop - (MN)"
+    },
+    {
+     "eiaID": 11910,
+     "name": "McLeod Cooperative Power Assn"
+    },
+    {
+     "eiaID": 12651,
+     "name": "Minnesota Valley Electric Coop"
+    },
+    {
+     "eiaID": 15845,
+     "name": "Renville-Sibley Coop Pwr Assn"
+    }
+   ]
+  },
+  "27145": {
+   "name": "Stearns County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 16679,
+     "name": "City of Sauk Centre - (MN)"
+    },
+    {
+     "eiaID": 9991,
+     "name": "Kandiyohi Power Coop"
+    },
+    {
+     "eiaID": 12227,
+     "name": "Meeker Coop Light & Power Assn"
+    },
+    {
+     "eiaID": 12286,
+     "name": "Melrose Public Utilities"
+    },
+    {
+     "eiaID": 16368,
+     "name": "Runestone Electric Assn"
+    },
+    {
+     "eiaID": 18019,
+     "name": "Stearns Cooperative Elec Assn"
+    },
+    {
+     "eiaID": 20996,
+     "name": "Wright-Hennepin Coop Elec Assn"
+    }
+   ]
+  },
+  "27147": {
+   "name": "Steele County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 1871,
+     "name": "City of Blooming Prairie - (MN)"
+    },
+    {
+     "eiaID": 14246,
+     "name": "City of Owatonna - (MN)"
+    },
+    {
+     "eiaID": 6782,
+     "name": "Freeborn Mower Electric Cooperative"
+    },
+    {
+     "eiaID": 18047,
+     "name": "Steele-Waseca Cooperative Electric"
+    }
+   ]
+  },
+  "27149": {
+   "name": "Stevens County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 155,
+     "name": "Agralite Electric Coop"
+    },
+    {
+     "eiaID": 16368,
+     "name": "Runestone Electric Assn"
+    },
+    {
+     "eiaID": 19060,
+     "name": "Traverse Electric Coop, Inc"
+    }
+   ]
+  },
+  "27151": {
+   "name": "Swift County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 155,
+     "name": "Agralite Electric Coop"
+    },
+    {
+     "eiaID": 1573,
+     "name": "City of Benson - (MN)"
+    },
+    {
+     "eiaID": 9991,
+     "name": "Kandiyohi Power Coop"
+    },
+    {
+     "eiaID": 40304,
+     "name": "Minnesota Valley Coop L&P Assn"
+    }
+   ]
+  },
+  "27153": {
+   "name": "Todd County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 17983,
+     "name": "City of Staples- (MN)"
+    },
+    {
+     "eiaID": 4577,
+     "name": "Crow Wing Cooperative Power & Light Comp"
+    },
+    {
+     "eiaID": 10618,
+     "name": "Lake Region Electric Cooperative - (MN)"
+    },
+    {
+     "eiaID": 16368,
+     "name": "Runestone Electric Assn"
+    },
+    {
+     "eiaID": 18019,
+     "name": "Stearns Cooperative Elec Assn"
+    },
+    {
+     "eiaID": 27422,
+     "name": "Todd-Wadena Electric Coop"
+    }
+   ]
+  },
+  "27155": {
+   "name": "Traverse County",
+   "offices": [
+    "ABR"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 19060,
+     "name": "Traverse Electric Coop, Inc"
+    }
+   ]
+  },
+  "27157": {
+   "name": "Wabasha County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 10595,
+     "name": "City of Lake City - (MN)"
+    },
+    {
+     "eiaID": 7460,
+     "name": "Goodhue County Coop Elec Assn"
+    },
+    {
+     "eiaID": 14468,
+     "name": "People's Cooperative Services"
+    }
+   ]
+  },
+  "27159": {
+   "name": "Wadena County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12647,
+     "name": "Minnesota Power",
+     "outagePhone": "1-800-228-4966",
+     "verified": true
+    },
+    {
+     "eiaID": 19947,
+     "name": "City of Wadena - (MN)"
+    },
+    {
+     "eiaID": 9475,
+     "name": "Itasca-Mantrap Co-op Electrical Assn"
+    },
+    {
+     "eiaID": 10618,
+     "name": "Lake Region Electric Cooperative - (MN)"
+    },
+    {
+     "eiaID": 27422,
+     "name": "Todd-Wadena Electric Coop"
+    }
+   ]
+  },
+  "27161": {
+   "name": "Waseca County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 9650,
+     "name": "City of Janesville - (MN)"
+    },
+    {
+     "eiaID": 20136,
+     "name": "City of Waseca - (MN)"
+    },
+    {
+     "eiaID": 12651,
+     "name": "Minnesota Valley Electric Coop"
+    },
+    {
+     "eiaID": 18047,
+     "name": "Steele-Waseca Cooperative Electric"
+    }
+   ]
+  },
+  "27163": {
+   "name": "Washington County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 13730,
+     "name": "City of North St Paul - (MN)"
+    },
+    {
+     "eiaID": 689,
+     "name": "Connexus Energy"
+    },
+    {
+     "eiaID": 5574,
+     "name": "East Central Energy"
+    }
+   ]
+  },
+  "27165": {
+   "name": "Watonwan County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 2316,
+     "name": "Brown County Rural Elec Assn"
+    },
+    {
+     "eiaID": 29305,
+     "name": "City of Madelia - (MN)"
+    },
+    {
+     "eiaID": 17876,
+     "name": "City of St James - (MN)"
+    },
+    {
+     "eiaID": 6258,
+     "name": "Federated Rural Electric Assn"
+    },
+    {
+     "eiaID": 17550,
+     "name": "South Central Electric Assn"
+    }
+   ]
+  },
+  "27167": {
+   "name": "Wilkin County",
+   "offices": [
+    "FGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 2182,
+     "name": "City of Breckenridge- (MN)"
+    },
+    {
+     "eiaID": 10618,
+     "name": "Lake Region Electric Cooperative - (MN)"
+    },
+    {
+     "eiaID": 19060,
+     "name": "Traverse Electric Coop, Inc"
+    }
+   ]
+  },
+  "27169": {
+   "name": "Winona County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 17862,
+     "name": "City of St Charles - (MN)"
+    },
+    {
+     "eiaID": 19157,
+     "name": "MiEnergy Cooperative"
+    },
+    {
+     "eiaID": 14468,
+     "name": "People's Cooperative Services"
+    }
+   ]
+  },
+  "27171": {
+   "name": "Wright County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 2485,
+     "name": "City of Buffalo - (MN)"
+    },
+    {
+     "eiaID": 5773,
+     "name": "City of Elk River"
+    },
+    {
+     "eiaID": 5015,
+     "name": "Delano Municipal Utilities (MN)"
+    },
+    {
+     "eiaID": 11910,
+     "name": "McLeod Cooperative Power Assn"
+    },
+    {
+     "eiaID": 12227,
+     "name": "Meeker Coop Light & Power Assn"
+    },
+    {
+     "eiaID": 20996,
+     "name": "Wright-Hennepin Coop Elec Assn"
+    }
+   ]
+  },
+  "27173": {
+   "name": "Yellow Medicine County",
+   "offices": [
+    "MPX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14232,
+     "name": "Otter Tail Power",
+     "outagePhone": "1-800-257-4044",
+     "verified": true
+    },
+    {
+     "eiaID": 13781,
+     "name": "Xcel Energy",
+     "outagePhone": "1-800-895-1999",
+     "verified": false
+    },
+    {
+     "eiaID": 7494,
+     "name": "City of Granite Falls - (MN)"
+    },
+    {
+     "eiaID": 7870,
+     "name": "H-D Electric Coop Inc"
+    },
+    {
+     "eiaID": 11345,
+     "name": "Lyon Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 40304,
+     "name": "Minnesota Valley Coop L&P Assn"
+    }
+   ]
+  }
+ },
+ "format": "ultimate-chase-whotocall",
+ "hospitals": [
+  {
+   "city": "Minneapolis",
+   "countyFIPS": "27053",
+   "lat": 44.952,
+   "lon": -93.2625,
+   "name": "Abbott Northwestern Hospital",
+   "phone": "612-863-4000"
+  },
+  {
+   "city": "Faribault",
+   "countyFIPS": "27131",
+   "lat": 44.2869,
+   "lon": -93.257,
+   "name": "Allina Health Faribault Medical Center",
+   "phone": "507-334-6451"
+  },
+  {
+   "city": "Saint Paul",
+   "countyFIPS": "27123",
+   "lat": 44.9423,
+   "lon": -93.1078,
+   "name": "Allina United Hospital",
+   "phone": "651-241-8000"
+  },
+  {
+   "city": "Alexandria",
+   "countyFIPS": "27041",
+   "lat": 45.8727,
+   "lon": -95.3763,
+   "name": "Alomere Health",
+   "phone": "320-762-1511"
+  },
+  {
+   "city": "Appleton",
+   "countyFIPS": "27151",
+   "lat": 45.1997,
+   "lon": -96.0092,
+   "name": "Appleton Area Health",
+   "phone": "320-289-1580"
+  },
+  {
+   "city": "Two Harbors",
+   "countyFIPS": "27075",
+   "lat": 47.0298,
+   "lon": -91.6665,
+   "name": "Aspirus Lake View Hospital",
+   "phone": "218-834-7300"
+  },
+  {
+   "city": "Wadena",
+   "countyFIPS": "27159",
+   "lat": 46.4512,
+   "lon": -95.1555,
+   "name": "Astera Health",
+   "phone": "218-631-7489"
+  },
+  {
+   "city": "Granite Falls",
+   "countyFIPS": null,
+   "lat": 44.8086,
+   "lon": -95.5424,
+   "name": "Avera Granite Falls",
+   "phone": "320-564-3111"
+  },
+  {
+   "city": "Marshall",
+   "countyFIPS": "27083",
+   "lat": 44.4481,
+   "lon": -95.7762,
+   "name": "Avera Marshall Regional Medical Ctr",
+   "phone": "507-537-9661"
+  },
+  {
+   "city": "Tyler",
+   "countyFIPS": "27081",
+   "lat": 44.2725,
+   "lon": -96.1309,
+   "name": "Avera Tyler Hospital",
+   "phone": "507-247-5521"
+  },
+  {
+   "city": "Bigfork",
+   "countyFIPS": "27061",
+   "lat": 47.7473,
+   "lon": -93.6483,
+   "name": "Bigfork Valley Hospital",
+   "phone": "218-743-3177"
+  },
+  {
+   "city": "Cambridge",
+   "countyFIPS": "27059",
+   "lat": 45.5665,
+   "lon": -93.2294,
+   "name": "Cambridge Medical Center",
+   "phone": "763-689-7700"
+  },
+  {
+   "city": "Cass Lake",
+   "countyFIPS": "27021",
+   "lat": 47.3841,
+   "lon": -94.6079,
+   "name": "Cass Lake Indian Health Services Hospital",
+   "phone": "218-335-3205"
+  },
+  {
+   "city": "Benson",
+   "countyFIPS": "27151",
+   "lat": 45.3146,
+   "lon": -95.6084,
+   "name": "Centracare - Benson",
+   "phone": "320-843-4232"
+  },
+  {
+   "city": "Long Prairie",
+   "countyFIPS": "27153",
+   "lat": 45.9699,
+   "lon": -94.8444,
+   "name": "Centracare - Long Prairie Hospital",
+   "phone": "320-732-2141"
+  },
+  {
+   "city": "Paynesville",
+   "countyFIPS": "27145",
+   "lat": 45.3749,
+   "lon": -94.7159,
+   "name": "Centracare - Paynesville Hospital",
+   "phone": "320-243-3767"
+  },
+  {
+   "city": "Redwood Falls",
+   "countyFIPS": "27127",
+   "lat": 44.537,
+   "lon": -95.1078,
+   "name": "Centracare - Redwood",
+   "phone": "507-637-4500"
+  },
+  {
+   "city": "Saint Cloud",
+   "countyFIPS": "27145",
+   "lat": 45.5752,
+   "lon": -94.1703,
+   "name": "Centracare - St. Cloud Hospital",
+   "phone": "320-255-5661"
+  },
+  {
+   "city": "Monticello",
+   "countyFIPS": "27171",
+   "lat": 45.3,
+   "lon": -93.7794,
+   "name": "Centracare Health - Monticello",
+   "phone": "763-295-2945"
+  },
+  {
+   "city": "Sauk Centre",
+   "countyFIPS": "27145",
+   "lat": 45.7455,
+   "lon": -94.9547,
+   "name": "Centracare Health System - Sauk Centre",
+   "phone": "320-352-2221"
+  },
+  {
+   "city": "Willmar",
+   "countyFIPS": "27067",
+   "lat": 45.1205,
+   "lon": -95.0456,
+   "name": "Centracare- Rice Memorial Hospital",
+   "phone": "320-235-4543"
+  },
+  {
+   "city": "Minneapolis",
+   "countyFIPS": "27053",
+   "lat": 44.9568,
+   "lon": -93.2625,
+   "name": "Children's Hospitals & Clinics of Mn",
+   "phone": "612-813-6112"
+  },
+  {
+   "city": "Montevideo",
+   "countyFIPS": "27023",
+   "lat": 44.9531,
+   "lon": -95.7135,
+   "name": "Chippewa County Hospital",
+   "phone": "320-269-8877"
+  },
+  {
+   "city": "Cloquet",
+   "countyFIPS": "27017",
+   "lat": 46.7319,
+   "lon": -92.4611,
+   "name": "Community Memorial Hospital",
+   "phone": "218-879-4641"
+  },
+  {
+   "city": "Cook",
+   "countyFIPS": "27137",
+   "lat": 47.8534,
+   "lon": -92.6799,
+   "name": "Cook Hospital",
+   "phone": "218-666-5945"
+  },
+  {
+   "city": "Crosby",
+   "countyFIPS": "27035",
+   "lat": 46.4823,
+   "lon": -93.9463,
+   "name": "Cuyuna Regional Medical Center",
+   "phone": "218-546-2300"
+  },
+  {
+   "city": "Ely",
+   "countyFIPS": "27137",
+   "lat": 47.9005,
+   "lon": -91.8724,
+   "name": "Ely - Bloomenson Community Hospital",
+   "phone": "218-365-3271"
+  },
+  {
+   "city": "Ada",
+   "countyFIPS": "27107",
+   "lat": 47.2981,
+   "lon": -96.5303,
+   "name": "Essentia Health Ada",
+   "phone": "218-784-5000"
+  },
+  {
+   "city": "Deer River",
+   "countyFIPS": "27061",
+   "lat": 47.3436,
+   "lon": -93.7922,
+   "name": "Essentia Health Deer River",
+   "phone": "218-246-4200"
+  },
+  {
+   "city": "Fosston",
+   "countyFIPS": "27119",
+   "lat": 47.572,
+   "lon": -95.7394,
+   "name": "Essentia Health Fosston",
+   "phone": "218-435-1133"
+  },
+  {
+   "city": "Graceville",
+   "countyFIPS": "27011",
+   "lat": 45.5625,
+   "lon": -96.4335,
+   "name": "Essentia Health Holy Trinity Hospital",
+   "phone": "320-748-7223"
+  },
+  {
+   "approximate": true,
+   "city": "Moose Lake",
+   "countyFIPS": "27017",
+   "lat": 46.604,
+   "lon": -92.671,
+   "name": "Essentia Health Moose Lake",
+   "phone": "218-786-1367"
+  },
+  {
+   "city": "Aurora",
+   "countyFIPS": "27137",
+   "lat": 47.5173,
+   "lon": -92.2282,
+   "name": "Essentia Health Northern Pines Medical Center",
+   "phone": "218-229-4222"
+  },
+  {
+   "city": "Sandstone",
+   "countyFIPS": "27115",
+   "lat": 46.1213,
+   "lon": -92.8829,
+   "name": "Essentia Health Sandstone",
+   "phone": "218-786-1367"
+  },
+  {
+   "city": "Brainerd",
+   "countyFIPS": "27035",
+   "lat": 46.3615,
+   "lon": -94.2052,
+   "name": "Essentia Health St Joseph's Medical Center",
+   "phone": "218-829-2861"
+  },
+  {
+   "city": "Duluth",
+   "countyFIPS": "27137",
+   "lat": 46.7921,
+   "lon": -92.0953,
+   "name": "Essentia Health St Mary's Medical Center",
+   "phone": "218-786-3574"
+  },
+  {
+   "city": "Wyoming",
+   "countyFIPS": "27025",
+   "lat": 45.3215,
+   "lon": -92.9999,
+   "name": "Fairview Lakes Health Services",
+   "phone": "952-892-2101"
+  },
+  {
+   "city": "Princeton",
+   "countyFIPS": "27095",
+   "lat": 45.5577,
+   "lon": -93.5838,
+   "name": "Fairview Northland Regional Hospital",
+   "phone": "952-892-2101"
+  },
+  {
+   "city": "Glenwood",
+   "countyFIPS": "27121",
+   "lat": 45.6466,
+   "lon": -95.3898,
+   "name": "Glacial Ridge Hospital",
+   "phone": "320-634-4521"
+  },
+  {
+   "city": "Glencoe",
+   "countyFIPS": "27085",
+   "lat": 44.7776,
+   "lon": -94.1518,
+   "name": "Glencoe Regional Health",
+   "phone": "320-864-3121"
+  },
+  {
+   "city": "Grand Rapids",
+   "countyFIPS": "27061",
+   "lat": 47.221,
+   "lon": -93.557,
+   "name": "Grand Itasca Clinic and Hospital",
+   "phone": "218-326-3401"
+  },
+  {
+   "city": "Hendricks",
+   "countyFIPS": "27081",
+   "lat": 44.506,
+   "lon": -96.419,
+   "name": "Hendricks Community Hospital",
+   "phone": "507-275-3134"
+  },
+  {
+   "city": "Minneapolis",
+   "countyFIPS": "27053",
+   "lat": 44.9728,
+   "lon": -93.2627,
+   "name": "Hennepin County Medical Center",
+   "phone": "612-873-3000"
+  },
+  {
+   "approximate": true,
+   "city": "Hutchinson",
+   "countyFIPS": "27085",
+   "lat": 44.822,
+   "lon": -94.272,
+   "name": "Hutchinson Health",
+   "phone": "320-234-5000"
+  },
+  {
+   "city": "Dawson",
+   "countyFIPS": "27073",
+   "lat": 44.9309,
+   "lon": -96.0669,
+   "name": "Johnson Memorial Hospital",
+   "phone": "320-769-4323"
+  },
+  {
+   "city": "Hallock",
+   "countyFIPS": "27069",
+   "lat": 48.7669,
+   "lon": -96.9404,
+   "name": "Kittson Healthcare",
+   "phone": "218-843-3612"
+  },
+  {
+   "city": "Stillwater",
+   "countyFIPS": "27163",
+   "lat": 45.0481,
+   "lon": -92.8186,
+   "name": "Lakeview Memorial Hospital",
+   "phone": "651-430-4509"
+  },
+  {
+   "city": "Staples",
+   "countyFIPS": "27153",
+   "lat": 46.3515,
+   "lon": -94.7485,
+   "name": "Lakewood Health System",
+   "phone": "218-894-1515"
+  },
+  {
+   "city": "Roseau",
+   "countyFIPS": "27135",
+   "lat": 48.8398,
+   "lon": -95.7599,
+   "name": "Lifecare Medical Center",
+   "phone": "218-463-2500"
+  },
+  {
+   "city": "Burnsville",
+   "countyFIPS": "27037",
+   "lat": 44.75,
+   "lon": -93.2748,
+   "name": "M Health Fairview Ridges Hospital",
+   "phone": "952-892-2000"
+  },
+  {
+   "city": "Edina",
+   "countyFIPS": "27053",
+   "lat": 44.8863,
+   "lon": -93.3288,
+   "name": "M Health Fairview Southdale Hospital",
+   "phone": "952-924-5000"
+  },
+  {
+   "city": "Maplewood",
+   "countyFIPS": "27123",
+   "lat": 45.0281,
+   "lon": -93.0347,
+   "name": "M Health Fairview St John's Hospital",
+   "phone": "651-232-7000"
+  },
+  {
+   "city": "Minneapolis",
+   "countyFIPS": "27053",
+   "lat": 44.9659,
+   "lon": -93.2369,
+   "name": "M Health Fairview University of Minnesota Med Ctr",
+   "phone": "612-624-1765"
+  },
+  {
+   "city": "Woodbury",
+   "countyFIPS": "27163",
+   "lat": 44.9191,
+   "lon": -92.9797,
+   "name": "M Health Fairview Woodwinds Hospital",
+   "phone": "651-232-2185"
+  },
+  {
+   "city": "Madelia",
+   "countyFIPS": "27165",
+   "lat": 44.0496,
+   "lon": -94.4094,
+   "name": "Madelia Health",
+   "phone": "507-642-3255"
+  },
+  {
+   "city": "Madison",
+   "countyFIPS": "27073",
+   "lat": 45.0167,
+   "lon": -96.1888,
+   "name": "Madison Hospital",
+   "phone": "320-598-7536"
+  },
+  {
+   "city": "Mahnomen",
+   "countyFIPS": "27087",
+   "lat": 47.3111,
+   "lon": -95.9644,
+   "name": "Mahnomen Health Center",
+   "phone": "218-935-2511"
+  },
+  {
+   "city": "Maple Grove",
+   "countyFIPS": "27053",
+   "lat": 45.1341,
+   "lon": -93.4797,
+   "name": "Maple Grove Hospital",
+   "phone": "763-581-1000"
+  },
+  {
+   "city": "Albert Lea",
+   "countyFIPS": "27047",
+   "lat": 43.6516,
+   "lon": -93.3725,
+   "name": "Mayo Clinic Health System - Albert Lea and Austin",
+   "phone": "507-377-6490"
+  },
+  {
+   "city": "Cannon Falls",
+   "countyFIPS": "27049",
+   "lat": 44.4831,
+   "lon": -92.9197,
+   "name": "Mayo Clinic Health System - Cannon Falls",
+   "phone": "507-263-6000"
+  },
+  {
+   "approximate": true,
+   "city": "Fairmont",
+   "countyFIPS": "27091",
+   "lat": 43.677,
+   "lon": -94.547,
+   "name": "Mayo Clinic Health System - Fairmont",
+   "phone": "507-238-5064"
+  },
+  {
+   "city": "Lake City",
+   "countyFIPS": "27157",
+   "lat": 44.4583,
+   "lon": -92.2864,
+   "name": "Mayo Clinic Health System - Lake City",
+   "phone": "651-345-5955"
+  },
+  {
+   "city": "Mankato",
+   "countyFIPS": "27013",
+   "lat": 44.1645,
+   "lon": -93.9864,
+   "name": "Mayo Clinic Health System - Mankato",
+   "phone": "507-625-4031"
+  },
+  {
+   "city": "Waseca",
+   "countyFIPS": "27161",
+   "lat": 44.075,
+   "lon": -93.5076,
+   "name": "Mayo Clinic Health System - Waseca",
+   "phone": "507-835-1210"
+  },
+  {
+   "city": "New Prague",
+   "countyFIPS": "27139",
+   "lat": 44.5461,
+   "lon": -93.5735,
+   "name": "Mayo Clinic Health System New Prague",
+   "phone": "952-758-4431"
+  },
+  {
+   "approximate": true,
+   "city": "St James",
+   "countyFIPS": "27165",
+   "lat": 43.978,
+   "lon": -94.614,
+   "name": "Mayo Clinic Health System St. James",
+   "phone": "507-375-8602"
+  },
+  {
+   "approximate": true,
+   "city": "Red Wing",
+   "countyFIPS": "27049",
+   "lat": 44.406,
+   "lon": -92.716,
+   "name": "Mayo Clinic Health System in Red Wing",
+   "phone": "651-267-5000"
+  },
+  {
+   "city": "Rochester",
+   "countyFIPS": "27109",
+   "lat": 44.0216,
+   "lon": -92.4817,
+   "name": "Mayo Clinic Hospital Rochester",
+   "phone": "507-255-5123"
+  },
+  {
+   "city": "Litchfield",
+   "countyFIPS": "27093",
+   "lat": 45.12,
+   "lon": -94.5281,
+   "name": "Meeker Memorial Hospital",
+   "phone": "320-693-4500"
+  },
+  {
+   "city": "Coon Rapids",
+   "countyFIPS": "27003",
+   "lat": 45.185,
+   "lon": -93.3713,
+   "name": "Mercy Hospital",
+   "phone": "762-236-6000"
+  },
+  {
+   "city": "Onamia",
+   "countyFIPS": "27095",
+   "lat": 46.0729,
+   "lon": -93.6619,
+   "name": "Mille Lacs Health System",
+   "phone": "320-532-3154"
+  },
+  {
+   "city": "Minneapolis",
+   "countyFIPS": "27053",
+   "lat": 44.902,
+   "lon": -93.204,
+   "name": "Minneapolis Va Medical Center",
+   "phone": "612-725-2000"
+  },
+  {
+   "city": "Le Sueur",
+   "countyFIPS": "27079",
+   "lat": 44.4541,
+   "lon": -93.9162,
+   "name": "Minnesota Valley Health Center Inc",
+   "phone": "507-665-3375"
+  },
+  {
+   "city": "Slayton",
+   "countyFIPS": "27101",
+   "lat": 43.9925,
+   "lon": -95.7593,
+   "name": "Murray County Memorial Hospital",
+   "phone": "507-836-6111"
+  },
+  {
+   "city": "New Ulm",
+   "countyFIPS": "27015",
+   "lat": 44.3127,
+   "lon": -94.4748,
+   "name": "New Ulm Medical Center",
+   "phone": "507-217-5000"
+  },
+  {
+   "approximate": true,
+   "city": "Robbinsdale",
+   "countyFIPS": "27053",
+   "lat": 45.006,
+   "lon": -93.475,
+   "name": "North Memorial Health Hospital",
+   "phone": "763-520-5200"
+  },
+  {
+   "city": "Grand Marais",
+   "countyFIPS": "27031",
+   "lat": 47.756,
+   "lon": -90.3402,
+   "name": "North Shore Health",
+   "phone": "218-387-3040"
+  },
+  {
+   "city": "Warren",
+   "countyFIPS": "27089",
+   "lat": 48.1904,
+   "lon": -96.7689,
+   "name": "North Valley Health Center",
+   "phone": "218-745-4211"
+  },
+  {
+   "city": "Northfield",
+   "countyFIPS": "27131",
+   "lat": 44.4714,
+   "lon": -93.1879,
+   "name": "Northfield Hospital",
+   "phone": "507-646-1004"
+  },
+  {
+   "approximate": true,
+   "city": "Olivia",
+   "countyFIPS": "27129",
+   "lat": 44.724,
+   "lon": -94.956,
+   "name": "Olivia Hospital & Clinic",
+   "phone": "320-523-1261"
+  },
+  {
+   "city": "Rochester",
+   "countyFIPS": "27109",
+   "lat": 44.0202,
+   "lon": -92.4414,
+   "name": "Olmsted Medical Center",
+   "phone": "507-288-3443"
+  },
+  {
+   "approximate": true,
+   "city": "Ortonville",
+   "countyFIPS": "27011",
+   "lat": 45.42,
+   "lon": -96.402,
+   "name": "Ortonville Area Health Services",
+   "phone": "320-839-2502"
+  },
+  {
+   "approximate": true,
+   "city": "Owatonna",
+   "countyFIPS": "27147",
+   "lat": 44.015,
+   "lon": -93.22,
+   "name": "Owatonna Hospital",
+   "phone": "507-451-3850"
+  },
+  {
+   "city": "Saint Louis Park",
+   "countyFIPS": "27053",
+   "lat": 44.9271,
+   "lon": -93.3614,
+   "name": "Park Nicollet Methodist Hospital",
+   "phone": "952-993-5000"
+  },
+  {
+   "city": "Perham",
+   "countyFIPS": "27111",
+   "lat": 46.591,
+   "lon": -95.593,
+   "name": "Perham Health",
+   "phone": "218-347-4500"
+  },
+  {
+   "city": "Pipestone",
+   "countyFIPS": "27117",
+   "lat": 43.9913,
+   "lon": -96.3222,
+   "name": "Pipestone County Medical Center",
+   "phone": "507-825-5811"
+  },
+  {
+   "approximate": true,
+   "city": "Elbow Lake",
+   "countyFIPS": "27051",
+   "lat": 45.931,
+   "lon": -96.011,
+   "name": "Prairie Ridge Hospital and Health Services",
+   "phone": "218-685-7300"
+  },
+  {
+   "approximate": true,
+   "city": "International Falls",
+   "countyFIPS": "27071",
+   "lat": 48.245,
+   "lon": -93.783,
+   "name": "Rainy Lake Medical Center",
+   "phone": "218-283-4481"
+  },
+  {
+   "city": "Saint Paul",
+   "countyFIPS": "27123",
+   "lat": 44.9544,
+   "lon": -93.0954,
+   "name": "Regions Hospital",
+   "phone": "651-254-1616"
+  },
+  {
+   "city": "Waconia",
+   "countyFIPS": "27019",
+   "lat": 44.8433,
+   "lon": -93.7909,
+   "name": "Ridgeview Medical Center",
+   "phone": "952-442-2191"
+  },
+  {
+   "city": "Arlington",
+   "countyFIPS": "27143",
+   "lat": 44.6098,
+   "lon": -94.0847,
+   "name": "Ridgeview Sibley Medical Center",
+   "phone": "507-964-2271"
+  },
+  {
+   "city": "St Peter",
+   "countyFIPS": "27103",
+   "lat": 44.3492,
+   "lon": -93.9709,
+   "name": "River's Edge Hospital & Clinic",
+   "phone": "507-931-2200"
+  },
+  {
+   "city": "Crookston",
+   "countyFIPS": "27119",
+   "lat": 47.7738,
+   "lon": -96.618,
+   "name": "Riverview Hospital",
+   "phone": "218-281-9200"
+  },
+  {
+   "city": "Aitkin",
+   "countyFIPS": "27001",
+   "lat": 46.527,
+   "lon": -93.6968,
+   "name": "Riverwood Healthcare Center",
+   "phone": "218-927-5501"
+  },
+  {
+   "city": "Bagley",
+   "countyFIPS": "27029",
+   "lat": 47.5258,
+   "lon": -95.4019,
+   "name": "Sanford Bagley Medical Center",
+   "phone": "218-694-6501"
+  },
+  {
+   "city": "Bemidji",
+   "countyFIPS": "27007",
+   "lat": 47.505,
+   "lon": -94.9,
+   "name": "Sanford Bemidji Medical Center",
+   "phone": "218-751-5430"
+  },
+  {
+   "city": "Canby",
+   "countyFIPS": null,
+   "lat": 44.7079,
+   "lon": -96.2778,
+   "name": "Sanford Canby Medical Center",
+   "phone": "507-223-7277"
+  },
+  {
+   "city": "Jackson",
+   "countyFIPS": "27063",
+   "lat": 43.6238,
+   "lon": -95.0044,
+   "name": "Sanford Jackson Medical Center",
+   "phone": "507-847-2420"
+  },
+  {
+   "approximate": true,
+   "city": "Luverne",
+   "countyFIPS": "27133",
+   "lat": 43.67,
+   "lon": -96.263,
+   "name": "Sanford Luverne Medical Center",
+   "phone": "507-283-2321"
+  },
+  {
+   "approximate": true,
+   "city": "Thief River Falls",
+   "countyFIPS": "27113",
+   "lat": 48.069,
+   "lon": -96.038,
+   "name": "Sanford Thief River Falls Medical Center",
+   "phone": "218-683-4400"
+  },
+  {
+   "city": "Tracy",
+   "countyFIPS": "27083",
+   "lat": 44.2323,
+   "lon": -95.6068,
+   "name": "Sanford Tracy Medical Center",
+   "phone": "507-629-8400"
+  },
+  {
+   "city": "Westbrook",
+   "countyFIPS": "27033",
+   "lat": 44.0452,
+   "lon": -95.4389,
+   "name": "Sanford Westbrook Medical Center",
+   "phone": "507-274-1150"
+  },
+  {
+   "city": "Worthington",
+   "countyFIPS": "27105",
+   "lat": 43.622,
+   "lon": -95.5989,
+   "name": "Sanford Worthington Medical Center",
+   "phone": "507-372-3110"
+  },
+  {
+   "city": "Sleepy Eye",
+   "countyFIPS": "27015",
+   "lat": 44.2994,
+   "lon": -94.7274,
+   "name": "Sleepy Eye Medical Center",
+   "phone": "507-794-3571"
+  },
+  {
+   "city": "Wabasha",
+   "countyFIPS": "27157",
+   "lat": 44.3857,
+   "lon": -92.0475,
+   "name": "St Elizabeth Medical Center",
+   "phone": "651-565-4531"
+  },
+  {
+   "approximate": true,
+   "city": "Breckenridge",
+   "countyFIPS": "27167",
+   "lat": 46.362,
+   "lon": -96.477,
+   "name": "St Francis Medical Center",
+   "phone": "218-643-3000"
+  },
+  {
+   "city": "Shakopee",
+   "countyFIPS": "27139",
+   "lat": 44.7701,
+   "lon": -93.5044,
+   "name": "St Francis Regional Medical Center",
+   "phone": "952-428-3000"
+  },
+  {
+   "city": "Little Falls",
+   "countyFIPS": "27097",
+   "lat": 45.968,
+   "lon": -94.3626,
+   "name": "St Gabriels Hospital",
+   "phone": "320-632-5441"
+  },
+  {
+   "city": "Park Rapids",
+   "countyFIPS": "27057",
+   "lat": 46.9168,
+   "lon": -95.0614,
+   "name": "St Josephs Area Health Services",
+   "phone": "218-732-3311"
+  },
+  {
+   "city": "Duluth",
+   "countyFIPS": "27137",
+   "lat": 46.7964,
+   "lon": -92.0879,
+   "name": "St Lukes Hospital",
+   "phone": "218-249-2449"
+  },
+  {
+   "city": "Morris",
+   "countyFIPS": "27149",
+   "lat": 45.5852,
+   "lon": -95.9055,
+   "name": "Stevens Community Medical Center Inc",
+   "phone": "320-589-1313"
+  },
+  {
+   "city": "Blue Earth",
+   "countyFIPS": "27043",
+   "lat": 43.6343,
+   "lon": -94.1008,
+   "name": "United Hospital District",
+   "phone": "507-526-3273"
+  },
+  {
+   "city": "Mora",
+   "countyFIPS": "27065",
+   "lat": 45.8723,
+   "lon": -93.2904,
+   "name": "Welia Health",
+   "phone": "320-679-1212"
+  },
+  {
+   "approximate": true,
+   "city": "Windom",
+   "countyFIPS": "27033",
+   "lat": 44.011,
+   "lon": -95.183,
+   "name": "Windom Area Health",
+   "phone": "507-831-2400"
+  },
+  {
+   "city": "Winona",
+   "countyFIPS": "27169",
+   "lat": 44.0319,
+   "lon": -91.6225,
+   "name": "Winona Health Services",
+   "phone": "507-454-3650"
+  }
+ ],
+ "patrol": null,
+ "roads": {
+  "alt": "1-800-542-0220",
+  "name": "MN 511 road conditions",
+  "phone": "511"
+ },
+ "sources": {
+  "hospitals": "CMS Hospital General Information, emergency_services = Yes",
+  "offices": "NWS county table (StormRadioCore CountyData) + office pages (research 04)",
+  "sheriffs": "not bundled yet: add by hand",
+  "utilities": "EIA-861 2025 Service_Territory (Counties_States)"
+ },
+ "state": "MN",
+ "version": 1
+}
