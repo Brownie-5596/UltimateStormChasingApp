@@ -30,8 +30,9 @@ since February 1, 2007.
 As of December 2026 the NWS still rates with this scale and its **28 damage indicators** (sources 1, 4). A revised
 scale is in development as a joint ASCE/SEI/AMS standard (listed by ASCE as "ASCE 83"; source 14). It would add
 rural indicators, including **farm silos and grain bins, center-pivot irrigation systems, passenger vehicles and
-wind turbines**, and round estimates to the nearest 5 mph. ⚠️ Check: I found no sign it has been published or adopted
-yet. If it has, parts of this guide will need updating.
+wind turbines**, and round estimates to the nearest 5 mph. As of March 2026 it was still in committee ballots
+(source 30), and I found no sign it has been published or adopted since. ⚠️ Check: if it has been, parts of this guide
+will need updating.
 
 ## How the NWS gets from damage to a rating
 
@@ -119,7 +120,7 @@ another photo of a pile of debris.
 | Gas station canopy in a small town | **DI 22** (SSC) | Useful up to about EF2. |
 | Shelterbelts and yard trees | **DI 27 / 28** | Path, width and direction gold. Intensity is unreliable: depends on species, health, soil wetness and leaves. |
 | Wood power poles | **DI 24** (ETL) | Shows the path. Rate with caution: domino failures and rot (sources 9, 12). |
-| Grain bins and silos | **not a DI** (planned for the new standard) | Document carefully. Farm bins without stiffeners buckle and lift at lower winds than stiffened commercial bins (sources 20, 21). |
+| Grain bins and silos | **not a DI** (planned for the new standard) | Document carefully. Farm bins without stiffeners buckle and lift at lower winds than stiffened commercial bins (sources 20, 21). Canada's EF scale has a grain-bin indicator (C-FSGB), and its guide is a good reference for what bin damage looks like; the NWS doesn't use it (source 31). |
 | Center-pivot irrigation | **not a DI** (planned) | Document: pivots have flipped in EF0 tornadoes and in straight-line winds (sources 23, 24). An NWS Hastings study cites a roughly 80 mph overturning design figure from a manufacturer (secondhand, source 13). |
 | Vehicles, farm equipment, rail cars, hay bales | **not DIs** | Document. Large objects thrown far can matter: forensic estimates from tipped and lofted rail cars supported the Enderlin, ND EF5 of June 20, 2025 (sources 15, 28). |
 | Open cropland | none | Possible EFU. Photograph crop scouring or flattening and the path edges, and note the start and end points. |
@@ -466,3 +467,9 @@ rather than the original.
     *Mon. Wea. Rev.*, doi:10.1175/MWR-D-23-0251.1. Secondhand: summarized at
     https://uwo.ca/ntp/blog/2025/csslntp_research_assists_with_rating_historic_ef5_tornado_in_us.html
 29. NWS Northern Indiana, *Straight-line winds vs. tornado damage*. https://www.weather.gov/iwx/straightlinevstornado
+30. National Institute of Standards and Technology, 2026: *National Construction Safety Team (NCST) Annual Report,
+    FY 2025* (March 2026), on the ASCE 83 tornado wind-speed standard's ballots.
+    https://www.nist.gov/system/files/documents/2026/03/19/NIST_NCST_FY25_Annual_Report%202-25-26.pdf
+31. Northern Tornadoes Project (Western University), 2026: *Canadian EF-Scale Damage Indicator and Degree of Damage
+    Guide*, Revision 3d (based on Environment and Climate Change Canada, 2013).
+    https://www.uwo.ca/ntp/docs/EFscale_DI-DOD-Guide_Revision3d.pdf

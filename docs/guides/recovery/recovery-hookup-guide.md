@@ -91,12 +91,15 @@ truck is the safer option. Go ahead only if they want your help.
     tow point and your receiver (which has only a trailer rating), so keep every pull gentle.
   - A metal D-shackle is the right choice here: hard shackles suit steel recovery points with sharp edges, where a soft
     shackle could be cut (source 6).
-  - **Screw the D-shackle's pin all the way in and snug it** before every pull. Keep the threads clean, tighten it until it can't
-    be loosened by hand, and check it hasn't backed out (source 26).
+  - **Screw the D-shackle's pin all the way in until it seats** before every pull, with clean threads (source 26).
+    Makers differ on the last step. TRED says to back it off a quarter turn so it can't seize under load (source 10);
+    others say to snug it hand-tight (source 26). Either way, check before each pull that it's fully engaged and hasn't
+    backed out.
   - **Load it straight through the bow**, never sideways across the pin.
 - The Titan's receiver is a Class IV trailer hitch, rated **10,000 lb maximum** in the 2008 owner's manual
   (source 1). That is a **trailer** rating, not a recovery rating. No maker publishes a recovery rating for a factory
-  receiver. Treat it as strong but not unlimited, and keep pulls gentle.
+  receiver. The hitch pin is loaded in shear and is a weak link (source 6). Treat the receiver as strong but not
+  unlimited, and keep pulls gentle.
 - **Front tow hooks (yours has them).** Nissan's instruction: use the hooks "only to free a vehicle stuck in sand,
   snow, mud, etc." Never pull them at an angle; pull "straight out from the front" (source 1). They're how someone
   else gets *your* truck out if the Titan is the one stuck.
