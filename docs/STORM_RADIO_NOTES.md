@@ -1,3 +1,13 @@
+> **Copied from Storm Radio's `CLAUDE.md`** (Brownie-5596/stormRadio at 60c0c05). It still describes the radio engine
+> and its audio rules accurately. What changed in Ultimate Chase (see `docs/ARCHITECTURE.md`):
+> - The app entry is `App/UltimateChaseApp.swift`, the tab bar `App/ContentView.swift`. Tabs are Radio | Feed | Map |
+>   Dashboard | Chase: Products is now Dashboard › Products, Chasers is Chase › Chasers, Feed has a third segment (Local).
+>   `AppModel.Tab` is ChaseKit's `AppTab`; jump with `model.open(.chase, section: "chase.chasers")`.
+> - Bundle id `com.ultimatestormchasing.app`, display name "Ultimate Chase", target/product `UltimateChase`.
+> - CI tests every package, builds `UltimateChase.ipa` (version `0.3.<run>`), and **only `main`** publishes to the
+>   `latest` release; branches upload an artifact. `UpdateChecker` reads this repo.
+> - Settings export is now a bundle (radio + chase settings); the radio part is still exactly Storm Radio's format.
+
 # Storm Radio — notes for coding sessions
 
 Personal iOS/iPadOS storm-alert "radio" (sideloaded with Sideloadly; single user). Reads NWS alerts, SPC products,

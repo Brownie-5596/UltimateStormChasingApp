@@ -83,7 +83,7 @@ struct OfflineFilesView: View {
                 ForEach(items) { item in
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.title).font(.headline)
-                        Text("\(OfflineStore.sizeText(item.sizeBytes)) · \(OfflineStore.ageText(since: item.savedAt))\(item.meta?.region.map { " · \($0)" } ?? "")")
+                        Text(detail(item))
                             .font(.caption).foregroundStyle(.secondary)
                         Text(item.module).font(.caption2).foregroundStyle(.tertiary)
                     }
@@ -100,6 +100,12 @@ struct OfflineFilesView: View {
         .navigationTitle("Offline files")
         .onAppear { items = services.offline.items() }
         .onChange(of: services.offlineRevision) { _, _ in items = services.offline.items() }
+    }
+
+    private func detail(_ item: OfflineItem) -> String {
+        var parts = [OfflineStore.sizeText(item.sizeBytes), OfflineStore.ageText(since: item.savedAt)]
+        if let region = item.meta?.region { parts.append(region) }
+        return parts.joined(separator: " · ")
     }
 }
 
