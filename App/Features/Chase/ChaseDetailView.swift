@@ -376,11 +376,24 @@ struct ChaseMapView: View {
         return .purple
     }
 
-    private var route: [CLLocationCoordinate2D] {
-        let pts: [GeoPoint]
-        let track = ChaseServices.shared.track.points(from: chase.start, to: chase.effectiveEnd())
-        if track.count >= 2 { pts = Season.thinRoute(track, everyMiles: 0.1) } else { pts = chase.summary?.route ?? [] }
-        return pts.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+    /// Loaded once (and again when the chase's summary changes), off the main thread, so typing elsewhere on the
+    /// screen doesn't re-read the track files.
+    @State private var route: [CLLocationCoordinate2D] = []
+    @State private var routeLoaded = false
+
+    private var routeKey: String {
+        "\(chase.id)|\(chase.end?.timeIntervalSince1970 ?? 0)|\(chase.summary?.pointCount ?? 0)"
+    }
+
+    private func loadRoute() async {
+        let track = ChaseServices.shared.track
+        let start = chase.start, end = chase.effectiveEnd(), saved = chase.summary?.route ?? []
+        let line = await Task.detached(priority: .userInitiated) { () -> [GeoPoint] in
+            let pts = track.points(from: start, to: end)
+            return pts.count >= 2 ? Season.thinRoute(pts, everyMiles: 0.1) : saved
+        }.value
+        route = line.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+        routeLoaded = true
     }
 
     private var pins: [Pin] {
@@ -417,7 +430,7 @@ struct ChaseMapView: View {
     }
 
     var body: some View {
-        let route = route, pins = pins, polys = polys
+        let pins = pins, polys = polys
         Map(initialPosition: .automatic) {
             ForEach(polys) { p in
                 MapPolygon(coordinates: p.coordinates)
@@ -438,10 +451,15 @@ struct ChaseMapView: View {
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
         .overlay {
-            if route.isEmpty && pins.isEmpty {
+            if !routeLoaded {
+                ProgressView()
+            } else if route.isEmpty && pins.isEmpty {
                 Text("No GPS track for this chase").padding(8).background(.thinMaterial, in: Capsule())
             }
         }
+        // Redraw so the map frames the route once it's loaded.
+        .id(routeLoaded)
+        .task(id: routeKey) { await loadRoute() }
     }
 }
 
