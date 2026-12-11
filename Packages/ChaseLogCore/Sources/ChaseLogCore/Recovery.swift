@@ -255,7 +255,7 @@ public struct GearItem: Codable, Hashable, Identifiable, Sendable {
         notes = c.value(.notes, "")
     }
 
-    /// Xavier's gear to start with (edit the details in the app).
+    /// The owner's gear to start with (edit the details in the app).
     public static let starterKit: [GearItem] = [
         GearItem(kind: .kineticRope, name: "Kinetic rope (31,700 lb)", ratingLbs: 31_700, inspectEveryPulls: 1),
         GearItem(kind: .towStrap, name: "Tow strap", inspectEveryPulls: 1),

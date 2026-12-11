@@ -48,7 +48,7 @@ Nothing makes our version unnecessary. Nobody publishes a **per-road** drift map
 ## 3. Gaps and blockers
 - **No public "snow age" product.** *Workaround:* derive it. (a) Days since the last ≥1 in snowfall from the NOHRSC snowfall analysis or SNODAS solid-precip grids. (b) Melt and crust flags: any hour with T₂ₘ > 0 °C or SNODAS melt > 0 since the last snowfall means "crusted". (c) Density = WEASD/SNOD from HRRR/RRFS (Corrie et al. 2024 approach; denser means less driftable). (d) Snowpack temperature (SNODAS).
 - **WSSI Ground Blizzard GIS is stale or missing.** Build our own and use WSSI Blowing Snow only as a sanity check.
-- **Shelterbelts are under-resolved in 30 m NLCD.** Use 1 m canopy height (Meta/WRI, CC BY 4.0) or, in ND, USFS 2014 1 m tree cover. Shelterbelts planted or removed since then will be wrong. Let Xavier's drift reports override.
+- **Shelterbelts are under-resolved in 30 m NLCD.** Use 1 m canopy height (Meta/WRI, CC BY 4.0) or, in ND, USFS 2014 1 m tree cover. Shelterbelts planted or removed since then will be wrong. Let the owner's drift reports override.
 - **Fetch per road segment, per wind direction, is compute-heavy.** Precompute fetch for 16 compass directions per ~100 m road segment (ray-march upwind over an "open/obstacle" raster until the first obstacle: tree canopy ≥3 m, building, or cut slope), and store it as a static attribute. At run time, pick the direction matching the forecast wind. That is fine on the PC; the PMTiles are built in `data/pipelines/drift/`.
 - **RWIS verification is uneven.** Only MN has many visibility sensors on IEM. ND and KS RWIS show no current data on IEM, and SD/NE report no visibility. *Workaround:* verify with ASOS visibility, 511 road reports (spec 08), and GOES imagery (blowing-snow plumes are sometimes visible in daytime visible imagery; Bromwich et al. 2025 compared with GOES-16).
 - **Wind threshold uncertainty**: Li & Pomeroy averages (7.7 dry / 9.9 wet m/s) vary widely (4–14 m/s). Calibrate on Red River Valley cases.
@@ -70,6 +70,6 @@ Nothing makes our version unnecessary. Nobody publishes a **per-road** drift map
 - **Shelterbelts from 1 m canopy height (Meta/WRI, CC BY 4.0)** rather than NLCD alone. Attribution is needed in the app's credits.
 - **RWIS verification works well only in MN.** ND and KS RWIS were not reporting on IEM. Spec 08's RWIS plan should check NDDOT/KDOT direct feeds.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 - Does he have his own drift and ground-blizzard notes (dates, roads) from Grand Forks winters? They would be the best verification set and could seed the "known problem spots" layer.
 - Should risk be tuned toward "I can drive it" (fewer, higher-confidence flags) or "warn me early" (more flags)?

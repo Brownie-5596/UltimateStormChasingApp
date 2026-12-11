@@ -70,8 +70,8 @@ open a pull request into main.
 
 ### E. Map engine
 ```
-One-time housekeeping first: update the "Working in parallel" section of CLAUDE.md to match docs/RULES.md (sessions
-now merge their own pull requests by following docs/MERGING.md), and include it in your pull request.
+One-time housekeeping first: make CLAUDE.md match docs/RULES.md (sessions now merge their own pull requests by
+following docs/MERGING.md, and the privacy rules changed), and include it in your pull request.
 Then read CLAUDE.md, docs/PLAN.md, docs/ARCHITECTURE.md, docs/specs/01-map-engine.md and docs/research/01-map-engine.md
 (if it exists), then build spec 01. Replace the Map tab's Apple Maps screen with MapLibre Native (Swift Package),
 keep everything the old map showed, add the imagery switcher (USGS Imagery default, Esri World Imagery with a key
@@ -250,7 +250,8 @@ Read CLAUDE.md, docs/MERGING.md, docs/PLAN.md and docs/specs/99-integration.md, 
 merge any pull requests the sessions left open (fixing conflicts and builds, following docs/MERGING.md), check that
 main builds and the app works as a whole (radio keeps talking while the scanner plays and tabs switch), save the
 restore point branch restore/wave-<N>-good, and open a GitHub issue "Wave <N> is ready to test" with a plain-language summary and
-an iPad test checklist.
+an iPad test checklist. Privacy check: my first name is <TYPE YOUR FIRST NAME HERE>. Make sure it appears nowhere
+in the repo's files or in pull request and issue text, and never write it anywhere on GitHub.
 ```
 
 ---

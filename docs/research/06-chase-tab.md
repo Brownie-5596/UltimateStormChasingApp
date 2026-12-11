@@ -14,12 +14,12 @@ and cell-signal logging.
 | Highways & Hailstones (iOS) | https://apps.apple.com/app/id1562171693 ✅ 200 on 2026-12-11 | Chase route recording with GPS and a multimedia chase log you can publish to the H&H community. Last update v5.2 (July 2024) | Proprietary, free | Proves the "chase log + route" idea. The listing mentions no marks, GPX export, warnings-inside or decision journal, so it doesn't replace ours |
 | Storm Chaser Atlas (iOS) | https://apps.apple.com/app/id6758031108 ✅ 200 | Automatic drive tracking, mileage, season grouping, per-drive JSON export, a drive dashboard and leaderboard. Pro subscription $2.99/mo | Proprietary | Season view and per-drive JSON export are worth copying. It's cloud and social, and has no warnings-inside or Kestrel support |
 | Kestrel LiNK app (iOS) | https://apps.apple.com/app/id1489485544 ✅ 200 (v1.3.7, "Nov 16", © 2026) | Official app for Kestrel 5-series LiNK meters and DROP loggers: live readings, log sync, "Capture" snapshots with GPS and notes, export | Proprietary | This is the only supported way to read a LiNK Kestrel. Our app should **import its CSV export** rather than talk to the meter (see §3) |
-| Kestrel LiNK manual (PDF, rev 12/22/20) | https://cdn.shopify.com/s/files/1/0568/7577/8202/files/Kestrel-LINK-Manual.pdf ✅ 200 | Documents Sync Data, **Export Data ("to email or other platform")**, logging rate, wrap log, and "Power Saving off = stays connected in background" | Proprietary doc | Export goes through the share sheet, so it can land in our app or Files. Firmware/BLE-profile update **erases the meter log** (warn Xavier) |
+| Kestrel LiNK manual (PDF, rev 12/22/20) | https://cdn.shopify.com/s/files/1/0568/7577/8202/files/Kestrel-LINK-Manual.pdf ✅ 200 | Documents Sync Data, **Export Data ("to email or other platform")**, logging rate, wrap log, and "Power Saving off = stays connected in background" | Proprietary doc | Export goes through the share sheet, so it can land in our app or Files. Firmware/BLE-profile update **erases the meter log** (warn the owner) |
 | KestrelPlot (Python) | https://github.com/alexandarZ/KestrelPlot (README read via raw.githubusercontent ✅) | Plots Kestrel 5500 CSV exports | GPL-3.0 (GitHub API) | Documents the 5500 CSV layout: **3 header lines (device name, mode, serial), then a column-name row, then a units row** (`yyyy-MM-dd hh:mm:ss a,°C,°C,%,mb,m,mb,km/h,…,Data Type,Record name,Start time,Duration (H:M:S),Location description,Location address,Location coordinates,Notes`), then data rows. Write our own parser; don't copy GPL code |
 | ihough/kestrel-tools | https://github.com/ihough/kestrel-tools (README only) | Python scripts for Kestrel 5500 data (2017) | MIT | Old; reference only |
 | Storm Radio (our base) | `Brownie-5596/stormRadio` | Already has Siri shortcuts, SpotterNetwork and mPING reports, LSRs, sunset countdown, alert history (PLAN "Already in Storm Radio") | ours | Reuse its alert history for "warnings you were inside", its sunset code, and its App Intents pattern for "Mark it" |
 | JPSVolumeButtonHandler (iOS lib, cited in Apple forum answers) | https://developer.apple.com/forums/thread/107241 (search result; forum fetches got 429) | Volume-button capture by observing `outputVolume` and resetting volume | MIT (unverified) | **Don't use the volume-reset part.** It changes the system volume, which fights the radio (see §3) |
-| Flic 2 smart button + flic2lib-ios | https://github.com/50ButtonsEach/flic2lib-ios (README via raw ✅) | Official iOS framework for Flic 2 BLE buttons. Works with the app **in the background** through the Bluetooth background mode, and iOS can relaunch the app on a press | Repo docs and sample code are CC0; the framework binary's own terms weren't checked (unverified) | Best hardware mark button if Xavier wants one that works while the screen is off or another app is in front (see §4) |
+| Flic 2 smart button + flic2lib-ios | https://github.com/50ButtonsEach/flic2lib-ios (README via raw ✅) | Official iOS framework for Flic 2 BLE buttons. Works with the app **in the background** through the Bluetooth background mode, and iOS can relaunch the app on a press | Repo docs and sample code are CC0; the framework binary's own terms weren't checked (unverified) | Best hardware mark button if the owner wants one that works while the screen is off or another app is in front (see §4) |
 
 Nothing existing does the whole list: one-tap mark with GPS and heading, warnings-inside duration, decision journal,
 recovery and rope log, and Kestrel import. Build it.
@@ -30,7 +30,7 @@ recovery and rope log, and Kestrel import. Build it.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | On-device GPS (Core Location `CLLocationUpdate.liveUpdates` + `CLBackgroundActivitySession`) | https://developer.apple.com/videos/play/wwdc2023/10180 | Swift API | ~1 Hz while moving; auto-pause when stationary | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Apple SDK | No | Battery only | ✅ | ✅ 200 (WWDC page) |
 | Apple capability table (free "Apple Developer" column) | https://developer.apple.com/help/account/reference/supported-capabilities-ios | HTML table | n/a | – | – | – | – | – | – | – | – | – | – | ✅ 200, parsed |
-| Kestrel LiNK CSV export | via Kestrel LiNK app share sheet | CSV (3 metadata lines, header row, units row, data) | When Xavier exports | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Xavier's own data | No | – | ✅ (file) | Format from KestrelPlot README ✅ |
+| Kestrel LiNK CSV export | via Kestrel LiNK app share sheet | CSV (3 metadata lines, header row, units row, data) | When the owner exports | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | The owner's own data | No | – | ✅ (file) | Format from KestrelPlot README ✅ |
 | NWS wind chill formula | https://www.weather.gov/safety/cold-wind-chill-chart | Formula | Static | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Public domain (https://www.weather.gov/disclaimer ✅) | No | – | ✅ | ✅ 200 |
 | Environment Canada frostbite-time bands | https://www.canada.ca/en/services/environment/weather/severeweather/wind-chill-index.html | Table | Static | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Free non-commercial reproduction with attribution (canada.ca terms, fetched) | No | – | ✅ | ✅ fetched |
 | GPX 1.1 schema | https://www.topografix.com/GPX/1/1/gpx.xsd | XML schema | Static | – | – | – | – | – | – | Open standard | No | – | ✅ | ✅ 200 |
@@ -66,7 +66,7 @@ Notes:
      forums: no event at max volume (up) or min (down). It only updates **in the foreground** (forum thread 813242:
      "does not reflect system volume changes made while app is in background"). Reliability reports differ on
      iOS 18+. Each press also **really changes the radio volume by one step**. The usual fix is to snap the volume
-     back with the `MPVolumeView` slider hack, but that changes Xavier's system volume and is App-Review-grey.
+     back with the `MPVolumeView` slider hack, but that changes the owner's system volume and is App-Review-grey.
      **RULES.md says never reconfigure the audio session.** Reading `outputVolume` doesn't reconfigure anything, but
      the snap-back does fight the radio. → If we use this path: observe only, never set the volume, and let the
      MARK fire on any change. The radio stays as Storm Radio configured it.
@@ -108,7 +108,7 @@ Notes:
   configuration. One forum report says `.automotiveNavigation` "spams" updates after waking from stationary. Throttle
   writes yourself: keep a point every ≥ 5 s or ≥ 25 m.
 - Apple forum thread 844579 reports background deliveries stopping after 2–5 minutes on iOS 27 "despite
-  guidance-compliant configuration" (title seen in search; page returned 429, unverified). **Test on Xavier's iPad
+  guidance-compliant configuration" (title seen in search; page returned 429, unverified). **Test on the owner's iPad
   and iPhone with a 30-minute drive.** Because the radio already plays background audio, the app usually stays alive
   anyway, but don't rely on that.
 - Battery: GPS at ~1 Hz with the screen off costs a few %/hour (unverified figure). The iPad is normally on power in
@@ -141,7 +141,7 @@ Notes:
 - No push → reminders (warm-up, fatigue, rope inspection) use **local notifications** (allowed free) plus spoken
   text through the existing TTS. Spoken text mustn't take over the audio session. Use Storm Radio's existing speech
   path.
-- Upload to "a folder Xavier chooses": use `UIDocumentPickerViewController` / `fileExporter` and the share sheet. No
+- Upload to "a folder the owner chooses": use `UIDocumentPickerViewController` / `fileExporter` and the share sheet. No
   iCloud entitlement is needed (iCloud is ❌ for free accounts, but Files → iCloud Drive via the picker works).
 
 ## 4. Recommendation
@@ -156,7 +156,7 @@ Notes:
      `MPVolumeView` hack), and debounce 400 ms. Document that it nudges the radio volume and does nothing at
      max/min.
   5. Optional **Flic 2** support behind a setting (flic2lib-ios, `bluetooth-central` background mode) for true
-     background marks. Ask Xavier first (§6).
+     background marks. Ask the owner first (§6).
 - **Mark record** (`ChaseLogCore`): `id, utc time (ms), lat, lon, hAcc, speed, course, heading (CLHeading if
   available), label enum, voiceNotePath?, source (screen|intent|key|volume|flic)`. Export as JSON and CSV, plus GPX
   `<wpt>` with `<time>`, `<name>` (= label) and `<desc>`.
@@ -167,7 +167,7 @@ Notes:
 - **Exports:** GPX 1.1 (`<trk>` for the route, `<wpt>` for marks, extensions namespace `usc:` for warnings and
   Kestrel), plus JSON (full chase, the canonical input for specs 07 and 13) and CSV (points, marks, fuel, Kestrel).
   Times in **UTC ISO 8601 with Z**; also record the device time zone so the PC tools can handle camera offsets.
-- **Kestrel (Xavier's is a Kestrel 3000, confirmed 2026-12-11):** build the **quick-entry sheet** as the main path,
+- **Kestrel (the owner's is a Kestrel 3000, confirmed 2026-12-11):** build the **quick-entry sheet** as the main path,
   with big fields matching what the 3000 shows: wind (current, average, max gust), temperature, relative humidity,
   dewpoint, wind chill, heat index. Stamp each entry with GPS and time. Leave pressure as an optional field filled from
   the nearest ob, since the 3000 has no barometer. The 3000 has no logging, Bluetooth or export, so the CSV import is
@@ -188,14 +188,14 @@ Notes:
   hands-free mark, **keyboard-key capture** the shutter/clicker path, and volume-KVO an opt-in fallback. Offer
   **Flic 2** for marks with the app in the background.
 - **Spec 06 (Kestrel):** "import from the Kestrel app/LiNK export" means **CSV import through the share sheet only**.
-  There's no direct Bluetooth link (protocol undocumented). If Xavier's red Kestrel is a **3000**, there is no export
+  There's no direct Bluetooth link (protocol undocumented). If the owner's red Kestrel is a **3000**, there is no export
   at all, only manual entry, and it has no pressure.
 - **Spec 06 (chase log):** automatic chase start ("leaving home area") needs region monitoring and "Always" location.
   Make it optional; manual start/stop works with When In Use.
 - **Spec 06 (report links):** don't use iNWS (decommissioned 22 Oct 2026). Use the NWS `public-partnerservices…/sasr/`
   form and mPING.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - ~~Which red Kestrel is it?~~ **Answered 2026-12-11: Kestrel 3000.** Manual quick entry only; no import.
 - Want a **Flic 2 button** (about US $30, unverified price) for marks that work with the iPad locked or in another

@@ -10,17 +10,17 @@ recap images and video, the telemetry-overlay tools, map backgrounds and the dat
 | Name | Link | What it does | License | What to copy / learn |
 |---|---|---|---|---|
 | **gopro-dashboard-overlay** (`pip install gopro-overlay`, v0.134.0) | https://github.com/time4tea/gopro-dashboard-overlay (README + `docs/bin/README.md` via raw ✅) | Makes overlay videos from GoPro metadata **or any GPX/FIT file**. `--use-gpx-only --gpx track.gpx --profile overlay --overlay-size 1920x1080 out.mov` writes **PNG-in-MOV with alpha** ("useful when using another video processing system"); also webm vp8/vp9 alpha. XML layouts, ~30 map styles, privacy zones, `--video-time-start` to align with non-GoPro video. Data © OpenStreetMap; some maps © Thunderforest | **GPL-3.0-or-later** (LICENSE.md ✅; README says the icons aren't covered by the code licence) | **Could make our HUD nearly free:** feed it our GPX and let it render speed, heading, time and map. Run it as a separate CLI (no linking, so GPL doesn't spread into our code). Our own work is the storm-specific widgets (warnings, temp/dewpoint, nearest town). Needs Python ≥ 3.11 |
-| Telemetry Overlay (goprotelemetryextractor.com) | https://goprotelemetryextractor.com/ ✅ 200 (telemetryoverlay.com redirects here) | GUI overlay tool. Reads GPX, many cameras including Insta360. Windows/macOS/Linux | Proprietary. **One-time $299 (on sale $199)**, 1 year of updates | A good paid fallback if Xavier wants a GUI. Alpha export wasn't mentioned on the page (unverified) |
+| Telemetry Overlay (goprotelemetryextractor.com) | https://goprotelemetryextractor.com/ ✅ 200 (telemetryoverlay.com redirects here) | GUI overlay tool. Reads GPX, many cameras including Insta360. Windows/macOS/Linux | Proprietary. **One-time $299 (on sale $199)**, 1 year of updates | A good paid fallback if the owner wants a GUI. Alpha export wasn't mentioned on the page (unverified) |
 | DashWare | (no official page found) | Old GoPro-owned overlay tool | Discontinued, unsupported (forum reports, unverified officially) | Don't use |
 | RaceRender | (not checked) | Commercial overlay tool forum users moved to | Proprietary | Mention only |
 | Storm-chaser recap / "Wrapped" generators | App Store searches: Highways & Hailstones, Storm Chaser Atlas, WeatherBrother | None generates a Wrapped-style carousel. Storm Chaser Atlas has a drive dashboard, season grouping and leaderboard | – | **Nothing to reuse. Build it** |
-| `Brownie-5596/stormChaseRadarOutput` (Xavier's radar overlay repo) | https://github.com/Brownie-5596/stormchaseradaroutput (cloned read-only ✅) | — | — | **The repository is empty right now** ("You appear to have cloned an empty repository"). Nothing to reuse yet. Agree the frame size, fps and time base with it later (§6) |
+| `Brownie-5596/stormChaseRadarOutput` (the owner's radar overlay repo) | https://github.com/Brownie-5596/stormchaseradaroutput (cloned read-only ✅) | — | — | **The repository is empty right now** ("You appear to have cloned an empty repository"). Nothing to reuse yet. Agree the frame size, fps and time base with it later (§6) |
 
 ## 2. Data sources
 
 | Source | URL | Format | Update rate | ND | SD | NE | MN | IA | KS | License / terms | Key? | Free limits | Offline? | Checked |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Chase export (spec 06) | app → JSON/GPX/CSV | JSON + GPX 1.1 | per chase | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Xavier's | No | – | ✅ | n/a (to be defined) |
+| Chase export (spec 06) | app → JSON/GPX/CSV | JSON + GPX 1.1 | per chase | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | The owner's | No | – | ✅ | n/a (to be defined) |
 | IEM warning polygons archive | `https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py?accept=shapefile&sts=2025-06-20T00:00Z&ets=2025-06-20T06:00Z&wfos=BIS&limitps=yes` | Zip: SHP + CSV (`accept` must be shapefile, excel, csv or kml; **geojson is rejected, 422**) | Near-live | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | IEM free | No | be gentle | file | ✅ 200 |
 | NWS Damage Assessment Toolkit tracks | `https://services.dat.noaa.gov/arcgis/rest/services/nws_damageassessmenttoolkit/DamageViewer/FeatureServer` (layers 0 points, 1 lines, 2 polygons; maxRecordCount 2000) | ArcGIS REST / JSON | As surveys are entered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | NWS public domain | No | 2000 per query | file cache | ✅ 200; line fields include `efscale, starttime, endtime, length, width, maxwind, wfo` |
 | SPC storm reports / IEM LSR | see `docs/research/07-media-tools.md` | CSV | daily / live | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | public | No | – | file | ✅ 200 |
@@ -82,7 +82,7 @@ these come from dated third-party guides:
     warnings, LSRs, your marks, survey rating), then photos (centre-crop to 4:5 with optional face-safe crop off).
   - Season Wrapped: same engine over all chase JSONs (totals, heat map of tracks with a hexbin, top days).
   - Vertical video: ffmpeg concat of the slides (Ken Burns via `zoompan`) at 1080 × 1920, 30 fps, optional
-    prepend/append of Xavier's clip (scaled/padded to 9:16), H.264 + AAC.
+    prepend/append of the owner's clip (scaled/padded to 9:16), H.264 + AAC.
 - **HUD** (`tools/media/hud/`): v1 **wraps gopro-dashboard-overlay**. Convert our chase JSON to a GPX with extensions
   it can show, and provide an XML layout with time, speed, heading and mini-map. Our own Pillow layer renders
   storm-specific text (active warnings, temp/dewpoint, pressure, nearest town) as a PNG sequence at the clip fps.
@@ -90,7 +90,7 @@ these come from dated third-party guides:
   start logic) and duration.
   - If GPL tooling isn't wanted, render everything with Pillow ourselves. It's straightforward at 1 fps-of-data
     interpolated to video fps.
-- **Skip:** OSM raster tiles in scripts, DashWare, paid Telemetry Overlay (unless Xavier asks).
+- **Skip:** OSM raster tiles in scripts, DashWare, paid Telemetry Overlay (unless the owner asks).
 
 ## 5. Decisions that change the plan
 
@@ -102,7 +102,7 @@ these come from dated third-party guides:
   sync info. The radar overlay repo is empty, so there's no shared format to follow yet.
 - **Spec 13 (map):** use USGS National Map tiles or our own PMTiles for maps. Don't use OSM's tile server.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Post at **4:5 (1080 × 1350)** or try the taller **3:4 (1080 × 1440)**?
 - OK to use **gopro-dashboard-overlay** (free, GPL, installs with pip) for the HUD gauges, or do you want a paid GUI

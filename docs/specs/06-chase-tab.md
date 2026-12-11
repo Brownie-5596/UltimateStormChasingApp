@@ -1,6 +1,6 @@
 # 06 — Chase tab
 
-**Goal:** everything about Xavier's own chase: marking moments, logging the chase, timers for winter recoveries, and
+**Goal:** everything about the owner's own chase: marking moments, logging the chase, timers for winter recoveries, and
 reference guides, in one tab. Storm Radio's Chasers (livestreams) stays as a section of this tab (moved by spec 00).
 
 **Owns:** `App/Features/Chase/`, `Packages/ChaseLogCore/`.
@@ -17,12 +17,12 @@ reference guides, in one tab. Storm Radio's Chasers (livestreams) stays as a sec
 - Start/stop chase (or automatic: leaving home area with chasing profile on). Shared GPS track from ChaseKit.
 - Automatically filled: start/end time, hours out, miles, counties and states, max distance from home, **every
   warning you were inside and how long**, storm reports near your route, sunset time.
-- Added by Xavier: target and why (the **decision journal**: target, reasoning, backup target, where he set up, what
+- Added by the owner: target and why (the **decision journal**: target, reasoning, backup target, where he set up, what
   happened, lessons), tornado count, largest hail measured, notes, photos.
 - Fuel and cost per chase (fill-ups entered by hand; cost per mile).
 - **Kestrel readings**: quick entry (temp, dewpoint, wind, pressure) stamped with time and place; import from the
   Kestrel app/LiNK export if his model supports it.
-- Export: GPX/JSON/CSV per chase and for the season (for Chase Wrapped, spec 13). Optional upload to a folder Xavier
+- Export: GPX/JSON/CSV per chase and for the season (for Chase Wrapped, spec 13). Optional upload to a folder the owner
   chooses (Files / iCloud Drive / Google Drive via the share sheet).
 - Season view: totals, map of all routes, heat map.
 
@@ -107,13 +107,13 @@ Decisions changed (from research, `docs/research/06-chase-tab.md`, or limits fou
 - **Kestrel**: the 3000 has no LiNK/export, so manual entry only. Pressure can be filled from the nearest N W S station.
 - **Shutter remote**: volume-button marking is opt-in and off by default (it really changes the volume by a step, and
   iOS gives no clean API). Keyboard-style remotes and page-turner pedals work without that. Flic 2 is not done (needs
-  Xavier's go-ahead to buy one and its free SDK).
+  The owner's go-ahead to buy one and its free SDK).
 - **Automatic chase start** is optional and off by default.
 - **Reporting**: iNWS is gone, so "Report it" links to the N W S storm report form for your office and mPING.
 - **Signal strength**: iOS has no API for bars, so the log is "data worked / latency / radio type" only. The iPad on
   the hotspot only sees Wi-Fi, so log on the iPhone as well and import its file on the iPad.
 - **Shortcuts phrase**: the app's App Shortcuts list belongs to the radio (9 of 10 slots used), so "Mark it" isn't an
-  automatic Siri phrase: Xavier makes a one-action shortcut named "Mark it" (steps in Settings › Chase log).
+  automatic Siri phrase: the owner makes a one-action shortcut named "Mark it" (steps in Settings › Chase log).
 
 Not done: Flic 2 button; marks/route as a MapLibre layer on the main map (the manifest declares `chaselog.marks` and
 `chaselog.route` in the Tools group; drawing them belongs with the map engine, spec 01/10); uploading exports
