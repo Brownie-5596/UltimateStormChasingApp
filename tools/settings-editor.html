@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storm Radio Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: sticky toolbar, profile tabs, collapsible setting groups in one readable column. */
+  :root {
+    --bg: #f3f5f8; --panel: #ffffff; --text: #141a22; --muted: #586474; --line: #dbe1e8;
+    --accent: #d9480f; --accent-text: #ffffff; --chip: #e9eef4; --danger: #c92a2a; --ok: #2b8a3e;
+    --display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+    --body: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1117; --panel: #151b23; --text: #e6ebf1; --muted: #93a0af; --line: #273140;
+      --accent: #ff8c42; --accent-text: #15100b; --chip: #1e2631; --danger: #ff6b6b; --ok: #69db7c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1117; --panel: #151b23; --text: #e6ebf1; --muted: #93a0af; --line: #273140;
+    --accent: #ff8c42; --accent-text: #15100b; --chip: #1e2631; --danger: #ff6b6b; --ok: #69db7c;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 var(--body); }
+  header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  header h1 { font: 700 20px/1.1 var(--display); letter-spacing: .02em; margin: 0 10px 0 0; }
+  main { max-width: 980px; margin: 0 auto; padding-block: 16px 48px; padding-inline: 16px; }
+  button, .btn { font: 500 14px/1.2 var(--body); border: 1px solid var(--line); background: var(--chip); color: var(--text); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+  button:focus-visible, .btn:focus-within, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button.danger { color: var(--danger); }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type=text], input[type=number], select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; max-width: 100%; }
+  input[type=number] { width: 90px; font-variant-numeric: tabular-nums; }
+  textarea { width: 100%; min-height: 84px; font: 13px/1.4 var(--mono); }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; }
+  summary { padding: 12px 14px; cursor: pointer; font: 600 17px/1.2 var(--display); letter-spacing: .02em; }
+  h4 { font: 600 13px/1.2 var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 4px; }
+  .body { padding: 2px 14px 14px; min-width: 0; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: none; }
+  .row label { flex: 1; min-width: 0; }
+  .hint { color: var(--muted); font-size: 13.5px; margin: 6px 0; max-width: 70ch; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+  .tab { border-radius: 999px; }
+  .tab.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; background: var(--panel); }
+  td input[type=number] { width: 64px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; background: var(--muted); }
+  .blocks li { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .blocks { list-style: none; padding: 0; margin: 0; }
+  .blocks li span { flex: 1; min-width: 0; }
+  .status { font-size: 13px; color: var(--muted); flex-basis: 100%; }
+  .status.ok { color: var(--ok); } .status.err { color: var(--danger); }
+  .profile-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .profile-head input[type=text] { font: 600 18px/1.2 var(--display); }
+  .preview { font: 13px/1.4 var(--mono); background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; color: var(--muted); }
+  @media (max-width: 600px) { header { position: static; } .row { flex-wrap: wrap; } .row input[type=text] { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Storm Radio Settings</h1>
+  <label class="btn">Open settings file… <input id="file" type="file" accept=".json,application/json" hidden></label>
+  <button id="defaults">Start from defaults</button>
+  <button id="download" class="primary" disabled>Save settings file</button>
+  <button id="copy" disabled>Copy settings</button>
+  <span id="status" class="status">Showing the default settings. Open the file you exported from the app (Settings › Import / export) to edit yours.</span>
+</header>
+<main id="main">
+  <p class="hint">Everything happens in this page and nothing is uploaded. When you're done, save the file and send it to your iPhone or iPad (AirDrop, iCloud Drive, Files), then use <b>Settings › Import / export › Import</b> in Storm Radio. On the same device you can also press <b>Copy settings</b> and use <b>Import from clipboard</b> in the app.</p>
+</main>
+
+<script id="defaults-json" type="application/json">{"activeProfileID":"chase","general":{"afdPollSeconds":300,"alertPollSeconds":30,"chasers":{"knownDefaults":["reed-timmer","brandon-copic","connor-croff","corey-gerken","vince-waelti","tornado-paigeyy","freddy-mckinney","john-mckinney","max-velocity","ryan-hall","stormrunner-media","live-storms-media","tornado-titans","severe-studios","aaron-jayjack","bryce-shelton"],"list":[{"enabled":true,"id":"reed-timmer","name":"Reed Timmer","otherChannelIDs":[],"spotterNetworkName":"","website":"","xHandle":"ReedTimmerAccu","youtubeChannelID":"UCV6hWxB0-u_IX7e-h4fEBAw","youtubeHandle":"ReedTimmerWx"},{"enabled":true,"id":"brandon-copic","name":"Brandon Copic","otherChannelIDs":["UCCYX1Dcxto436_bOkDiLdLg"],"spotterNetworkName":"","website":"","xHandle":"","youtubeChannelID":"UCPqLI_AohMn1jnFg8ocMyHA","youtubeHandle":"BrandonCopicWx"},{"enabled":true,"id":"connor-croff","name":"Connor Croff","otherChannelIDs":[],"spotterNetworkName":"","website":"","xHandle":"","youtubeChannelID":"UCb0U1g5r4kH_NDMGiGRhysA","youtubeHandle":"ConnorCroff"},{"enabled":true,"id":"corey-gerken","name":"Corey Gerken","otherChannelIDs":[],"spotterNetworkName":"","website":"","xHandle":"","youtubeChannelID":"UCx5ex9rJumpj-oKgVJrP4hA","youtubeHandle":"coreygerkenwx"},{"enabled":true,"id":"vince-waelti","name":"Vince Waelti","otherChannelIDs":[],"spotterNetworkName":"","website":"","xHandle":"","youtubeChannelID":"UCqSk-ojoH2rgAuYadPLJgJA","youtubeHandle":"StormChaserVince"},{"enabled":true,"id":"tornado-paigeyy","name":"Tornado Paigeyy","otherChannelIDs":[],"spotterNetworkName":"","website":"","xHandle":"","youtubeChannelID":"UCCzfjxXs0o9h1cOgnnmc2Zw","youtubeHandle":"tornadopaigeyy"},{"enabled":true,"id":"freddy-mckinney","name":"Freddy McKinney","otherChannelIDs":[],"spotterNetworkName":"","website":"","xHandle":"","youtubeChannelID":"UCZSDkxJS7PRw9V0_Sm6U7jg","youtubeHandle":"FreddyMcKinney"},{"enabled":true,"id":"john-mckinney","name":"John McKinney","otherChannelIDs":[],"spotterNetworkName":"","website":"","xHandle":"","youtubeChannelID":"UCWMRFAo3Cvd7W8yQpQwsOQA","youtubeHandle":"johnmckinneywx"},{"enabled":true,"id":"max-velocity","name":"Max Velocity","otherChannelIDs":[],"spotterNetworkName":"-","website":"","xHandle":"","youtubeChannelID":"UCvBVK2ymNzPLRJrgip2GeQQ","youtubeHandle":"MaxVelocityWX"},{"enabled":true,"id":"ryan-hall","name":"Ryan Hall, Y'all","otherChannelIDs":[],"spotterNetworkName":"-","website":"","xHandle":"","youtubeChannelID":"UCJHAT3Uvv-g3I8H3GhHWV7w","youtubeHandle":"RyanHallYall"},{"enabled":true,"id":"stormrunner-media","name":"StormRunner Media (Garrett Thompson)","otherChannelIDs":[],"spotterNetworkName":"Garrett Thompson","website":"","xHandle":"","youtubeChannelID":"UCBmOfiL9LC3dT4Ps2veVCoQ","youtubeHandle":"stormrunnermedia"},{"enabled":true,"id":"live-storms-media","name":"Live Storms Media","otherChannelIDs":[],"spotterNetworkName":"-","website":"","xHandle":"","youtubeChannelID":"UC1nJElGcVcTpeZJVyxEbzJw","youtubeHandle":"LiveStormsMedia"},{"enabled":true,"id":"tornado-titans","name":"Tornado Titans","otherChannelIDs":[],"spotterNetworkName":"-","website":"","xHandle":"","youtubeChannelID":"UCri9Wr8e5rjVNeIwIQVhWcA","youtubeHandle":"TornadoTitans"},{"enabled":true,"id":"severe-studios","name":"Severe Studios","otherChannelIDs":[],"spotterNetworkName":"-","website":"","xHandle":"","youtubeChannelID":"UCBtR7ynKM9odz-PW_7uyzDw","youtubeHandle":"SevereStudios"},{"enabled":true,"id":"aaron-jayjack","name":"Aaron Jayjack","otherChannelIDs":[],"spotterNetworkName":"","website":"","xHandle":"","youtubeChannelID":"UC8QZ-OIqfWKek1CpMvs2O3g","youtubeHandle":"AaronJayjack"},{"enabled":true,"id":"bryce-shelton","name":"Bryce Shelton","otherChannelIDs":[],"spotterNetworkName":"","website":"","xHandle":"","youtubeChannelID":"UCx5mbcG1iid4mjGz2eskLKw","youtubeHandle":"BryceShelton"}],"liveAlerts":"off","refreshMinutes":4,"showSpotters":true,"spotterRadiusMiles":150,"youtubeAPIKey":""},"connectionWarningMinutes":3,"contactInfo":"","data":{"autoFrames":true,"officeFeedInBackground":false,"saver":"cellular"},"display":{"flashBanner":true,"flashMinimumPriority":6,"quickButtons":["repeatLast","stopTalking","nearbyAlerts","scanners","stormReports","nearestMD","day1","snooze"],"ticker":true},"keepAliveAudio":false,"keepScreenOn":false,"limitToNearbyStates":true,"links":[],"mpingAPIKey":"","officeFeed":{"extraOffices":[],"hiddenOffices":[],"kinds":["warnings","statements","special","shortTerm","publicInfo","stormReports","outlook","discussion","watches","otherHazards"],"pollSeconds":180,"radiusMiles":100},"postNotifications":true,"productPollSeconds":120,"pronunciations":[],"radio":{"myChannels":[],"newCountyMode":"off","repeaterMiles":30},"reportPollSeconds":60,"scanner":{"accounts":[{"id":"omaha-scanner","name":"Omaha Scanner (X)","states":["NE","IA"],"url":"https://x.com/omaha_scanner"}],"activityThreshold":0.02,"backgroundVolume":0.35,"duckVolume":0.15,"favorites":[],"lineup":[],"nearbyMiles":40,"openInSafari":false,"pauseDuringSpeech":true,"priorityMode":"talkOver"}},"profiles":[{"afd":{"enabled":true,"extraOffices":[],"includeLocalOffice":true,"mode":"speak","priority":1,"readSectionsOnDemand":["UPDATE","KEY MESSAGES","SYNOPSIS","NEAR TERM","SHORT TERM","DISCUSSION"],"readSectionsOnIssue":[],"tone":"ping"},"alertRules":{"Blizzard Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":5,"tone":"none"},"Civil Emergency Message":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":8,"tone":"eas"},"Dust Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Dust Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":25,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Evacuation Immediate":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":8,"tone":"eas"},"Extreme Cold Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Extreme Heat Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Extreme Wind Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":75,"mode":"toneThenSpeak","notify":true,"priority":9,"tone":"eas"},"Fire Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":10,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Flash Flood Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":15,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Flash Flood Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Flood Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Flood Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Flood Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"High Wind Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Hurricane Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":7,"tone":"eas"},"Hurricane Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Ice Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Red Flag Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Severe Thunderstorm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":40,"mode":"toneThenSpeak","notify":true,"priority":7,"tone":"tripleBeep"},"Severe Thunderstorm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":15,"mode":"toneThenSpeak","notify":true,"priority":5,"tone":"chimeUp"},"Shelter In Place Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":5,"mode":"toneThenSpeak","notify":true,"priority":8,"tone":"eas"},"Snow Squall Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":25,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Special Weather Statement":{"announceEnding":false,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":15,"mode":"speak","notify":true,"priority":3,"tone":"ping"},"Storm Surge Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":6,"tone":"none"},"Storm Surge Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Tornado Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":75,"mode":"toneThenSpeak","notify":true,"priority":9,"tone":"eas"},"Tornado Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":25,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"chimeUp"},"Tropical Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":5,"tone":"none"},"Tropical Storm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Wind Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Winter Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Winter Storm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Winter Weather Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"}},"hwo":{"damageSurveyMode":"notifyOnly","enabled":true,"mode":"notifyOnly","priority":2,"speakSpotterActivation":true,"tone":"ping"},"id":"chase","interrupts":{"considerableBoost":0,"destructiveBoost":1,"emergencyAlwaysTop":true,"enabled":true,"minimumGap":2,"minimumPriority":7,"observedTornadoBoost":1,"pdsBoost":2,"resumeInterrupted":true},"location":{"areaMode":"radius","fixedName":"","mode":"gps","polygon":[],"polygonName":"","radiusMiles":60},"name":"Chase","otherAlertsRule":{"announceEnding":false,"announceUpdates":false,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"off","notify":false,"priority":1,"tone":"none"},"path":{"enabled":true,"leadTimesMinutes":[30,15,5],"minimumRisk":3,"mode":"toneThenSpeak","onlyInsideWarning":false,"pathHalfWidthMiles":4,"priority":8,"tone":"alarm"},"phrasing":{"compass":"8","distanceMeasure":"nearestEdge","expiresClock":true,"expiresRelative":true,"hailStyle":"inchesAndObject","issuedAgoMaxMinutes":180,"issuedAgoMinMinutes":3,"maxCities":5,"maxCounties":4,"pdsStyle":"abbreviated","roundDistancesTo":1,"sayAMPM":false,"sayThreatBasis":true,"threatStyle":"traditional","use24Hour":false},"reports":{"categories":{"flashFlood":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":4,"tone":"blip"},"flood":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":2,"tone":"blip"},"funnelCloud":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":6,"tone":"doubleBeep"},"hail":{"enabled":true,"minMagnitude":1,"mode":"speak","priority":4,"tone":"blip"},"heavyRain":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"other":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"snow":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"tornado":{"enabled":true,"minMagnitude":0,"mode":"toneThenSpeak","priority":8,"tone":"siren"},"wallCloud":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":5,"tone":"doubleBeep"},"windDamage":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":4,"tone":"blip"},"windGust":{"enabled":true,"minMagnitude":58,"mode":"speak","priority":4,"tone":"blip"}},"delayedNoteMinutes":10,"enabled":true,"maxAgeMinutes":45,"maxDistanceMiles":30,"sayRemarks":false,"sayReporter":true,"saySource":true,"sources":{"mping":false,"nwsLSR":true,"spotterNetwork":true}},"spc":{"mdEnabled":true,"mdMaxDistanceMiles":250,"mdMode":"toneThenSpeak","mdNationwide":true,"mdPriority":4,"mdReadSummary":false,"mdTone":"chimeUp","outlookDays":[1,2,3],"outlookEnabled":true,"outlookMinimumRisk":"MRGL","outlookMode":"speak","outlookPriority":2,"outlookReadSummary":false,"outlookSayMyRisk":true,"outlookTone":"chimeDown","watchEnabled":true,"watchMode":"toneThenSpeak","watchPriority":6,"watchReadThreats":true,"watchTone":"chimeUp"},"startupSummary":true,"sunsetReminderMinutes":0,"template":{"blocks":[{"enabled":true,"kind":"tags"},{"enabled":true,"kind":"event"},{"enabled":false,"kind":"office"},{"enabled":true,"kind":"issuedAgo"},{"enabled":true,"kind":"distance"},{"enabled":true,"kind":"situation"},{"enabled":true,"kind":"threats"},{"enabled":true,"kind":"source"},{"enabled":true,"kind":"hazardText"},{"enabled":false,"kind":"storm"},{"enabled":false,"kind":"motion"},{"enabled":true,"kind":"path"},{"enabled":true,"kind":"expires"},{"enabled":false,"kind":"cities"},{"enabled":false,"kind":"counties"},{"enabled":false,"kind":"headline"},{"enabled":false,"kind":"instructions"}],"customFormat":"{tags} {event} {issuedAgo} {distance}. {situation}. {threats}. {source}. {path}. {expires}","useCustomFormat":false},"updates":{"areaExpanded":true,"areaReduced":false,"areaReducedMinPercent":30,"cameIntoRange":true,"cancelReason":true,"cancellations":true,"enteredWarning":true,"enteredWarningDetails":true,"expirations":true,"extensions":true,"fullMessageOnUpgrade":false,"leftWarning":true,"routineUpdates":false,"threatChanges":true,"wentOutOfRange":false},"voice":{"customSoundMaxSeconds":10,"duckOtherAudio":true,"expandJargon":true,"gapSeconds":0.6,"interruptSpokenAudio":true,"pitch":1,"rate":0.5,"secondaryVoiceIdentifier":"","sentencePauseSeconds":0.25,"slowFirstSentence":true,"toneVolume":0.7,"useSystemSpokenContent":false,"voiceIdentifier":"","volume":1}},{"afd":{"enabled":true,"extraOffices":[],"includeLocalOffice":true,"mode":"speak","priority":1,"readSectionsOnDemand":["UPDATE","KEY MESSAGES","SYNOPSIS","NEAR TERM","SHORT TERM","DISCUSSION"],"readSectionsOnIssue":[],"tone":"ping"},"alertRules":{"Blizzard Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":5,"tone":"none"},"Civil Emergency Message":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":8,"tone":"eas"},"Dust Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Dust Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":25,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Evacuation Immediate":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":8,"tone":"eas"},"Extreme Cold Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Extreme Heat Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Extreme Wind Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":75,"mode":"toneThenSpeak","notify":true,"priority":9,"tone":"eas"},"Fire Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":10,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Flash Flood Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":15,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Flash Flood Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Flood Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Flood Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Flood Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"High Wind Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Hurricane Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":7,"tone":"eas"},"Hurricane Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Ice Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Red Flag Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Severe Thunderstorm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":20,"mode":"toneThenSpeak","notify":true,"priority":7,"tone":"tripleBeep"},"Severe Thunderstorm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":15,"mode":"toneThenSpeak","notify":true,"priority":5,"tone":"chimeUp"},"Shelter In Place Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":5,"mode":"toneThenSpeak","notify":true,"priority":8,"tone":"eas"},"Snow Squall Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":25,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Special Weather Statement":{"announceEnding":false,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":5,"mode":"speak","notify":true,"priority":3,"tone":"ping"},"Storm Surge Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":6,"tone":"none"},"Storm Surge Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Tornado Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":40,"mode":"toneThenSpeak","notify":true,"priority":9,"tone":"eas"},"Tornado Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":25,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"chimeUp"},"Tropical Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":5,"tone":"none"},"Tropical Storm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Wind Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Winter Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Winter Storm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Winter Weather Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"}},"hwo":{"damageSurveyMode":"notifyOnly","enabled":true,"mode":"notifyOnly","priority":2,"speakSpotterActivation":true,"tone":"ping"},"id":"home","interrupts":{"considerableBoost":0,"destructiveBoost":1,"emergencyAlwaysTop":true,"enabled":true,"minimumGap":2,"minimumPriority":7,"observedTornadoBoost":1,"pdsBoost":2,"resumeInterrupted":true},"location":{"areaMode":"radius","fixedName":"","mode":"fixed","polygon":[],"polygonName":"","radiusMiles":40},"name":"Home","otherAlertsRule":{"announceEnding":false,"announceUpdates":false,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"off","notify":false,"priority":1,"tone":"none"},"path":{"enabled":true,"leadTimesMinutes":[30,15,5],"minimumRisk":3,"mode":"toneThenSpeak","onlyInsideWarning":false,"pathHalfWidthMiles":4,"priority":8,"tone":"alarm"},"phrasing":{"compass":"8","distanceMeasure":"nearestEdge","expiresClock":true,"expiresRelative":true,"hailStyle":"inchesAndObject","issuedAgoMaxMinutes":180,"issuedAgoMinMinutes":3,"maxCities":5,"maxCounties":4,"pdsStyle":"abbreviated","roundDistancesTo":1,"sayAMPM":false,"sayThreatBasis":true,"threatStyle":"traditional","use24Hour":false},"reports":{"categories":{"flashFlood":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":4,"tone":"blip"},"flood":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":2,"tone":"blip"},"funnelCloud":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":6,"tone":"doubleBeep"},"hail":{"enabled":true,"minMagnitude":1,"mode":"speak","priority":4,"tone":"blip"},"heavyRain":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"other":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"snow":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"tornado":{"enabled":true,"minMagnitude":0,"mode":"toneThenSpeak","priority":8,"tone":"siren"},"wallCloud":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":5,"tone":"doubleBeep"},"windDamage":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":4,"tone":"blip"},"windGust":{"enabled":true,"minMagnitude":58,"mode":"speak","priority":4,"tone":"blip"}},"delayedNoteMinutes":10,"enabled":true,"maxAgeMinutes":45,"maxDistanceMiles":15,"sayRemarks":false,"sayReporter":true,"saySource":true,"sources":{"mping":false,"nwsLSR":true,"spotterNetwork":true}},"spc":{"mdEnabled":true,"mdMaxDistanceMiles":150,"mdMode":"toneThenSpeak","mdNationwide":false,"mdPriority":4,"mdReadSummary":false,"mdTone":"chimeUp","outlookDays":[1,2,3],"outlookEnabled":true,"outlookMinimumRisk":"MRGL","outlookMode":"speak","outlookPriority":2,"outlookReadSummary":false,"outlookSayMyRisk":true,"outlookTone":"chimeDown","watchEnabled":true,"watchMode":"toneThenSpeak","watchPriority":6,"watchReadThreats":true,"watchTone":"chimeUp"},"startupSummary":true,"sunsetReminderMinutes":0,"template":{"blocks":[{"enabled":true,"kind":"tags"},{"enabled":true,"kind":"event"},{"enabled":false,"kind":"office"},{"enabled":true,"kind":"issuedAgo"},{"enabled":true,"kind":"distance"},{"enabled":true,"kind":"situation"},{"enabled":true,"kind":"threats"},{"enabled":true,"kind":"source"},{"enabled":true,"kind":"hazardText"},{"enabled":false,"kind":"storm"},{"enabled":false,"kind":"motion"},{"enabled":true,"kind":"path"},{"enabled":true,"kind":"expires"},{"enabled":false,"kind":"cities"},{"enabled":false,"kind":"counties"},{"enabled":false,"kind":"headline"},{"enabled":false,"kind":"instructions"}],"customFormat":"{tags} {event} {issuedAgo} {distance}. {situation}. {threats}. {source}. {path}. {expires}","useCustomFormat":false},"updates":{"areaExpanded":true,"areaReduced":false,"areaReducedMinPercent":30,"cameIntoRange":true,"cancelReason":true,"cancellations":true,"enteredWarning":true,"enteredWarningDetails":true,"expirations":true,"extensions":true,"fullMessageOnUpgrade":false,"leftWarning":true,"routineUpdates":false,"threatChanges":true,"wentOutOfRange":false},"voice":{"customSoundMaxSeconds":10,"duckOtherAudio":true,"expandJargon":true,"gapSeconds":0.6,"interruptSpokenAudio":true,"pitch":1,"rate":0.5,"secondaryVoiceIdentifier":"","sentencePauseSeconds":0.25,"slowFirstSentence":true,"toneVolume":0.7,"useSystemSpokenContent":false,"voiceIdentifier":"","volume":1}},{"afd":{"enabled":false,"extraOffices":[],"includeLocalOffice":true,"mode":"speak","priority":1,"readSectionsOnDemand":["UPDATE","KEY MESSAGES","SYNOPSIS","NEAR TERM","SHORT TERM","DISCUSSION"],"readSectionsOnIssue":[],"tone":"ping"},"alertRules":{"Blizzard Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":5,"tone":"blip"},"Civil Emergency Message":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":8,"tone":"eas"},"Dust Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Dust Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":25,"mode":"tone","notify":true,"priority":6,"tone":"doubleBeep"},"Evacuation Immediate":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":8,"tone":"eas"},"Extreme Cold Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Extreme Heat Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Extreme Wind Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":75,"mode":"toneThenSpeak","notify":true,"priority":9,"tone":"eas"},"Fire Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":10,"mode":"tone","notify":true,"priority":6,"tone":"doubleBeep"},"Flash Flood Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":15,"mode":"tone","notify":true,"priority":6,"tone":"doubleBeep"},"Flash Flood Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":3,"tone":"blip"},"Flood Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Flood Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":3,"tone":"blip"},"Flood Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"High Wind Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":4,"tone":"blip"},"Hurricane Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":7,"tone":"eas"},"Hurricane Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":4,"tone":"blip"},"Ice Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":4,"tone":"blip"},"Red Flag Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Severe Thunderstorm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":40,"mode":"tone","notify":true,"priority":7,"tone":"tripleBeep"},"Severe Thunderstorm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":15,"mode":"tone","notify":true,"priority":5,"tone":"chimeUp"},"Shelter In Place Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":5,"mode":"tone","notify":true,"priority":8,"tone":"eas"},"Snow Squall Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":25,"mode":"tone","notify":true,"priority":6,"tone":"doubleBeep"},"Special Weather Statement":{"announceEnding":false,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":15,"mode":"tone","notify":true,"priority":3,"tone":"ping"},"Storm Surge Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":6,"tone":"blip"},"Storm Surge Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":3,"tone":"blip"},"Tornado Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":75,"mode":"toneThenSpeak","notify":true,"priority":9,"tone":"eas"},"Tornado Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":25,"mode":"tone","notify":true,"priority":6,"tone":"chimeUp"},"Tropical Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":5,"tone":"blip"},"Tropical Storm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":3,"tone":"blip"},"Wind Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Winter Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"tone","notify":true,"priority":4,"tone":"blip"},"Winter Storm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Winter Weather Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"}},"hwo":{"damageSurveyMode":"notifyOnly","enabled":true,"mode":"notifyOnly","priority":2,"speakSpotterActivation":false,"tone":"ping"},"id":"quiet","interrupts":{"considerableBoost":0,"destructiveBoost":1,"emergencyAlwaysTop":true,"enabled":true,"minimumGap":2,"minimumPriority":7,"observedTornadoBoost":1,"pdsBoost":2,"resumeInterrupted":true},"location":{"areaMode":"radius","fixedName":"","mode":"gps","polygon":[],"polygonName":"","radiusMiles":60},"name":"Quiet (tones)","otherAlertsRule":{"announceEnding":false,"announceUpdates":false,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"off","notify":false,"priority":1,"tone":"none"},"path":{"enabled":true,"leadTimesMinutes":[30,15,5],"minimumRisk":4,"mode":"toneThenSpeak","onlyInsideWarning":false,"pathHalfWidthMiles":4,"priority":8,"tone":"alarm"},"phrasing":{"compass":"8","distanceMeasure":"nearestEdge","expiresClock":true,"expiresRelative":true,"hailStyle":"inchesAndObject","issuedAgoMaxMinutes":180,"issuedAgoMinMinutes":3,"maxCities":5,"maxCounties":4,"pdsStyle":"abbreviated","roundDistancesTo":1,"sayAMPM":false,"sayThreatBasis":true,"threatStyle":"traditional","use24Hour":false},"reports":{"categories":{"flashFlood":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":4,"tone":"blip"},"flood":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":2,"tone":"blip"},"funnelCloud":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":6,"tone":"doubleBeep"},"hail":{"enabled":true,"minMagnitude":1,"mode":"tone","priority":4,"tone":"blip"},"heavyRain":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"other":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"snow":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"tornado":{"enabled":true,"minMagnitude":0,"mode":"toneThenSpeak","priority":8,"tone":"siren"},"wallCloud":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":5,"tone":"doubleBeep"},"windDamage":{"enabled":true,"minMagnitude":0,"mode":"tone","priority":4,"tone":"blip"},"windGust":{"enabled":true,"minMagnitude":58,"mode":"tone","priority":4,"tone":"blip"}},"delayedNoteMinutes":10,"enabled":true,"maxAgeMinutes":45,"maxDistanceMiles":30,"sayRemarks":false,"sayReporter":true,"saySource":true,"sources":{"mping":false,"nwsLSR":true,"spotterNetwork":true}},"spc":{"mdEnabled":true,"mdMaxDistanceMiles":250,"mdMode":"tone","mdNationwide":true,"mdPriority":4,"mdReadSummary":false,"mdTone":"chimeUp","outlookDays":[1,2,3],"outlookEnabled":false,"outlookMinimumRisk":"MRGL","outlookMode":"speak","outlookPriority":2,"outlookReadSummary":false,"outlookSayMyRisk":true,"outlookTone":"chimeDown","watchEnabled":true,"watchMode":"toneThenSpeak","watchPriority":6,"watchReadThreats":true,"watchTone":"chimeUp"},"startupSummary":true,"sunsetReminderMinutes":0,"template":{"blocks":[{"enabled":true,"kind":"tags"},{"enabled":true,"kind":"event"},{"enabled":false,"kind":"office"},{"enabled":true,"kind":"issuedAgo"},{"enabled":true,"kind":"distance"},{"enabled":true,"kind":"situation"},{"enabled":true,"kind":"threats"},{"enabled":true,"kind":"source"},{"enabled":true,"kind":"hazardText"},{"enabled":false,"kind":"storm"},{"enabled":false,"kind":"motion"},{"enabled":true,"kind":"path"},{"enabled":true,"kind":"expires"},{"enabled":false,"kind":"cities"},{"enabled":false,"kind":"counties"},{"enabled":false,"kind":"headline"},{"enabled":false,"kind":"instructions"}],"customFormat":"{tags} {event} {issuedAgo} {distance}. {situation}. {threats}. {source}. {path}. {expires}","useCustomFormat":false},"updates":{"areaExpanded":true,"areaReduced":false,"areaReducedMinPercent":30,"cameIntoRange":true,"cancelReason":true,"cancellations":true,"enteredWarning":true,"enteredWarningDetails":true,"expirations":true,"extensions":true,"fullMessageOnUpgrade":false,"leftWarning":true,"routineUpdates":false,"threatChanges":true,"wentOutOfRange":false},"voice":{"customSoundMaxSeconds":10,"duckOtherAudio":true,"expandJargon":true,"gapSeconds":0.6,"interruptSpokenAudio":true,"pitch":1,"rate":0.5,"secondaryVoiceIdentifier":"","sentencePauseSeconds":0.25,"slowFirstSentence":true,"toneVolume":0.7,"useSystemSpokenContent":false,"voiceIdentifier":"","volume":1}},{"afd":{"enabled":false,"extraOffices":[],"includeLocalOffice":true,"mode":"speak","priority":1,"readSectionsOnDemand":["UPDATE","KEY MESSAGES","SYNOPSIS","NEAR TERM","SHORT TERM","DISCUSSION"],"readSectionsOnIssue":[],"tone":"ping"},"alertRules":{"Blizzard Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":5,"tone":"none"},"Civil Emergency Message":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":false,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":8,"tone":"eas"},"Dust Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Dust Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":25,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Evacuation Immediate":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":false,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":8,"tone":"eas"},"Extreme Cold Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Extreme Heat Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Extreme Wind Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":10,"tone":"eas"},"Fire Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":10,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Flash Flood Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Flash Flood Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Flood Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Flood Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Flood Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"High Wind Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Hurricane Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":7,"tone":"eas"},"Hurricane Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Ice Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Red Flag Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Severe Thunderstorm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":true,"maxDistanceMiles":0,"mode":"toneThenSpeak","notify":true,"priority":7,"tone":"tripleBeep"},"Severe Thunderstorm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":15,"mode":"toneThenSpeak","notify":true,"priority":5,"tone":"chimeUp"},"Shelter In Place Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":false,"maxDistanceMiles":5,"mode":"toneThenSpeak","notify":true,"priority":8,"tone":"eas"},"Snow Squall Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":25,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"doubleBeep"},"Special Weather Statement":{"announceEnding":false,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":15,"mode":"speak","notify":true,"priority":3,"tone":"ping"},"Storm Surge Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":6,"tone":"none"},"Storm Surge Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Tornado Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":true,"enabled":true,"maxDistanceMiles":5,"mode":"toneThenSpeak","notify":true,"priority":10,"tone":"eas"},"Tornado Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":25,"mode":"toneThenSpeak","notify":true,"priority":6,"tone":"chimeUp"},"Tropical Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":5,"tone":"none"},"Tropical Storm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":3,"tone":"none"},"Wind Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Winter Storm Warning":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"speak","notify":true,"priority":4,"tone":"none"},"Winter Storm Watch":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"},"Winter Weather Advisory":{"announceEnding":true,"announceUpdates":true,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"notifyOnly","notify":true,"priority":2,"tone":"none"}},"hwo":{"damageSurveyMode":"notifyOnly","enabled":true,"mode":"off","priority":2,"speakSpotterActivation":false,"tone":"ping"},"id":"overnight","interrupts":{"considerableBoost":0,"destructiveBoost":1,"emergencyAlwaysTop":true,"enabled":true,"minimumGap":2,"minimumPriority":7,"observedTornadoBoost":1,"pdsBoost":2,"resumeInterrupted":true},"location":{"areaMode":"radius","fixedName":"","mode":"fixed","polygon":[],"polygonName":"","radiusMiles":25},"name":"Overnight (life-threatening only)","otherAlertsRule":{"announceEnding":false,"announceUpdates":false,"canInterrupt":false,"enabled":false,"maxDistanceMiles":0,"mode":"off","notify":false,"priority":1,"tone":"none"},"path":{"enabled":true,"leadTimesMinutes":[30,15,5],"minimumRisk":4,"mode":"toneThenSpeak","onlyInsideWarning":false,"pathHalfWidthMiles":4,"priority":8,"tone":"alarm"},"phrasing":{"compass":"8","distanceMeasure":"nearestEdge","expiresClock":true,"expiresRelative":true,"hailStyle":"inchesAndObject","issuedAgoMaxMinutes":180,"issuedAgoMinMinutes":3,"maxCities":5,"maxCounties":4,"pdsStyle":"abbreviated","roundDistancesTo":1,"sayAMPM":false,"sayThreatBasis":true,"threatStyle":"traditional","use24Hour":false},"reports":{"categories":{"flashFlood":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":4,"tone":"blip"},"flood":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":2,"tone":"blip"},"funnelCloud":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":6,"tone":"doubleBeep"},"hail":{"enabled":true,"minMagnitude":1,"mode":"speak","priority":4,"tone":"blip"},"heavyRain":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"other":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"snow":{"enabled":false,"minMagnitude":0,"mode":"notifyOnly","priority":1,"tone":"blip"},"tornado":{"enabled":true,"minMagnitude":0,"mode":"toneThenSpeak","priority":8,"tone":"siren"},"wallCloud":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":5,"tone":"doubleBeep"},"windDamage":{"enabled":true,"minMagnitude":0,"mode":"speak","priority":4,"tone":"blip"},"windGust":{"enabled":true,"minMagnitude":58,"mode":"speak","priority":4,"tone":"blip"}},"delayedNoteMinutes":10,"enabled":false,"maxAgeMinutes":45,"maxDistanceMiles":30,"sayRemarks":false,"sayReporter":true,"saySource":true,"sources":{"mping":false,"nwsLSR":true,"spotterNetwork":true}},"spc":{"mdEnabled":false,"mdMaxDistanceMiles":250,"mdMode":"toneThenSpeak","mdNationwide":true,"mdPriority":4,"mdReadSummary":false,"mdTone":"chimeUp","outlookDays":[1,2,3],"outlookEnabled":false,"outlookMinimumRisk":"MRGL","outlookMode":"speak","outlookPriority":2,"outlookReadSummary":false,"outlookSayMyRisk":true,"outlookTone":"chimeDown","watchEnabled":false,"watchMode":"toneThenSpeak","watchPriority":6,"watchReadThreats":true,"watchTone":"chimeUp"},"startupSummary":false,"sunsetReminderMinutes":0,"template":{"blocks":[{"enabled":true,"kind":"tags"},{"enabled":true,"kind":"event"},{"enabled":false,"kind":"office"},{"enabled":true,"kind":"issuedAgo"},{"enabled":true,"kind":"distance"},{"enabled":true,"kind":"situation"},{"enabled":true,"kind":"threats"},{"enabled":true,"kind":"source"},{"enabled":true,"kind":"hazardText"},{"enabled":false,"kind":"storm"},{"enabled":false,"kind":"motion"},{"enabled":true,"kind":"path"},{"enabled":true,"kind":"expires"},{"enabled":false,"kind":"cities"},{"enabled":false,"kind":"counties"},{"enabled":false,"kind":"headline"},{"enabled":false,"kind":"instructions"}],"customFormat":"{tags} {event} {issuedAgo} {distance}. {situation}. {threats}. {source}. {path}. {expires}","useCustomFormat":false},"updates":{"areaExpanded":true,"areaReduced":false,"areaReducedMinPercent":30,"cameIntoRange":true,"cancelReason":true,"cancellations":false,"enteredWarning":true,"enteredWarningDetails":true,"expirations":false,"extensions":false,"fullMessageOnUpgrade":false,"leftWarning":false,"routineUpdates":false,"threatChanges":true,"wentOutOfRange":false},"voice":{"customSoundMaxSeconds":10,"duckOtherAudio":true,"expandJargon":true,"gapSeconds":0.6,"interruptSpokenAudio":true,"pitch":1,"rate":0.5,"secondaryVoiceIdentifier":"","sentencePauseSeconds":0.25,"slowFirstSentence":true,"toneVolume":0.7,"useSystemSpokenContent":false,"voiceIdentifier":"","volume":1}}],"schemaVersion":1}</script>
+<script>
+"use strict";
+const ENUMS = {
+  mode: [["speak","Speak"],["toneThenSpeak","Tone + Speak"],["tone","Tone only"],["notifyOnly","Silent (feed only)"],["off","Off"]],
+  tone: [["none","None"],["eas","EAS two-tone"],["nwr1050","NOAA 1050 Hz"],["siren","Siren sweep"],["alarm","Alarm (hi/lo)"],["tripleBeep","Triple beep"],["doubleBeep","Double beep"],["chimeUp","Chime up"],["chimeDown","Chime down"],["ping","Ping"],["blip","Soft blip"]],
+  distanceMeasure: [["nearestEdge","Nearest edge of warning"],["center","Center of warning"],["storm","Storm location (if given)"]],
+  hailStyle: [["inchesAndObject","2 inch, hen egg size"],["inches","2 inch"],["object","hen egg size"]],
+  compass: [["8","8-point (northeast)"],["16","16-point (east-northeast)"]],
+  locationMode: [["gps","Follow my location (GPS)"],["fixed","Fixed point"]],
+  areaMode: [["radius","Radius"],["polygon","Custom polygon / box"]],
+  outlookCategory: [["NONE","None"],["TSTM","General thunder"],["MRGL","Marginal (1)"],["SLGT","Slight (2)"],["ENH","Enhanced (3)"],["MDT","Moderate (4)"],["HIGH","High (5)"]],
+  threatStyle: [["traditional","Traditional (\"radar indicated tornado\")"],["sentences","Full sentences (\"a tornado was indicated by radar\")"],["tags","Tags (\"tornado: radar indicated\")"]],
+  pdsStyle: [["abbreviated","\"P D S tornado warning\""],["spelledOut","\"This is a particularly dangerous situation\""]],
+  priorityMode: [["talkOver","Talk over (a feed with traffic turns the ones below it down)"],["fixed","Top loudest (the others quieter all the time)"],["equal","All equal"]],
+  saver: [["off","Off"],["cellular","On cellular (and in Low Data Mode)"],["always","Always"]],
+};
+const ENUM_FOR_KEY = {
+  mode: "mode", mdMode: "mode", watchMode: "mode", outlookMode: "mode",
+  tone: "tone", mdTone: "tone", watchTone: "tone", outlookTone: "tone",
+  distanceMeasure: "distanceMeasure", hailStyle: "hailStyle", compass: "compass",
+  areaMode: "areaMode", outlookMinimumRisk: "outlookCategory", threatStyle: "threatStyle", pdsStyle: "pdsStyle",
+  liveAlerts: "mode", damageSurveyMode: "mode", newCountyMode: "mode",
+  priorityMode: "priorityMode", saver: "saver",
+};
+const LABELS = {
+  name: "Profile name", startupSummary: "Summary when monitoring starts",
+  // location
+  fixedName: "Fixed point name", radiusMiles: "Radius (miles)", polygonName: "Area name", fixedPoint: "Fixed point (lat, lon)", polygon: "Polygon points (one 'lat, lon' per line)",
+  // rules
+  enabled: "Enabled", maxDistanceMiles: "Max distance (mi, 0 = inside only)", priority: "Priority (1-10)", canInterrupt: "Can interrupt", announceUpdates: "Announce updates", announceEnding: "Announce cancel/expire", notify: "iOS notification",
+  // phrasing
+  issuedAgoMinMinutes: "Say 'issued X ago' if older than (min, -1 = never)", issuedAgoMaxMinutes: "…but not if older than (min)", expiresRelative: "Say time remaining", expiresClock: "Say clock time", use24Hour: "24-hour clock", sayAMPM: "Say AM/PM", compass: "Directions", distanceMeasure: "Measure distance to", hailStyle: "Hail size wording", sayThreatBasis: "Say radar indicated / observed", maxCities: "Max cities", maxCounties: "Max counties", roundDistancesTo: "Round distances to (mi)",
+  // updates
+  threatChanges: "Threat changes (hail, wind, tornado, tags)", extensions: "Time extended/shortened", areaReduced: "Area reduced", areaReducedMinPercent: "…only if reduced by at least (%)", areaExpanded: "Area expanded / counties added", cancellations: "Cancellations", cancelReason: "Say why it was cancelled", expirations: "Expirations", routineUpdates: "Routine updates with no change", cameIntoRange: "Existing alert comes into range", wentOutOfRange: "Alert moves out of range", enteredWarning: "You entered a warning", leftWarning: "You left a warning", enteredWarningDetails: "Include threats when entering", fullMessageOnUpgrade: "Re-read whole warning when it gets worse",
+  // path
+  minimumRisk: "Minimum risk (1-5)", leadTimesMinutes: "Warn at (minutes out, comma separated)", pathHalfWidthMiles: "Path width each side (mi)", onlyInsideWarning: "Only when inside the warning",
+  // reports
+  maxAgeMinutes: "Ignore reports older than (min)", delayedNoteMinutes: "Call it delayed if released this late (min)", sayReporter: "Say who reported it", sayRemarks: "Read remarks", saySource: "Say the source", minMagnitude: "Min magnitude", sources: "Sources",
+  // spc
+  mdEnabled: "Announce mesoscale discussions", mdNationwide: "MDs nationwide", mdMaxDistanceMiles: "MD max distance (mi)", mdMode: "MD announce", mdTone: "MD sound", mdPriority: "MD priority", mdReadSummary: "Read MD summary",
+  watchEnabled: "Announce new SPC watches", watchMode: "Watch announce", watchTone: "Watch sound", watchPriority: "Watch priority", watchReadThreats: "Read watch threats",
+  outlookEnabled: "Announce outlooks", outlookDays: "Outlook days (e.g. 1, 2, 3)", outlookMinimumRisk: "Only if max risk at least", outlookMode: "Outlook announce", outlookTone: "Outlook sound", outlookPriority: "Outlook priority", outlookSayMyRisk: "Say risk at my location", outlookReadSummary: "Read outlook summary",
+  // afd
+  includeLocalOffice: "My local NWS office", extraOffices: "Other offices (e.g. OUN, ICT)", readSectionsOnIssue: "Sections read when issued", readSectionsOnDemand: "Sections read with the AFD button",
+  // hazardous weather outlook
+  speakSpotterActivation: "Speak it when spotters may be needed", sunsetReminderMinutes: "Sunset reminder (min before, 0 = off)",
+  damageSurveyMode: "New damage surveys",
+  // office feed & chasers
+  hiddenOffices: "Never include offices", pollSeconds: "Check every (s)",
+  youtubeAPIKey: "YouTube API key (optional)", liveAlerts: "When a chaser goes live", showSpotters: "Show SpotterNetwork spotters near me",
+  spotterRadiusMiles: "Spotters within (mi)", refreshMinutes: "Check chasers every (min)",
+  newCountyMode: "When I drive into a new county (NOAA radio heads-up)", repeaterMiles: "Repeater search radius (mi)",
+  // voice
+  rate: "Speed (0.3 – 0.65)", pitch: "Pitch (0.6 – 1.6)", volume: "Voice volume (0–1)", toneVolume: "Tone volume (0–1)", voiceIdentifier: "Voice identifier (blank = default)", duckOtherAudio: "Lower music while speaking", interruptSpokenAudio: "Pause podcasts / navigation", gapSeconds: "Pause between messages (s)", customSoundMaxSeconds: "Cut custom sounds off after (s)",
+  sentencePauseSeconds: "Pause between sentences (s)", slowFirstSentence: "First sentence a little slower", secondaryVoiceIdentifier: "Second voice for reports & products (identifier, blank = same)",
+  useSystemSpokenContent: "Use my iOS Spoken Content voice & speed", expandJargon: "Expand weather abbreviations when reading products",
+  threatStyle: "Threat wording", pdsStyle: "Particularly dangerous situation wording",
+  // interrupts
+  minimumPriority: "Minimum priority to interrupt", minimumGap: "Must be higher by", resumeInterrupted: "Re-read interrupted message", pdsBoost: "PDS priority boost", emergencyAlwaysTop: "Emergencies always priority 10", destructiveBoost: "Destructive boost", considerableBoost: "Considerable boost", observedTornadoBoost: "Observed tornado boost",
+  // general
+  contactInfo: "Contact for NWS (email or website)", mpingAPIKey: "mPING API token", alertPollSeconds: "Check NWS alerts every (s)", reportPollSeconds: "Check storm reports every (s)", productPollSeconds: "Check SPC products every (s)", afdPollSeconds: "Check AFDs every (s)", limitToNearbyStates: "Only download my state + neighbors", postNotifications: "Post iOS notifications", keepAliveAudio: "Keep alive with silent audio", keepScreenOn: "Keep screen on while monitoring",
+  connectionWarningMinutes: "Warn if no alert data for (min, 0 = off)",
+  // scanners
+  pauseDuringSpeech: "Pause scanner while Storm Radio talks", nearbyMiles: "Nearby counties within (mi)", openInSafari: "Open Broadcastify in Safari",
+  priorityMode: "Several feeds at once", duckVolume: "Turn lower feeds down to (0–1) while a higher one talks",
+  backgroundVolume: "'Top loudest': the others at (0–1)", activityThreshold: "Talking detection level (0.005 sensitive – 0.08 ignores hiss)",
+  // data & home screen
+  saver: "Data Saver", officeFeedInBackground: "Keep the NWS office feed updated in the background", autoFrames: "New chaser frames on every check",
+  flashBanner: "Flash new warnings at the top of the screen", flashMinimumPriority: "…only priority at least (1–10)", ticker: "Scrolling ticker of alerts in range",
+};
+const QUICK_ACTIONS = [
+  ["repeatLast", "Repeat last"], ["stopTalking", "Stop talking"], ["nearbyAlerts", "Nearby alerts"], ["snooze", "Snooze"], ["refresh", "Refresh now"],
+  ["stormReports", "Storm reports"], ["latestMD", "Latest MD"], ["nearestMD", "Nearest MD"], ["watches", "SPC watches"], ["day1", "Day 1 outlook"],
+  ["day2", "Day 2 outlook"], ["afd", "Forecast discussion"], ["hwo", "Weather outlook"], ["scanners", "Scanners"], ["mixer", "Scanner mixer"],
+  ["radio", "Your radio"], ["links", "Links"], ["products", "Products"], ["chasers", "Chasers"], ["settings", "Settings"],
+];
+const SECTIONS = [
+  ["location", "Location & area"], ["alertRules", "Warnings & watches"], ["otherAlertsRule", "Other alert types (not listed)"],
+  ["template", "Message builder"], ["phrasing", "Wording"], ["updates", "Updates, cancels & entering warnings"],
+  ["path", "Storm path alerts"], ["reports", "Storm reports"], ["spc", "SPC: MDs, watches, outlooks"],
+  ["afd", "Forecast discussions"], ["hwo", "Hazardous weather outlook"], ["voice", "Voice & sounds"], ["interrupts", "Priorities & interruptions"],
+];
+const BLOCK_LABELS = {
+  tags: "Tags (PDS, Emergency, Considerable, Destructive)", event: "Warning type", office: "Issuing NWS office", issuedAgo: "Issued X minutes ago",
+  distance: "Distance & direction from you", threats: "Threats & how they were detected", source: "Source line (who reported it)",
+  hazardText: "Hazard text (when no threat tags)", storm: "Storm location & motion", motion: "Storm motion only", expires: "Expiration time",
+  cities: "Cities in the warning", counties: "Counties / areas", path: "In-path arrival estimate", headline: "NWS headline", instructions: "Instructions (take cover...)",
+  situation: "Where the storm is (\"At 6:19 PM, a tornado was located near...\")",
+};
+const EVENT_COLORS = {
+  "Tornado Warning": "#e03131", "Extreme Wind Warning": "#e03131", "Severe Thunderstorm Warning": "#f08c00", "Flash Flood Warning": "#2f9e44",
+  "Special Weather Statement": "#4dabf7", "Tornado Watch": "#fab005", "Severe Thunderstorm Watch": "#e64980", "Flash Flood Watch": "#38d9a9",
+  "Flood Warning": "#2b8a3e", "Snow Squall Warning": "#22b8cf", "Blizzard Warning": "#22b8cf", "Winter Storm Warning": "#22b8cf",
+  "Dust Storm Warning": "#a9773b", "Hurricane Warning": "#9c36b5", "Tropical Storm Warning": "#9c36b5", "Storm Surge Warning": "#9c36b5",
+  tornado: "#e03131", funnelCloud: "#f08c00", wallCloud: "#f08c00", hail: "#2f9e44", windGust: "#1c7ed6", windDamage: "#1c7ed6",
+  flashFlood: "#0ca678", flood: "#0ca678", heavyRain: "#0ca678", snow: "#22b8cf",
+};
+const RULE_COLS = ["enabled", "mode", "tone", "maxDistanceMiles", "priority", "canInterrupt", "announceUpdates", "announceEnding", "notify"];
+const REPORT_COLS = ["enabled", "mode", "tone", "minMagnitude", "priority"];
+
+let settings = null;
+let currentTab = null;
+const $ = (id) => document.getElementById(id);
+
+function el(tag, attrs = {}, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "checked" || k === "disabled" || k === "value") e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c != null) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return e;
+}
+const label = (k) => LABELS[k] || k.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase());
+
+function setStatus(text, kind = "") { const s = $("status"); s.textContent = text; s.className = "status " + kind; }
+
+function selectFor(kind, value, onchange) {
+  const s = el("select", { onchange: (e) => onchange(e.target.value) });
+  for (const [v, t] of ENUMS[kind]) s.append(el("option", { value: v }, t));
+  if (value != null && !ENUMS[kind].some(([v]) => v === value)) {
+    // Custom sound files ("custom:Name.m4a") are picked in the app; keep them as they are.
+    s.append(el("option", { value }, String(value).startsWith("custom:") ? "♪ " + String(value).slice(7) + " (your sound)" : String(value)));
+  }
+  s.value = value;
+  return s;
+}
+
+function input(value, key, onchange) {
+  if (typeof value === "boolean") return el("input", { type: "checkbox", checked: value, onchange: (e) => onchange(e.target.checked) });
+  if (typeof value === "number") return el("input", { type: "number", step: "any", value: String(value), onchange: (e) => { const n = Number(e.target.value); if (!Number.isNaN(n)) onchange(Number.isInteger(value) && Number.isInteger(n) ? n : n); } });
+  if (ENUM_FOR_KEY[key]) return selectFor(ENUM_FOR_KEY[key], value, onchange);
+  return el("input", { type: "text", value: value ?? "", onchange: (e) => onchange(e.target.value) });
+}
+
+function listInput(arr, numeric, onchange) {
+  return el("input", { type: "text", value: arr.join(", "), onchange: (e) => {
+    const parts = e.target.value.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean);
+    onchange(numeric ? parts.map(Number).filter((n) => !Number.isNaN(n)) : parts.map((s) => s.toUpperCase()));
+  } });
+}
+
+/** Generic editor for a flat-ish object. */
+function objectRows(obj, skip = []) {
+  const rows = [];
+  for (const [k, v] of Object.entries(obj)) {
+    if (skip.includes(k)) continue;
+    if (Array.isArray(v)) {
+      const numeric = v.length ? typeof v[0] === "number" : ["leadTimesMinutes", "outlookDays"].includes(k);
+      rows.push(el("div", { class: "row" }, el("label", {}, label(k)), listInput(v, numeric, (nv) => { obj[k] = nv; })));
+    } else if (v !== null && typeof v === "object") {
+      continue;
+    } else {
+      rows.push(el("div", { class: "row" }, el("label", {}, label(k)), input(v, k, (nv) => { obj[k] = nv; })));
+    }
+  }
+  return rows;
+}
+
+function rulesTable(map, cols, defaultsFor, extra) {
+  const table = el("table");
+  table.append(el("tr", {}, el("th", {}, "Type"), cols.map((c) => el("th", {}, label(c).replace(/ \(.*\)/, ""))), el("th")));
+  for (const name of Object.keys(map).sort()) {
+    const r = map[name];
+    const dot = el("span", { class: "dot" });
+    if (EVENT_COLORS[name]) dot.style.background = EVENT_COLORS[name];
+    const tr = el("tr", {}, el("td", {}, dot, name));
+    for (const c of cols) tr.append(el("td", {}, input(r[c], c, (nv) => { r[c] = nv; })));
+    tr.append(el("td", {}, el("button", { class: "danger", title: "Remove", onclick: () => { delete map[name]; render(); } }, "✕")));
+    table.append(tr);
+  }
+  const wrap = el("div", { class: "table-wrap" }, table);
+  if (extra) {
+    const name = el("input", { type: "text", placeholder: "Exact NWS event name, e.g. Lake Effect Snow Warning" });
+    wrap.append(el("div", { class: "row" }, name, el("button", { onclick: () => { const n = name.value.trim(); if (n && !map[n]) { map[n] = structuredClone(defaultsFor); render(); } } }, "Add type")));
+  }
+  return wrap;
+}
+
+function section(title, ...content) {
+  return el("details", {}, el("summary", {}, title), el("div", { class: "body" }, ...content));
+}
+
+function pointText(p) { return p ? `${p.lat}, ${p.lon}` : ""; }
+function parsePoint(s) {
+  const m = s.split(/[,\s]+/).map(Number).filter((n) => !Number.isNaN(n));
+  return m.length >= 2 ? { lat: m[0], lon: m[1] } : null;
+}
+
+function profileEditor(p) {
+  const out = [];
+  const head = el("div", { class: "profile-head" },
+    el("input", { type: "text", value: p.name, onchange: (e) => { p.name = e.target.value; renderTabs(); } }),
+    settings.activeProfileID === p.id ? el("span", { class: "status ok" }, "✓ active profile")
+      : el("button", { onclick: () => { settings.activeProfileID = p.id; render(); } }, "Make active"),
+    el("button", { onclick: () => { const c = structuredClone(p); c.id = crypto.randomUUID(); c.name = p.name + " copy"; settings.profiles.push(c); currentTab = c.id; render(); } }, "Duplicate"),
+    settings.profiles.length > 1 ? el("button", { class: "danger", onclick: (e) => {
+      if (e.target.dataset.armed !== "1") { e.target.dataset.armed = "1"; e.target.textContent = "Tap again to delete"; return; }
+      settings.profiles = settings.profiles.filter((x) => x !== p);
+      if (settings.activeProfileID === p.id) settings.activeProfileID = settings.profiles[0].id;
+      currentTab = settings.profiles[0].id; render();
+    } }, "Delete profile") : null,
+    el("label", {}, input(p.startupSummary, "startupSummary", (v) => { p.startupSummary = v; }), " Summary when monitoring starts"),
+    el("label", {}, "Sunset reminder ", input(p.sunsetReminderMinutes ?? 0, "sunsetReminderMinutes", (v) => { p.sunsetReminderMinutes = v; }), " min before (0 = off)"));
+  out.push(head);
+
+  for (const [key, title] of SECTIONS) {
+    const v = p[key];
+    if (v === undefined) continue;
+    if (key === "location") {
+      const loc = v;
+      out.push(section(title,
+        el("div", { class: "row" }, el("label", {}, "Listen from"), selectFor("locationMode", loc.mode, (x) => { loc.mode = x; })),
+        el("div", { class: "row" }, el("label", {}, label("fixedPoint")), el("input", { type: "text", value: pointText(loc.fixedPoint), placeholder: "35.2226, -97.4395", onchange: (e) => { const pt = parsePoint(e.target.value); if (pt) loc.fixedPoint = pt; else delete loc.fixedPoint; } })),
+        ...objectRows(loc, ["mode", "fixedPoint", "polygon"]),
+        el("div", { class: "row" }, el("label", {}, label("polygon"))),
+        el("textarea", { onchange: (e) => { loc.polygon = e.target.value.split("\n").map(parsePoint).filter(Boolean); } }, loc.polygon.map(pointText).join("\n")),
+        el("p", { class: "hint" }, "Tip: it's easier to draw the polygon on the map in the app (Settings › Location & area).")));
+    } else if (key === "alertRules") {
+      out.push(section(title, el("p", { class: "hint" }, "One row per NWS alert type. Max distance 0 = only when you're inside it. Priority 1–10."),
+        rulesTable(v, RULE_COLS, p.otherAlertsRule, true)));
+    } else if (key === "otherAlertsRule") {
+      out.push(section(title, ...objectRows(v)));
+    } else if (key === "template") {
+      const list = el("ul", { class: "blocks" });
+      v.blocks.forEach((b, i) => {
+        list.append(el("li", {},
+          el("input", { type: "checkbox", checked: b.enabled, onchange: (e) => { b.enabled = e.target.checked; } }),
+          el("span", {}, BLOCK_LABELS[b.kind] || b.kind),
+          el("button", { disabled: i === 0, onclick: () => { [v.blocks[i - 1], v.blocks[i]] = [v.blocks[i], v.blocks[i - 1]]; render(); } }, "↑"),
+          el("button", { disabled: i === v.blocks.length - 1, onclick: () => { [v.blocks[i + 1], v.blocks[i]] = [v.blocks[i], v.blocks[i + 1]]; render(); } }, "↓")));
+      });
+      out.push(section(title,
+        el("p", { class: "hint" }, "Order and toggle the pieces of a warning announcement. Type, tags, office, 'issued ago' and distance form the opening sentence."),
+        list,
+        el("div", { class: "row" }, el("label", {}, "Use my own text format instead"), input(v.useCustomFormat, "useCustomFormat", (x) => { v.useCustomFormat = x; })),
+        el("textarea", { onchange: (e) => { v.customFormat = e.target.value; } }, v.customFormat),
+        el("p", { class: "hint" }, "Placeholders: {a} {tags} {event} {verb} {issuedAgo} {distance} {office} {threats} {source} {hazardText} {storm} {motion} {expires} {expiresIn} {expiresAt} {cities} {counties} {path} {headline} {instructions}")));
+    } else if (key === "reports") {
+      const srcRows = Object.keys(v.sources).map((s) => el("div", { class: "row" }, el("label", {}, { nwsLSR: "NWS Local Storm Reports", spotterNetwork: "SpotterNetwork", mping: "mPING (needs API token)" }[s] || s), input(v.sources[s], s, (x) => { v.sources[s] = x; })));
+      out.push(section(title, ...objectRows(v, ["sources", "categories"]), el("h4", {}, "Sources"), ...srcRows,
+        el("h4", {}, "Report types"), el("p", { class: "hint" }, "Min magnitude: hail in inches, wind gusts in mph (0 = any)."),
+        rulesTable(v.categories, REPORT_COLS, { enabled: true, mode: "speak", tone: "blip", minMagnitude: 0, priority: 4 }, false)));
+    } else {
+      out.push(section(title, ...objectRows(v)));
+    }
+  }
+  return out;
+}
+
+function renderTabs() {
+  const tabs = el("div", { class: "tabs" });
+  for (const p of settings.profiles) {
+    tabs.append(el("button", { class: "tab" + (currentTab === p.id ? " active" : ""), onclick: () => { currentTab = p.id; render(); } },
+      p.name + (p.id === settings.activeProfileID ? " ✓" : "")));
+  }
+  tabs.append(el("button", { class: "tab" + (currentTab === "general" ? " active" : ""), onclick: () => { currentTab = "general"; render(); } }, "App (all profiles)"));
+  const old = document.querySelector(".tabs");
+  if (old) old.replaceWith(tabs);
+  return tabs;
+}
+
+function render() {
+  const main = $("main");
+  const open = new Set([...document.querySelectorAll("details[open] > summary")].map((s) => s.textContent));
+  main.replaceChildren();
+  main.append(renderTabs());
+  if (currentTab === "general") {
+    const g = settings.general;
+    if (!Array.isArray(g.pronunciations)) g.pronunciations = [];
+    main.append(section("Data sources, polling & background", ...objectRows(g, ["pronunciations", "links"])));
+    // Data Saver.
+    g.data = Object.assign(structuredClone(DEFAULTS.general.data), g.data || {});
+    main.append(section("Data Saver",
+      el("p", { class: "hint" }, "Alerts are never slowed down. While saving, reports, SPC products, forecasts and chaser checks run less often, and things you aren't looking at don't load."),
+      ...objectRows(g.data)));
+    // Home screen: buttons, flash, ticker.
+    g.display = Object.assign(structuredClone(DEFAULTS.general.display), g.display || {});
+    const qa = el("table");
+    qa.append(el("tr", {}, el("th", {}, "Radio tab buttons, in order"), el("th"), el("th")));
+    g.display.quickButtons.forEach((id, i) => {
+      const name = (QUICK_ACTIONS.find(([v]) => v === id) || [id, id])[1];
+      qa.append(el("tr", {}, el("td", {}, name),
+        el("td", {}, el("button", { disabled: i === 0, title: "Move up", onclick: () => {
+          const b = g.display.quickButtons; [b[i - 1], b[i]] = [b[i], b[i - 1]]; render(); } }, "↑")),
+        el("td", {}, el("button", { class: "danger", title: "Remove", onclick: () => { g.display.quickButtons.splice(i, 1); render(); } }, "✕"))));
+    });
+    const addQA = el("select", {}, el("option", { value: "" }, "Add a button…"),
+      ...QUICK_ACTIONS.filter(([v]) => !g.display.quickButtons.includes(v)).map(([v, t]) => el("option", { value: v }, t)));
+    addQA.onchange = () => { if (addQA.value) { g.display.quickButtons.push(addQA.value); render(); } };
+    main.append(section("Home screen, flash & ticker",
+      ...objectRows(g.display, ["quickButtons"]),
+      el("div", { class: "table-wrap" }, qa),
+      el("div", { class: "row" }, addQA),
+      el("p", { class: "hint" }, "Everything else is under More on the Radio tab.")));
+    // NWS office feed.
+    g.officeFeed = Object.assign(structuredClone(DEFAULTS.general.officeFeed), g.officeFeed || {});
+    const KIND_LABELS = { warnings: "Warnings (automated)", statements: "Warning updates", special: "Special weather statements",
+      shortTerm: "Short term forecasts", publicInfo: "Public info & damage surveys", stormReports: "Storm reports",
+      outlook: "Hazardous weather outlook", discussion: "Forecast discussion", watches: "Watch counties", otherHazards: "Winter, wind & fire" };
+    const kindRows = Object.keys(KIND_LABELS).map((k) => el("div", { class: "row" }, el("label", {}, KIND_LABELS[k]),
+      el("input", { type: "checkbox", checked: g.officeFeed.kinds.includes(k), onchange: (e) => {
+        g.officeFeed.kinds = g.officeFeed.kinds.filter((x) => x !== k).concat(e.target.checked ? [k] : []);
+      } })));
+    main.append(section("NWS office feed (Feed › NWS offices)",
+      el("p", { class: "hint" }, "Offices covering counties within the radius are included; your own office is always first. Office codes like OUN, TSA, ICT."),
+      ...objectRows(g.officeFeed, ["kinds"]), el("h4", {}, "Show"), ...kindRows));
+    // Chasers.
+    g.chasers = Object.assign(structuredClone(DEFAULTS.general.chasers), g.chasers || {});
+    const ch = el("table");
+    ch.append(el("tr", {}, ["Follow", "Name", "YouTube channel id (UC…)", "Handle", "X", "SpotterNetwork name", ""].map((h) => el("th", {}, h))));
+    g.chasers.list.forEach((c, i) => {
+      const cell = (key, ph) => el("td", {}, el("input", { type: "text", value: c[key] || "", placeholder: ph || "", onchange: (e) => { c[key] = e.target.value.trim(); } }));
+      ch.append(el("tr", {},
+        el("td", {}, el("input", { type: "checkbox", checked: c.enabled !== false, onchange: (e) => { c.enabled = e.target.checked; } })),
+        cell("name"), cell("youtubeChannelID", "UC…"), cell("youtubeHandle", "without @"), cell("xHandle"), cell("spotterNetworkName", "same as name"),
+        el("td", {}, el("button", { class: "danger", onclick: () => { g.chasers.list.splice(i, 1); render(); } }, "✕"))));
+    });
+    main.append(section("Chasers & streams",
+      el("p", { class: "hint" }, "The app finds channel ids for you when you add a chaser by @handle (Chasers tab › settings). Here you can paste one: it's the UC… part of a youtube.com/channel/ link."),
+      ...objectRows(g.chasers, ["list", "knownDefaults"]),
+      el("div", { class: "table-wrap" }, ch),
+      el("button", { onclick: () => { g.chasers.list.push({ id: crypto.randomUUID(), name: "", youtubeChannelID: "", otherChannelIDs: [], youtubeHandle: "", xHandle: "", website: "", spotterNetworkName: "", enabled: true }); render(); } }, "Add chaser")));
+    // Radio frequencies: options + my channels.
+    g.radio = Object.assign(structuredClone(DEFAULTS.general.radio), g.radio || {});
+    const rc = el("table");
+    rc.append(el("tr", {}, ["Name", "Frequency (MHz)", "Tone / offset", "Note", ""].map((h) => el("th", {}, h))));
+    g.radio.myChannels.forEach((c, i) => {
+      const cell = (key, ph) => el("td", {}, el("input", { type: "text", value: c[key] || "", placeholder: ph || "", onchange: (e) => { c[key] = e.target.value.trim(); } }));
+      rc.append(el("tr", {}, cell("name", "Chaser channel"), cell("frequency", "146.550"), cell("tone", "141.3"), cell("note"),
+        el("td", {}, el("button", { class: "danger", onclick: () => { g.radio.myChannels.splice(i, 1); render(); } }, "✕"))));
+    });
+    main.append(section("Your radio (NOAA, ham, GMRS)",
+      el("p", { class: "hint" }, "Channels you listen to on a handheld (e.g. a Baofeng UV-5R). NOAA Weather Radio stations are found automatically."),
+      ...objectRows(g.radio, ["myChannels"]),
+      el("h4", {}, "My channels"),
+      el("div", { class: "table-wrap" }, rc),
+      el("button", { onclick: () => { g.radio.myChannels.push({ id: crypto.randomUUID(), name: "", frequency: "", tone: "", note: "" }); render(); } }, "Add channel")));
+    // Scanners: options + saved feeds.
+    g.scanner = Object.assign(structuredClone(DEFAULTS.general.scanner), g.scanner || {});
+    if (!Array.isArray(g.scanner.favorites)) g.scanner.favorites = [];
+    const feeds = el("table");
+    feeds.append(el("tr", {}, el("th", {}, "Name"), el("th", {}, "Link (Broadcastify feed page or audio stream)"), el("th")));
+    g.scanner.favorites.forEach((f, i) => {
+      feeds.append(el("tr", {},
+        el("td", {}, el("input", { type: "text", value: f.name, onchange: (e) => { f.name = e.target.value; } })),
+        el("td", {}, el("input", { type: "text", value: f.url, onchange: (e) => { f.url = e.target.value.trim(); } })),
+        el("td", {}, el("button", { class: "danger", onclick: () => { g.scanner.favorites.splice(i, 1); render(); } }, "✕"))));
+    });
+    if (!Array.isArray(g.scanner.lineup)) g.scanner.lineup = [];
+    if (!Array.isArray(g.scanner.accounts)) g.scanner.accounts = [];
+    const head = feeds.querySelector("tr");
+    head.insertBefore(el("th", {}, "Usual lineup"), head.lastChild);
+    [...feeds.querySelectorAll("tr")].slice(1).forEach((tr, i) => {
+      const f = g.scanner.favorites[i];
+      tr.insertBefore(el("td", {}, el("input", { type: "checkbox", checked: g.scanner.lineup.includes(f.url), onchange: (e) => {
+        g.scanner.lineup = g.scanner.lineup.filter((u) => u !== f.url).concat(e.target.checked ? [f.url] : []);
+      } })), tr.lastChild);
+    });
+    const accts = el("table");
+    accts.append(el("tr", {}, el("th", {}, "Name"), el("th", {}, "Link"), el("th", {}, "States (blank = everywhere)"), el("th")));
+    g.scanner.accounts.forEach((a, i) => {
+      accts.append(el("tr", {},
+        el("td", {}, el("input", { type: "text", value: a.name, onchange: (e) => { a.name = e.target.value; } })),
+        el("td", {}, el("input", { type: "text", value: a.url, onchange: (e) => { a.url = e.target.value.trim(); } })),
+        el("td", {}, listInput(a.states || [], false, (nv) => { a.states = nv.filter((x) => x.length === 2); })),
+        el("td", {}, el("button", { class: "danger", onclick: () => { g.scanner.accounts.splice(i, 1); render(); } }, "✕"))));
+    });
+    main.append(section("Scanners",
+      ...objectRows(g.scanner, ["favorites", "lineup", "accounts"]),
+      el("h4", {}, "Saved feeds"),
+      el("div", { class: "table-wrap" }, feeds),
+      el("button", { onclick: () => { g.scanner.favorites.push({ id: crypto.randomUUID(), name: "", url: "https://www.broadcastify.com/listen/feed/" }); render(); } }, "Add feed"),
+      el("p", { class: "hint" }, "Usual lineup: the feeds \"Play my usual lineup\" starts together in the mixer (top of the list = most important)."),
+      el("h4", {}, "Local scanner news accounts"),
+      el("p", { class: "hint" }, "Accounts that post what's on the scanner (like Omaha Scanner on X). Shown on the Scanners page in their states."),
+      el("div", { class: "table-wrap" }, accts),
+      el("button", { onclick: () => { g.scanner.accounts.push({ id: crypto.randomUUID(), name: "", url: "https://x.com/", states: [] }); render(); } }, "Add account")));
+    // Your own links.
+    if (!Array.isArray(g.links)) g.links = [];
+    const links = el("table");
+    links.append(el("tr", {}, el("th", {}, "Title"), el("th", {}, "Link"), el("th", {}, "Heading"), el("th")));
+    g.links.forEach((l, i) => {
+      links.append(el("tr", {},
+        el("td", {}, el("input", { type: "text", value: l.title, onchange: (e) => { l.title = e.target.value; } })),
+        el("td", {}, el("input", { type: "text", value: l.url, onchange: (e) => { l.url = e.target.value.trim(); } })),
+        el("td", {}, el("input", { type: "text", value: l.group, onchange: (e) => { l.group = e.target.value || "My links"; } })),
+        el("td", {}, el("button", { class: "danger", onclick: () => { g.links.splice(i, 1); render(); } }, "✕"))));
+    });
+    main.append(section("My links",
+      el("p", { class: "hint" }, "Shown on the Links page. Placeholders filled in from where you are: {lat} {lon} {office} {office_lower} {radar} {radar3} {state} {state_lower} {state_fips} {county} {fips}."),
+      el("div", { class: "table-wrap" }, links),
+      el("button", { onclick: () => { g.links.push({ id: crypto.randomUUID(), title: "", url: "https://", group: "My links" }); render(); } }, "Add link")));
+    const table = el("table");
+    table.append(el("tr", {}, el("th", {}, "Written as"), el("th", {}, "Say as"), el("th", {}, "Match case"), el("th")));
+    g.pronunciations.forEach((p, i) => {
+      table.append(el("tr", {},
+        el("td", {}, el("input", { type: "text", value: p.find, onchange: (e) => { p.find = e.target.value; } })),
+        el("td", {}, el("input", { type: "text", value: p.say, onchange: (e) => { p.say = e.target.value; } })),
+        el("td", {}, el("input", { type: "checkbox", checked: !!p.matchCase, onchange: (e) => { p.matchCase = e.target.checked; } })),
+        el("td", {}, el("button", { class: "danger", onclick: () => { g.pronunciations.splice(i, 1); render(); } }, "✕"))));
+    });
+    main.append(section("Pronunciations (all profiles)",
+      el("p", { class: "hint" }, "Whole words the voice should say differently, e.g. Mcalester → Mac Alester."),
+      el("div", { class: "table-wrap" }, table),
+      el("button", { onclick: () => { g.pronunciations.push({ id: crypto.randomUUID(), find: "", say: "", matchCase: false }); render(); } }, "Add pronunciation")));
+  } else {
+    const p = settings.profiles.find((x) => x.id === currentTab) || settings.profiles[0];
+    currentTab = p.id;
+    main.append(...profileEditor(p));
+  }
+  for (const d of main.querySelectorAll("details")) if (open.has(d.firstChild.textContent)) d.open = true;
+  $("download").disabled = false;
+}
+
+function load(obj, source) {
+  if (!obj || !Array.isArray(obj.profiles)) {
+    if (obj && (obj.alertRules || obj.location)) obj = { schemaVersion: 1, activeProfileID: obj.id, profiles: [obj], general: structuredClone(DEFAULTS.general) };
+    else throw new Error("This doesn't look like a Storm Radio settings file.");
+  }
+  obj.general = Object.assign(structuredClone(DEFAULTS.general), obj.general || {});
+  settings = obj;
+  currentTab = settings.activeProfileID;
+  render();
+  $("copy").disabled = false;
+  setStatus(`Loaded ${source}: ${settings.profiles.length} profile(s).`, "ok");
+}
+
+const DEFAULTS = JSON.parse($("defaults-json").textContent);
+
+$("file").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try { load(JSON.parse(await f.text()), f.name); } catch (err) { setStatus(err.message, "err"); }
+  e.target.value = "";
+});
+$("defaults").addEventListener("click", () => load(structuredClone(DEFAULTS), "defaults"));
+let downloadsCap = null;
+if (window.claude && typeof window.claude.use === "function") {
+  window.claude.use("downloads").then((d) => { downloadsCap = d; }).catch(() => {});
+}
+const json = () => JSON.stringify(settings, null, 2);
+
+$("download").addEventListener("click", async () => {
+  document.activeElement && document.activeElement.blur();
+  const filename = "StormRadio-settings.json";
+  if (downloadsCap) {
+    try {
+      await downloadsCap.save({ filename, data: json() });
+      setStatus("Saved " + filename + ". Now import it in the app.", "ok");
+    } catch (err) {
+      if (err && err.code === "declined") setStatus("Save cancelled.");
+      else if (err && err.code === "rate_limited") setStatus("A save prompt is already open.");
+      else setStatus("Saving isn't available here. Use Copy settings instead.", "err");
+    }
+    return;
+  }
+  const blob = new Blob([json()], { type: "application/json" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: filename });
+  document.body.append(a); a.click(); a.remove();
+  setStatus("Downloaded " + filename + ". Now import it in the app.", "ok");
+});
+
+$("copy").addEventListener("click", () => {
+  document.activeElement && document.activeElement.blur();
+  const text = json();
+  const fallback = () => {
+    const ta = el("textarea", { class: "preview" });
+    ta.value = text;
+    $("main").prepend(ta);
+    ta.focus(); ta.select();
+    setStatus("Copying was blocked. The settings are selected in the box above: copy them by hand.", "err");
+  };
+  try {
+    navigator.clipboard.writeText(text).then(() => setStatus("Copied. In Storm Radio: Settings › Import / export › Import from clipboard.", "ok"), fallback);
+  } catch (e) { fallback(); }
+});
+
+load(structuredClone(DEFAULTS), "the default settings");
+setStatus("Showing the default settings. Open your exported file to edit yours.");
+</script>
+</body>
+</html>
