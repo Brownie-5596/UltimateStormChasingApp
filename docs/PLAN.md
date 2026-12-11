@@ -18,7 +18,7 @@ Settings stays a sheet (gear on the Radio tab), as in Storm Radio.
 
 | Helper | Runs on | What it does |
 |---|---|---|
-| Background engine (spec 05) | Xavier's PC (or a small cloud server) while he chases | Watches local report sources (X, Facebook pages, Bluesky, email alerts, NWS), sends pings through ntfy, publishes feeds the app reads |
+| Background engine (spec 05) | The owner's PC (or a small cloud server) while he chases | Watches local report sources (X, Facebook pages, Bluesky, email alerts, NWS), sends pings through ntfy, publishes feeds the app reads |
 | Data factory (`data/`, started in spec 03) | GitHub Actions, or the PC / Google Cloud for heavy jobs | Builds offline map layers (PMTiles) per state and publishes them as GitHub release files |
 | Media tools (spec 07, 13) | Windows PC | Lightning flash timecodes, sprite frames, mark-button sync, geotagging, Chase Wrapped, HUD overlay |
 | Research projects (specs 14–17) | PC or Google Cloud | Storm initiation detector, initiation timing, damage finder, drift map. Proofs of concept first |

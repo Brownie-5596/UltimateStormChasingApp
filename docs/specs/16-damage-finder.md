@@ -1,7 +1,7 @@
 # 16 — Damage finder (proof of concept, PC / Google Cloud)
 
 **Goal:** right after storms, a map of where damage most likely is (tornado paths, strongest winds, biggest hail),
-so Xavier can go look, document and help, and later compare with the NWS survey.
+so the owner can go look, document and help, and later compare with the NWS survey.
 
 **Owns:** `research/damage-finder/`. Later its output becomes a map layer (`data/pipelines/damage/`).
 
@@ -18,7 +18,7 @@ so Xavier can go look, document and help, and later compare with the NWS survey.
 - A ranked list of "go check" spots near roads (with why: rotation track + reports + velocity), and a map file
   (GeoJSON/PMTiles) for the app.
 - **Hail ground-truth finder**: right after a core passes, where the biggest stones probably fell and are still on the
-  ground (MESH max + time since passage + temperature), so Xavier can measure them.
+  ground (MESH max + time since passage + temperature), so the owner can measure them.
 - After the survey: how well the finder matched (for tuning).
 
 ## Done when
