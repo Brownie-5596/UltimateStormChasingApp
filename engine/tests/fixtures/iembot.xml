@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<rss version="2.0"><channel><title>oaxchat IEMBot RSS Feed</title><link>https://weather.im/iembot-rss/room/oaxchat.xml</link>
+<description>oaxchat IEMBot RSS Feed</description>
+<item><title>OAX issues Local Storm Report (LSR) at Dec 11, 2:05 PM CST</title>
+<link>https://mesonet.agron.iastate.edu/p.php?pid=202612112005-KOAX-NWUS53-LSROAX</link>
+<description><![CDATA[<pre>0205 PM     HAIL             2 SSW FREMONT           41.41N 96.51W
+12/11/2026  M1.75 INCH       DODGE              NE   TRAINED SPOTTER</pre>]]></description>
+<pubDate>Fri, 11 Dec 2026 20:06:00 +0000</pubDate>
+<guid>https://mesonet.agron.iastate.edu/p.php?pid=202612112005-KOAX-NWUS53-LSROAX</guid></item>
+<item><title>OAX issues Area Forecast Discussion (AFD) at Dec 11, 12:24 PM CST</title>
+<link>https://mesonet.agron.iastate.edu/p.php?pid=202612111824-KOAX-FXUS63-AFDOAX</link>
+<description><![CDATA[<pre>Area Forecast Discussion</pre>]]></description>
+<pubDate>Fri, 11 Dec 2026 18:25:00 +0000</pubDate></item>
+</channel></rss>

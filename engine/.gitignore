@@ -1,0 +1,10 @@
+# Private, per-machine files. Never commit these.
+/.env
+/config.yaml
+/config.yaml.bak
+/.profile/
+/data/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

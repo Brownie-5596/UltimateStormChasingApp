@@ -1,0 +1,25 @@
+{"data": {"list": {"tweets_timeline": {"timeline": {"instructions": [{"type": "TimelineAddEntries", "entries": [
+  {"entryId": "tweet-1866000000000000001", "content": {"entryType": "TimelineTimelineItem", "itemContent": {
+    "itemType": "TimelineTweet", "tweet_results": {"result": {"__typename": "Tweet", "rest_id": "1866000000000000001",
+      "core": {"user_results": {"result": {"__typename": "User", "core": {"screen_name": "OmahaScanner", "name": "Omaha Scanner"},
+        "legacy": {"screen_name": "OmahaScanner", "name": "Omaha Scanner"}}}},
+      "legacy": {"created_at": "Fri Dec 11 20:05:00 +0000 2026", "full_text": "Two people trapped after a rollover on I-680 near Irvington https://t.co/abc https://t.co/pic",
+        "entities": {"urls": [{"url": "https://t.co/abc", "expanded_url": "https://example.com/story"}],
+                     "media": [{"url": "https://t.co/pic", "type": "photo"}]},
+        "extended_entities": {"media": [{"url": "https://t.co/pic", "type": "photo"}]}}}}}}},
+  {"entryId": "tweet-1866000000000000002", "content": {"entryType": "TimelineTimelineItem", "itemContent": {
+    "itemType": "TimelineTweet", "tweet_results": {"result": {"__typename": "TweetWithVisibilityResults",
+      "tweet": {"__typename": "Tweet", "rest_id": "1866000000000000002",
+        "core": {"user_results": {"result": {"legacy": {"screen_name": "GFHerald", "name": "Grand Forks Herald"}}}},
+        "note_tweet": {"note_tweet_results": {"result": {"text": "A long post about flooding along the Red River in Grand Forks that goes past the old 280 character limit."}}},
+        "legacy": {"created_at": "Fri Dec 11 19:50:00 +0000 2026", "full_text": "A long post about flooding along…",
+          "extended_entities": {"media": [{"type": "video", "url": "https://t.co/v"}]}}}}}}}},
+  {"entryId": "tweet-1866000000000000003", "content": {"entryType": "TimelineTimelineItem", "itemContent": {
+    "itemType": "TimelineTweet", "tweet_results": {"result": {"__typename": "Tweet", "rest_id": "1866000000000000003",
+      "core": {"user_results": {"result": {"legacy": {"screen_name": "someone", "name": "Someone"}}}},
+      "legacy": {"created_at": "Fri Dec 11 20:10:00 +0000 2026", "full_text": "RT @OmahaScanner: Two people trapped…",
+        "retweeted_status_result": {"result": {"__typename": "Tweet", "rest_id": "1866000000000000001",
+          "core": {"user_results": {"result": {"legacy": {"screen_name": "OmahaScanner", "name": "Omaha Scanner"}}}},
+          "legacy": {"created_at": "Fri Dec 11 20:05:00 +0000 2026", "full_text": "Two people trapped after a rollover on I-680 near Irvington"}}}}}}}}},
+  {"entryId": "cursor-top-1", "content": {"entryType": "TimelineTimelineCursor", "value": "abc"}}
+]}]}}}}}

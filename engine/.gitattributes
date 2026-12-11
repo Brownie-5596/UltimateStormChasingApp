@@ -1,0 +1,2 @@
+# Windows batch files must keep Windows line endings (CRLF), even in a ZIP download.
+*.bat -text
