@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="Helvetica, Arial, sans-serif" font-size="16">
+  <title>Recovery line setup: straight-line pull, damper on the line, everyone outside the danger zone</title>
+  <rect width="900" height="420" fill="#ffffff"/>
+  <!-- danger zone -->
+  <ellipse cx="450" cy="200" rx="430" ry="150" fill="#fde8e8" stroke="#c62828" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="450" y="100" text-anchor="middle" fill="#c62828" font-weight="bold">DANGER ZONE: nobody inside while the line is loaded</text>
+  <text x="450" y="120" text-anchor="middle" fill="#c62828">stay back at least 1.5 x the line length, to the sides; never between the vehicles</text>
+  <!-- stuck vehicle -->
+  <rect x="60" y="170" width="170" height="60" rx="10" fill="#90a4ae" stroke="#37474f" stroke-width="2"/>
+  <text x="145" y="205" text-anchor="middle" fill="#000">STUCK VEHICLE</text>
+  <circle cx="230" cy="200" r="7" fill="#37474f"/>
+  <text x="145" y="255" text-anchor="middle" font-size="14">wheels straight</text>
+  <!-- recovery vehicle -->
+  <rect x="670" y="165" width="190" height="70" rx="10" fill="#ffcc80" stroke="#e65100" stroke-width="2"/>
+  <text x="765" y="205" text-anchor="middle" fill="#000">TITAN</text>
+  <rect x="655" y="192" width="15" height="16" fill="#e65100"/>
+  <text x="765" y="255" text-anchor="middle" font-size="14">receiver shackle mount</text>
+  <!-- line -->
+  <line x1="237" y1="200" x2="655" y2="200" stroke="#1565c0" stroke-width="5"/>
+  <!-- damper -->
+  <path d="M420 200 L420 236 L480 236 L480 200" fill="#43a047" stroke="#1b5e20" stroke-width="2"/>
+  <text x="450" y="258" text-anchor="middle" font-size="14" fill="#1b5e20">damper (blanket or heavy coat) mid-line</text>
+  <!-- arrow showing pull direction -->
+  <line x1="300" y1="178" x2="600" y2="178" stroke="#000" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="450" y="160" text-anchor="middle" font-size="14">straight pull, in line with both vehicles, slow</text>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+  </defs>
+  <!-- bystander -->
+  <circle cx="450" cy="375" r="10" fill="#1b5e20"/>
+  <text x="470" y="380" font-size="14" fill="#1b5e20">helpers and bystanders out here, where both drivers can see them</text>
+  <text x="20" y="410" font-size="12" fill="#616161">Schematic, not to scale.</text>
+</svg>
