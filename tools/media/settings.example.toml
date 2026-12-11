@@ -1,0 +1,92 @@
+# Settings for the chase media tools.
+# setup.bat copies this file to settings.toml the first time. Edit settings.toml, not this file.
+# Anything you leave out uses the default shown here.
+
+# Your local time zone. Used when a camera stores local time without saying which zone.
+timezone = "America/Chicago"
+
+[programs]
+# Leave these blank and the tools look in tools\media\bin\, then on your PATH.
+ffmpeg = ""
+ffprobe = ""
+exiftool = ""
+# Let ffmpeg use the graphics card to decode video ("auto") or not (""). Try "auto" if scans are slow.
+hwaccel = ""
+
+[flashes]
+# low, normal or high. High finds fainter flashes but also more false ones.
+sensitivity = "normal"
+# Flashes longer than this (seconds) are treated as headlights, not lightning.
+max_flash_seconds = 1.5
+# Full-size stills to save (brightest first).
+max_stills = 40
+# How many flashes go on the contact sheet.
+contact_sheet_count = 10
+# Put headlight-like events in the Premiere markers too.
+keep_cars = false
+
+[sprites]
+# low, normal or high.
+sensitivity = "normal"
+# Only search the top part of the frame (1.0 = whole frame, 0.6 = top 60%).
+top_fraction = 1.0
+max_stills = 40
+
+[audio]
+# How much louder than the background (in dB) counts as a "loud moment".
+loud_db = 12
+# How much the low rumble must rise (dB) to count as thunder.
+thunder_db = 10
+# Hail: at least this many sharp hits per second...
+hail_hits_per_second = 2.5
+# ...for at least this many seconds.
+hail_min_seconds = 2.0
+
+# Cameras. Each camera is recognised by any of the "match" words, found in the video's make/model
+# tags, its file name or its folder name.
+# offset_seconds: how many seconds to ADD to the camera's clock to get the true time.
+#   Camera 30 seconds fast -> -30. Camera 2 minutes slow -> 120.
+# clock: "utc" if the camera stores real UTC times (iPhone), "local" if it stores local wall-clock
+#   time (most stand-alone cameras, including the Sony a57).
+[cameras.iphone]
+match = ["iPhone"]
+offset_seconds = 0
+clock = "utc"
+
+[cameras.insta360]
+match = ["Insta360", ".insv", "VID_", "LRV_", "X5"]
+offset_seconds = 0
+clock = "utc"
+
+[cameras.a57]
+match = ["SLT-A57", "A57", ".ARW"]
+offset_seconds = 0
+clock = "local"
+
+[geotag]
+# Photos further than this from any track point (in time) are left alone.
+max_gap_minutes = 30
+# Photos this long before the track starts or after it ends still get the first/last point.
+max_outside_minutes = 5
+# Write sidecars for raw files (recommended for Lightroom). JPEGs always get GPS written inside.
+sidecars = true
+# Keep exiftool's "_original" backup when writing inside files.
+keep_backups = true
+
+[casekit]
+# Where case folders go. ~ means your user folder.
+library = "~/Documents/Chase Case Library"
+# Hours added before and after the chase track.
+pad_hours = 1.0
+# Radars: how many, and how far from the track (km) they can be.
+radars = 2
+radar_max_km = 230
+# Upper-air sites to fetch soundings from.
+sounding_sites = 3
+sounding_max_km = 450
+# BUFKIT model soundings to fetch.
+models = ["rap", "hrrr"]
+# Storm reports within this distance of the track (km) go in the "near track" list.
+reports_km = 80
+# Public Level II radar bucket on AWS.
+nexrad_bucket = "unidata-nexrad-level2"
