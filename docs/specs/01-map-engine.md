@@ -67,7 +67,7 @@ Decisions that differ from the research or need a note:
 - The map shows your position with MapLibre's own location puck (like MapKit did); it never asks for location
   permission itself. Driving alerts read the radio's location stream.
 - County-line alerts are shown, not spoken: the radio already announces county changes.
-- The `layers-test` release has to be published by Xavier (cloud sessions can't create releases). The files are in
+- The `layers-test` release has to be published by the owner (cloud sessions can't create releases). The files are in
   `Packages/MapCore/tools/layers-test/`.
 - No base map or terrain files are published yet (`basemap`, `terrain` packages show "Not published yet"); the
   online base map and the browsing cache cover it until a data pipeline builds them.

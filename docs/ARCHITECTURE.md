@@ -299,7 +299,7 @@ and helpers; `App/Map` has the map view, layer menu, cards, driving alerts and t
 - Built-in packages: `basemap` (an OpenMapTiles-schema extract, e.g. from OpenFreeMap's planet file, drawn instead of
   online tiles when present), `terrain` (Terrarium raster-dem for hillshade) and `test` (county lines for ND and NE,
   built by `Packages/MapCore/tools/make_test_pmtiles.py`, which also shows how to write a manifest).
-- Publishing: cloud sessions can't create releases. Build the files (data pipelines, spec 03), then Xavier creates the
+- Publishing: cloud sessions can't create releases. Build the files (data pipelines, spec 03), then the owner creates the
   release (GitHub › Releases › Draft a new release › tag `layers-<package>` › attach the files › pre-release › Publish).
 
 ### Imagery and the base map
