@@ -15,7 +15,7 @@
 | [03 Roads](03-map-roads.md) | State DOT surface layers cover ND, SD, MN, IA and KS. Nebraska relies on OSM (~79% of roads have a surface tag). Add FRA crossings, NBI 2025 bridges and NHDPlus HR rivers. Build from Geofabrik extracts with osmium + tippecanoe in Actions. |
 | [04 Local reports](04-local-reports.md) | The app reads the engine feed, NWS LSRs (IEM fallback), IEMBot office RSS and Bluesky author feeds. Who-to-call comes from the NWS county file, ND POST, the NE PSAP list, EIA-861 utilities and CMS hospitals. |
 | [05 Background engine](05-background-engine.md) | Python engine started by Windows Task Scheduler at log-on. Playwright watches one X List plus Facebook pages slowly; also Bluesky API, an IMAP mailbox and IEMBot/NWS. Pings and a budgeted feed go through ntfy.sh. |
-| [06 Chase tab](06-chase-tab.md) | GPS log works sideloaded (When In Use + `CLBackgroundActivitySession`). Primary hands-free MARK is an App Intent (Siri / iPhone Action Button). Shutter remote is foreground-only. Kestrel = CSV import only. |
+| [06 Chase tab](06-chase-tab.md) | GPS log works sideloaded (When In Use + `CLBackgroundActivitySession`). Primary hands-free MARK is an App Intent (Siri / iPhone Action Button). Shutter remote is foreground-only. Kestrel 3000 = manual quick entry (no export). |
 | [07 Media tools](07-media-tools.md) | Copy boltseeker / lightning-finder flash detection (both MIT). Premiere markers come in via an FCP7 XML import, not CSV. Geotag with ExifTool into XMP sidecars. NEXRAD comes from `unidata-nexrad-level2`. |
 | [08 Map hazards](08-map-hazards.md) | NOAA flood inundation, the MRMS QPE ImageServer, SSURGO soils and WSSI Blowing Snow cover all six states. 511 comes from state web-map JSON plus Iowa DOT's Midwest road-conditions layer. Pavement temperatures come from IEM plus ND, IA, MN and SD feeds. |
 | [09 Map places](09-map-places.md) | Gas stations from OSM + All the Places (CC-0); no GasBuddy. USGS 3DEP elevation, 2025 USFS tree canopy plus canopy height, 16-direction viewpoint scores, and an H3 chaseability score weighted in the app. |
@@ -110,8 +110,8 @@
   background marks.
 - **Automatic chase start needs "Always" location**, so it's optional; manual start needs only When In Use (06).
 - **iNWS was shut down on 2026-10-22** (06): link the NWS online report form and mPING instead.
-- **Kestrel = CSV import from the Kestrel LiNK app** (06). The Bluetooth protocol is undocumented, and a red Kestrel
-  3000 has no export at all.
+- **Kestrel = manual quick entry** (06). Xavier's meter is a Kestrel 3000: no Bluetooth, logging, export or pressure.
+  CSV import from the Kestrel LiNK app is only for a future LiNK meter.
 - **Premiere can't import markers from CSV** (07): generate an FCP7 XML sequence and use File ▸ Import. A small UXP
   plugin is plan B.
 - **Add a clock-slate screen** to the Chase tab (big UTC clock + QR code) so camera offsets are measured by filming it
@@ -161,16 +161,17 @@ unverified items.
 - **Engine host (05):** local reports are fine as long as the engine runs on his own computer. Build it for the home PC;
   no cloud VM.
 - **Broadcastify (19):** Broadcastify told him his use is OK. The mixer stays as it is.
+- **Kestrel (06):** a Kestrel 3000, so the Chase tab gets a manual quick-entry sheet; no import.
+- **Watcher accounts (05):** a separate X account. For Facebook, use the gaming account (he has a personal and a
+  gaming one and doesn't mind which), so the personal one is never at risk.
 - **ND 511 (08):** ND has a 511 website (the NDDOT travel map). The research means there is no documented developer
   API; the app reads the same public GeoJSON files that site loads.
 
 ## Questions for Xavier
 Each file ends with its own list; these are the ones that block or shape a build.
-- **Which red Kestrel** (3000, 5100 Racing with LiNK, or a DROP)? (06)
 - **SideStore on the iPad or Sideloadly from the PC?** It decides how the three-app limit and the widget App Group
   behave. (00, 12)
 - **Truck facts**: 2WD or 4WD, stock height or lift/rack, tank size and mpg, factory front tow hooks? (08, 09, 10, 18)
 - **Accounts and keys, all optional**: ArcGIS key for Esri imagery; mPING key; a dedicated alert mailbox; a
   Castle Rock 511 XML login as a backup; a Copernicus account only if Sentinel Hub is used. (01, 04, 05, 08, 16)
-- **X/Facebook watcher**: run on your main accounts (lock risk) or a separate X account? (05)
 - **Offline storage budget** on the iPad (~2–3 GB for base map + terrain)? (01)

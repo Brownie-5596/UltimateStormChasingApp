@@ -158,8 +158,10 @@ county near both bases is the universal ingestion path.
 
 ## 6. Open questions for Xavier
 
-- OK to run the X/Facebook watcher on your **main** accounts (risk of lock/suspension), or create a separate X account
-  (allowed by X; a second Facebook account is against Meta's rules)?
+- ~~Main accounts or separate ones?~~ **Answered 2026-12-11:** use a **separate X account** for the watcher. Xavier
+  already has two Facebook accounts (personal and gaming) and doesn't mind which one is used. Use the **gaming** account,
+  so a lock never touches the personal one. Meta's rules allow one personal account per person, so that account carries
+  a lock risk either way. The engine must stay slow and logged-in-human-like (see section 3).
 - ~~Will the PC stay on at home while you chase?~~ **Answered 2026-12-11: Xavier is fine with local reports as long as
   the engine runs on his own computer.** Build the engine for the home PC only; the free-cloud-VM half is not needed.
 - Create a dedicated mailbox (e.g. a new Gmail with 2-Step Verification + app password) and subscribe it by email to:

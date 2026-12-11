@@ -167,8 +167,11 @@ Notes:
 - **Exports:** GPX 1.1 (`<trk>` for the route, `<wpt>` for marks, extensions namespace `usc:` for warnings and
   Kestrel), plus JSON (full chase, the canonical input for specs 07 and 13) and CSV (points, marks, fuel, Kestrel).
   Times in **UTC ISO 8601 with Z**; also record the device time zone so the PC tools can handle camera offsets.
-- **Kestrel:** quick-entry sheet (temp, dewpoint *or* RH, wind avg/gust, pressure optional) stamped with GPS and time.
-  "Import Kestrel CSV" parses the LiNK format (skip 3 metadata lines; header row; units row; tolerate missing
+- **Kestrel (Xavier's is a Kestrel 3000, confirmed 2026-12-11):** build the **quick-entry sheet** as the main path,
+  with big fields matching what the 3000 shows: wind (current, average, max gust), temperature, relative humidity,
+  dewpoint, wind chill, heat index. Stamp each entry with GPS and time. Leave pressure as an optional field filled from
+  the nearest ob, since the 3000 has no barometer. The 3000 has no logging, Bluetooth or export, so the CSV import is
+  low priority. Build it only if he upgrades to a LiNK meter. It would parse the LiNK format (skip 3 metadata lines; header row; units row; tolerate missing
   columns; handle the 12-hour `hh:mm:ss a` timestamps in the export's local time).
 - **Wind chill timer:** NWS formula plus the Environment Canada frostbite bands. Inputs come from the nearest ob
   (Storm Radio already has obs) or a Kestrel entry. Countdown with local notifications.
@@ -194,9 +197,7 @@ Notes:
 
 ## 6. Open questions for Xavier
 
-- **Which red Kestrel is it?** Read the model on the back or under the battery cover: 3000 (no Bluetooth), 5100
-  Racing with or without LiNK, or a DROP logger. If it says LiNK, the CSV import applies. Note: updating it in the new
-  LiNK app erases its stored log.
+- ~~Which red Kestrel is it?~~ **Answered 2026-12-11: Kestrel 3000.** Manual quick entry only; no import.
 - Want a **Flic 2 button** (about US $30, unverified price) for marks that work with the iPad locked or in another
   app? Otherwise the shutter remote only works with our app on screen.
 - Which **shutter remote** exactly (one or two buttons)? If two, we'll map the "Android/Enter" button to MARK so the
