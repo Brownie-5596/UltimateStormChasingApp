@@ -66,7 +66,7 @@ tow truck.
   patrol.
 - **You can't get a straight pull.** For example, the car is down a steep ditch at a sharp angle to the road.
 - **There's no rated or manufacturer-approved recovery point** you can reach.
-- **The stuck vehicle is heavier than the Titan**, is towing a trailer, or is a big truck.
+- **The stuck vehicle is heavier than the Titan** (7,200 lb GVWR), is towing a trailer, or is a big truck.
 - **The car is an EV or shift-by-wire car that can't be put in a free-rolling mode** (see section 6).
 - **You suspect the driver is impaired.**
 - **The owner would rather wait for a tow.** That's their call.
@@ -188,7 +188,9 @@ The Titan manual adds that the line must not touch any suspension, steering, bra
   | Bubba Rope: 3.5–4 × the stuck vehicle | 7,900–9,000 lb |
   | TRED / ARB: 2–3 × the lighter vehicle | 10,600–15,800 lb |
 
-  - **It's sized for full-size pickups and SUVs** (roughly 5,000–8,000 lb loaded), including the Titan itself.
+  - **It's sized for full-size pickups and SUVs** (roughly 5,000–8,000 lb loaded), including the Titan itself. The
+    Titan's GVWR is 7,200 lb (door-jamb sticker), so the rope is about 4.4 times it. That's inside Factor 55's range
+    and close to Bubba Rope's.
   - Most cars and small crossovers are 3,000–4,500 lb, so for them it's 7–10 times their weight. That's well past
     every rule, so it won't stretch the way it's meant to. **On cars and small crossovers, use the strap.**
   - Its label's working load limit (10,566 lb) is exactly one-third of the breaking strength. Don't read it as a
@@ -301,10 +303,9 @@ the last try before a tow truck.
 Already answered (December 2026): the Titan has factory front tow hooks; the rope is an AXSIPEIX 7/8" × 30 ft
 (31,700 lb) with two soft shackles; the strap has no hooks; the receiver mount is a block pinned into the
 receiver with a 5/8" pin and clip (no ball mount); the mount is listed at about 11,000 lb working load and 45,000 lb
-breaking strength; the rope came with no instructions; the boards are X-BULL 3rd gen.
+breaking strength; the rope came with no instructions; the boards are X-BULL 3rd gen; the Titan's GVWR is 7,200 lb.
 
 Still open:
-- ⚠️ The Titan's GVWR, from the door-jamb sticker. Third-party listings say roughly 7,000–7,200 lb.
 - ⚠️ The X-BULL cold limit (−4 °F, secondhand), and any cold-weather guidance for the soft shackles.
 - ⚠️ Gear to add: a recovery damper (or a dedicated heavy blanket), and leashes for the traction boards.
 - ⚠️ The Titan manual contradicts itself on straps. It says to "use a tow strap or other device designed specifically
