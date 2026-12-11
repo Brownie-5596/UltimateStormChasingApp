@@ -7,5 +7,6 @@ enum AppModules {
         FoundationModule(),
         MapEngineModule(),
         // Add your module below, e.g. `LocalModule(),` (spec 04) or `ChaseLogModule(),` (spec 06).
+        ChaseLogModule(),
     ]
 }
