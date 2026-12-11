@@ -19,12 +19,11 @@ The details live in `docs/specs/`, so the prompts stay short.
 5. Your original **stormRadio** repo is never touched. The new app installs as a separate app called "Ultimate Chase"
    (it needs its own app slot; when it does everything Storm Radio does, you can swap Storm Radio out).
 
-**How to run the waves:** start the prompts in a wave together (2–3 at a time is plenty at first). When a wave's
-pull requests are open, run the **Integration** prompt, install the build, test, then start the next wave.
+**How to run the waves:** start the prompts in a wave together (2–3 at a time is plenty at first). Each session merges its own pull request when its build and tests pass, following `docs/MERGING.md` (every merge can be undone, and history is never rewritten). When a wave is finished, run the **Integration** prompt: it merges anything left open, checks the whole app, tags a restore point and opens a "ready to test" issue with an iPad checklist. Install the latest build, test, then start the next wave.
 
 ---
 
-## Wave 0 (start now; these four don't depend on each other)
+## Wave 0 (done and merged)
 
 ### A. Foundation
 ```
@@ -71,12 +70,15 @@ open a pull request into main.
 
 ### E. Map engine
 ```
-Read CLAUDE.md, docs/PLAN.md, docs/ARCHITECTURE.md, docs/specs/01-map-engine.md and docs/research/01-map-engine.md
+One-time housekeeping first: update the "Working in parallel" section of CLAUDE.md to match docs/RULES.md (sessions
+now merge their own pull requests by following docs/MERGING.md), and include it in your pull request.
+Then read CLAUDE.md, docs/PLAN.md, docs/ARCHITECTURE.md, docs/specs/01-map-engine.md and docs/research/01-map-engine.md
 (if it exists), then build spec 01. Replace the Map tab's Apple Maps screen with MapLibre Native (Swift Package),
 keep everything the old map showed, add the imagery switcher (USGS Imagery default, Esri World Imagery with a key
 I enter in Settings), the vector base map, the layer system other map modules will use, and the offline download
 manager. Only edit App/Map/ and Packages/MapCore/ plus the one seam in the tab bar. Add a "Map layers" section to
 docs/ARCHITECTURE.md. Work on branch feat/01-map-engine, get the iOS build green in Actions, and open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ### F. Feed › Local
@@ -87,6 +89,7 @@ merging, muting, replay, map layer), the who-to-call card and the report formatt
 (spec 05) isn't merged yet, stub its feed using the format in docs/specs/05-background-engine.md. Only edit
 App/Features/Local/ and Packages/LocalCore/ (list any shared file you had to touch). Work on branch
 feat/04-local-reports, get the iOS build green in Actions, and open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ### G. Background engine
@@ -98,6 +101,7 @@ alerts and RSS; a published JSON feed for the app (document the format in engine
 through ntfy. No secrets in the repo: config goes in a git-ignored file with an example committed. Write
 engine/README.md as plain step-by-step setup for me. Only edit engine/. Work on branch feat/05-engine and open a
 pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ### H. Chase tab
@@ -109,6 +113,7 @@ wind chill and recovery timers, recovery log with rope pull counter and tow-eye 
 logging, the guides reader and achievements. Keep Storm Radio's Chasers section working. Only edit
 App/Features/Chase/ and Packages/ChaseLogCore/. Work on branch feat/06-chase-tab, get the iOS build green in Actions,
 and open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ---
@@ -124,6 +129,7 @@ with transitions, speed limits, dead ends/gates/minimum maintenance, railroad cr
 stop sign and uncontrolled intersection alerts, my driven roads, my corrections, optional surface detection, and the
 driving alerts. Start with ND and NE. Only edit data/, App/Features/MapRoads/ and Packages/RoadsCore/. Work on branch
 feat/03-map-roads, run the pipeline so a real release exists, get the iOS build green, and open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ### J. Dashboard
@@ -134,6 +140,7 @@ following my GPS or a picked region), modes, big-text mode, and the night & phot
 Milky Way, post-storm sky, structure light, lightning safety countdown). Keep the existing Products section working.
 Only edit App/Features/Dashboard/ and Packages/DashboardCore/. Work on branch feat/11-dashboard, get the iOS build
 green in Actions, and open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ### K. Radio additions
@@ -144,6 +151,7 @@ first storm, close lightning, the shared driving-alerts category, fatigue remind
 same settings controls as existing types, plus storm-track ETAs, quiet hours, a widget, Live Activities and
 "ahead and to your left" directions. Keep every existing radio behavior and test unchanged; list every change you
 make in Packages/StormRadioCore. Work on branch feat/12-radio-additions, get the iOS build green, and open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ---
@@ -158,6 +166,7 @@ black ice (bridges first), 511 for ND/SD/NE/MN/IA/KS with cameras, best-effort s
 blizzard, whiteout escape, and the driving alerts. Use the data/ pipeline framework for any built layers. Only edit
 App/Features/MapHazards/, Packages/HazardsCore/ and data/pipelines/hazards/. Work on branch feat/08-map-hazards, get
 the iOS build green, and open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ### M. Map places, viewpoints, chaseability
@@ -168,6 +177,7 @@ clearance for my truck, bridges/overpasses, pull-off spots, the viewpoint finder
 chaseability map. Heavy processing can run on my PC or Google Cloud with the same script. Only edit
 App/Features/MapPlaces/, Packages/PlacesCore/ and data/pipelines/places/. Work on branch feat/09-map-places and open a
 pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ### N. Map tools
@@ -177,6 +187,7 @@ Read CLAUDE.md, docs/PLAN.md, docs/ARCHITECTURE.md, docs/specs/10-map-tools.md a
 chaser traffic density with nearby livestreams, and the cell signal layer with dead zones ahead. Routing must work
 offline. Only edit App/Features/MapTools/ and Packages/MapToolsCore/. Work on branch feat/10-map-tools, get the iOS
 build green, and open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ---
@@ -190,6 +201,7 @@ exists), then build spec 13 in tools/media/wrapped/ and tools/media/hud/ for my 
 Brownie-5596/stormChaseRadarOutput to reuse its approach, but don't change it. If the chase export format from
 spec 06 isn't merged yet, define a sample export file and build against it. Work on branch feat/13-wrapped-hud and
 open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ### P. Storm initiation detector (proof of concept)
@@ -199,6 +211,7 @@ Read docs/RULES.md (or CLAUDE.md), docs/specs/14-initiation-detector.md and docs
 from AWS open data, GLM, LightningCast as the benchmark). Pick 10–20 past case days in ND/NE/SD, run the verification,
 and write the results report with charts. Work on branch feat/14-initiation-detector and open a pull request with
 the findings summarized in plain language.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ### Q. Initiation timing
@@ -207,6 +220,7 @@ Read docs/RULES.md (or CLAUDE.md), docs/specs/15-initiation-timing.md and docs/r
 (if it exists), then build spec 15 in research/initiation-timing/: compare when HRRR, RRFS, NAM 3 km and free
 ensembles start storms over a target box, with the run-to-run trend, as a chart and a small JSON. Work on branch
 feat/15-initiation-timing and open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ### R. Damage finder (proof of concept)
@@ -216,6 +230,7 @@ exists), then build the spec 16 proof of concept in research/damage-finder/: rot
 report clusters, satellite change detection and the hail ground-truth finder, producing a ranked "go check" list and a
 map file. Test it on 3+ past Plains events and compare with the NWS surveys. Work on branch feat/16-damage-finder and
 open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ### S. Snow driftability + drift map
@@ -224,16 +239,18 @@ Read docs/RULES.md (or CLAUDE.md), docs/specs/17-drift-map.md and docs/research/
 build spec 17 in research/drift-map/: the driftability grid, per-road drift risk from snowpack, wind, WSSI and open
 upwind fetch, and the ground blizzard feed item. Verify on a few past Red River Valley ground blizzards. Work on
 branch feat/17-drift-map and open a pull request.
+When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
 ```
 
 ---
 
 ## Integration (after each wave)
 ```
-Read CLAUDE.md, docs/PLAN.md and docs/specs/99-integration.md, then do spec 99 for wave <N>: merge this wave's open
-pull requests one at a time into integrate/wave-<N>, run all tests and the iOS build after each, fix conflicts and
-breakage (keep every module's registration in shared files), check the radio keeps talking while the scanner plays
-and tabs switch, and open one pull request into main with a plain-language summary and an iPad test checklist.
+Read CLAUDE.md, docs/MERGING.md, docs/PLAN.md and docs/specs/99-integration.md, then do spec 99 for wave <N>:
+merge any pull requests the sessions left open (fixing conflicts and builds, following docs/MERGING.md), check that
+main builds and the app works as a whole (radio keeps talking while the scanner plays and tabs switch), tag the
+restore point wave-<N>-good, and open a GitHub issue "Wave <N> is ready to test" with a plain-language summary and
+an iPad test checklist.
 ```
 
 ---
@@ -242,9 +259,9 @@ and tabs switch, and open one pull request into main with a plain-language summa
 Paste this as the first message in the project:
 ```
 This project builds the app described in docs/PLAN.md, one module per thread. Rules for every thread are in
-docs/RULES.md (CLAUDE.md after the foundation is merged). PROMPTS.md has the exact prompt for each thread, grouped in
-waves. Start Wave 0 (A, B, C, D) now as four threads. Don't start a wave until the previous wave's Integration pull
-request is merged, and ask me before starting each new wave. Run at most 3 app threads at once. The "Anytime"
-threads (O–S) can start after the research sweep (B) is merged; ask me before starting them. Never change my other
-repos (stormRadio, stormChaseRadarOutput).
+CLAUDE.md, docs/RULES.md and docs/MERGING.md (threads merge their own pull requests by following docs/MERGING.md).
+PROMPTS.md has the exact prompt for each thread, grouped in waves; Wave 0 is done. Run at most 3 app threads at
+once. When every thread in a wave has finished, start an Integration thread for that wave. Ask me before starting
+each new wave and before starting the "Anytime" threads (O–S). Never change my other repos (stormRadio,
+stormChaseRadarOutput).
 ```

@@ -24,7 +24,8 @@ Several sessions build different modules at the same time. To avoid stepping on 
   map engine, settings), make the smallest possible change, list it under "Shared files touched" in your pull request,
   and never reformat or reorganize shared files.
 - Work on your own branch (`feat/<spec-number>-<name>`) and open a pull request into `main` when done.
-- Don't merge your own pull request. Integration happens in a separate session (spec 99).
+- **Merge your own pull request** when it's ready, following `docs/MERGING.md` exactly. If it isn't safe to merge,
+  leave it open for the Integration session (spec 99) with a comment saying why.
 - If something you depend on isn't merged yet, build against the interface described in `docs/ARCHITECTURE.md`
   and stub it, rather than building your own copy of it.
 
