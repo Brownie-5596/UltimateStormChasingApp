@@ -1,0 +1,19 @@
+{
+  "id": "https://api.weather.gov/stations/KGFK/observations/2026-01-15T12:53:00+00:00",
+  "type": "Feature",
+  "geometry": { "type": "Point", "coordinates": [-97.18, 47.95] },
+  "properties": {
+    "station": "https://api.weather.gov/stations/KGFK",
+    "stationId": "KGFK",
+    "stationName": "Grand Forks International Airport",
+    "timestamp": "2026-01-15T12:53:00+00:00",
+    "temperature": { "unitCode": "wmoUnit:degC", "value": -23.3, "qualityControl": "V" },
+    "dewpoint": { "unitCode": "wmoUnit:degC", "value": -27.2, "qualityControl": "V" },
+    "windDirection": { "unitCode": "wmoUnit:degree_(angle)", "value": 320, "qualityControl": "V" },
+    "windSpeed": { "unitCode": "wmoUnit:km_h-1", "value": 33.336, "qualityControl": "V" },
+    "windGust": { "unitCode": "wmoUnit:km_h-1", "value": null, "qualityControl": "Z" },
+    "barometricPressure": { "unitCode": "wmoUnit:Pa", "value": 103590, "qualityControl": "V" },
+    "relativeHumidity": { "unitCode": "wmoUnit:percent", "value": 69.5, "qualityControl": "V" },
+    "windChill": { "unitCode": "wmoUnit:degC", "value": -35.6, "qualityControl": "V" }
+  }
+}

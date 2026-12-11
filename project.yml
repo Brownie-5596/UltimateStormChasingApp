@@ -14,12 +14,17 @@ packages:
   # Modules add their package here, e.g.
   # LocalCore:
   #   path: Packages/LocalCore
+  ChaseLogCore:
+    path: Packages/ChaseLogCore
 targets:
   UltimateChase:
     type: application
     platform: iOS
     sources:
       - path: App
+      - path: docs/guides
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: StormRadioCore
         product: StormRadioCore
@@ -28,6 +33,8 @@ targets:
       # Modules add their product here, e.g.
       # - package: LocalCore
       #   product: LocalCore
+      - package: ChaseLogCore
+        product: ChaseLogCore
     info:
       path: App/Info.plist
       properties:
