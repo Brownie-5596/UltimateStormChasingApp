@@ -42,16 +42,16 @@ final class JSONValueTests: XCTestCase {
 
 final class ModuleRegistryTests: XCTestCase {
     let foundation = ModuleManifest(id: "foundation", name: "Foundation", sections: [
-        TabSection(id: "dashboard.products", tab: .dashboard, title: "Products", systemImage: "doc", order: 0),
-        TabSection(id: "dashboard.panels", tab: .dashboard, title: "Panels", systemImage: "square", order: 10, isPlaceholder: true),
-        TabSection(id: "chase.mychase", tab: .chase, title: "My chase", systemImage: "car", order: 0, isPlaceholder: true),
-        TabSection(id: "chase.chasers", tab: .chase, title: "Chasers", systemImage: "video", order: 1000),
+        ModuleSection(id: "dashboard.products", tab: .dashboard, title: "Products", systemImage: "doc", order: 0),
+        ModuleSection(id: "dashboard.panels", tab: .dashboard, title: "Panels", systemImage: "square", order: 10, isPlaceholder: true),
+        ModuleSection(id: "chase.mychase", tab: .chase, title: "My chase", systemImage: "car", order: 0, isPlaceholder: true),
+        ModuleSection(id: "chase.chasers", tab: .chase, title: "Chasers", systemImage: "video", order: 1000),
     ])
 
     func testPlaceholderIsReplacedWhicheverOrder() throws {
         let chase = ModuleManifest(id: "chaselog", name: "Chase log", sections: [
-            TabSection(id: "chase.mychase", tab: .chase, title: "My chase", systemImage: "flag", order: 0),
-            TabSection(id: "chase.recovery", tab: .chase, title: "Recovery", systemImage: "wrench", order: 50),
+            ModuleSection(id: "chase.mychase", tab: .chase, title: "My chase", systemImage: "flag", order: 0),
+            ModuleSection(id: "chase.recovery", tab: .chase, title: "Recovery", systemImage: "wrench", order: 50),
         ])
         for order in [[foundation, chase], [chase, foundation]] {
             let r = ModuleRegistry(order)
@@ -74,7 +74,7 @@ final class ModuleRegistryTests: XCTestCase {
             XCTAssertEqual(e as? ModuleRegistry.RegistrationError, .duplicateModule("foundation"))
         }
         let clash = ModuleManifest(id: "other", name: "Other", sections: [
-            TabSection(id: "chase.chasers", tab: .chase, title: "Mine", systemImage: "x"),
+            ModuleSection(id: "chase.chasers", tab: .chase, title: "Mine", systemImage: "x"),
         ], mapLayers: [MapLayerInfo(id: "roads.rail", title: "Railroads", group: .roads, systemImage: "tram")])
         XCTAssertThrowsError(try r.register(clash))
         XCTAssertEqual(r.problems.count, 2)

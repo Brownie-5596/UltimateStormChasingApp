@@ -8,7 +8,7 @@ struct SectionedTabView: View {
     @EnvironmentObject var services: ChaseServices
     let tab: AppTab
 
-    private var sections: [TabSection] { services.registry.sections(for: tab) }
+    private var sections: [ModuleSection] { services.registry.sections(for: tab) }
 
     private var selection: Binding<String> {
         Binding(
@@ -34,7 +34,7 @@ struct SectionedTabView: View {
 
 /// The row of section buttons: big touch targets, scrolls sideways when there are many.
 struct SectionBar: View {
-    let sections: [TabSection]
+    let sections: [ModuleSection]
     @Binding var selection: String
 
     var body: some View {
@@ -42,20 +42,8 @@ struct SectionBar: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(sections) { s in
-                        let on = s.id == selection
-                        Button {
-                            selection = s.id
-                        } label: {
-                            Label(s.title, systemImage: s.systemImage)
-                                .font(.callout.weight(on ? .semibold : .regular))
-                                .padding(.horizontal, 14)
-                                .frame(minHeight: 44)
-                                .background(on ? Color.accentColor : Color.secondary.opacity(0.15), in: Capsule())
-                                .foregroundStyle(on ? Color.white : Color.primary)
-                        }
-                        .buttonStyle(.plain)
-                        .id(s.id)
-                        .accessibilityAddTraits(on ? .isSelected : [])
+                        SectionChip(section: s, selected: s.id == selection) { selection = s.id }
+                            .id(s.id)
                     }
                 }
                 .padding(.horizontal)
@@ -65,6 +53,28 @@ struct SectionBar: View {
         }
         .background(.bar)
     }
+}
+
+/// One section button (44 pt tall, filled when selected).
+struct SectionChip: View {
+    let section: ModuleSection
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(section.title, systemImage: section.systemImage)
+                .font(selected ? .callout.weight(.semibold) : .callout)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(Capsule().fill(fill))
+                .foregroundStyle(selected ? Color.white : Color.primary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var fill: Color { selected ? Color.accentColor : Color.secondary.opacity(0.15) }
 }
 
 /// Shows a registered section's view, or a "coming soon" placeholder until its module exists.

@@ -28,7 +28,7 @@ public enum AppTab: String, Codable, CaseIterable, Hashable, Sendable {
 
 /// A section a module adds to a tab (Dashboard, Chase and Feed show their sections as a row of buttons at the top).
 /// Section ids look like `"<tab>.<name>"`, e.g. `"chase.mylog"`.
-public struct TabSection: Identifiable, Hashable, Codable, Sendable {
+public struct ModuleSection: Identifiable, Hashable, Codable, Sendable {
     public var id: String
     public var tab: AppTab
     public var title: String
@@ -149,12 +149,12 @@ public struct ModuleManifest: Identifiable, Hashable, Codable, Sendable {
     /// Short stable id, e.g. "local", "chaselog", "roads". Also the key of the module's settings in `ChaseSettings`.
     public var id: String
     public var name: String
-    public var sections: [TabSection]
+    public var sections: [ModuleSection]
     public var settingsPages: [SettingsPage]
     public var mapLayers: [MapLayerInfo]
     public var jobs: [BackgroundJob]
 
-    public init(id: String, name: String, sections: [TabSection] = [], settingsPages: [SettingsPage] = [],
+    public init(id: String, name: String, sections: [ModuleSection] = [], settingsPages: [SettingsPage] = [],
                 mapLayers: [MapLayerInfo] = [], jobs: [BackgroundJob] = []) {
         self.id = id
         self.name = name
@@ -222,8 +222,8 @@ public struct ModuleRegistry: Sendable {
 
     /// The sections of a tab in display order. A real section replaces a placeholder with the same id
     /// (and a placeholder never replaces a real one), whatever order modules were registered in.
-    public func sections(for tab: AppTab) -> [TabSection] {
-        var byID: [String: TabSection] = [:]
+    public func sections(for tab: AppTab) -> [ModuleSection] {
+        var byID: [String: ModuleSection] = [:]
         var firstSeen: [String] = []
         for m in modules {
             for s in m.sections where s.tab == tab {

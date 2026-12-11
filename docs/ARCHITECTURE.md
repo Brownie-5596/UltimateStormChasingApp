@@ -33,8 +33,8 @@ CoreLocation or MapLibre, so `swift test` runs in cloud sessions on Linux.
 | Radio | `RadioView` (Storm Radio) | spec 12 only, through small hooks |
 | Feed | `FeedView` (Storm Radio): segments Radio, NWS offices, **Local** | register section `feed.local` (spec 04) |
 | Map | `MapTab` → `MapScreen` (Apple Maps for now) | spec 01 replaces `MapTab`'s body; layers via `MapLayerInfo` (below) |
-| Dashboard | `SectionedTabView(tab: .dashboard)` | register `TabSection`s with `tab: .dashboard` |
-| Chase | `SectionedTabView(tab: .chase)` | register `TabSection`s with `tab: .chase` |
+| Dashboard | `SectionedTabView(tab: .dashboard)` | register `ModuleSection`s with `tab: .dashboard` |
+| Chase | `SectionedTabView(tab: .chase)` | register `ModuleSection`s with `tab: .chase` |
 
 Dashboard and Chase show their sections as a row of big buttons on top (it scrolls sideways when there are many).
 Today they hold:
@@ -60,7 +60,7 @@ Settings stays a sheet: `model.settingsPresented = true`.
    public enum ChaseLogInfo {
        public static let manifest = ModuleManifest(
            id: "chaselog", name: "Chase log",
-           sections: [TabSection(id: "chase.mychase", tab: .chase, title: "My chase", systemImage: "flag.checkered", order: 0)],
+           sections: [ModuleSection(id: "chase.mychase", tab: .chase, title: "My chase", systemImage: "flag.checkered", order: 0)],
            settingsPages: [SettingsPage(id: "chaselog.settings", title: "Chase log", systemImage: "flag.checkered")],
            mapLayers: [],
            jobs: [BackgroundJob(id: "chaselog.autosave", title: "Save the open chase", everySeconds: 60, dataUse: .none)])
@@ -100,7 +100,7 @@ Everything below is in `Packages/ChaseKit/Sources/ChaseKit/` and has tests in `T
 App-side, `ChaseServices.shared` (`App/Shared/ChaseServices.swift`, `@MainActor`) owns the one instance of each.
 
 ### ModuleRegistry, JobScheduler (`ModuleRegistry.swift`)
-- `AppTab` (radio, feed, map, dashboard, chase), `TabSection`, `SettingsPage`, `MapLayerInfo` (+ `MapLayerGroup`:
+- `AppTab` (radio, feed, map, dashboard, chase), `ModuleSection`, `SettingsPage`, `MapLayerInfo` (+ `MapLayerGroup`:
   weather, roads, hazards, places, tools), `BackgroundJob` (+ `JobDataUse`), `ModuleManifest`.
 - `ModuleRegistry(manifests)`: `sections(for:)` (sorted by `order`, placeholders replaced), `owner(ofSection:)`,
   `settingsPages`, `mapLayers(in:)`, `jobs`, `problems`.

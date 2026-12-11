@@ -16,11 +16,11 @@ struct FoundationModule: AppModule {
         id: "foundation",
         name: "Foundation",
         sections: [
-            TabSection(id: Section.feedLocal, tab: .feed, title: "Local", systemImage: "megaphone", order: 0, isPlaceholder: true),
-            TabSection(id: Section.dashboardProducts, tab: .dashboard, title: "Products", systemImage: "doc.text.magnifyingglass", order: 0),
-            TabSection(id: Section.dashboardPanels, tab: .dashboard, title: "Panels", systemImage: "rectangle.3.group", order: 100, isPlaceholder: true),
-            TabSection(id: Section.chaseMyChase, tab: .chase, title: "My chase", systemImage: "flag.checkered", order: 0, isPlaceholder: true),
-            TabSection(id: Section.chaseChasers, tab: .chase, title: "Chasers", systemImage: "video.fill", order: 1000),
+            ModuleSection(id: Section.feedLocal, tab: .feed, title: "Local", systemImage: "megaphone", order: 0, isPlaceholder: true),
+            ModuleSection(id: Section.dashboardProducts, tab: .dashboard, title: "Products", systemImage: "doc.text.magnifyingglass", order: 0),
+            ModuleSection(id: Section.dashboardPanels, tab: .dashboard, title: "Panels", systemImage: "rectangle.3.group", order: 100, isPlaceholder: true),
+            ModuleSection(id: Section.chaseMyChase, tab: .chase, title: "My chase", systemImage: "flag.checkered", order: 0, isPlaceholder: true),
+            ModuleSection(id: Section.chaseChasers, tab: .chase, title: "Chasers", systemImage: "video.fill", order: 1000),
         ],
         jobs: [
             BackgroundJob(id: "foundation.track-prune", title: "Tidy old track days", everySeconds: 6 * 3600, dataUse: .none, onlyWhileMonitoring: false),
