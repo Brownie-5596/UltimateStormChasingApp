@@ -22,7 +22,7 @@ final class MarkSources {
     private var volumeObservation: NSKeyValueObservation?
     private var observers: [NSObjectProtocol] = []
 
-    static let markKeys: Set<GCKeyCode> = [.returnOrEnter, .keypadEnter, .spacebar, .pageDown, .pageUp, .rightArrow, .downArrow, .leftArrow, .upArrow]
+    nonisolated static let markKeys: Set<GCKeyCode> = [.returnOrEnter, .keypadEnter, .spacebar, .pageDown, .pageUp, .rightArrow, .downArrow, .leftArrow, .upArrow]
 
     init() {
         let nc = NotificationCenter.default
