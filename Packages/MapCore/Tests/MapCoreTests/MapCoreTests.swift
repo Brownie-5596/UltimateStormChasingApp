@@ -691,3 +691,34 @@ final class WeatherLayerTests: XCTestCase {
         XCTAssertTrue(card.actions.contains { if case .route(let r) = $0.kind { return r == "chaser:c1" } else { return false } })
     }
 }
+
+// MARK: - The published download-test files (tools/layers-test)
+
+final class PublishedTestFilesTests: XCTestCase {
+    private var folder: URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("tools/layers-test")
+    }
+
+    func testManifestAndFilesMatch() throws {
+        let manifest = try LayerManifest.decode(Data(contentsOf: folder.appendingPathComponent("manifest.json")))
+        XCTAssertEqual(manifest.package, LayerPackage.test.id)
+        let plan = DownloadPlanner.plan(manifest: manifest, states: Set(MapSettings().downloadStates), installed: [])
+        XCTAssertEqual(Set(plan.map(\.entry.name)), ["test-nd.pmtiles", "test-ne.pmtiles"])
+        for entry in manifest.files {
+            XCTAssertTrue(DownloadPlanner.isSafeName(entry.name))
+            let url = folder.appendingPathComponent(entry.name)
+            let data = try Data(contentsOf: url)
+            XCTAssertEqual(Int64(data.count), entry.bytes, entry.name)
+            let header = try PMTilesHeader(contentsOf: url)
+            XCTAssertTrue(header.isVector)
+            XCTAssertTrue(header.mapLibreCanRead, "tiles must be gzip or uncompressed")
+            XCTAssertEqual(header.maxZoom, entry.maxzoom)
+            if let b = entry.bounds {
+                XCTAssertTrue(header.contains(lat: (b[1] + b[3]) / 2, lon: (b[0] + b[2]) / 2))
+            }
+        }
+        XCTAssertEqual(LayerReleases.manifestURL("test").absoluteString,
+                       "https://github.com/Brownie-5596/UltimateStormChasingApp/releases/download/layers-test/manifest.json")
+    }
+}
