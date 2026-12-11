@@ -64,7 +64,7 @@ struct MapLayerMenu: View {
                         .frame(maxWidth: .infinity, minHeight: 64)
                     }
                     .buttonStyle(.bordered)
-                    .tint(s.lastPreset == preset.id ? .accentColor : .secondary)
+                    .tint(s.lastPreset == preset.id ? Color.accentColor : Color.secondary)
                 }
             }
         } header: {

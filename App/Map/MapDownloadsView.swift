@@ -2,6 +2,7 @@ import SwiftUI
 import ChaseKit
 import StormRadioCore
 import MapCore
+import MapLibre
 
 /// Offline maps: pick states, download each package's files from the GitHub releases, and save imagery of an area.
 struct MapDownloadsView: View {
@@ -105,7 +106,7 @@ struct MapDownloadsView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(f.entry.title ?? ChaseRegion.name(f.entry.region))
-                    Text(statusText(f, meta: meta)).font(.caption).foregroundStyle(f.status == .updateAvailable ? .orange : .secondary)
+                    Text(statusText(f, meta: meta)).font(.caption).foregroundStyle(f.status == .updateAvailable ? Color.orange : Color.secondary)
                 }
                 Spacer()
                 if progress != nil {
