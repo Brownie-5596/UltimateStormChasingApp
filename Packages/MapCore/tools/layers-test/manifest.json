@@ -1,0 +1,42 @@
+{
+  "format": "ultimate-chase-layers",
+  "version": 1,
+  "package": "test",
+  "title": "Download test",
+  "built": "2026-12-11T20:49:13Z",
+  "dataVersion": "2026-12-11",
+  "files": [
+    {
+      "name": "test-nd.pmtiles",
+      "region": "ND",
+      "title": "North Dakota counties (test)",
+      "bytes": 146855,
+      "sha256": "cd5fd6a77c35b469998b41906f5240bb58ffd9683040b9161926313dcf9c3110",
+      "kind": "vector",
+      "minzoom": 4,
+      "maxzoom": 10,
+      "bounds": [
+        -104.0487,
+        45.9351,
+        -96.5545,
+        49.0006
+      ]
+    },
+    {
+      "name": "test-ne.pmtiles",
+      "region": "NE",
+      "title": "Nebraska counties (test)",
+      "bytes": 124073,
+      "sha256": "07583e1ecf748116e5d9d79ebe43ee91a65695d7bef99acdce8927bc79ce7911",
+      "kind": "vector",
+      "minzoom": 4,
+      "maxzoom": 10,
+      "bounds": [
+        -104.0534,
+        40.0,
+        -95.3083,
+        43.0017
+      ]
+    }
+  ]
+}
