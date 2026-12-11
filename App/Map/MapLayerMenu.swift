@@ -1,0 +1,217 @@
+import SwiftUI
+import ChaseKit
+import StormRadioCore
+import MapCore
+
+/// The map's layer menu: presets, base map and imagery, then every module's layers grouped by category.
+/// Layer choices are saved per radio profile (Chase, Home, Winter…).
+struct MapLayerMenu: View {
+    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var services: ChaseServices
+    @ObservedObject private var center = MapLayerCenter.shared
+    @Environment(\.dismiss) private var dismiss
+
+    private var settings: Binding<MapSettings> { services.binding(MapSettings.self) }
+    private var s: MapSettings { services.chase.module(MapSettings.self) }
+    private var profileID: String { model.settings.activeProfileID }
+    private var profileName: String { model.profile.name }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                presetSection
+                baseSection
+                if s.baseMode.showsImagery { imagerySection }
+                ForEach(MapLayerGroup.allCases, id: \.self) { group in
+                    let infos = services.registry.mapLayers(in: group)
+                    if !infos.isEmpty {
+                        Section {
+                            ForEach(infos) { info in layerRow(info) }
+                            if group == .weather { weatherOptions }
+                        } header: {
+                            Text(group.title)
+                        } footer: {
+                            if group == .weather {
+                                Text("Layers are saved for the \(profileName) profile.")
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Layers")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
+
+    // MARK: Presets
+
+    private var presetSection: some View {
+        Section {
+            HStack(spacing: 10) {
+                ForEach(MapPreset.all) { preset in
+                    Button {
+                        var m = s
+                        m.apply(preset, layers: services.registry.mapLayers(), members: center.presetMembers, profile: profileID)
+                        services.chase.setModule(m)
+                    } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: preset.systemImage).font(.title2)
+                            Text(preset.title).font(.subheadline.weight(.semibold))
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 64)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(s.lastPreset == preset.id ? Color.accentColor : Color.secondary)
+                }
+            }
+        } header: {
+            Text("Presets")
+        } footer: {
+            Text("Chase: warnings, reports, chasers over imagery. Winter: road map with county lines. Night photo: dark map with hillshade.")
+        }
+    }
+
+    // MARK: Base map
+
+    private var baseSection: some View {
+        Section("Base map") {
+            Picker("Show", selection: settings.baseMode) {
+                ForEach(BaseMode.allCases) { mode in
+                    Label(mode.title, systemImage: mode.systemImage).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            if s.baseMode == .map {
+                Picker("Map style", selection: settings.baseStyle) {
+                    ForEach(BaseMapStyle.allCases) { style in Text(style.title).tag(style) }
+                }
+            }
+            Toggle(isOn: settings.night) { Label("Night (dark map, dimmed imagery)", systemImage: "moon") }
+            Toggle(isOn: settings.hillshade) { Label("Hillshade", systemImage: "mountain.2") }
+            if s.hillshade {
+                Picker("Terrain from", selection: settings.hillshadeSource) {
+                    ForEach(HillshadeSource.all) { h in Text(h.name).tag(h.id) }
+                }
+            }
+        }
+    }
+
+    // MARK: Imagery
+
+    private var imagerySection: some View {
+        let available = ImageryCatalog.available(hasKey: { MapKeys.has($0) })
+        let current = ImageryCatalog.resolve(id: s.imageryID, hasKey: { MapKeys.has($0) })
+        return Section {
+            Picker("Imagery", selection: settings.imageryID) {
+                ForEach(available) { src in
+                    VStack(alignment: .leading) {
+                        Text(src.name)
+                        Text(src.detail).font(.caption).foregroundStyle(.secondary)
+                    }
+                    .tag(src.id)
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+            VStack(alignment: .leading) {
+                Text("Imagery opacity: \(Int((s.imageryOpacity * 100).rounded()))%")
+                Slider(value: settings.imageryOpacity, in: 0.2...1)
+            }
+            if current.sharper != nil {
+                Toggle("Sharper aerial photos when zoomed in close", isOn: settings.sharperImagery)
+            }
+        } header: {
+            Text("Imagery")
+        } footer: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(current.attribution)
+                if !current.offlineAllowed { Text("Online only: \(current.name) can't be saved for offline use.") }
+                if !MapKeys.has(ImageryCatalog.esriKeyAccount) {
+                    Text("Add an Esri key in Settings › Map to use Esri World Imagery.")
+                }
+            }
+        }
+    }
+
+    // MARK: Layers
+
+    private func visible(_ info: MapLayerInfo) -> Binding<Bool> {
+        Binding(get: { services.chase.module(MapSettings.self).isVisible(info, profile: profileID) },
+                set: { on in
+                    var m = services.chase.module(MapSettings.self)
+                    m.setVisible(on, layer: info.id, profile: profileID)
+                    services.chase.setModule(m)
+                })
+    }
+
+    @ViewBuilder
+    private func layerRow(_ info: MapLayerInfo) -> some View {
+        let drawn = center.layer(info.id)
+        Toggle(isOn: visible(info)) {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(info.title)
+                    if drawn == nil {
+                        Text("Not drawn yet").font(.caption).foregroundStyle(.secondary)
+                    } else if info.offline {
+                        Text("Works offline once downloaded").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            } icon: {
+                Image(systemName: info.systemImage)
+            }
+        }
+        .disabled(drawn == nil)
+        if let legend = drawn?.legend, !legend.isEmpty, s.isVisible(info, profile: profileID) {
+            MapLegendView(items: legend)
+        }
+    }
+
+    @ViewBuilder
+    private var weatherOptions: some View {
+        Toggle("Alerts outside my distances", isOn: settings.showOutOfRangeAlerts)
+        Toggle("Tap the map for scanners", isOn: settings.tapForScanners)
+    }
+}
+
+/// A layer's legend: small swatches with labels.
+struct MapLegendView: View {
+    let items: [MapLegendItem]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(items) { item in
+                HStack(spacing: 10) {
+                    swatch(item).frame(width: 28, height: 16)
+                    Text(item.label).font(.caption)
+                }
+            }
+        }
+        .padding(.leading, 36)
+        .padding(.vertical, 2)
+    }
+
+    @ViewBuilder
+    private func swatch(_ item: MapLegendItem) -> some View {
+        let color = Color(mapHex: item.color)
+        switch item.swatch {
+        case .line:
+            Capsule().fill(color).frame(height: 3)
+        case .dashed:
+            Path { p in
+                p.move(to: CGPoint(x: 0, y: 8))
+                p.addLine(to: CGPoint(x: 28, y: 8))
+            }
+            .stroke(color, style: StrokeStyle(lineWidth: 3, dash: [5, 3]))
+        case .fill:
+            RoundedRectangle(cornerRadius: 3).fill(color.opacity(0.35)).overlay(RoundedRectangle(cornerRadius: 3).stroke(color, lineWidth: 1.5))
+        case .dot:
+            Circle().fill(color).frame(width: 10, height: 10)
+        case .icon:
+            Image(systemName: item.systemName ?? "circle.fill").foregroundStyle(color)
+        }
+    }
+}

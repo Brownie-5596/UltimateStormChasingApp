@@ -75,7 +75,7 @@ Nothing makes our layer unnecessary: no free product merges DOT surface + OSM + 
 | IA | **Area Service "B" and "C"** roads, Iowa Code 309.57 (signed at access points; "Level B" signs) | legis.iowa.gov | Possibly in Iowa DOT RAMS road-system attributes (unverified) |
 | KS | Minimum maintenance roads (K.S.A. 68-5,101 ff.) | (unverified — search found nothing) | No |
 
-There is no common OSM tag in use: `maintenance=*` is dominated by winter tags (`gritting`, `salting`). Treat "minimum maintenance" as: DOT class Trail/Seldom-used/Primitive, TIGER `S1500`, OSM `highway=track` with `tracktype=grade4|grade5`, plus Xavier's own corrections.
+There is no common OSM tag in use: `maintenance=*` is dominated by winter tags (`gritting`, `salting`). Treat "minimum maintenance" as: DOT class Trail/Seldom-used/Primitive, TIGER `S1500`, OSM `highway=track` with `tracktype=grade4|grade5`, plus the owner's own corrections.
 
 ### Speed defaults (for "unknown — state default applies")
 
@@ -100,7 +100,7 @@ There is no common OSM tag in use: `maintenance=*` is dominated by winter tags (
 
 | Gap | Workaround |
 |---|---|
-| Nebraska has no public surface layer | OSM (79% tagged) + TIGER S1500 + Xavier's corrections; mark confidence "medium" for OSM `unpaved` without detail. Check the NDOT county "Functional Classification" PDFs only if needed. |
+| Nebraska has no public surface layer | OSM (79% tagged) + TIGER S1500 + the owner's corrections; mark confidence "medium" for OSM `unpaved` without detail. Check the NDOT county "Functional Classification" PDFs only if needed. |
 | ND OSM says only `unpaved` | Join NDDOT `SURFACE_TYPE` onto OSM ways by geometry (buffer match ~15 m, ≥ 70% overlap). |
 | DOT layers are linear-referenced (MN, IA, KS) | All three services return geometry with the event, so no LRS processing is needed; still dedupe overlapping time-versioned rows (Iowa: keep rows whose end date is null). |
 | Speed limits are sparse (OSM ND/SD ≈ 1%) | Use DOT state-highway speed layers (NDDOT `speed_zones`, NE `Speed_Limits`), NE NG911 `SpeedLimit`, then state default by surface. Label the source. |
@@ -138,7 +138,7 @@ There is no common OSM tag in use: `maintenance=*` is dominated by winter tags (
 - **NBI: use 2025 data (last old-format year)**; budget a later switch to SNBI.
 - The data factory also emits the **routing graph** used by spec 10 (see research/10).
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - OK to label inferred stop signs as "assumed stop" (rather than not warning at all)?
 - Which big rivers matter most to you beyond Missouri, Red, James, Platte, Sheyenne, Big Sioux, Minnesota, Loup, Niobrara? (Used for "few crossings" highlighting.)

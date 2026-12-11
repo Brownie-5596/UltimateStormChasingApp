@@ -6,6 +6,8 @@ ever be lost: every merge can be undone, and earlier versions always stay in the
 > This replaces the old line "Don't merge your own pull request" in CLAUDE.md / docs/RULES.md.
 
 ## Never
+- Never put the owner's personal name in a commit message, branch name, pull request, issue or comment (see the
+  privacy rules in `docs/RULES.md`).
 - Never force-push, rebase or rewrite `main`'s history, and never delete `main`, `restore/*` branches or other
   sessions' branches.
 - Never commit straight to `main`. Always merge through a pull request.

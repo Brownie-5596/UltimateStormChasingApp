@@ -1,0 +1,432 @@
+import SwiftUI
+import UIKit
+import Combine
+import CoreLocation
+import MapLibre
+import ChaseKit
+import StormRadioCore
+import MapCore
+
+/// What a tap on the map found.
+struct MapTapResult: Identifiable {
+    let id = UUID()
+    var point: GeoPoint
+    /// Alerts whose polygon contains the tap (like the old map).
+    var alerts: [ActiveAlertInfo]
+    /// Cards from the layers under the finger.
+    var cards: [MapDetailCard]
+    /// The county for "tap for scanners".
+    var county: County?
+
+    var isEmpty: Bool { alerts.isEmpty && cards.isEmpty && county == nil }
+}
+
+/// Drives the MapLibre map view: builds the style from Map settings and the registered layers, feeds live data in,
+/// shows and hides layers, follows the user and answers taps.
+@MainActor
+final class MapController: NSObject, ObservableObject {
+    @Published private(set) var followMode: MapFollowMode = .follow
+    /// Map rotation in degrees (0 = north up).
+    @Published private(set) var direction: Double = 0
+    @Published private(set) var zoomLevel: Double = 5
+    /// Problems found while building the style (shown in Settings › Map).
+    @Published private(set) var styleProblems: [String] = []
+    @Published private(set) var loadError: String?
+    @Published var tapResult: MapTapResult?
+    /// A followed chaser that was tapped (opens their page).
+    @Published var chaserSheet: String?
+    /// "Tornado Warning: 8 miles northwest of you…" after the storm button.
+    @Published var relativeText: String?
+
+    private(set) weak var mapView: MLNMapView?
+    private var composed: ComposedStyle?
+    private var structureKey: StyleKey?
+    private var appliedVisibility: [String: Bool] = [:]
+    private var appliedOpacity: Double = -1
+    private var images: [String: MapImage] = [:]
+    /// Icons drawn for the current style, for MapLibre's "missing image" callback (only touched on the main thread).
+    nonisolated(unsafe) private var renderedImages: [String: UIImage] = [:]
+    private var styleReady = false
+    private var cancellables = Set<AnyCancellable>()
+    private var relativeTask: Task<Void, Never>?
+
+    private var services: ChaseServices { ChaseServices.shared }
+    private var model: AppModel { AppModel.shared }
+    private var center: MapLayerCenter { MapLayerCenter.shared }
+    var settings: MapSettings { services.chase.module(MapSettings.self) }
+    private var profileID: String { model.settings.activeProfileID }
+
+    /// Everything that needs a new style when it changes (layer visibility and imagery opacity change live).
+    private struct StyleKey: Equatable {
+        var options: MapStyleOptions
+        var revision: Int
+        var glance: Bool
+        var files: [String: [OfflineLayerFile]]
+    }
+
+    static let emptyCollection = Data(#"{"type":"FeatureCollection","features":[]}"#.utf8)
+
+    /// A tiny empty style the map starts with (so it never loads a demo style from the internet).
+    static let blankStyleURL: URL = {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ultimate-chase-blank-style.json")
+        try? Data(##"{"version":8,"sources":{},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#1C1C1E"}}]}"##.utf8)
+            .write(to: url, options: .atomic)
+        return url
+    }()
+
+    // MARK: Map view
+
+    func makeMapView() -> MLNMapView {
+        let v = MLNMapView(frame: .zero, styleURL: Self.blankStyleURL)
+        v.delegate = self
+        v.logoView.isHidden = true
+        v.showsScale = true
+        v.scaleBarPosition = .bottomLeft
+        v.compassViewPosition = .topLeft
+        v.attributionButtonPosition = .bottomRight
+        v.maximumZoomLevel = 19
+        v.shouldRequestAuthorizationToUseLocationServices = false
+        v.showsUserLocation = true
+        v.showsUserHeadingIndicator = true
+        v.prefetchesTiles = !model.savingData
+        if let ref = model.currentReferencePoint {
+            v.setCenter(ref.coordinate, zoomLevel: 8, animated: false)
+        } else {
+            // The middle of the chase states until we know where you are.
+            v.setCenter(CLLocationCoordinate2D(latitude: 44.0, longitude: -97.5), zoomLevel: 5, animated: false)
+        }
+
+        let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+        for r in v.gestureRecognizers ?? [] {
+            if let t = r as? UITapGestureRecognizer, t.numberOfTapsRequired == 2 { tap.require(toFail: t) }
+        }
+        v.addGestureRecognizer(tap)
+
+        mapView = v
+        followMode = settings.followMode
+        subscribe()
+        rebuildStyle(force: true)
+        applyFollow()
+        return v
+    }
+
+    private func subscribe() {
+        guard cancellables.isEmpty else { return }
+        services.$chase
+            .map { $0.module(MapSettings.self) }
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.rebuildStyle() }
+            .store(in: &cancellables)
+        services.$chase
+            .map(\.display.glanceMode)
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.rebuildStyle() }
+            .store(in: &cancellables)
+        services.$offlineRevision
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.rebuildStyle() }
+            .store(in: &cancellables)
+        center.$revision
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.rebuildStyle() }
+            .store(in: &cancellables)
+        model.$settings
+            .map(\.activeProfileID)
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.rebuildStyle() }
+            .store(in: &cancellables)
+        center.liveChanged
+            .sink { [weak self] id in self?.push(id) }
+            .store(in: &cancellables)
+        NotificationCenter.default.publisher(for: MapKeys.changed)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.rebuildStyle() }
+            .store(in: &cancellables)
+        model.network.$expensive
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.mapView?.prefetchesTiles = !(self?.model.savingData ?? false) }
+            .store(in: &cancellables)
+    }
+
+    // MARK: Style
+
+    /// Visible or not, for every registered layer in the current profile.
+    func currentVisibility() -> [String: Bool] {
+        let s = settings
+        let p = profileID
+        var out: [String: Bool] = [:]
+        for l in center.layers { out[l.info.id] = s.isVisible(l.info, profile: p) }
+        return out
+    }
+
+    /// Rebuilds the style when something structural changed; otherwise just updates visibility and opacity.
+    func rebuildStyle(force: Bool = false) {
+        guard let v = mapView else { return }
+        let s = settings
+        let imagery = ImageryCatalog.resolve(id: s.imageryID, hasKey: { MapKeys.has($0) })
+        let key = imagery.keyAccount.flatMap { MapKeys.key($0) }
+        let files = MapOfflineFiles.all(services.offline)
+        let c = v.centerCoordinate
+        let basemap = BaseMap.pickFile(files[LayerPackage.basemap.id] ?? [], center: (c.latitude, c.longitude))
+        let options = MapStyleOptions(
+            baseMode: s.baseMode, baseStyle: s.baseStyle, night: s.night, imagery: imagery, imageryKey: key,
+            imageryOpacity: s.imageryOpacity, sharperImagery: s.sharperImagery && !model.savingData,
+            hillshade: s.hillshade ? HillshadeSource.source(id: s.hillshadeSource) : nil,
+            terrainFiles: files[LayerPackage.terrain.id] ?? [], basemapFile: basemap)
+        let glance = services.chase.display.glanceMode
+        var keyOptions = options
+        keyOptions.imageryOpacity = 1
+        let newKey = StyleKey(options: keyOptions, revision: center.revision, glance: glance, files: files)
+        let visibility = currentVisibility()
+
+        if !force, newKey == structureKey, composed != nil {
+            if styleReady {
+                applyVisibility(visibility)
+                applyOpacity(s.imageryOpacity)
+            }
+            return
+        }
+        structureKey = newKey
+        let env = MapEnvironment(overImagery: s.baseMode.showsImagery, night: s.night, glance: glance, files: files)
+        let layers = center.layers.map { ComposerLayer($0, visible: visibility[$0.info.id] ?? false) }
+        let result = MapStyleComposer.compose(options: options, layers: layers, env: env)
+        composed = result
+        styleProblems = result.problems
+        center.styleProblems = result.problems
+        images = Dictionary(result.images.map { ($0.name, $0) }, uniquingKeysWith: { a, _ in a })
+        let scale = glance ? 1.3 : 1
+        renderedImages = images.mapValues { MapImageRenderer.image($0, scale: scale) }
+        appliedVisibility = visibility
+        appliedOpacity = s.imageryOpacity
+        styleReady = false
+        v.styleJSON = result.json
+    }
+
+    private func applyVisibility(_ visibility: [String: Bool]) {
+        guard let style = mapView?.style, let composed else { return }
+        for (id, on) in visibility where appliedVisibility[id] != on {
+            for layerID in composed.styleLayers[id] ?? [] {
+                style.layer(withIdentifier: layerID)?.isVisible = on
+            }
+        }
+        appliedVisibility = visibility
+    }
+
+    private func applyOpacity(_ opacity: Double) {
+        guard let style = mapView?.style, let composed, opacity != appliedOpacity else { return }
+        for id in composed.imageryLayers {
+            (style.layer(withIdentifier: id) as? MLNRasterStyleLayer)?.rasterOpacity = NSExpression(forConstantValue: NSNumber(value: opacity))
+        }
+        appliedOpacity = opacity
+    }
+
+    /// Puts a live source's latest GeoJSON on the map.
+    private func push(_ source: String) {
+        guard styleReady, let style = mapView?.style,
+              let src = style.source(withIdentifier: source) as? MLNShapeSource else { return }
+        let data = center.liveData[source] ?? Self.emptyCollection
+        src.shape = try? MLNShape(data: data, encoding: String.Encoding.utf8.rawValue)
+    }
+
+    fileprivate func styleDidLoad(_ style: MLNStyle) {
+        loadError = nil
+        for (name, image) in renderedImages {
+            style.setImage(image, forName: name)
+        }
+        styleReady = true
+        for id in composed?.liveSources ?? [] { push(id) }
+        // Settings may have changed while the style was loading.
+        appliedVisibility = [:]
+        applyVisibility(currentVisibility())
+        appliedOpacity = -1
+        applyOpacity(settings.imageryOpacity)
+    }
+
+    // MARK: Camera
+
+    /// Off → follow → heading up → off.
+    func cycleFollow() { setFollow(followMode.next) }
+
+    func setFollow(_ mode: MapFollowMode, save: Bool = true) {
+        followMode = mode
+        applyFollow()
+        if save {
+            var s = settings
+            s.followMode = mode
+            services.chase.setModule(s)
+        }
+    }
+
+    private func applyFollow() {
+        guard let v = mapView else { return }
+        let m: MLNUserTrackingMode
+        switch followMode {
+        case .off: m = .none
+        case .follow: m = .follow
+        case .headingUp: m = .followWithHeading
+        }
+        if v.userTrackingMode != m { v.setUserTrackingMode(m, animated: true, completionHandler: nil) }
+    }
+
+    /// North up (leaves heading-up mode).
+    func northUp() {
+        if followMode == .headingUp { setFollow(.follow) }
+        mapView?.resetNorth()
+    }
+
+    fileprivate func trackingChanged(_ mode: MLNUserTrackingMode) {
+        switch mode {
+        case .none: followMode = .off
+        case .follow: followMode = .follow
+        default: followMode = .headingUp
+        }
+    }
+
+    fileprivate func regionChanged() {
+        guard let v = mapView else { return }
+        direction = v.direction
+        zoomLevel = v.zoomLevel
+    }
+
+    /// The box on screen (for saving imagery of it).
+    var visibleBox: (south: Double, west: Double, north: Double, east: Double)? {
+        guard let b = mapView?.visibleCoordinateBounds else { return nil }
+        return (b.sw.latitude, b.sw.longitude, b.ne.latitude, b.ne.longitude)
+    }
+
+    /// "Where am I relative to the storm": the alert that matters most, said in one line and fitted on screen with you.
+    func showStormRelative() {
+        let alerts = model.activeAlerts.map(MapAlert.init)
+        relativeTask?.cancel()
+        guard let target = StormRelative.target(alerts), let shape = target.shape else {
+            relativeText = alerts.isEmpty ? "No active alerts near you." : "No alerts with a drawn area right now."
+            hideRelativeSoon()
+            return
+        }
+        relativeText = StormRelative.describe(target)
+        hideRelativeSoon()
+        var pts = shape.polygons.flatMap(\.outer)
+        if let me = model.currentReferencePoint { pts.append(me) }
+        guard let v = mapView, let first = pts.first else { return }
+        var south = first.lat, north = first.lat, west = first.lon, east = first.lon
+        for p in pts {
+            south = min(south, p.lat); north = max(north, p.lat)
+            west = min(west, p.lon); east = max(east, p.lon)
+        }
+        if followMode != .off { setFollow(.off, save: false) }
+        let bounds = MLNCoordinateBounds(sw: CLLocationCoordinate2D(latitude: south, longitude: west),
+                                         ne: CLLocationCoordinate2D(latitude: north, longitude: east))
+        v.setVisibleCoordinateBounds(bounds, edgePadding: UIEdgeInsets(top: 110, left: 60, bottom: 110, right: 110), animated: true,
+                                     completionHandler: nil)
+    }
+
+    private func hideRelativeSoon() {
+        relativeTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 20_000_000_000)
+            guard !Task.isCancelled else { return }
+            self?.relativeText = nil
+        }
+    }
+
+    // MARK: Taps
+
+    @objc private func handleTap(_ g: UITapGestureRecognizer) {
+        guard g.state == .ended, let v = mapView else { return }
+        let pt = g.location(in: v)
+        let coord = v.convert(pt, toCoordinateFrom: v)
+        let p = GeoPoint(lat: coord.latitude, lon: coord.longitude)
+        let rect = CGRect(x: pt.x - 22, y: pt.y - 22, width: 44, height: 44)
+        let visibility = currentVisibility()
+        let s = settings
+
+        var cards: [MapDetailCard] = []
+        var followed: String?
+        for layer in center.layers where visibility[layer.info.id] == true && layer.info.id != MapEngineInfo.warnings {
+            for styleLayerID in composed?.styleLayers[layer.info.id] ?? [] {
+                for f in v.visibleFeatures(in: rect, styleLayerIdentifiers: [styleLayerID]) {
+                    let feature = MapFeature(properties: f.attributes.mapValues(Self.jsonValue),
+                                             featureID: f.identifier.map { "\($0)" }, tap: p,
+                                             location: GeoPoint(lat: f.coordinate.latitude, lon: f.coordinate.longitude),
+                                             styleLayerID: styleLayerID)
+                    if layer.info.id == MapEngineInfo.chasers, feature.string("kind") == "followed" {
+                        followed = feature.string("chaserID")
+                    }
+                    guard var card = layer.card(for: feature), !cards.contains(where: { $0.id == card.id }) else { continue }
+                    card.layerID = layer.info.id
+                    cards.append(card)
+                }
+            }
+        }
+
+        var alerts: [ActiveAlertInfo] = []
+        if visibility[MapEngineInfo.warnings] == true {
+            alerts = model.activeAlerts.filter { $0.alert.geometry.map { Geo.contains($0, p) } ?? false }
+        }
+
+        // A followed chaser on their own opens their page, like the old map.
+        if let followed, alerts.isEmpty, cards.count == 1 {
+            chaserSheet = followed
+            return
+        }
+
+        var county: County?
+        if s.tapForScanners {
+            if let local = CountyIndex.shared.county(at: p), let c = CountyDirectory.county(fips: local.fips) {
+                county = c
+            } else {
+                county = CountyDirectory.nearest(to: p)
+            }
+        }
+        let result = MapTapResult(point: p, alerts: alerts, cards: cards, county: county)
+        guard !result.isEmpty else { return }
+        tapResult = result
+        // Outside the bundled county file, the closest county center can be wrong near a border: ask the NWS.
+        if s.tapForScanners, CountyIndex.shared.county(at: p) == nil {
+            let id = result.id
+            Task { [weak self] in
+                guard let exact = await AppModel.shared.county(at: p), self?.tapResult?.id == id else { return }
+                self?.tapResult?.county = exact
+            }
+        }
+    }
+
+    /// MapLibre feature attributes → JSON values.
+    nonisolated static func jsonValue(_ v: Any) -> JSONValue {
+        if let n = v as? NSNumber {
+            if CFGetTypeID(n) == CFBooleanGetTypeID() { return .bool(n.boolValue) }
+            let d = n.doubleValue
+            if d.rounded() == d, abs(d) < 9e15 { return .int(Int(d)) }
+            return .number(d)
+        }
+        if let s = v as? String { return .string(s) }
+        if let a = v as? [Any] { return .array(a.map { jsonValue($0) }) }
+        if let o = v as? [String: Any] { return .object(o.mapValues { jsonValue($0) }) }
+        return .null
+    }
+}
+
+extension MapController: MLNMapViewDelegate {
+    nonisolated func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
+        MainActor.assumeIsolated { self.styleDidLoad(style) }
+    }
+
+    nonisolated func mapViewDidFailLoadingMap(_ mapView: MLNMapView, withError error: Error) {
+        let text = error.localizedDescription
+        MainActor.assumeIsolated { self.loadError = text }
+    }
+
+    nonisolated func mapView(_ mapView: MLNMapView, didFailToLoadImage imageName: String) -> UIImage? {
+        renderedImages[imageName]
+    }
+
+    nonisolated func mapView(_ mapView: MLNMapView, didChange mode: MLNUserTrackingMode, animated: Bool) {
+        MainActor.assumeIsolated { self.trackingChanged(mode) }
+    }
+
+    nonisolated func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) {
+        MainActor.assumeIsolated { self.regionChanged() }
+    }
+}

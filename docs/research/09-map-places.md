@@ -69,7 +69,7 @@ Treat `Mo-Su 00:00-24:00` as 24/7.
 Notes:
 - **Pay-at-pump:** no free dataset has it. OSM `payment:*` is on ~2 % of fuel stations worldwide. Use the spec's rule:
   "likely yes" for big chains (Casey's, Kwik Trip, Cenex, Sinclair, Maverik, Love's, Pilot/Flying J, Phillips 66/Conoco,
-  Shell, BP, Holiday/Circle K, Murphy, QuikTrip), "unknown" otherwise. Xavier's marks override. (The chain list is a
+  Shell, BP, Holiday/Circle K, Murphy, QuikTrip), "unknown" otherwise. The owner's marks override. (The chain list is a
   judgment, not a verified fact.)
 - **Clearance:** gas-station canopies are almost never tagged with `maxheight` in OSM. A stock 2008 Titan (roughly 6 ft 4 in–6 ft 6 in,
   unverified) clears normal fuel canopies. The clearance check matters for **parking garages and car-wash bays**, where
@@ -80,7 +80,7 @@ Notes:
 ## 3. Gaps and blockers
 
 - **No open "pay at pump", "open now" for independents, or live fuel availability.** GasBuddy has no free API.
-  **Workaround:** chain rules + ATP/OSM hours + Xavier's marks ("pay at pump ✓", "inside only", "old pumps", "closed").
+  **Workaround:** chain rules + ATP/OSM hours + the owner's marks ("pay at pump ✓", "inside only", "old pumps", "closed").
 - **Regional OSM completeness unknown from here** (Overpass banned, Geofabrik blocked in this sandbox). **Workaround:**
   the pipeline prints a coverage report per state (count of fuel stations, % with brand/hours/payment, % with a roof
   polygon) on each build, so gaps are visible.
@@ -92,7 +92,7 @@ Notes:
   obstruction height, and TCC for "how wooded" in chaseability. Shelterbelts (narrow tree rows) are often only partly
   visible at 30 m. The 1 m canopy height catches them.
 - **Tree data age:** TCC goes to 2025. Meta canopy height comes from older imagery (unverified date). Shelterbelts come and go, so
-  Xavier's "view blocked here" marks should override.
+  the owner's "view blocked here" marks should override.
 - **1 m lidar is too big to ship.** Use 1/3 arc-second (10 m) for viewpoint candidates and 1 m only in the pipeline for
   close-range checks if needed. The app gets PMTiles points/hexes, not DEMs.
 - **Terrain-RGB for MapLibre hillshade:** `rio-rgbify` is old (0.4.0, 2022) but works; GDAL alone can't write
@@ -125,8 +125,8 @@ Notes:
   - **Chaseability:** H3 resolution 7 (~5 km²) hexes. Per hex: road density and "grid-ness" (share of roads within ±10°
     of N–S/E–W), paved/gravel/min-maintenance shares (spec 03), mean TCC, terrain roughness (std-dev of slope from 3DEP),
     river-barrier penalty (distance to nearest crossing of big rivers, spec 03), cell signal (spec 10 logs, optional), and
-    "driven by Xavier" (on-device overlay, not baked). Store each part as a hex attribute, and compute the weighted total
-    in the app so the legend and the tap card can show the breakdown and Xavier can change the weights.
+    "driven by the owner" (on-device overlay, not baked). Store each part as a hex attribute, and compute the weighted total
+    in the app so the legend and the tap card can show the breakdown and the owner can change the weights.
 - **App (`PlacesCore` + `MapPlaces`):**
   - Filters: open now, 24 h, diesel, pay-at-pump likely, shelter type, clearance OK for the truck height setting
     (default 6 ft 6 in).
@@ -141,7 +141,7 @@ Notes:
 
 - **Spec 09 gas data:** use **OSM + All the Places (CC-0)** together. ATP supplies hours/24 h for most chains in
   our states (Casey's, Kwik Trip, Sinclair, Maverik, Love's, Pilot). There's **no GasBuddy**. Pay-at-pump is a chain
-  rule plus Xavier's marks, never data.
+  rule plus the owner's marks, never data.
 - **Spec 09 tree cover:** use **USFS TCC v2025-6 (2025 data)** for "how wooded", and a **canopy height** layer (Meta 1 m,
   CC BY 4.0, or LANDFIRE EVH) for view blocking. TCC alone can't say whether trees block a view.
 - **Spec 09 viewpoints:** precompute **directional radial line-of-sight scores** (16 bearings) at candidate high spots,
@@ -151,7 +151,7 @@ Notes:
 - **Spec 03 dependency:** places needs spec 03's road graph and NBI bridges for candidates, last-gas distance and river
   barriers. Build places after the roads pipeline publishes.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Is the 2008 Titan stock height, or does it have a lift, rack or tall antennas? The clearance default is 6 ft 6 in.
 - What fuel range should "last gas" use (tank size and typical mpg), and at how many miles should it warn?

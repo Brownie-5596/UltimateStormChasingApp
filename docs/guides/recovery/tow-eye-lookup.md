@@ -169,7 +169,7 @@ Columns: **Tow eye or hooks** (what the front of the car has), **Stored** (where
 | **Jetta** | 2011-2018 | yes (how-to source) | with the jack (not confirmed) | not found | LEFT-HAND (counterclockwise) | 2019+ Jetta not found. | [secondary](https://www.1aauto.com/how-to-install-front-tow-hook-2011-18-volkswagen-jetta/video/46657) |
 | **Atlas** | 2018+ | likely (front tow-eye cap is a listed part) | probably in the toolkit (not confirmed) | not found | not found (VW is often left-hand) | Check the toolkit; thread gently both ways by hand. | secondary |
 
-## Needs Xavier's check
+## Needs the owner's check
 
 - ⚠️ **Bumper cover sides** are only stated for the Subaru Outback, VW Tiguan and Chevy Equinox (from a parts
   listing). Toyota shows the cover only in pictures. Check the actual bumper.

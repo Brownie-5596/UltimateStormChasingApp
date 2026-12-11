@@ -398,7 +398,7 @@ ash). They're weak, brittle or often hollow, and break at lower winds than these
 least DoD 1–2 wind" evidence and as path markers. ⚠️ Check: the species note is general forestry knowledge, not from
 the EF tables.
 
-## Needs Xavier's check
+## Needs the owner's check
 
 - ⚠️ Whether the ASCE/SEI/AMS tornado wind-speed standard ("ASCE 83") has been published or adopted by the NWS since
   December 2026. If it has, the DI list and some DoD tables here are out of date.

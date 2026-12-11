@@ -1,13 +1,13 @@
 # 14 — Storm initiation detector (proof of concept)
 
-**Goal:** catch growing cumulus towers on satellite before radar shows much, and say which ones are going, so Xavier
+**Goal:** catch growing cumulus towers on satellite before radar shows much, and say which ones are going, so the owner
 doesn't have to stare at satellite while driving. Runs on the PC or Google Cloud, not the iPad.
 
 **Owns:** `research/initiation-detector/`.
 
 ## Background
 NOAA/CIMSS already runs LightningCast (satellite AI that predicts lightning, often 15–30 min ahead; v2 adds radar
-reflectivity at −10 °C). Use it as the benchmark and learn from it; our angle is tracking individual towers near Xavier's
+reflectivity at −10 °C). Use it as the benchmark and learn from it; our angle is tracking individual towers near the owner's
 target and sending a simple ping.
 
 ## Approach (proof of concept)

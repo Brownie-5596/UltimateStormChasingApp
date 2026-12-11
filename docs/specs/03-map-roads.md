@@ -29,7 +29,7 @@
   crossings are in each direction.
 - **Stop signs and uncontrolled intersections**: approaching a rural intersection at speed, warn
   "stop sign ahead" or "uncontrolled intersection" (running stop signs is the top cause of chaser crash deaths).
-- **My driven roads**: every road segment Xavier has driven (from ChaseKit's track), colored by how recently.
+- **My driven roads**: every road segment the owner has driven (from ChaseKit's track), colored by how recently.
 - **My corrections**: long-press a road to mark it "gravel", "dirt", "minimum maintenance", "impassable when wet",
   "closed"; corrections override the data and are exported for the pipeline to fold in.
 - **Surface detection from the phone**: optional — while driving, the accelerometer's vibration pattern suggests

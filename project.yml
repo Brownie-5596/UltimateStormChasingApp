@@ -11,27 +11,43 @@ packages:
     path: Packages/StormRadioCore
   ChaseKit:
     path: Packages/ChaseKit
+  MapCore:
+    path: Packages/MapCore
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    from: 7.1.0
   LocalCore:
     path: Packages/LocalCore
   # Modules add their package here, e.g.
   # LocalCore:
   #   path: Packages/LocalCore
+  ChaseLogCore:
+    path: Packages/ChaseLogCore
 targets:
   UltimateChase:
     type: application
     platform: iOS
     sources:
       - path: App
+      - path: docs/guides
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: StormRadioCore
         product: StormRadioCore
       - package: ChaseKit
         product: ChaseKit
+      - package: MapCore
+        product: MapCore
+      - package: MapLibre
+        product: MapLibre
       - package: LocalCore
         product: LocalCore
       # Modules add their product here, e.g.
       # - package: LocalCore
       #   product: LocalCore
+      - package: ChaseLogCore
+        product: ChaseLogCore
     info:
       path: App/Info.plist
       properties:

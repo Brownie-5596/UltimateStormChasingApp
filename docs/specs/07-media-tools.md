@@ -1,6 +1,6 @@
 # 07 — Media tools (Windows PC)
 
-**Goal:** stop watching hours of footage by hand. Xavier shoots Insta360 X5 360° video, iPhone 16 Pro video, and Sony
+**Goal:** stop watching hours of footage by hand. The owner shoots Insta360 X5 360° video, iPhone 16 Pro video, and Sony
 a57 photos (no built-in GPS), and edits in Premiere Pro and Lightroom.
 
 **Owns:** `tools/media/` except `tools/media/wrapped/` and `tools/media/hud/` (spec 13).
