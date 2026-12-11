@@ -1,0 +1,4183 @@
+{
+ "counties": {
+  "19001": {
+   "name": "Adair County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 6501,
+     "name": "City of Fontanelle - (IA)"
+    },
+    {
+     "eiaID": 7626,
+     "name": "City of Greenfield - (IA)"
+    },
+    {
+     "eiaID": 14166,
+     "name": "City of Orient - (IA)"
+    },
+    {
+     "eiaID": 18231,
+     "name": "City of Stuart - (IA)"
+    },
+    {
+     "eiaID": 6112,
+     "name": "Farmers Electric Coop, Inc - (IA)"
+    },
+    {
+     "eiaID": 7750,
+     "name": "Guthrie County Rural E C A"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 49986,
+     "name": "Southwest Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 20214,
+     "name": "Waverly Municipal Elec Utility - (IA)"
+    }
+   ]
+  },
+  "19003": {
+   "name": "Adams County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 4375,
+     "name": "City of Corning - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 49986,
+     "name": "Southwest Iowa Rural Elec Coop"
+    }
+   ]
+  },
+  "19005": {
+   "name": "Allamakee County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 329,
+     "name": "Allamakee-Clayton El Coop, Inc"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 19157,
+     "name": "MiEnergy Cooperative"
+    }
+   ]
+  },
+  "19007": {
+   "name": "Appanoose County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3314,
+     "name": "Chariton Valley Elec Coop, Inc"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 17643,
+     "name": "Southern Iowa Elec Coop, Inc"
+    }
+   ]
+  },
+  "19009": {
+   "name": "Audubon County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 965,
+     "name": "Atlantic Municipal Utilities (IA)"
+    },
+    {
+     "eiaID": 10265,
+     "name": "City of Kimballton - (IA)"
+    },
+    {
+     "eiaID": 6112,
+     "name": "Farmers Electric Coop, Inc - (IA)"
+    },
+    {
+     "eiaID": 7750,
+     "name": "Guthrie County Rural E C A"
+    },
+    {
+     "eiaID": 13675,
+     "name": "Nishnabotna Valley R E C"
+    },
+    {
+     "eiaID": 7303,
+     "name": "Raccoon Valley Electric Cooperative"
+    },
+    {
+     "eiaID": 19437,
+     "name": "Western Iowa Power Coop"
+    }
+   ]
+  },
+  "19011": {
+   "name": "Benton County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 19062,
+     "name": "City of Traer - (IA)"
+    },
+    {
+     "eiaID": 19865,
+     "name": "City of Vinton - (IA)"
+    },
+    {
+     "eiaID": 11053,
+     "name": "Corridor Energy Cooperative"
+    },
+    {
+     "eiaID": 5588,
+     "name": "East-Central Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 18446,
+     "name": "T I P Rural Electric Coop"
+    }
+   ]
+  },
+  "19013": {
+   "name": "Black Hawk County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 3203,
+     "name": "Cedar Falls Utilities"
+    },
+    {
+     "eiaID": 5588,
+     "name": "East-Central Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 7864,
+     "name": "Grundy County Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 10542,
+     "name": "La Porte City Utilities"
+    }
+   ]
+  },
+  "19015": {
+   "name": "Boone County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13990,
+     "name": "City of Ogden - (IA)"
+    },
+    {
+     "eiaID": 18177,
+     "name": "City of Story City - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    }
+   ]
+  },
+  "19017": {
+   "name": "Bremer County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 329,
+     "name": "Allamakee-Clayton El Coop, Inc"
+    },
+    {
+     "eiaID": 2652,
+     "name": "Butler County Rural Elec Coop - (IA)"
+    },
+    {
+     "eiaID": 5076,
+     "name": "City of Denver - (IA)"
+    },
+    {
+     "eiaID": 15751,
+     "name": "City of Readlyn - (IA)"
+    },
+    {
+     "eiaID": 18301,
+     "name": "City of Sumner - (IA)"
+    },
+    {
+     "eiaID": 5588,
+     "name": "East-Central Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 20214,
+     "name": "Waverly Municipal Elec Utility - (IA)"
+    }
+   ]
+  },
+  "19019": {
+   "name": "Buchanan County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 6127,
+     "name": "City of Fairbank - (IA)"
+    },
+    {
+     "eiaID": 9230,
+     "name": "City of Independence - (IA)"
+    },
+    {
+     "eiaID": 5588,
+     "name": "East-Central Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12642,
+     "name": "Maquoketa Valley Rrl Elec Coop"
+    }
+   ]
+  },
+  "19021": {
+   "name": "Buena Vista County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 405,
+     "name": "City of Alta - (IA)"
+    },
+    {
+     "eiaID": 10172,
+     "name": "City of Marathon - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    },
+    {
+     "eiaID": 7303,
+     "name": "Raccoon Valley Electric Cooperative"
+    }
+   ]
+  },
+  "19023": {
+   "name": "Butler County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 2652,
+     "name": "Butler County Rural Elec Coop - (IA)"
+    },
+    {
+     "eiaID": 3203,
+     "name": "Cedar Falls Utilities"
+    },
+    {
+     "eiaID": 723,
+     "name": "City of Aplington"
+    },
+    {
+     "eiaID": 6722,
+     "name": "Franklin Rural Electric Coop - (IA)"
+    },
+    {
+     "eiaID": 7864,
+     "name": "Grundy County Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    }
+   ]
+  },
+  "19025": {
+   "name": "Calhoun County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 4040,
+     "name": "Calhoun County Elec Coop Assn"
+    },
+    {
+     "eiaID": 6210,
+     "name": "City of Farnhamville - (IA)"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 7303,
+     "name": "Raccoon Valley Electric Cooperative"
+    }
+   ]
+  },
+  "19027": {
+   "name": "Carroll County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 2183,
+     "name": "City of Breda - (IA)"
+    },
+    {
+     "eiaID": 4305,
+     "name": "City of Coon Rapids -(IA)"
+    },
+    {
+     "eiaID": 7295,
+     "name": "City of Glidden - (IA)"
+    },
+    {
+     "eiaID": 11581,
+     "name": "City of Manning - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 7303,
+     "name": "Raccoon Valley Electric Cooperative"
+    },
+    {
+     "eiaID": 19437,
+     "name": "Western Iowa Power Coop"
+    }
+   ]
+  },
+  "19029": {
+   "name": "Cass County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 965,
+     "name": "Atlantic Municipal Utilities (IA)"
+    },
+    {
+     "eiaID": 682,
+     "name": "City of Anita - (IA)"
+    },
+    {
+     "eiaID": 6112,
+     "name": "Farmers Electric Coop, Inc - (IA)"
+    },
+    {
+     "eiaID": 7750,
+     "name": "Guthrie County Rural E C A"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 13675,
+     "name": "Nishnabotna Valley R E C"
+    },
+    {
+     "eiaID": 49986,
+     "name": "Southwest Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 20214,
+     "name": "Waverly Municipal Elec Utility - (IA)"
+    }
+   ]
+  },
+  "19031": {
+   "name": "Cedar County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 5529,
+     "name": "City of Durant - (IA)"
+    },
+    {
+     "eiaID": 18947,
+     "name": "City of Tipton - (IA)"
+    },
+    {
+     "eiaID": 20789,
+     "name": "City of Wilton - (IA)"
+    },
+    {
+     "eiaID": 11053,
+     "name": "Corridor Energy Cooperative"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12642,
+     "name": "Maquoketa Valley Rrl Elec Coop"
+    }
+   ]
+  },
+  "19033": {
+   "name": "Cerro Gordo County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 2652,
+     "name": "Butler County Rural Elec Coop - (IA)"
+    },
+    {
+     "eiaID": 6722,
+     "name": "Franklin Rural Electric Coop - (IA)"
+    },
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 15291,
+     "name": "Prairie Energy Coop"
+    }
+   ]
+  },
+  "19035": {
+   "name": "Cherokee County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 1002,
+     "name": "City of Aurelia - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    },
+    {
+     "eiaID": 17260,
+     "name": "North West Rural Electric Coop"
+    },
+    {
+     "eiaID": 20951,
+     "name": "Woodbury County Rural E C A"
+    }
+   ]
+  },
+  "19037": {
+   "name": "Chickasaw County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 329,
+     "name": "Allamakee-Clayton El Coop, Inc"
+    },
+    {
+     "eiaID": 2652,
+     "name": "Butler County Rural Elec Coop - (IA)"
+    },
+    {
+     "eiaID": 432,
+     "name": "City of Alta Vista- (IA)"
+    },
+    {
+     "eiaID": 6759,
+     "name": "City of Fredericksburg - (IA)"
+    },
+    {
+     "eiaID": 10784,
+     "name": "City of Lawler - (IA)"
+    },
+    {
+     "eiaID": 13444,
+     "name": "City of New Hampton - (IA)"
+    },
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 19157,
+     "name": "MiEnergy Cooperative"
+    }
+   ]
+  },
+  "19039": {
+   "name": "Clarke County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3722,
+     "name": "Clarke Electric Coop Inc - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    }
+   ]
+  },
+  "19041": {
+   "name": "Clay County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 17783,
+     "name": "City of Spencer - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    },
+    {
+     "eiaID": 17260,
+     "name": "North West Rural Electric Coop"
+    }
+   ]
+  },
+  "19043": {
+   "name": "Clayton County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 329,
+     "name": "Allamakee-Clayton El Coop, Inc"
+    },
+    {
+     "eiaID": 7837,
+     "name": "City of Guttenberg"
+    },
+    {
+     "eiaID": 12114,
+     "name": "City of McGregor- (IA)"
+    },
+    {
+     "eiaID": 18204,
+     "name": "City of Strawberry Point -(IA)"
+    },
+    {
+     "eiaID": 5588,
+     "name": "East-Central Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12642,
+     "name": "Maquoketa Valley Rrl Elec Coop"
+    }
+   ]
+  },
+  "19045": {
+   "name": "Clinton County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 11611,
+     "name": "City of Maquoketa - (IA)"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12642,
+     "name": "Maquoketa Valley Rrl Elec Coop"
+    }
+   ]
+  },
+  "19047": {
+   "name": "Crawford County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 5056,
+     "name": "City of Denison - (IA)"
+    },
+    {
+     "eiaID": 8283,
+     "name": "Harrison County Rrl Elec Coop"
+    },
+    {
+     "eiaID": 13675,
+     "name": "Nishnabotna Valley R E C"
+    },
+    {
+     "eiaID": 17260,
+     "name": "North West Rural Electric Coop"
+    },
+    {
+     "eiaID": 7303,
+     "name": "Raccoon Valley Electric Cooperative"
+    },
+    {
+     "eiaID": 11568,
+     "name": "Town of Manilla - (IA)"
+    },
+    {
+     "eiaID": 19437,
+     "name": "Western Iowa Power Coop"
+    }
+   ]
+  },
+  "19049": {
+   "name": "Dallas County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 7750,
+     "name": "Guthrie County Rural E C A"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 20214,
+     "name": "Waverly Municipal Elec Utility - (IA)"
+    }
+   ]
+  },
+  "19051": {
+   "name": "Davis County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16611,
+     "name": "Access Energy Coop"
+    },
+    {
+     "eiaID": 3314,
+     "name": "Chariton Valley Elec Coop, Inc"
+    },
+    {
+     "eiaID": 1869,
+     "name": "City of Bloomfield - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 17643,
+     "name": "Southern Iowa Elec Coop, Inc"
+    }
+   ]
+  },
+  "19053": {
+   "name": "Decatur County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10650,
+     "name": "City of Lamoni - (IA)"
+    },
+    {
+     "eiaID": 3722,
+     "name": "Clarke Electric Coop Inc - (IA)"
+    },
+    {
+     "eiaID": 7720,
+     "name": "Grundy Electric Coop, Inc"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 49986,
+     "name": "Southwest Iowa Rural Elec Coop"
+    }
+   ]
+  },
+  "19055": {
+   "name": "Delaware County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 329,
+     "name": "Allamakee-Clayton El Coop, Inc"
+    },
+    {
+     "eiaID": 5563,
+     "name": "City of Earlville - (IA)"
+    },
+    {
+     "eiaID": 8847,
+     "name": "City of Hopkinton - (IA)"
+    },
+    {
+     "eiaID": 5588,
+     "name": "East-Central Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12642,
+     "name": "Maquoketa Valley Rrl Elec Coop"
+    }
+   ]
+  },
+  "19057": {
+   "name": "Des Moines County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16611,
+     "name": "Access Energy Coop"
+    },
+    {
+     "eiaID": 4791,
+     "name": "City of Danville - (IA)"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 13468,
+     "name": "New London Municipal Utilities - (IA)"
+    }
+   ]
+  },
+  "19059": {
+   "name": "Dickinson County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10608,
+     "name": "City of Lake Park - (IA)"
+    },
+    {
+     "eiaID": 12541,
+     "name": "City of Milford - (IA)"
+    },
+    {
+     "eiaID": 6258,
+     "name": "Federated Rural Electric Assn"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    },
+    {
+     "eiaID": 14202,
+     "name": "Osceola Electric Coop, Inc"
+    }
+   ]
+  },
+  "19061": {
+   "name": "Dubuque County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 329,
+     "name": "Allamakee-Clayton El Coop, Inc"
+    },
+    {
+     "eiaID": 3137,
+     "name": "Cascade Municipal Utilities - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12642,
+     "name": "Maquoketa Valley Rrl Elec Coop"
+    }
+   ]
+  },
+  "19063": {
+   "name": "Emmet County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 5998,
+     "name": "City of Estherville - (IA)"
+    },
+    {
+     "eiaID": 6258,
+     "name": "Federated Rural Electric Assn"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    }
+   ]
+  },
+  "19065": {
+   "name": "Fayette County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 329,
+     "name": "Allamakee-Clayton El Coop, Inc"
+    },
+    {
+     "eiaID": 2652,
+     "name": "Butler County Rural Elec Coop - (IA)"
+    },
+    {
+     "eiaID": 6127,
+     "name": "City of Fairbank - (IA)"
+    },
+    {
+     "eiaID": 5588,
+     "name": "East-Central Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 19157,
+     "name": "MiEnergy Cooperative"
+    }
+   ]
+  },
+  "19067": {
+   "name": "Floyd County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 2652,
+     "name": "Butler County Rural Elec Coop - (IA)"
+    },
+    {
+     "eiaID": 16211,
+     "name": "City of Rockford- (IA)"
+    },
+    {
+     "eiaID": 6722,
+     "name": "Franklin Rural Electric Coop - (IA)"
+    },
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    }
+   ]
+  },
+  "19069": {
+   "name": "Franklin County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 2652,
+     "name": "Butler County Rural Elec Coop - (IA)"
+    },
+    {
+     "eiaID": 6722,
+     "name": "Franklin Rural Electric Coop - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 15291,
+     "name": "Prairie Energy Coop"
+    }
+   ]
+  },
+  "19071": {
+   "name": "Fremont County",
+   "offices": [
+    "OAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 942,
+     "name": "Atchison-Holt Electric Coop"
+    },
+    {
+     "eiaID": 49986,
+     "name": "Southwest Iowa Rural Elec Coop"
+    }
+   ]
+  },
+  "19073": {
+   "name": "Greene County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4040,
+     "name": "Calhoun County Elec Coop Assn"
+    },
+    {
+     "eiaID": 7486,
+     "name": "City of Grand Junction - (IA)"
+    },
+    {
+     "eiaID": 14473,
+     "name": "City of Paton - (IA)"
+    },
+    {
+     "eiaID": 7750,
+     "name": "Guthrie County Rural E C A"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 7303,
+     "name": "Raccoon Valley Electric Cooperative"
+    }
+   ]
+  },
+  "19075": {
+   "name": "Grundy County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3203,
+     "name": "Cedar Falls Utilities"
+    },
+    {
+     "eiaID": 5155,
+     "name": "City of Dike - (IA)"
+    },
+    {
+     "eiaID": 7743,
+     "name": "Grundy Center Mun Light & Power"
+    },
+    {
+     "eiaID": 7864,
+     "name": "Grundy County Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    }
+   ]
+  },
+  "19077": {
+   "name": "Guthrie County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4305,
+     "name": "City of Coon Rapids -(IA)"
+    },
+    {
+     "eiaID": 14433,
+     "name": "City of Panora - (IA)"
+    },
+    {
+     "eiaID": 18231,
+     "name": "City of Stuart - (IA)"
+    },
+    {
+     "eiaID": 6112,
+     "name": "Farmers Electric Coop, Inc - (IA)"
+    },
+    {
+     "eiaID": 7750,
+     "name": "Guthrie County Rural E C A"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 7303,
+     "name": "Raccoon Valley Electric Cooperative"
+    }
+   ]
+  },
+  "19079": {
+   "name": "Hamilton County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 3111,
+     "name": "Cass Electric Coop"
+    },
+    {
+     "eiaID": 5827,
+     "name": "City of Ellsworth - (IA)"
+    },
+    {
+     "eiaID": 27269,
+     "name": "City of Stanhope - (IA)"
+    },
+    {
+     "eiaID": 18177,
+     "name": "City of Story City - (IA)"
+    },
+    {
+     "eiaID": 18201,
+     "name": "City of Stratford - (IA)"
+    },
+    {
+     "eiaID": 20259,
+     "name": "City of Webster City - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 60080,
+     "name": "Pleasant Hill Community Line"
+    },
+    {
+     "eiaID": 15291,
+     "name": "Prairie Energy Coop"
+    }
+   ]
+  },
+  "19081": {
+   "name": "Hancock County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1968,
+     "name": "Boone Valley Electric Coop"
+    },
+    {
+     "eiaID": 4304,
+     "name": "City of Corwith - (IA)"
+    },
+    {
+     "eiaID": 6579,
+     "name": "City of Forest City- (IA)"
+    },
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 15291,
+     "name": "Prairie Energy Coop"
+    }
+   ]
+  },
+  "19083": {
+   "name": "Hardin County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 6722,
+     "name": "Franklin Rural Electric Coop - (IA)"
+    },
+    {
+     "eiaID": 7864,
+     "name": "Grundy County Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 15291,
+     "name": "Prairie Energy Coop"
+    }
+   ]
+  },
+  "19085": {
+   "name": "Harrison County",
+   "offices": [
+    "OAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 20949,
+     "name": "City of Woodbine - (IA)"
+    },
+    {
+     "eiaID": 8283,
+     "name": "Harrison County Rrl Elec Coop"
+    },
+    {
+     "eiaID": 13675,
+     "name": "Nishnabotna Valley R E C"
+    },
+    {
+     "eiaID": 19437,
+     "name": "Western Iowa Power Coop"
+    }
+   ]
+  },
+  "19087": {
+   "name": "Henry County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16611,
+     "name": "Access Energy Coop"
+    },
+    {
+     "eiaID": 4791,
+     "name": "City of Danville - (IA)"
+    },
+    {
+     "eiaID": 13038,
+     "name": "City of Mt Pleasant - (IA)"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 13468,
+     "name": "New London Municipal Utilities - (IA)"
+    }
+   ]
+  },
+  "19089": {
+   "name": "Howard County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 19157,
+     "name": "MiEnergy Cooperative"
+    }
+   ]
+  },
+  "19091": {
+   "name": "Humboldt County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 1968,
+     "name": "Boone Valley Electric Coop"
+    },
+    {
+     "eiaID": 11093,
+     "name": "City of Livermore- (IA)"
+    },
+    {
+     "eiaID": 15862,
+     "name": "City of Renwick - (IA)"
+    },
+    {
+     "eiaID": 20364,
+     "name": "City of West Bend - (IA)"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 15291,
+     "name": "Prairie Energy Coop"
+    }
+   ]
+  },
+  "19093": {
+   "name": "Ida County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    },
+    {
+     "eiaID": 17260,
+     "name": "North West Rural Electric Coop"
+    },
+    {
+     "eiaID": 7303,
+     "name": "Raccoon Valley Electric Cooperative"
+    },
+    {
+     "eiaID": 19437,
+     "name": "Western Iowa Power Coop"
+    },
+    {
+     "eiaID": 20951,
+     "name": "Woodbury County Rural E C A"
+    }
+   ]
+  },
+  "19095": {
+   "name": "Iowa County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 471,
+     "name": "Amana Society Service Co"
+    },
+    {
+     "eiaID": 11053,
+     "name": "Corridor Energy Cooperative"
+    },
+    {
+     "eiaID": 5588,
+     "name": "East-Central Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 6168,
+     "name": "Farmers Electric Coop - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 18446,
+     "name": "T I P Rural Electric Coop"
+    }
+   ]
+  },
+  "19097": {
+   "name": "Jackson County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1515,
+     "name": "City of Bellevue - (IA)"
+    },
+    {
+     "eiaID": 11611,
+     "name": "City of Maquoketa - (IA)"
+    },
+    {
+     "eiaID": 15349,
+     "name": "City of Preston - (IA)"
+    },
+    {
+     "eiaID": 16528,
+     "name": "City of Sabula - (IA)"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12642,
+     "name": "Maquoketa Valley Rrl Elec Coop"
+    }
+   ]
+  },
+  "19099": {
+   "name": "Jasper County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 11788,
+     "name": "Consumers Energy Coop - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 26765,
+     "name": "Pella Cooperative Elec Assn"
+    }
+   ]
+  },
+  "19101": {
+   "name": "Jefferson County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16611,
+     "name": "Access Energy Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 18446,
+     "name": "T I P Rural Electric Coop"
+    }
+   ]
+  },
+  "19103": {
+   "name": "Johnson County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 11053,
+     "name": "Corridor Energy Cooperative"
+    },
+    {
+     "eiaID": 5588,
+     "name": "East-Central Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 6168,
+     "name": "Farmers Electric Coop - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 18446,
+     "name": "T I P Rural Electric Coop"
+    }
+   ]
+  },
+  "19105": {
+   "name": "Jones County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3137,
+     "name": "Cascade Municipal Utilities - (IA)"
+    },
+    {
+     "eiaID": 11053,
+     "name": "Corridor Energy Cooperative"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12642,
+     "name": "Maquoketa Valley Rrl Elec Coop"
+    }
+   ]
+  },
+  "19107": {
+   "name": "Keokuk County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16611,
+     "name": "Access Energy Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 18446,
+     "name": "T I P Rural Electric Coop"
+    }
+   ]
+  },
+  "19109": {
+   "name": "Kossuth County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 1172,
+     "name": "Bancroft Municipal Utilities - (IA)"
+    },
+    {
+     "eiaID": 309,
+     "name": "City of Algona - (IA)"
+    },
+    {
+     "eiaID": 2600,
+     "name": "City of Burt"
+    },
+    {
+     "eiaID": 20364,
+     "name": "City of West Bend - (IA)"
+    },
+    {
+     "eiaID": 20604,
+     "name": "City of Whittemore - (IA)"
+    },
+    {
+     "eiaID": 6258,
+     "name": "Federated Rural Electric Assn"
+    },
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 15291,
+     "name": "Prairie Energy Coop"
+    }
+   ]
+  },
+  "19111": {
+   "name": "Lee County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16611,
+     "name": "Access Energy Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 20396,
+     "name": "West Point Utility System"
+    }
+   ]
+  },
+  "19113": {
+   "name": "Linn County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3900,
+     "name": "City of Coggon - (IA)"
+    },
+    {
+     "eiaID": 11053,
+     "name": "Corridor Energy Cooperative"
+    },
+    {
+     "eiaID": 5588,
+     "name": "East-Central Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12642,
+     "name": "Maquoketa Valley Rrl Elec Coop"
+    }
+   ]
+  },
+  "19115": {
+   "name": "Louisa County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16611,
+     "name": "Access Energy Coop"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 20214,
+     "name": "Waverly Municipal Elec Utility - (IA)"
+    }
+   ]
+  },
+  "19117": {
+   "name": "Lucas County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3314,
+     "name": "Chariton Valley Elec Coop, Inc"
+    },
+    {
+     "eiaID": 3722,
+     "name": "Clarke Electric Coop Inc - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    }
+   ]
+  },
+  "19119": {
+   "name": "Lyon County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 10706,
+     "name": "City of Larchwood - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 11298,
+     "name": "Lyon Rural Electric Coop"
+    },
+    {
+     "eiaID": 13684,
+     "name": "Nobles Cooperative Electric"
+    },
+    {
+     "eiaID": 17260,
+     "name": "North West Rural Electric Coop"
+    },
+    {
+     "eiaID": 14202,
+     "name": "Osceola Electric Coop, Inc"
+    },
+    {
+     "eiaID": 16206,
+     "name": "Rock Rapids Municipal Utility - (IA)"
+    }
+   ]
+  },
+  "19121": {
+   "name": "Madison County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 20835,
+     "name": "City of Winterset - (IA)"
+    },
+    {
+     "eiaID": 3722,
+     "name": "Clarke Electric Coop Inc - (IA)"
+    },
+    {
+     "eiaID": 6112,
+     "name": "Farmers Electric Coop, Inc - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 20214,
+     "name": "Waverly Municipal Elec Utility - (IA)"
+    }
+   ]
+  },
+  "19123": {
+   "name": "Mahaska County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 14645,
+     "name": "City of Pella - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 26765,
+     "name": "Pella Cooperative Elec Assn"
+    },
+    {
+     "eiaID": 18446,
+     "name": "T I P Rural Electric Coop"
+    }
+   ]
+  },
+  "19125": {
+   "name": "Marion County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 3314,
+     "name": "Chariton Valley Elec Coop, Inc"
+    },
+    {
+     "eiaID": 14645,
+     "name": "City of Pella - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 26765,
+     "name": "Pella Cooperative Elec Assn"
+    }
+   ]
+  },
+  "19127": {
+   "name": "Marshall County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 18014,
+     "name": "City of State Center - (IA)"
+    },
+    {
+     "eiaID": 11788,
+     "name": "Consumers Energy Coop - (IA)"
+    },
+    {
+     "eiaID": 7864,
+     "name": "Grundy County Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    }
+   ]
+  },
+  "19129": {
+   "name": "Mills County",
+   "offices": [
+    "OAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 49986,
+     "name": "Southwest Iowa Rural Elec Coop"
+    }
+   ]
+  },
+  "19131": {
+   "name": "Mitchell County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14201,
+     "name": "City of Osage - (IA)"
+    },
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 19157,
+     "name": "MiEnergy Cooperative"
+    }
+   ]
+  },
+  "19133": {
+   "name": "Monona County",
+   "offices": [
+    "OAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 11609,
+     "name": "City of Mapleton- (IA)"
+    },
+    {
+     "eiaID": 14132,
+     "name": "City of Onawa - (IA)"
+    },
+    {
+     "eiaID": 8283,
+     "name": "Harrison County Rrl Elec Coop"
+    },
+    {
+     "eiaID": 19437,
+     "name": "Western Iowa Power Coop"
+    },
+    {
+     "eiaID": 20951,
+     "name": "Woodbury County Rural E C A"
+    }
+   ]
+  },
+  "19135": {
+   "name": "Monroe County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 3314,
+     "name": "Chariton Valley Elec Coop, Inc"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    }
+   ]
+  },
+  "19137": {
+   "name": "Montgomery County",
+   "offices": [
+    "OAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 16992,
+     "name": "City of Stanton - (IA)"
+    },
+    {
+     "eiaID": 19843,
+     "name": "City of Villisca - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 49986,
+     "name": "Southwest Iowa Rural Elec Coop"
+    }
+   ]
+  },
+  "19139": {
+   "name": "Muscatine County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 13143,
+     "name": "Board of Water Electric & Communications"
+    },
+    {
+     "eiaID": 5529,
+     "name": "City of Durant - (IA)"
+    },
+    {
+     "eiaID": 20380,
+     "name": "City of West Liberty - (IA)"
+    },
+    {
+     "eiaID": 20789,
+     "name": "City of Wilton - (IA)"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 20214,
+     "name": "Waverly Municipal Elec Utility - (IA)"
+    }
+   ]
+  },
+  "19141": {
+   "name": "O'Brien County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 8214,
+     "name": "City of Hartley - (IA)"
+    },
+    {
+     "eiaID": 14577,
+     "name": "City of Paullina - (IA)"
+    },
+    {
+     "eiaID": 15377,
+     "name": "City of Primghar - (IA)"
+    },
+    {
+     "eiaID": 16628,
+     "name": "City of Sanborn - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    },
+    {
+     "eiaID": 17260,
+     "name": "North West Rural Electric Coop"
+    },
+    {
+     "eiaID": 14202,
+     "name": "Osceola Electric Coop, Inc"
+    }
+   ]
+  },
+  "19143": {
+   "name": "Osceola County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 17141,
+     "name": "City of Sibley - (IA)"
+    },
+    {
+     "eiaID": 6258,
+     "name": "Federated Rural Electric Assn"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    },
+    {
+     "eiaID": 11298,
+     "name": "Lyon Rural Electric Coop"
+    },
+    {
+     "eiaID": 13684,
+     "name": "Nobles Cooperative Electric"
+    },
+    {
+     "eiaID": 17260,
+     "name": "North West Rural Electric Coop"
+    },
+    {
+     "eiaID": 14202,
+     "name": "Osceola Electric Coop, Inc"
+    }
+   ]
+  },
+  "19145": {
+   "name": "Page County",
+   "offices": [
+    "OAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 942,
+     "name": "Atchison-Holt Electric Coop"
+    },
+    {
+     "eiaID": 49986,
+     "name": "Southwest Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 22646,
+     "name": "United Electric Coop, Inc - (MO)"
+    }
+   ]
+  },
+  "19147": {
+   "name": "Palo Alto County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 7443,
+     "name": "City of Graettinger - (IA)"
+    },
+    {
+     "eiaID": 20364,
+     "name": "City of West Bend - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    }
+   ]
+  },
+  "19149": {
+   "name": "Plymouth County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 182,
+     "name": "City of Akron - (IA)"
+    },
+    {
+     "eiaID": 8610,
+     "name": "City of Hinton"
+    },
+    {
+     "eiaID": 15846,
+     "name": "City of Remsen - (IA)"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    },
+    {
+     "eiaID": 17260,
+     "name": "North West Rural Electric Coop"
+    },
+    {
+     "eiaID": 20379,
+     "name": "Town of Westfield - (IA)"
+    },
+    {
+     "eiaID": 20951,
+     "name": "Woodbury County Rural E C A"
+    }
+   ]
+  },
+  "19151": {
+   "name": "Pocahontas County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 4040,
+     "name": "Calhoun County Elec Coop Assn"
+    },
+    {
+     "eiaID": 6496,
+     "name": "City of Fonda - (IA)"
+    },
+    {
+     "eiaID": 10769,
+     "name": "City of Laurens - (IA)"
+    },
+    {
+     "eiaID": 15180,
+     "name": "City of Pocahontas - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    }
+   ]
+  },
+  "19153": {
+   "name": "Polk County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 11788,
+     "name": "Consumers Energy Coop - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 20214,
+     "name": "Waverly Municipal Elec Utility - (IA)"
+    }
+   ]
+  },
+  "19155": {
+   "name": "Pottawattamie County",
+   "offices": [
+    "OAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 965,
+     "name": "Atlantic Municipal Utilities (IA)"
+    },
+    {
+     "eiaID": 13382,
+     "name": "City of Neola - (IA)"
+    },
+    {
+     "eiaID": 17046,
+     "name": "City of Shelby - (IA)"
+    },
+    {
+     "eiaID": 8283,
+     "name": "Harrison County Rrl Elec Coop"
+    },
+    {
+     "eiaID": 13675,
+     "name": "Nishnabotna Valley R E C"
+    },
+    {
+     "eiaID": 20214,
+     "name": "Waverly Municipal Elec Utility - (IA)"
+    }
+   ]
+  },
+  "19157": {
+   "name": "Poweshiek County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 2287,
+     "name": "City of Brooklyn - (IA)"
+    },
+    {
+     "eiaID": 12839,
+     "name": "City of Montezuma - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 26765,
+     "name": "Pella Cooperative Elec Assn"
+    },
+    {
+     "eiaID": 18446,
+     "name": "T I P Rural Electric Coop"
+    }
+   ]
+  },
+  "19159": {
+   "name": "Ringgold County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3722,
+     "name": "Clarke Electric Coop Inc - (IA)"
+    },
+    {
+     "eiaID": 7720,
+     "name": "Grundy Electric Coop, Inc"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 49986,
+     "name": "Southwest Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 22646,
+     "name": "United Electric Coop, Inc - (MO)"
+    }
+   ]
+  },
+  "19161": {
+   "name": "Sac County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 4040,
+     "name": "Calhoun County Elec Coop Assn"
+    },
+    {
+     "eiaID": 995,
+     "name": "City of Auburn - (IA)"
+    },
+    {
+     "eiaID": 10617,
+     "name": "City of Lake View - (IA)"
+    },
+    {
+     "eiaID": 20025,
+     "name": "City of Wall Lake - (IA)"
+    },
+    {
+     "eiaID": 9425,
+     "name": "Iowa Lakes Electric Coop"
+    },
+    {
+     "eiaID": 17260,
+     "name": "North West Rural Electric Coop"
+    },
+    {
+     "eiaID": 7303,
+     "name": "Raccoon Valley Electric Cooperative"
+    },
+    {
+     "eiaID": 19437,
+     "name": "Western Iowa Power Coop"
+    }
+   ]
+  },
+  "19163": {
+   "name": "Scott County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 40390,
+     "name": "City of Buffalo - (IA)"
+    },
+    {
+     "eiaID": 5529,
+     "name": "City of Durant - (IA)"
+    },
+    {
+     "eiaID": 11141,
+     "name": "City of Long Grove - (IA)"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 5742,
+     "name": "Eldridge City Utilities"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    }
+   ]
+  },
+  "19165": {
+   "name": "Shelby County",
+   "offices": [
+    "OAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 965,
+     "name": "Atlantic Municipal Utilities (IA)"
+    },
+    {
+     "eiaID": 17046,
+     "name": "City of Shelby - (IA)"
+    },
+    {
+     "eiaID": 8122,
+     "name": "Harlan Municipal Utilities - (IA)"
+    },
+    {
+     "eiaID": 8283,
+     "name": "Harrison County Rrl Elec Coop"
+    },
+    {
+     "eiaID": 13675,
+     "name": "Nishnabotna Valley R E C"
+    },
+    {
+     "eiaID": 19437,
+     "name": "Western Iowa Power Coop"
+    }
+   ]
+  },
+  "19167": {
+   "name": "Sioux County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 198,
+     "name": "City of Alton"
+    },
+    {
+     "eiaID": 8288,
+     "name": "City of Hawarden - (IA)"
+    },
+    {
+     "eiaID": 14159,
+     "name": "City of Orange City - (IA)"
+    },
+    {
+     "eiaID": 17264,
+     "name": "City of Sioux Center"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 11298,
+     "name": "Lyon Rural Electric Coop"
+    },
+    {
+     "eiaID": 17260,
+     "name": "North West Rural Electric Coop"
+    }
+   ]
+  },
+  "19169": {
+   "name": "Story County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 554,
+     "name": "City of Ames - (IA)"
+    },
+    {
+     "eiaID": 18014,
+     "name": "City of State Center - (IA)"
+    },
+    {
+     "eiaID": 18177,
+     "name": "City of Story City - (IA)"
+    },
+    {
+     "eiaID": 11788,
+     "name": "Consumers Energy Coop - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    }
+   ]
+  },
+  "19171": {
+   "name": "Tama County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 5518,
+     "name": "City of Dysart - (IA)"
+    },
+    {
+     "eiaID": 19062,
+     "name": "City of Traer - (IA)"
+    },
+    {
+     "eiaID": 11788,
+     "name": "Consumers Energy Coop - (IA)"
+    },
+    {
+     "eiaID": 5588,
+     "name": "East-Central Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 7864,
+     "name": "Grundy County Rural Elec Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 18446,
+     "name": "T I P Rural Electric Coop"
+    }
+   ]
+  },
+  "19173": {
+   "name": "Taylor County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 10908,
+     "name": "City of Lenox - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 49986,
+     "name": "Southwest Iowa Rural Elec Coop"
+    },
+    {
+     "eiaID": 22646,
+     "name": "United Electric Coop, Inc - (MO)"
+    }
+   ]
+  },
+  "19175": {
+   "name": "Union County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 149,
+     "name": "City of Afton- (IA)"
+    },
+    {
+     "eiaID": 3722,
+     "name": "Clarke Electric Coop Inc - (IA)"
+    },
+    {
+     "eiaID": 6112,
+     "name": "Farmers Electric Coop, Inc - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 49986,
+     "name": "Southwest Iowa Rural Elec Coop"
+    }
+   ]
+  },
+  "19177": {
+   "name": "Van Buren County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16611,
+     "name": "Access Energy Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 10181,
+     "name": "Keosauqua Municipal Light & Pwr"
+    },
+    {
+     "eiaID": 17643,
+     "name": "Southern Iowa Elec Coop, Inc"
+    }
+   ]
+  },
+  "19179": {
+   "name": "Wapello County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16611,
+     "name": "Access Energy Coop"
+    },
+    {
+     "eiaID": 3314,
+     "name": "Chariton Valley Elec Coop, Inc"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 17643,
+     "name": "Southern Iowa Elec Coop, Inc"
+    },
+    {
+     "eiaID": 18446,
+     "name": "T I P Rural Electric Coop"
+    }
+   ]
+  },
+  "19181": {
+   "name": "Warren County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 3029,
+     "name": "City of Carlisle- (IA)"
+    },
+    {
+     "eiaID": 3722,
+     "name": "Clarke Electric Coop Inc - (IA)"
+    },
+    {
+     "eiaID": 9275,
+     "name": "Indianola Municipal Utilities - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 26765,
+     "name": "Pella Cooperative Elec Assn"
+    }
+   ]
+  },
+  "19183": {
+   "name": "Washington County",
+   "offices": [
+    "DVN"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 16611,
+     "name": "Access Energy Coop"
+    },
+    {
+     "eiaID": 5605,
+     "name": "Eastern Iowa Light & Power Coop"
+    },
+    {
+     "eiaID": 6168,
+     "name": "Farmers Electric Coop - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 18446,
+     "name": "T I P Rural Electric Coop"
+    },
+    {
+     "eiaID": 20214,
+     "name": "Waverly Municipal Elec Utility - (IA)"
+    }
+   ]
+  },
+  "19185": {
+   "name": "Wayne County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3314,
+     "name": "Chariton Valley Elec Coop, Inc"
+    },
+    {
+     "eiaID": 3722,
+     "name": "Clarke Electric Coop Inc - (IA)"
+    },
+    {
+     "eiaID": 7720,
+     "name": "Grundy Electric Coop, Inc"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    }
+   ]
+  },
+  "19187": {
+   "name": "Webster County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 4040,
+     "name": "Calhoun County Elec Coop Assn"
+    },
+    {
+     "eiaID": 2809,
+     "name": "City of Callender - (IA)"
+    },
+    {
+     "eiaID": 4919,
+     "name": "City of Dayton - (IA)"
+    },
+    {
+     "eiaID": 10881,
+     "name": "City of Lehigh - (IA)"
+    },
+    {
+     "eiaID": 18201,
+     "name": "City of Stratford - (IA)"
+    },
+    {
+     "eiaID": 7424,
+     "name": "Gowrie Municipal Utilities - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 15291,
+     "name": "Prairie Energy Coop"
+    }
+   ]
+  },
+  "19189": {
+   "name": "Winnebago County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 6579,
+     "name": "City of Forest City- (IA)"
+    },
+    {
+     "eiaID": 10606,
+     "name": "City of Lake Mills - (IA)"
+    },
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 15291,
+     "name": "Prairie Energy Coop"
+    }
+   ]
+  },
+  "19191": {
+   "name": "Winneshiek County",
+   "offices": [
+    "ARX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 329,
+     "name": "Allamakee-Clayton El Coop, Inc"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 19157,
+     "name": "MiEnergy Cooperative"
+    }
+   ]
+  },
+  "19193": {
+   "name": "Woodbury County",
+   "offices": [
+    "FSD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 700,
+     "name": "City of Anthon - (IA)"
+    },
+    {
+     "eiaID": 16932,
+     "name": "City of Sergeant Bluff - (IA)"
+    },
+    {
+     "eiaID": 17260,
+     "name": "North West Rural Electric Coop"
+    },
+    {
+     "eiaID": 19437,
+     "name": "Western Iowa Power Coop"
+    },
+    {
+     "eiaID": 20951,
+     "name": "Woodbury County Rural E C A"
+    }
+   ]
+  },
+  "19195": {
+   "name": "Worth County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 6782,
+     "name": "Freeborn Mower Electric Cooperative"
+    },
+    {
+     "eiaID": 7442,
+     "name": "Grafton Electric - (IA)"
+    },
+    {
+     "eiaID": 8319,
+     "name": "Heartland Power Coop"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 15291,
+     "name": "Prairie Energy Coop"
+    }
+   ]
+  },
+  "19197": {
+   "name": "Wright County",
+   "offices": [
+    "DMX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12341,
+     "name": "MidAmerican Energy",
+     "outagePhone": "1-800-799-4443",
+     "verified": true
+    },
+    {
+     "eiaID": 1968,
+     "name": "Boone Valley Electric Coop"
+    },
+    {
+     "eiaID": 3111,
+     "name": "Cass Electric Coop"
+    },
+    {
+     "eiaID": 20846,
+     "name": "City of Woolstock - (IA)"
+    },
+    {
+     "eiaID": 6722,
+     "name": "Franklin Rural Electric Coop - (IA)"
+    },
+    {
+     "eiaID": 9417,
+     "name": "Interstate Power and Light Co"
+    },
+    {
+     "eiaID": 12450,
+     "name": "Midland Power Coop"
+    },
+    {
+     "eiaID": 15291,
+     "name": "Prairie Energy Coop"
+    }
+   ]
+  }
+ },
+ "format": "ultimate-chase-whotocall",
+ "hospitals": [
+  {
+   "city": "Greenfield",
+   "countyFIPS": "19001",
+   "lat": 41.3032,
+   "lon": -94.4521,
+   "name": "Adair County Memorial Hospital",
+   "phone": "641-743-2123"
+  },
+  {
+   "city": "Waterloo",
+   "countyFIPS": "19013",
+   "lat": 42.5261,
+   "lon": -92.3377,
+   "name": "Allen Hospital",
+   "phone": "319-235-3941"
+  },
+  {
+   "city": "Audubon",
+   "countyFIPS": "19009",
+   "lat": 41.7141,
+   "lon": -94.9371,
+   "name": "Audubon County Memorial Hospital",
+   "phone": "712-563-2611"
+  },
+  {
+   "city": "Estherville",
+   "countyFIPS": "19063",
+   "lat": 43.4095,
+   "lon": -94.8342,
+   "name": "Avera Holy Family Hospital",
+   "phone": "712-362-2631"
+  },
+  {
+   "approximate": true,
+   "city": "Rock Rapids",
+   "countyFIPS": "19119",
+   "lat": 43.384,
+   "lon": -96.207,
+   "name": "Avera Merrill Pioneer Hospital",
+   "phone": "712-472-5400"
+  },
+  {
+   "city": "Boone",
+   "countyFIPS": "19015",
+   "lat": 42.0556,
+   "lon": -93.8784,
+   "name": "Boone County Hospital",
+   "phone": "515-432-3140"
+  },
+  {
+   "city": "Des Moines",
+   "countyFIPS": "19153",
+   "lat": 41.6151,
+   "lon": -93.6413,
+   "name": "Broadlawns Medical Center",
+   "phone": "515-282-2200"
+  },
+  {
+   "city": "Independence",
+   "countyFIPS": "19019",
+   "lat": 42.4685,
+   "lon": -91.9127,
+   "name": "Buchanan County Health Center",
+   "phone": "319-332-0999"
+  },
+  {
+   "city": "Storm Lake",
+   "countyFIPS": "19021",
+   "lat": 42.6444,
+   "lon": -95.2213,
+   "name": "Buena Vista Regional Medical Center",
+   "phone": "712-732-4030"
+  },
+  {
+   "city": "Onawa",
+   "countyFIPS": "19133",
+   "lat": 42.0259,
+   "lon": -96.1068,
+   "name": "Burgess Health Center",
+   "phone": "712-423-2311"
+  },
+  {
+   "city": "Atlantic",
+   "countyFIPS": "19029",
+   "lat": 41.4017,
+   "lon": -94.9924,
+   "name": "Cass County Memorial Hospital",
+   "phone": "712-243-3250"
+  },
+  {
+   "city": "Cherokee",
+   "countyFIPS": "19035",
+   "lat": 42.7587,
+   "lon": -95.5495,
+   "name": "Cherokee Regional Medical Center",
+   "phone": "712-225-5101"
+  },
+  {
+   "city": "Corning",
+   "countyFIPS": "19003",
+   "lat": 40.9883,
+   "lon": -94.748,
+   "name": "Chi Health - Mercy Corning",
+   "phone": "641-322-3121"
+  },
+  {
+   "city": "Council Bluffs",
+   "countyFIPS": "19155",
+   "lat": 41.2675,
+   "lon": -95.8406,
+   "name": "Chi Health Mercy Council Bluffs",
+   "phone": "712-328-5000"
+  },
+  {
+   "city": "Missouri Valley",
+   "countyFIPS": "19085",
+   "lat": 41.5631,
+   "lon": -95.8852,
+   "name": "Chi Health Missouri Valley",
+   "phone": "712-642-2784"
+  },
+  {
+   "approximate": true,
+   "city": "Clarinda",
+   "countyFIPS": "19145",
+   "lat": 40.739,
+   "lon": -95.144,
+   "name": "Clarinda Regional Health Center",
+   "phone": "712-542-2176"
+  },
+  {
+   "city": "Osceola",
+   "countyFIPS": "19039",
+   "lat": 41.0266,
+   "lon": -93.7676,
+   "name": "Clarke County Hospital",
+   "phone": "641-342-2184"
+  },
+  {
+   "city": "Sumner",
+   "countyFIPS": "19017",
+   "lat": 42.8474,
+   "lon": -92.1095,
+   "name": "Community Memorial Hospital Medical Center",
+   "phone": "563-578-3275"
+  },
+  {
+   "city": "Marengo",
+   "countyFIPS": "19095",
+   "lat": 41.8018,
+   "lon": -92.0727,
+   "name": "Compass Memorial Healthcare",
+   "phone": "319-642-5543"
+  },
+  {
+   "approximate": true,
+   "city": "Denison",
+   "countyFIPS": "19047",
+   "lat": 42.043,
+   "lon": -95.389,
+   "name": "Crawford County Memorial Hospital",
+   "phone": "712-263-2500"
+  },
+  {
+   "city": "Perry",
+   "countyFIPS": "19049",
+   "lat": 41.8331,
+   "lon": -94.0944,
+   "name": "Dallas County Hospital",
+   "phone": "515-465-3547"
+  },
+  {
+   "city": "Bloomfield",
+   "countyFIPS": "19051",
+   "lat": 40.7585,
+   "lon": -92.4151,
+   "name": "Davis County Hospital",
+   "phone": "641-664-2145"
+  },
+  {
+   "city": "Leon",
+   "countyFIPS": "19053",
+   "lat": 40.7504,
+   "lon": -93.7477,
+   "name": "Decatur County Hospital",
+   "phone": "641-446-4871"
+  },
+  {
+   "approximate": true,
+   "city": "Dubuque",
+   "countyFIPS": "19061",
+   "lat": 42.463,
+   "lon": -90.879,
+   "name": "Finley Hospital",
+   "phone": "563-582-1881"
+  },
+  {
+   "city": "Charles City",
+   "countyFIPS": "19067",
+   "lat": 43.0526,
+   "lon": -92.6826,
+   "name": "Floyd County Medical Center",
+   "phone": "641-228-6830"
+  },
+  {
+   "city": "Le Mars",
+   "countyFIPS": "19149",
+   "lat": 42.7973,
+   "lon": -96.1559,
+   "name": "Floyd Valley Healthcare",
+   "phone": "712-546-7871"
+  },
+  {
+   "city": "Hampton",
+   "countyFIPS": "19069",
+   "lat": 42.7408,
+   "lon": -93.1856,
+   "name": "Franklin General Hospital",
+   "phone": "641-456-5000"
+  },
+  {
+   "city": "Davenport",
+   "countyFIPS": "19163",
+   "lat": 41.5428,
+   "lon": -90.5575,
+   "name": "Genesis Medical Center-davenport",
+   "phone": "563-421-1000"
+  },
+  {
+   "city": "Hamburg",
+   "countyFIPS": "19071",
+   "lat": 40.6224,
+   "lon": -95.6495,
+   "name": "George C Grape Community Hospital",
+   "phone": "712-382-1515"
+  },
+  {
+   "city": "Creston",
+   "countyFIPS": "19175",
+   "lat": 41.0711,
+   "lon": -94.3846,
+   "name": "Greater Regional Medical Center",
+   "phone": "641-782-7091"
+  },
+  {
+   "city": "Jefferson",
+   "countyFIPS": "19073",
+   "lat": 42.0153,
+   "lon": -94.3872,
+   "name": "Greene County Medical Center",
+   "phone": "515-386-2114"
+  },
+  {
+   "city": "Grinnell",
+   "countyFIPS": "19157",
+   "lat": 41.7432,
+   "lon": -92.7345,
+   "name": "Grinnell Regional Medical Center",
+   "phone": "641-236-7511"
+  },
+  {
+   "city": "Grundy Center",
+   "countyFIPS": "19075",
+   "lat": 42.3588,
+   "lon": -92.7621,
+   "name": "Grundy County Memorial Hospital",
+   "phone": "319-824-5421"
+  },
+  {
+   "city": "West Union",
+   "countyFIPS": "19065",
+   "lat": 42.9677,
+   "lon": -91.8092,
+   "name": "Gundersen Palmer Lutheran Hospital and Clinics",
+   "phone": "563-422-3811"
+  },
+  {
+   "city": "Guthrie Center",
+   "countyFIPS": "19077",
+   "lat": 41.6833,
+   "lon": -94.4943,
+   "name": "Guthrie County Hospital",
+   "phone": "641-747-2201"
+  },
+  {
+   "city": "Guttenberg",
+   "countyFIPS": "19043",
+   "lat": 42.7855,
+   "lon": -91.0999,
+   "name": "Guttenberg Municipal Hospital",
+   "phone": "563-252-1121"
+  },
+  {
+   "city": "Britt",
+   "countyFIPS": "19081",
+   "lat": 43.0979,
+   "lon": -93.8082,
+   "name": "Hancock County Health System",
+   "phone": "641-843-5000"
+  },
+  {
+   "city": "Iowa Falls",
+   "countyFIPS": "19083",
+   "lat": 42.5063,
+   "lon": -93.2623,
+   "name": "Hansen Family Hospital",
+   "phone": "641-648-4631"
+  },
+  {
+   "city": "Hawarden",
+   "countyFIPS": "19167",
+   "lat": 42.9981,
+   "lon": -96.48,
+   "name": "Hawarden Regional Healthcare",
+   "phone": "712-551-3100"
+  },
+  {
+   "city": "Rock Valley",
+   "countyFIPS": "19167",
+   "lat": 43.2022,
+   "lon": -96.285,
+   "name": "Hegg Memorial Health Center",
+   "phone": "712-476-8000"
+  },
+  {
+   "city": "Mount Pleasant",
+   "countyFIPS": "19087",
+   "lat": 40.9637,
+   "lon": -91.558,
+   "name": "Henry County Health Center",
+   "phone": "319-385-3141"
+  },
+  {
+   "city": "Ida Grove",
+   "countyFIPS": "19093",
+   "lat": 42.3393,
+   "lon": -95.459,
+   "name": "Horn Memorial Hospital",
+   "phone": "712-364-3311"
+  },
+  {
+   "city": "Humboldt",
+   "countyFIPS": "19091",
+   "lat": 42.7334,
+   "lon": -94.2303,
+   "name": "Humboldt County Memorial Hospital",
+   "phone": "515-332-4200"
+  },
+  {
+   "approximate": true,
+   "city": "Iowa City",
+   "countyFIPS": "19103",
+   "lat": 41.671,
+   "lon": -91.591,
+   "name": "Iowa City Va Medical Center",
+   "phone": "319-338-0581"
+  },
+  {
+   "city": "Belmond",
+   "countyFIPS": "19197",
+   "lat": 42.8451,
+   "lon": -93.6128,
+   "name": "Iowa Specialty Hospital - Belmond",
+   "phone": "641-444-3223"
+  },
+  {
+   "city": "Clarion",
+   "countyFIPS": "19197",
+   "lat": 42.7213,
+   "lon": -93.7327,
+   "name": "Iowa Specialty Hospital - Clarion",
+   "phone": "515-532-2811"
+  },
+  {
+   "city": "Maquoketa",
+   "countyFIPS": "19097",
+   "lat": 42.0737,
+   "lon": -90.6734,
+   "name": "Jackson County Regional Health Center",
+   "phone": "563-652-2474"
+  },
+  {
+   "city": "Fairfield",
+   "countyFIPS": "19101",
+   "lat": 40.9869,
+   "lon": -91.9632,
+   "name": "Jefferson County Health Center",
+   "phone": "641-472-4111"
+  },
+  {
+   "city": "Anamosa",
+   "countyFIPS": "19105",
+   "lat": 42.1027,
+   "lon": -91.2632,
+   "name": "Jones Regional Medical Center",
+   "phone": "319-462-6131"
+  },
+  {
+   "approximate": true,
+   "city": "Sigourney",
+   "countyFIPS": "19107",
+   "lat": 41.331,
+   "lon": -92.168,
+   "name": "Keokuk County Health Center",
+   "phone": "641-622-2720"
+  },
+  {
+   "city": "Knoxville",
+   "countyFIPS": "19125",
+   "lat": 41.3114,
+   "lon": -93.1096,
+   "name": "Knoxville Hospital & Clinics",
+   "phone": "641-842-2151"
+  },
+  {
+   "approximate": true,
+   "city": "Algona",
+   "countyFIPS": "19109",
+   "lat": 43.212,
+   "lon": -94.214,
+   "name": "Kossuth Regional Health Center",
+   "phone": "515-295-2451"
+  },
+  {
+   "city": "Spirit Lake",
+   "countyFIPS": "19059",
+   "lat": 43.4183,
+   "lon": -95.1263,
+   "name": "Lakes Regional Healthcare",
+   "phone": "712-336-1230"
+  },
+  {
+   "city": "Sac City",
+   "countyFIPS": "19161",
+   "lat": 42.4199,
+   "lon": -94.978,
+   "name": "Loring Hospital",
+   "phone": "712-662-7105"
+  },
+  {
+   "city": "Chariton",
+   "countyFIPS": "19117",
+   "lat": 41.0287,
+   "lon": -93.3033,
+   "name": "Lucas County Health Center",
+   "phone": "641-774-3000"
+  },
+  {
+   "city": "Winterset",
+   "countyFIPS": "19121",
+   "lat": 41.3287,
+   "lon": -94.017,
+   "name": "Madison County Health Care System",
+   "phone": "515-462-2373"
+  },
+  {
+   "city": "Oskaloosa",
+   "countyFIPS": "19123",
+   "lat": 41.2986,
+   "lon": -92.6297,
+   "name": "Mahaska Health Partnership",
+   "phone": "641-672-3100"
+  },
+  {
+   "city": "Manning",
+   "countyFIPS": "19027",
+   "lat": 41.9066,
+   "lon": -95.075,
+   "name": "Manning Regional Healthcare Center",
+   "phone": "712-655-2072"
+  },
+  {
+   "city": "Ames",
+   "countyFIPS": "19169",
+   "lat": 42.0322,
+   "lon": -93.6107,
+   "name": "Mary Greeley Medical Center",
+   "phone": "515-239-2011"
+  },
+  {
+   "city": "Cherokee",
+   "countyFIPS": "19035",
+   "lat": 42.7537,
+   "lon": -95.5677,
+   "name": "Mental Health Institute",
+   "phone": "712-225-2594"
+  },
+  {
+   "city": "Cedar Rapids",
+   "countyFIPS": "19113",
+   "lat": 41.9791,
+   "lon": -91.6551,
+   "name": "Mercy Medical Center - Cedar Rapids",
+   "phone": "319-398-6011"
+  },
+  {
+   "city": "New Hampton",
+   "countyFIPS": "19037",
+   "lat": 43.0621,
+   "lon": -92.3205,
+   "name": "Mercy Medical Center-new Hampton",
+   "phone": "641-394-4121"
+  },
+  {
+   "approximate": true,
+   "city": "Centerville",
+   "countyFIPS": "19007",
+   "lat": 40.744,
+   "lon": -92.873,
+   "name": "Mercyone Centerville Medical Center",
+   "phone": "641-437-4111"
+  },
+  {
+   "city": "Clinton",
+   "countyFIPS": "19045",
+   "lat": 41.8607,
+   "lon": -90.1881,
+   "name": "Mercyone Clinton Medical Center",
+   "phone": "563-244-5555"
+  },
+  {
+   "city": "Des Moines",
+   "countyFIPS": "19153",
+   "lat": 41.5977,
+   "lon": -93.6256,
+   "name": "Mercyone Des Moines Medical Center",
+   "phone": "515-247-4436"
+  },
+  {
+   "city": "Dubuque",
+   "countyFIPS": "19061",
+   "lat": 42.4931,
+   "lon": -90.6742,
+   "name": "Mercyone Dubuque Medical Center",
+   "phone": "563-589-8000"
+  },
+  {
+   "city": "Dyersville",
+   "countyFIPS": "19061",
+   "lat": 42.4762,
+   "lon": -91.1296,
+   "name": "Mercyone Dyersville Medical Center",
+   "phone": "563-875-2900"
+  },
+  {
+   "city": "Elkader",
+   "countyFIPS": "19043",
+   "lat": 42.8595,
+   "lon": -91.4148,
+   "name": "Mercyone Elkader Medical Center",
+   "phone": "563-245-7000"
+  },
+  {
+   "city": "Dewitt",
+   "countyFIPS": "19045",
+   "lat": 41.826,
+   "lon": -90.5465,
+   "name": "Mercyone Genesis Dewitt Medical Center",
+   "phone": "563-659-4200"
+  },
+  {
+   "city": "Newton",
+   "countyFIPS": "19099",
+   "lat": 41.7025,
+   "lon": -93.0522,
+   "name": "Mercyone Newton Medical Center",
+   "phone": "641-792-1273"
+  },
+  {
+   "city": "Mason City",
+   "countyFIPS": "19033",
+   "lat": 43.1485,
+   "lon": -93.2152,
+   "name": "Mercyone North Iowa Medical Center",
+   "phone": "641-428-7000"
+  },
+  {
+   "city": "Oelwein",
+   "countyFIPS": "19065",
+   "lat": 42.6758,
+   "lon": -91.9025,
+   "name": "Mercyone Oelwein Medical Center",
+   "phone": "319-283-6000"
+  },
+  {
+   "city": "Sioux City",
+   "countyFIPS": "19193",
+   "lat": 42.4953,
+   "lon": -96.4001,
+   "name": "Mercyone Siouxland Medical Center",
+   "phone": "712-279-2010"
+  },
+  {
+   "city": "Waterloo",
+   "countyFIPS": "19013",
+   "lat": 42.4643,
+   "lon": -92.345,
+   "name": "Mercyone Waterloo Medical Center",
+   "phone": "319-272-8000"
+  },
+  {
+   "city": "Council Bluffs",
+   "countyFIPS": "19155",
+   "lat": 41.2685,
+   "lon": -95.8359,
+   "name": "Methodist Jennie Edmundson",
+   "phone": "712-396-6000"
+  },
+  {
+   "city": "Albia",
+   "countyFIPS": "19135",
+   "lat": 41.0448,
+   "lon": -92.7961,
+   "name": "Monroe County Hospital",
+   "phone": "641-932-2134"
+  },
+  {
+   "city": "Red Oak",
+   "countyFIPS": "19137",
+   "lat": 41.0251,
+   "lon": -95.214,
+   "name": "Montgomery County Memorial Hospital",
+   "phone": "712-623-7000"
+  },
+  {
+   "city": "Harlan",
+   "countyFIPS": "19165",
+   "lat": 41.6474,
+   "lon": -95.3264,
+   "name": "Myrtue Medical Center",
+   "phone": "712-755-5161"
+  },
+  {
+   "city": "Orange City",
+   "countyFIPS": "19167",
+   "lat": 42.9959,
+   "lon": -96.0462,
+   "name": "Orange City Area Health System",
+   "phone": "712-737-2000"
+  },
+  {
+   "city": "Sibley",
+   "countyFIPS": "19143",
+   "lat": 43.399,
+   "lon": -95.7462,
+   "name": "Osceola Community Hospital",
+   "phone": "712-754-2574"
+  },
+  {
+   "city": "Ottumwa",
+   "countyFIPS": "19179",
+   "lat": 41.0275,
+   "lon": -92.3904,
+   "name": "Ottumwa Regional Health Center",
+   "phone": "641-682-7511"
+  },
+  {
+   "city": "Emmetsburg",
+   "countyFIPS": "19147",
+   "lat": 43.1192,
+   "lon": -94.6905,
+   "name": "Palo Alto County Hospital",
+   "phone": "712-852-5500"
+  },
+  {
+   "city": "Pella",
+   "countyFIPS": "19125",
+   "lat": 41.4124,
+   "lon": -92.9114,
+   "name": "Pella Regional Health Center",
+   "phone": "641-628-3150"
+  },
+  {
+   "city": "Pocahontas",
+   "countyFIPS": "19151",
+   "lat": 42.7438,
+   "lon": -94.6788,
+   "name": "Pocahontas Community Hospital",
+   "phone": "712-335-3501"
+  },
+  {
+   "city": "Cresco",
+   "countyFIPS": "19089",
+   "lat": 43.3819,
+   "lon": -92.1181,
+   "name": "Regional Health Services of Howard County",
+   "phone": "563-547-2101"
+  },
+  {
+   "city": "Manchester",
+   "countyFIPS": "19055",
+   "lat": 42.484,
+   "lon": -91.466,
+   "name": "Regional Medical Center",
+   "phone": "563-927-3232"
+  },
+  {
+   "approximate": true,
+   "city": "Mount Ayr",
+   "countyFIPS": "19159",
+   "lat": 40.735,
+   "lon": -94.244,
+   "name": "Ringgold County Hospital",
+   "phone": "641-464-3226"
+  },
+  {
+   "city": "Sheldon",
+   "countyFIPS": "19141",
+   "lat": 43.1863,
+   "lon": -95.8472,
+   "name": "Sanford Sheldon Medical Center",
+   "phone": "712-324-5041"
+  },
+  {
+   "city": "Cedar Falls",
+   "countyFIPS": "19013",
+   "lat": 42.5339,
+   "lon": -92.456,
+   "name": "Sartori Memorial Hospital, Inc",
+   "phone": "319-268-3000"
+  },
+  {
+   "city": "Shenandoah",
+   "countyFIPS": "19145",
+   "lat": 40.7537,
+   "lon": -95.3678,
+   "name": "Shenandoah Medical Center",
+   "phone": "712-246-1230"
+  },
+  {
+   "city": "Sioux Center",
+   "countyFIPS": "19167",
+   "lat": 43.0697,
+   "lon": -96.1593,
+   "name": "Sioux Center Health",
+   "phone": "712-722-1271"
+  },
+  {
+   "city": "West Burlington",
+   "countyFIPS": "19057",
+   "lat": 40.8104,
+   "lon": -91.1703,
+   "name": "Southeast Iowa Regional Medical Center",
+   "phone": "319-768-1000"
+  },
+  {
+   "city": "Spencer",
+   "countyFIPS": "19041",
+   "lat": 43.1499,
+   "lon": -95.1438,
+   "name": "Spencer Municipal Hospital",
+   "phone": "712-264-6198"
+  },
+  {
+   "city": "Carroll",
+   "countyFIPS": "19027",
+   "lat": 42.057,
+   "lon": -94.8679,
+   "name": "St Anthony Regional Hospital & Nursing Home",
+   "phone": "712-792-3581"
+  },
+  {
+   "city": "Cedar Rapids",
+   "countyFIPS": "19113",
+   "lat": 41.9849,
+   "lon": -91.6605,
+   "name": "St Lukes Hospital",
+   "phone": "319-369-7211"
+  },
+  {
+   "city": "Sioux City",
+   "countyFIPS": "19193",
+   "lat": 42.518,
+   "lon": -96.4052,
+   "name": "St Lukes Regional Medical Center",
+   "phone": "712-279-3500"
+  },
+  {
+   "city": "Lake City",
+   "countyFIPS": "19025",
+   "lat": 42.2672,
+   "lon": -94.7472,
+   "name": "Stewart Memorial Community Hospital",
+   "phone": "712-464-3171"
+  },
+  {
+   "city": "Nevada",
+   "countyFIPS": "19169",
+   "lat": 42.0044,
+   "lon": -93.4348,
+   "name": "Story County Hospital",
+   "phone": "515-382-2111"
+  },
+  {
+   "city": "Bettendorf",
+   "countyFIPS": "19163",
+   "lat": 41.5654,
+   "lon": -90.5174,
+   "name": "Trinity - Bettendorf",
+   "phone": "563-742-5000"
+  },
+  {
+   "city": "Muscatine",
+   "countyFIPS": "19139",
+   "lat": 41.4339,
+   "lon": -91.0524,
+   "name": "Trinity Muscatine",
+   "phone": "563-264-9100"
+  },
+  {
+   "city": "Fort Dodge",
+   "countyFIPS": "19187",
+   "lat": 42.4912,
+   "lon": -94.1908,
+   "name": "Trinity Regional Medical Center",
+   "phone": "515-573-3101"
+  },
+  {
+   "city": "Des Moines",
+   "countyFIPS": "19153",
+   "lat": 41.5907,
+   "lon": -93.6324,
+   "name": "Unitypoint Health - Des Moines Iowa Methodist Medi",
+   "phone": "515-343-1000"
+  },
+  {
+   "approximate": true,
+   "city": "Marshalltown",
+   "countyFIPS": "19127",
+   "lat": 42.042,
+   "lon": -92.981,
+   "name": "Unitypoint Health - Marshalltown",
+   "phone": "641-754-5151"
+  },
+  {
+   "city": "Iowa City",
+   "countyFIPS": "19103",
+   "lat": 41.6636,
+   "lon": -91.5286,
+   "name": "University of Iowa Health Care Medical Center Down",
+   "phone": "319-339-0300"
+  },
+  {
+   "city": "Iowa City",
+   "countyFIPS": "19103",
+   "lat": 41.6595,
+   "lon": -91.5498,
+   "name": "University of Iowa Hospital & Clinics",
+   "phone": "319-356-1616"
+  },
+  {
+   "city": "Des Moines",
+   "countyFIPS": "19153",
+   "lat": 41.626,
+   "lon": -93.6588,
+   "name": "Va Central Iowa Healthcare System",
+   "phone": "515-699-5999"
+  },
+  {
+   "city": "Keosauqua",
+   "countyFIPS": "19177",
+   "lat": 40.7358,
+   "lon": -91.9588,
+   "name": "Van Buren County Hospital",
+   "phone": "319-293-3171"
+  },
+  {
+   "city": "Webster City",
+   "countyFIPS": "19079",
+   "lat": 42.4529,
+   "lon": -93.8134,
+   "name": "Van Diest Medical Center",
+   "phone": "515-832-9400"
+  },
+  {
+   "city": "Waukon",
+   "countyFIPS": "19005",
+   "lat": 43.2688,
+   "lon": -91.4743,
+   "name": "Veterans Memorial Hospital",
+   "phone": "563-568-3411"
+  },
+  {
+   "city": "Vinton",
+   "countyFIPS": "19011",
+   "lat": 42.173,
+   "lon": -92.0133,
+   "name": "Virginia Gay Hospital",
+   "phone": "319-472-6200"
+  },
+  {
+   "city": "Washington",
+   "countyFIPS": "19183",
+   "lat": 41.2886,
+   "lon": -91.6885,
+   "name": "Washington County Hospital and Clinics",
+   "phone": "319-653-5481"
+  },
+  {
+   "city": "Waverly",
+   "countyFIPS": "19017",
+   "lat": 42.7242,
+   "lon": -92.4819,
+   "name": "Waverly Health Center",
+   "phone": "319-352-4120"
+  },
+  {
+   "city": "Corydon",
+   "countyFIPS": "19185",
+   "lat": 40.7547,
+   "lon": -93.3123,
+   "name": "Wayne County Hospital",
+   "phone": "641-872-2260"
+  },
+  {
+   "city": "Decorah",
+   "countyFIPS": "19191",
+   "lat": 43.2945,
+   "lon": -91.7712,
+   "name": "Winnmed",
+   "phone": "563-382-2911"
+  }
+ ],
+ "patrol": null,
+ "roads": {
+  "alt": "1-800-288-1047",
+  "name": "Iowa 511 road conditions",
+  "phone": "511"
+ },
+ "sources": {
+  "hospitals": "CMS Hospital General Information, emergency_services = Yes",
+  "offices": "NWS county table (StormRadioCore CountyData) + office pages (research 04)",
+  "sheriffs": "not bundled yet: add by hand",
+  "utilities": "EIA-861 2025 Service_Territory (Counties_States)"
+ },
+ "state": "IA",
+ "version": 1
+}

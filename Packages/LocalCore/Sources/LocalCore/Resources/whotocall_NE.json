@@ -1,0 +1,3509 @@
+{
+ "counties": {
+  "31001": {
+   "name": "Adams County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Hastings dispatch center (non-emergency)",
+    "phone": "402-461-2380",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 8245,
+     "name": "City of Hastings - (NE)"
+    },
+    {
+     "eiaID": 17548,
+     "name": "South Central Public Pwr Dist"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    }
+   ]
+  },
+  "31003": {
+   "name": "Antelope County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Antelope County dispatch (non-emergency)",
+    "phone": "402-887-4148",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 13233,
+     "name": "City of Neligh - (NE)"
+    },
+    {
+     "eiaID": 5780,
+     "name": "Elkhorn Rural Public Pwr Dist"
+    },
+    {
+     "eiaID": 13698,
+     "name": "North Central Public Pwr Dist"
+    }
+   ]
+  },
+  "31005": {
+   "name": "Arthur County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14426,
+     "name": "Panhandle Rural El Member Assn"
+    },
+    {
+     "eiaID": 20509,
+     "name": "Wheat Belt Public Power Dist"
+    }
+   ]
+  },
+  "31007": {
+   "name": "Banner County",
+   "offices": [
+    "CYS"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3495,
+     "name": "Chimney Rock Public Power Dist"
+    },
+    {
+     "eiaID": 27058,
+     "name": "High West Energy, Inc"
+    },
+    {
+     "eiaID": 16164,
+     "name": "Roosevelt Public Power Dist"
+    },
+    {
+     "eiaID": 20509,
+     "name": "Wheat Belt Public Power Dist"
+    },
+    {
+     "eiaID": 21079,
+     "name": "Wyrulec Company"
+    }
+   ]
+  },
+  "31009": {
+   "name": "Blaine County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    }
+   ]
+  },
+  "31011": {
+   "name": "Boone County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Boone County dispatch (non-emergency)",
+    "phone": "402-395-2144",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 4373,
+     "name": "Cornhusker Public Power Dist"
+    },
+    {
+     "eiaID": 5780,
+     "name": "Elkhorn Rural Public Pwr Dist"
+    },
+    {
+     "eiaID": 11251,
+     "name": "Loup River Public Power Dist"
+    }
+   ]
+  },
+  "31013": {
+   "name": "Box Butte County",
+   "offices": [
+    "CYS"
+   ],
+   "sheriff": {
+    "name": "Alliance dispatch center (non-emergency)",
+    "phone": "308-762-4955",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 3495,
+     "name": "Chimney Rock Public Power Dist"
+    },
+    {
+     "eiaID": 367,
+     "name": "City of Alliance- (NE)"
+    },
+    {
+     "eiaID": 13805,
+     "name": "Northwest Rural Pub Pwr Dist"
+    },
+    {
+     "eiaID": 14426,
+     "name": "Panhandle Rural El Member Assn"
+    },
+    {
+     "eiaID": 8430,
+     "name": "Village of Hemingford - (NE)"
+    }
+   ]
+  },
+  "31015": {
+   "name": "Boyd County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Boyd-Holt Counties dispatch (non-emergency)",
+    "phone": "402-336-2850",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 17787,
+     "name": "City of Spencer - (NE)"
+    },
+    {
+     "eiaID": 13610,
+     "name": "Niobrara Valley El Member Corp"
+    }
+   ]
+  },
+  "31017": {
+   "name": "Brown County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Brown County dispatch (non-emergency)",
+    "phone": "402-387-1440",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 10065,
+     "name": "KBR Rural Public Power District"
+    }
+   ]
+  },
+  "31019": {
+   "name": "Buffalo County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Buffalo County dispatch (non-emergency)",
+    "phone": "308-237-2424",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 4911,
+     "name": "Dawson Power District"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    }
+   ]
+  },
+  "31021": {
+   "name": "Burt County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Burt County dispatch (non-emergency)",
+    "phone": "402-374-2900",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 2599,
+     "name": "Burt County Public Power Dist"
+    },
+    {
+     "eiaID": 11372,
+     "name": "City of Lyons - (NE)"
+    },
+    {
+     "eiaID": 4632,
+     "name": "Cuming County Public Pwr Dist"
+    },
+    {
+     "eiaID": 4961,
+     "name": "Village of Decatur - (NE)"
+    }
+   ]
+  },
+  "31023": {
+   "name": "Butler County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Butler County dispatch (non-emergency)",
+    "phone": "402-367-7402",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 2643,
+     "name": "Butler Public Power District - (NE)"
+    },
+    {
+     "eiaID": 4836,
+     "name": "City of David City -(NE)"
+    },
+    {
+     "eiaID": 15188,
+     "name": "Polk County Rural Pub Pwr Dist"
+    },
+    {
+     "eiaID": 2120,
+     "name": "Village of Brainard - (NE)"
+    }
+   ]
+  },
+  "31025": {
+   "name": "Cass County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Cass County dispatch (non-emergency)",
+    "phone": "402-296-9370",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 7650,
+     "name": "Village of Greenwood - (NE)"
+    }
+   ]
+  },
+  "31027": {
+   "name": "Cedar County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Cedar County dispatch (non-emergency)",
+    "phone": "402-254-6884",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 3205,
+     "name": "Cedar-Knox Public Power Dist"
+    },
+    {
+     "eiaID": 10760,
+     "name": "City of Laurel - (NE)"
+    },
+    {
+     "eiaID": 15674,
+     "name": "City of Randolph - (NE)"
+    }
+   ]
+  },
+  "31029": {
+   "name": "Chase County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Chase County dispatch (non-emergency)",
+    "phone": "308-882-4748",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 9217,
+     "name": "City of Imperial"
+    },
+    {
+     "eiaID": 8570,
+     "name": "Highline Electric Assn"
+    },
+    {
+     "eiaID": 12539,
+     "name": "Midwest Electric Member Corp - (NE)"
+    },
+    {
+     "eiaID": 17692,
+     "name": "Southwest Public Power Dist"
+    },
+    {
+     "eiaID": 20212,
+     "name": "Village of Wauneta - (NE)"
+    }
+   ]
+  },
+  "31031": {
+   "name": "Cherry County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Cherry County dispatch (non-emergency)",
+    "phone": "402-376-2420",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 3435,
+     "name": "Cherry-Todd Electric Coop, Inc"
+    },
+    {
+     "eiaID": 19677,
+     "name": "City of Valentine - (NE)"
+    },
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 10065,
+     "name": "KBR Rural Public Power District"
+    },
+    {
+     "eiaID": 10558,
+     "name": "LaCreek Electric Assn, Inc"
+    },
+    {
+     "eiaID": 13805,
+     "name": "Northwest Rural Pub Pwr Dist"
+    },
+    {
+     "eiaID": 14426,
+     "name": "Panhandle Rural El Member Assn"
+    }
+   ]
+  },
+  "31033": {
+   "name": "Cheyenne County",
+   "offices": [
+    "CYS"
+   ],
+   "sheriff": {
+    "name": "Cheyenne County dispatch (non-emergency)",
+    "phone": "308-254-2880",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 17149,
+     "name": "City of Sidney - (NE)"
+    },
+    {
+     "eiaID": 27058,
+     "name": "High West Energy, Inc"
+    },
+    {
+     "eiaID": 20509,
+     "name": "Wheat Belt Public Power Dist"
+    }
+   ]
+  },
+  "31035": {
+   "name": "Clay County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Clay County dispatch (non-emergency)",
+    "phone": "402-762-3528",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 8245,
+     "name": "City of Hastings - (NE)"
+    },
+    {
+     "eiaID": 18354,
+     "name": "City of Sutton - (NE)"
+    },
+    {
+     "eiaID": 21111,
+     "name": "Perennial Public Power Dist"
+    },
+    {
+     "eiaID": 17548,
+     "name": "South Central Public Pwr Dist"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    }
+   ]
+  },
+  "31037": {
+   "name": "Colfax County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Colfax County dispatch (non-emergency)",
+    "phone": "402-352-8514",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 2599,
+     "name": "Burt County Public Power Dist"
+    },
+    {
+     "eiaID": 16778,
+     "name": "City of Schuyler - (NE)"
+    },
+    {
+     "eiaID": 4373,
+     "name": "Cornhusker Public Power Dist"
+    },
+    {
+     "eiaID": 4632,
+     "name": "Cuming County Public Pwr Dist"
+    },
+    {
+     "eiaID": 11251,
+     "name": "Loup River Public Power Dist"
+    },
+    {
+     "eiaID": 17979,
+     "name": "Stanton County Public Pwr Dist"
+    }
+   ]
+  },
+  "31039": {
+   "name": "Cuming County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Cuming County dispatch (non-emergency)",
+    "phone": "402-372-6009",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 2599,
+     "name": "Burt County Public Power Dist"
+    },
+    {
+     "eiaID": 20397,
+     "name": "City of West Point - (NE)"
+    },
+    {
+     "eiaID": 20880,
+     "name": "City of Wisner (NE)"
+    },
+    {
+     "eiaID": 4632,
+     "name": "Cuming County Public Pwr Dist"
+    },
+    {
+     "eiaID": 17979,
+     "name": "Stanton County Public Pwr Dist"
+    }
+   ]
+  },
+  "31041": {
+   "name": "Custer County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Custer County dispatch (non-emergency)",
+    "phone": "308-872-6419",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 695,
+     "name": "City of Ansley - (NE)"
+    },
+    {
+     "eiaID": 2277,
+     "name": "City of Broken Bow - (NE)"
+    },
+    {
+     "eiaID": 16667,
+     "name": "City of Sargent - (NE)"
+    },
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 4911,
+     "name": "Dawson Power District"
+    },
+    {
+     "eiaID": 11250,
+     "name": "Loup Valleys Rural P P D"
+    },
+    {
+     "eiaID": 871,
+     "name": "Village of Arnold - (NE)"
+    },
+    {
+     "eiaID": 2859,
+     "name": "Village of Callaway - (NE)"
+    }
+   ]
+  },
+  "31043": {
+   "name": "Dakota County",
+   "offices": [
+    "FSD"
+   ],
+   "sheriff": {
+    "name": "South Sioux City dispatch center (non-emergency)",
+    "phone": "402-494-7555",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 5850,
+     "name": "City of Emerson - (NE)"
+    },
+    {
+     "eiaID": 17577,
+     "name": "City of South Sioux City"
+    },
+    {
+     "eiaID": 13739,
+     "name": "Northeast Power"
+    }
+   ]
+  },
+  "31045": {
+   "name": "Dawes County",
+   "offices": [
+    "CYS"
+   ],
+   "sheriff": {
+    "name": "Dawes County dispatch (non-emergency)",
+    "phone": "308-432-3025",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 13685,
+     "name": "Niobrara Electric Assn, Inc"
+    },
+    {
+     "eiaID": 13805,
+     "name": "Northwest Rural Pub Pwr Dist"
+    }
+   ]
+  },
+  "31047": {
+   "name": "Dawson County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Dawson County dispatch (non-emergency)",
+    "phone": "308-324-3011",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 7411,
+     "name": "City of Gothenburg - (NE)"
+    },
+    {
+     "eiaID": 10967,
+     "name": "City of Lexington - (NE)"
+    },
+    {
+     "eiaID": 4459,
+     "name": "Cozad Board of Public Works"
+    },
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 4911,
+     "name": "Dawson Power District"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    }
+   ]
+  },
+  "31049": {
+   "name": "Deuel County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 3373,
+     "name": "City of Chappell - (NE)"
+    },
+    {
+     "eiaID": 8570,
+     "name": "Highline Electric Assn"
+    },
+    {
+     "eiaID": 20509,
+     "name": "Wheat Belt Public Power Dist"
+    }
+   ]
+  },
+  "31051": {
+   "name": "Dixon County",
+   "offices": [
+    "FSD"
+   ],
+   "sheriff": {
+    "name": "Dixon County dispatch (non-emergency)",
+    "phone": "402-755-5608",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 3205,
+     "name": "Cedar-Knox Public Power Dist"
+    },
+    {
+     "eiaID": 5850,
+     "name": "City of Emerson - (NE)"
+    },
+    {
+     "eiaID": 19980,
+     "name": "City of Wakefield - (NE)"
+    },
+    {
+     "eiaID": 13739,
+     "name": "Northeast Power"
+    }
+   ]
+  },
+  "31053": {
+   "name": "Dodge County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Fremont Dodge County dispatch (non-emergency)",
+    "phone": "402-727-2677",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 2599,
+     "name": "Burt County Public Power Dist"
+    },
+    {
+     "eiaID": 6779,
+     "name": "City of Fremont - (NE)"
+    },
+    {
+     "eiaID": 16610,
+     "name": "City of Scribner - (NE)"
+    },
+    {
+     "eiaID": 17497,
+     "name": "City of Snyder - (NE)"
+    },
+    {
+     "eiaID": 4632,
+     "name": "Cuming County Public Pwr Dist"
+    }
+   ]
+  },
+  "31055": {
+   "name": "Douglas County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Douglas County dispatch (non-emergency)",
+    "phone": "402-444-5802",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    }
+   ]
+  },
+  "31057": {
+   "name": "Dundy County",
+   "offices": [
+    "GLD"
+   ],
+   "sheriff": {
+    "name": "Dundy County dispatch (non-emergency)",
+    "phone": "308-423-2393",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 1554,
+     "name": "City of Benkelman - (NE)"
+    },
+    {
+     "eiaID": 8570,
+     "name": "Highline Electric Assn"
+    },
+    {
+     "eiaID": 17692,
+     "name": "Southwest Public Power Dist"
+    },
+    {
+     "eiaID": 21075,
+     "name": "Y-W Electric Assn Inc"
+    }
+   ]
+  },
+  "31059": {
+   "name": "Fillmore County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Fillmore County dispatch (non-emergency)",
+    "phone": "402-759-4441",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 21111,
+     "name": "Perennial Public Power Dist"
+    },
+    {
+     "eiaID": 17548,
+     "name": "South Central Public Pwr Dist"
+    },
+    {
+     "eiaID": 6136,
+     "name": "Village of Fairmont - (NE)"
+    },
+    {
+     "eiaID": 16845,
+     "name": "Village of Shickley - (NE)"
+    }
+   ]
+  },
+  "31061": {
+   "name": "Franklin County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Franklin County dispatch (non-emergency)",
+    "phone": "308-425-6231",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 6723,
+     "name": "City of Franklin - (NE)"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    },
+    {
+     "eiaID": 2931,
+     "name": "Village of Campbell - (NE)"
+    },
+    {
+     "eiaID": 10573,
+     "name": "Village of Hildreth - (NE)"
+    }
+   ]
+  },
+  "31063": {
+   "name": "Frontier County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Frontier County dispatch (non-emergency)",
+    "phone": "308-367-4411",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 4661,
+     "name": "City of Curtis - (NE)"
+    },
+    {
+     "eiaID": 4911,
+     "name": "Dawson Power District"
+    },
+    {
+     "eiaID": 10550,
+     "name": "McCook Public Power District"
+    },
+    {
+     "eiaID": 17692,
+     "name": "Southwest Public Power Dist"
+    },
+    {
+     "eiaID": 20456,
+     "name": "Twin Valleys Public Power Dist"
+    }
+   ]
+  },
+  "31065": {
+   "name": "Furnas County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Furnas County dispatch (non-emergency)",
+    "phone": "308-268-2245",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 752,
+     "name": "City of Arapahoe - (NE)"
+    },
+    {
+     "eiaID": 1435,
+     "name": "City of Beaver City - (NE)"
+    },
+    {
+     "eiaID": 2888,
+     "name": "City of Cambridge - (NE)"
+    },
+    {
+     "eiaID": 20456,
+     "name": "Twin Valleys Public Power Dist"
+    },
+    {
+     "eiaID": 14277,
+     "name": "Village of Oxford - (NE)"
+    }
+   ]
+  },
+  "31067": {
+   "name": "Gage County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Beatrice dispatch center (non-emergency)",
+    "phone": "402-223-4080",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 1427,
+     "name": "City of Beatrice - (NE)"
+    },
+    {
+     "eiaID": 6132,
+     "name": "City of Fairbury"
+    },
+    {
+     "eiaID": 21056,
+     "name": "City of Wymore - (NE)"
+    },
+    {
+     "eiaID": 13664,
+     "name": "Norris Public Power District"
+    }
+   ]
+  },
+  "31069": {
+   "name": "Garden County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Garden County dispatch (non-emergency)",
+    "phone": "308-772-3540",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 14426,
+     "name": "Panhandle Rural El Member Assn"
+    },
+    {
+     "eiaID": 20509,
+     "name": "Wheat Belt Public Power Dist"
+    }
+   ]
+  },
+  "31071": {
+   "name": "Garfield County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2609,
+     "name": "City of Burwell - (NE)"
+    },
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 11250,
+     "name": "Loup Valleys Rural P P D"
+    },
+    {
+     "eiaID": 13610,
+     "name": "Niobrara Valley El Member Corp"
+    }
+   ]
+  },
+  "31073": {
+   "name": "Gosper County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4911,
+     "name": "Dawson Power District"
+    },
+    {
+     "eiaID": 10550,
+     "name": "McCook Public Power District"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    },
+    {
+     "eiaID": 20456,
+     "name": "Twin Valleys Public Power Dist"
+    }
+   ]
+  },
+  "31075": {
+   "name": "Grant County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 14426,
+     "name": "Panhandle Rural El Member Assn"
+    }
+   ]
+  },
+  "31077": {
+   "name": "Greeley County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4373,
+     "name": "Cornhusker Public Power Dist"
+    },
+    {
+     "eiaID": 8924,
+     "name": "Howard Greeley Rural P P D"
+    },
+    {
+     "eiaID": 11250,
+     "name": "Loup Valleys Rural P P D"
+    },
+    {
+     "eiaID": 17727,
+     "name": "Village of Spalding - (NE)"
+    }
+   ]
+  },
+  "31079": {
+   "name": "Hall County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Grand Island dispatch center (non-emergency)",
+    "phone": "308-385-5370",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 40606,
+     "name": "City of Grand Island - (NE)"
+    },
+    {
+     "eiaID": 20945,
+     "name": "City of Wood River- (NE)"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    }
+   ]
+  },
+  "31081": {
+   "name": "Hamilton County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Hamilton County dispatch (non-emergency)",
+    "phone": "402-694-6936",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 7249,
+     "name": "City of Giltner - (NE)"
+    },
+    {
+     "eiaID": 21111,
+     "name": "Perennial Public Power Dist"
+    },
+    {
+     "eiaID": 15188,
+     "name": "Polk County Rural Pub Pwr Dist"
+    },
+    {
+     "eiaID": 17548,
+     "name": "South Central Public Pwr Dist"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    },
+    {
+     "eiaID": 8063,
+     "name": "Village of Hampton - (NE)"
+    }
+   ]
+  },
+  "31083": {
+   "name": "Harlan County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    },
+    {
+     "eiaID": 20456,
+     "name": "Twin Valleys Public Power Dist"
+    },
+    {
+     "eiaID": 14277,
+     "name": "Village of Oxford - (NE)"
+    }
+   ]
+  },
+  "31085": {
+   "name": "Hayes County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10550,
+     "name": "McCook Public Power District"
+    },
+    {
+     "eiaID": 12539,
+     "name": "Midwest Electric Member Corp - (NE)"
+    },
+    {
+     "eiaID": 17692,
+     "name": "Southwest Public Power Dist"
+    }
+   ]
+  },
+  "31087": {
+   "name": "Hitchcock County",
+   "offices": [
+    "GLD"
+   ],
+   "sheriff": {
+    "name": "Hitchcock County dispatch (non-emergency)",
+    "phone": "308-334-5444",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 18129,
+     "name": "City of Stratton - (NE)"
+    },
+    {
+     "eiaID": 18954,
+     "name": "City of Trenton - (NE)"
+    },
+    {
+     "eiaID": 10550,
+     "name": "McCook Public Power District"
+    },
+    {
+     "eiaID": 17692,
+     "name": "Southwest Public Power Dist"
+    }
+   ]
+  },
+  "31089": {
+   "name": "Holt County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Boyd-Holt Counties dispatch (non-emergency)",
+    "phone": "402-336-2850",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 18230,
+     "name": "City of Stuart - (NE)"
+    },
+    {
+     "eiaID": 5780,
+     "name": "Elkhorn Rural Public Pwr Dist"
+    },
+    {
+     "eiaID": 10065,
+     "name": "KBR Rural Public Power District"
+    },
+    {
+     "eiaID": 13610,
+     "name": "Niobrara Valley El Member Corp"
+    },
+    {
+     "eiaID": 13698,
+     "name": "North Central Public Pwr Dist"
+    }
+   ]
+  },
+  "31091": {
+   "name": "Hooker County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 14426,
+     "name": "Panhandle Rural El Member Assn"
+    },
+    {
+     "eiaID": 13090,
+     "name": "Village of Mullen - (NE)"
+    }
+   ]
+  },
+  "31093": {
+   "name": "Howard County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Howard County dispatch (non-emergency)",
+    "phone": "308-754-5458",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 17899,
+     "name": "City of St Paul - (NE)"
+    },
+    {
+     "eiaID": 8924,
+     "name": "Howard Greeley Rural P P D"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    }
+   ]
+  },
+  "31095": {
+   "name": "Jefferson County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Jefferson County dispatch (non-emergency)",
+    "phone": "402-729-2284",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 6132,
+     "name": "City of Fairbury"
+    },
+    {
+     "eiaID": 13664,
+     "name": "Norris Public Power District"
+    },
+    {
+     "eiaID": 5927,
+     "name": "Village of Endicott - (NE)"
+    },
+    {
+     "eiaID": 16022,
+     "name": "Village of Reynolds - (NE)"
+    }
+   ]
+  },
+  "31097": {
+   "name": "Johnson County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Johnson County dispatch (non-emergency)",
+    "phone": "402-335-3307",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 993,
+     "name": "Auburn Board of Public Works"
+    },
+    {
+     "eiaID": 18525,
+     "name": "City of Tecumseh - (NE)"
+    },
+    {
+     "eiaID": 5762,
+     "name": "Village of Elk Creek - (NE)"
+    }
+   ]
+  },
+  "31099": {
+   "name": "Kearney County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Kearney County dispatch (non-emergency)",
+    "phone": "308-832-2805",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 12626,
+     "name": "City of Minden - (NE)"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    },
+    {
+     "eiaID": 20641,
+     "name": "Village of Wilcox - (NE)"
+    }
+   ]
+  },
+  "31101": {
+   "name": "Keith County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Keith County dispatch (non-emergency)",
+    "phone": "308-284-2011",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 12539,
+     "name": "Midwest Electric Member Corp - (NE)"
+    },
+    {
+     "eiaID": 20509,
+     "name": "Wheat Belt Public Power Dist"
+    }
+   ]
+  },
+  "31103": {
+   "name": "Keya Paha County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3435,
+     "name": "Cherry-Todd Electric Coop, Inc"
+    },
+    {
+     "eiaID": 10065,
+     "name": "KBR Rural Public Power District"
+    }
+   ]
+  },
+  "31105": {
+   "name": "Kimball County",
+   "offices": [
+    "CYS"
+   ],
+   "sheriff": {
+    "name": "Kimball County dispatch (non-emergency)",
+    "phone": "308-235-3615",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 10260,
+     "name": "City of Kimball - (NE)"
+    },
+    {
+     "eiaID": 27058,
+     "name": "High West Energy, Inc"
+    }
+   ]
+  },
+  "31107": {
+   "name": "Knox County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Knox County dispatch (non-emergency)",
+    "phone": "402-288-4261",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 3205,
+     "name": "Cedar-Knox Public Power Dist"
+    },
+    {
+     "eiaID": 13610,
+     "name": "Niobrara Valley El Member Corp"
+    },
+    {
+     "eiaID": 13698,
+     "name": "North Central Public Pwr Dist"
+    }
+   ]
+  },
+  "31109": {
+   "name": "Lancaster County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Lincoln dispatch center (non-emergency)",
+    "phone": "402-441-6000",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 13334,
+     "name": "City of Nebraska City - (NE)"
+    },
+    {
+     "eiaID": 11018,
+     "name": "Lincoln Electric System"
+    },
+    {
+     "eiaID": 13664,
+     "name": "Norris Public Power District"
+    }
+   ]
+  },
+  "31111": {
+   "name": "Lincoln County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "North Platte dispatch center (non-emergency)",
+    "phone": "308-535-6786",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 13725,
+     "name": "City of North Platte"
+    },
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 4911,
+     "name": "Dawson Power District"
+    },
+    {
+     "eiaID": 10550,
+     "name": "McCook Public Power District"
+    },
+    {
+     "eiaID": 12539,
+     "name": "Midwest Electric Member Corp - (NE)"
+    }
+   ]
+  },
+  "31113": {
+   "name": "Logan County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    }
+   ]
+  },
+  "31115": {
+   "name": "Loup County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 10065,
+     "name": "KBR Rural Public Power District"
+    },
+    {
+     "eiaID": 11250,
+     "name": "Loup Valleys Rural P P D"
+    }
+   ]
+  },
+  "31117": {
+   "name": "McPherson County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 14426,
+     "name": "Panhandle Rural El Member Assn"
+    }
+   ]
+  },
+  "31119": {
+   "name": "Madison County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Norfolk dispatch center (non-emergency)",
+    "phone": "402-644-8700",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 1346,
+     "name": "City of Battle Creek- (NE)"
+    },
+    {
+     "eiaID": 11481,
+     "name": "City of Madison - (NE)"
+    },
+    {
+     "eiaID": 5780,
+     "name": "Elkhorn Rural Public Pwr Dist"
+    },
+    {
+     "eiaID": 11251,
+     "name": "Loup River Public Power Dist"
+    },
+    {
+     "eiaID": 17979,
+     "name": "Stanton County Public Pwr Dist"
+    }
+   ]
+  },
+  "31121": {
+   "name": "Merrick County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3235,
+     "name": "City of Central City"
+    },
+    {
+     "eiaID": 40606,
+     "name": "City of Grand Island - (NE)"
+    },
+    {
+     "eiaID": 15188,
+     "name": "Polk County Rural Pub Pwr Dist"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    }
+   ]
+  },
+  "31123": {
+   "name": "Morrill County",
+   "offices": [
+    "CYS"
+   ],
+   "sheriff": {
+    "name": "Morrill County dispatch (non-emergency)",
+    "phone": "308-262-0408",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 3495,
+     "name": "Chimney Rock Public Power Dist"
+    },
+    {
+     "eiaID": 367,
+     "name": "City of Alliance- (NE)"
+    },
+    {
+     "eiaID": 1374,
+     "name": "City of Bayard - (NE)"
+    },
+    {
+     "eiaID": 1955,
+     "name": "City of Bridgeport Utilities - (NE)"
+    },
+    {
+     "eiaID": 27058,
+     "name": "High West Energy, Inc"
+    },
+    {
+     "eiaID": 14426,
+     "name": "Panhandle Rural El Member Assn"
+    },
+    {
+     "eiaID": 20509,
+     "name": "Wheat Belt Public Power Dist"
+    }
+   ]
+  },
+  "31125": {
+   "name": "Nance County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4373,
+     "name": "Cornhusker Public Power Dist"
+    },
+    {
+     "eiaID": 11251,
+     "name": "Loup River Public Power Dist"
+    },
+    {
+     "eiaID": 15188,
+     "name": "Polk County Rural Pub Pwr Dist"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    }
+   ]
+  },
+  "31127": {
+   "name": "Nemaha County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Nemaha County dispatch (non-emergency)",
+    "phone": "402-274-3139",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 993,
+     "name": "Auburn Board of Public Works"
+    },
+    {
+     "eiaID": 13334,
+     "name": "City of Nebraska City - (NE)"
+    }
+   ]
+  },
+  "31129": {
+   "name": "Nuckolls County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Nuckolls County dispatch (non-emergency)",
+    "phone": "402-225-2831",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13375,
+     "name": "City of Nelson - (NE)"
+    },
+    {
+     "eiaID": 18330,
+     "name": "City of Superior - (NE)"
+    },
+    {
+     "eiaID": 17548,
+     "name": "South Central Public Pwr Dist"
+    }
+   ]
+  },
+  "31131": {
+   "name": "Otoe County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Otoe County dispatch (non-emergency)",
+    "phone": "402-873-9560",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 13334,
+     "name": "City of Nebraska City - (NE)"
+    },
+    {
+     "eiaID": 18408,
+     "name": "City of Syracuse - (NE)"
+    },
+    {
+     "eiaID": 18428,
+     "name": "Village of Talmage - (NE)"
+    }
+   ]
+  },
+  "31133": {
+   "name": "Pawnee County",
+   "offices": [
+    "OAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    }
+   ]
+  },
+  "31135": {
+   "name": "Perkins County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Perkins County dispatch (non-emergency)",
+    "phone": "308-352-7520",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 7485,
+     "name": "City of Grant - (NE)"
+    },
+    {
+     "eiaID": 8570,
+     "name": "Highline Electric Assn"
+    },
+    {
+     "eiaID": 12539,
+     "name": "Midwest Electric Member Corp - (NE)"
+    }
+   ]
+  },
+  "31137": {
+   "name": "Phelps County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "Holdrege dispatch center (non-emergency)",
+    "phone": "308-995-4407",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 8717,
+     "name": "City of Holdrege"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    },
+    {
+     "eiaID": 20456,
+     "name": "Twin Valleys Public Power Dist"
+    }
+   ]
+  },
+  "31139": {
+   "name": "Pierce County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Pierce County dispatch (non-emergency)",
+    "phone": "402-329-6346",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 3205,
+     "name": "Cedar-Knox Public Power Dist"
+    },
+    {
+     "eiaID": 15039,
+     "name": "City of Pierce - (NE)"
+    },
+    {
+     "eiaID": 15674,
+     "name": "City of Randolph - (NE)"
+    },
+    {
+     "eiaID": 5780,
+     "name": "Elkhorn Rural Public Pwr Dist"
+    },
+    {
+     "eiaID": 13698,
+     "name": "North Central Public Pwr Dist"
+    },
+    {
+     "eiaID": 13739,
+     "name": "Northeast Power"
+    }
+   ]
+  },
+  "31141": {
+   "name": "Platte County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Columbus dispatch center (non-emergency)",
+    "phone": "402-564-3201",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 4373,
+     "name": "Cornhusker Public Power Dist"
+    },
+    {
+     "eiaID": 5780,
+     "name": "Elkhorn Rural Public Pwr Dist"
+    },
+    {
+     "eiaID": 11251,
+     "name": "Loup River Public Power Dist"
+    }
+   ]
+  },
+  "31143": {
+   "name": "Polk County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 18217,
+     "name": "City of Stromsburg - (NE)"
+    },
+    {
+     "eiaID": 15188,
+     "name": "Polk County Rural Pub Pwr Dist"
+    },
+    {
+     "eiaID": 15346,
+     "name": "Village of Polk - (NE)"
+    }
+   ]
+  },
+  "31145": {
+   "name": "Red Willow County",
+   "offices": [
+    "GLD"
+   ],
+   "sheriff": {
+    "name": "McCook dispatch center (non-emergency)",
+    "phone": "308-345-3450",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 9274,
+     "name": "City of Indianola - (NE)"
+    },
+    {
+     "eiaID": 10550,
+     "name": "McCook Public Power District"
+    },
+    {
+     "eiaID": 17692,
+     "name": "Southwest Public Power Dist"
+    },
+    {
+     "eiaID": 20456,
+     "name": "Twin Valleys Public Power Dist"
+    },
+    {
+     "eiaID": 1326,
+     "name": "Village of Bartley - (NE)"
+    }
+   ]
+  },
+  "31147": {
+   "name": "Richardson County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Falls City dispatch center (non-emergency)",
+    "phone": "402-245-4422",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 993,
+     "name": "Auburn Board of Public Works"
+    },
+    {
+     "eiaID": 6175,
+     "name": "City of Falls City - (NE)"
+    }
+   ]
+  },
+  "31149": {
+   "name": "Rock County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Rock County dispatch (non-emergency)",
+    "phone": "402-684-3811",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 10065,
+     "name": "KBR Rural Public Power District"
+    }
+   ]
+  },
+  "31151": {
+   "name": "Saline County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Saline County dispatch (non-emergency)",
+    "phone": "402-821-2111",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 4527,
+     "name": "City of Crete - (NE)"
+    },
+    {
+     "eiaID": 20632,
+     "name": "City of Wilber - (NE)"
+    },
+    {
+     "eiaID": 13664,
+     "name": "Norris Public Power District"
+    },
+    {
+     "eiaID": 5350,
+     "name": "Village of Dorchester - (NE)"
+    }
+   ]
+  },
+  "31153": {
+   "name": "Sarpy County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Sarpy County dispatch (non-emergency)",
+    "phone": "402-593-4111",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    }
+   ]
+  },
+  "31155": {
+   "name": "Saunders County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Saunders County dispatch (non-emergency)",
+    "phone": "402-443-1000",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 2643,
+     "name": "Butler Public Power District - (NE)"
+    },
+    {
+     "eiaID": 19968,
+     "name": "City of Wahoo - (NE)"
+    },
+    {
+     "eiaID": 15352,
+     "name": "Village of Prague - (NE)"
+    }
+   ]
+  },
+  "31157": {
+   "name": "Scotts Bluff County",
+   "offices": [
+    "CYS"
+   ],
+   "sheriff": {
+    "name": "Scotts Bluff County dispatch (non-emergency)",
+    "phone": "308-436-5880",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 3495,
+     "name": "Chimney Rock Public Power Dist"
+    },
+    {
+     "eiaID": 7149,
+     "name": "City of Gering - (NE)"
+    },
+    {
+     "eiaID": 12717,
+     "name": "City of Mitchell - (NE)"
+    },
+    {
+     "eiaID": 16164,
+     "name": "Roosevelt Public Power Dist"
+    },
+    {
+     "eiaID": 11346,
+     "name": "Village of Lyman - (NE)"
+    },
+    {
+     "eiaID": 12952,
+     "name": "Village of Morrill - (NE)"
+    },
+    {
+     "eiaID": 21079,
+     "name": "Wyrulec Company"
+    }
+   ]
+  },
+  "31159": {
+   "name": "Seward County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Seward County dispatch (non-emergency)",
+    "phone": "402-643-4578",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 16953,
+     "name": "City of Seward - (NE)"
+    },
+    {
+     "eiaID": 13664,
+     "name": "Norris Public Power District"
+    },
+    {
+     "eiaID": 21111,
+     "name": "Perennial Public Power Dist"
+    }
+   ]
+  },
+  "31161": {
+   "name": "Sheridan County",
+   "offices": [
+    "LBF"
+   ],
+   "sheriff": {
+    "name": "Sheridan County dispatch (non-emergency)",
+    "phone": "308-327-2161",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 13805,
+     "name": "Northwest Rural Pub Pwr Dist"
+    },
+    {
+     "eiaID": 14426,
+     "name": "Panhandle Rural El Member Assn"
+    }
+   ]
+  },
+  "31163": {
+   "name": "Sherman County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 4911,
+     "name": "Dawson Power District"
+    },
+    {
+     "eiaID": 11250,
+     "name": "Loup Valleys Rural P P D"
+    }
+   ]
+  },
+  "31165": {
+   "name": "Sioux County",
+   "offices": [
+    "CYS"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 3495,
+     "name": "Chimney Rock Public Power Dist"
+    },
+    {
+     "eiaID": 13685,
+     "name": "Niobrara Electric Assn, Inc"
+    },
+    {
+     "eiaID": 13805,
+     "name": "Northwest Rural Pub Pwr Dist"
+    },
+    {
+     "eiaID": 14426,
+     "name": "Panhandle Rural El Member Assn"
+    },
+    {
+     "eiaID": 16164,
+     "name": "Roosevelt Public Power Dist"
+    },
+    {
+     "eiaID": 12952,
+     "name": "Village of Morrill - (NE)"
+    },
+    {
+     "eiaID": 21079,
+     "name": "Wyrulec Company"
+    }
+   ]
+  },
+  "31167": {
+   "name": "Stanton County",
+   "offices": [
+    "OAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4632,
+     "name": "Cuming County Public Pwr Dist"
+    },
+    {
+     "eiaID": 5780,
+     "name": "Elkhorn Rural Public Pwr Dist"
+    },
+    {
+     "eiaID": 13739,
+     "name": "Northeast Power"
+    },
+    {
+     "eiaID": 17979,
+     "name": "Stanton County Public Pwr Dist"
+    }
+   ]
+  },
+  "31169": {
+   "name": "Thayer County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 5097,
+     "name": "City of Deshler - (NE)"
+    },
+    {
+     "eiaID": 6132,
+     "name": "City of Fairbury"
+    },
+    {
+     "eiaID": 9022,
+     "name": "City of Hubbell- (NE)"
+    },
+    {
+     "eiaID": 13664,
+     "name": "Norris Public Power District"
+    },
+    {
+     "eiaID": 17548,
+     "name": "South Central Public Pwr Dist"
+    },
+    {
+     "eiaID": 3445,
+     "name": "Village of Chester - (NE)"
+    },
+    {
+     "eiaID": 4914,
+     "name": "Village of Davenport - (NE)"
+    }
+   ]
+  },
+  "31171": {
+   "name": "Thomas County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    }
+   ]
+  },
+  "31173": {
+   "name": "Thurston County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Thurston County dispatch (non-emergency)",
+    "phone": "402-385-6210",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 2599,
+     "name": "Burt County Public Power Dist"
+    },
+    {
+     "eiaID": 5850,
+     "name": "City of Emerson - (NE)"
+    },
+    {
+     "eiaID": 14656,
+     "name": "City of Pender - (NE)"
+    },
+    {
+     "eiaID": 4632,
+     "name": "Cuming County Public Pwr Dist"
+    },
+    {
+     "eiaID": 13739,
+     "name": "Northeast Power"
+    },
+    {
+     "eiaID": 20063,
+     "name": "Village of Walthill - (NE)"
+    }
+   ]
+  },
+  "31175": {
+   "name": "Valley County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14172,
+     "name": "City of Ord - (NE)"
+    },
+    {
+     "eiaID": 4671,
+     "name": "Custer Public Power District"
+    },
+    {
+     "eiaID": 11250,
+     "name": "Loup Valleys Rural P P D"
+    }
+   ]
+  },
+  "31177": {
+   "name": "Washington County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Washington County dispatch (non-emergency)",
+    "phone": "402-426-6866",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 14127,
+     "name": "OPPD",
+     "outagePhone": "1-800-554-6773",
+     "verified": true
+    },
+    {
+     "eiaID": 2599,
+     "name": "Burt County Public Power Dist"
+    }
+   ]
+  },
+  "31179": {
+   "name": "Wayne County",
+   "offices": [
+    "OAX"
+   ],
+   "sheriff": {
+    "name": "Wayne dispatch center (non-emergency)",
+    "phone": "402-375-2626",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 3205,
+     "name": "Cedar-Knox Public Power Dist"
+    },
+    {
+     "eiaID": 19980,
+     "name": "City of Wakefield - (NE)"
+    },
+    {
+     "eiaID": 20219,
+     "name": "City of Wayne (NE)"
+    },
+    {
+     "eiaID": 4632,
+     "name": "Cuming County Public Pwr Dist"
+    },
+    {
+     "eiaID": 13739,
+     "name": "Northeast Power"
+    },
+    {
+     "eiaID": 17979,
+     "name": "Stanton County Public Pwr Dist"
+    },
+    {
+     "eiaID": 20950,
+     "name": "Village of Winside - (NE)"
+    }
+   ]
+  },
+  "31181": {
+   "name": "Webster County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 20848,
+     "name": "City of Blue Hill - (NE)"
+    },
+    {
+     "eiaID": 15773,
+     "name": "City of Red Cloud - (NE)"
+    },
+    {
+     "eiaID": 17548,
+     "name": "South Central Public Pwr Dist"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    }
+   ]
+  },
+  "31183": {
+   "name": "Wheeler County",
+   "offices": [
+    "LBF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 4373,
+     "name": "Cornhusker Public Power Dist"
+    },
+    {
+     "eiaID": 5780,
+     "name": "Elkhorn Rural Public Pwr Dist"
+    },
+    {
+     "eiaID": 11250,
+     "name": "Loup Valleys Rural P P D"
+    },
+    {
+     "eiaID": 13610,
+     "name": "Niobrara Valley El Member Corp"
+    }
+   ]
+  },
+  "31185": {
+   "name": "York County",
+   "offices": [
+    "GID"
+   ],
+   "sheriff": {
+    "name": "York County dispatch (non-emergency)",
+    "phone": "402-362-4951",
+    "source": "NE PSC PSAP list",
+    "verified": true
+   },
+   "utilities": [
+    {
+     "eiaID": 13337,
+     "name": "NPPD",
+     "outagePhone": "1-877-275-6773",
+     "verified": false
+    },
+    {
+     "eiaID": 21111,
+     "name": "Perennial Public Power Dist"
+    },
+    {
+     "eiaID": 15188,
+     "name": "Polk County Rural Pub Pwr Dist"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    },
+    {
+     "eiaID": 24791,
+     "name": "Village of Bradshaw - (NE)"
+    }
+   ]
+  }
+ },
+ "format": "ultimate-chase-whotocall",
+ "hospitals": [
+  {
+   "city": "Osceola",
+   "countyFIPS": "31143",
+   "lat": 41.1701,
+   "lon": -97.5487,
+   "name": "Annie Jeffrey Memorial County Health Center",
+   "phone": "402-747-2031"
+  },
+  {
+   "city": "Neligh",
+   "countyFIPS": "31003",
+   "lat": 42.1337,
+   "lon": -98.03,
+   "name": "Antelope Memorial Hospital",
+   "phone": "402-887-4151"
+  },
+  {
+   "city": "Creighton",
+   "countyFIPS": "31107",
+   "lat": 42.4665,
+   "lon": -97.9162,
+   "name": "Avera Creighton Hospital",
+   "phone": "402-358-5700"
+  },
+  {
+   "city": "O' Neill",
+   "countyFIPS": "31089",
+   "lat": 42.4601,
+   "lon": -98.651,
+   "name": "Avera St Anthony's Hospital",
+   "phone": "402-336-2611"
+  },
+  {
+   "city": "Beatrice",
+   "countyFIPS": "31067",
+   "lat": 40.3138,
+   "lon": -96.7471,
+   "name": "Beatrice Community Hospital & Health Center, Inc",
+   "phone": "402-228-3344"
+  },
+  {
+   "approximate": true,
+   "city": "Bellevue",
+   "countyFIPS": "31153",
+   "lat": 41.115,
+   "lon": -96.109,
+   "name": "Bellevue Medical Center",
+   "phone": "402-763-3600"
+  },
+  {
+   "city": "Albion",
+   "countyFIPS": "31011",
+   "lat": 41.6835,
+   "lon": -98.0054,
+   "name": "Boone County Health Center",
+   "phone": "402-395-2191"
+  },
+  {
+   "city": "Alliance",
+   "countyFIPS": "31013",
+   "lat": 42.1176,
+   "lon": -102.8714,
+   "name": "Box Butte General Hospital",
+   "phone": "308-762-6660"
+  },
+  {
+   "city": "Superior",
+   "countyFIPS": "31129",
+   "lat": 40.0262,
+   "lon": -98.0664,
+   "name": "Brodstone Healthcare",
+   "phone": "402-879-3281"
+  },
+  {
+   "city": "Ainsworth",
+   "countyFIPS": "31017",
+   "lat": 42.5449,
+   "lon": -99.8495,
+   "name": "Brown County Hospital",
+   "phone": "402-387-2800"
+  },
+  {
+   "city": "Lincoln",
+   "countyFIPS": "31109",
+   "lat": 40.7966,
+   "lon": -96.6536,
+   "name": "Bryan Medical Center",
+   "phone": "402-481-1111"
+  },
+  {
+   "city": "David City",
+   "countyFIPS": "31023",
+   "lat": 41.2468,
+   "lon": -97.1229,
+   "name": "Butler County Health",
+   "phone": "402-367-1388"
+  },
+  {
+   "city": "Callaway",
+   "countyFIPS": "31041",
+   "lat": 41.2909,
+   "lon": -99.927,
+   "name": "Callaway District Hospital",
+   "phone": "308-836-2228"
+  },
+  {
+   "city": "Chadron",
+   "countyFIPS": "31045",
+   "lat": 42.8219,
+   "lon": -103.0129,
+   "name": "Chadron Hospital",
+   "phone": "308-432-5586"
+  },
+  {
+   "city": "Imperial",
+   "countyFIPS": "31029",
+   "lat": 40.5234,
+   "lon": -101.6481,
+   "name": "Chase County Community Hospital",
+   "phone": "308-882-7111"
+  },
+  {
+   "city": "Valentine",
+   "countyFIPS": "31031",
+   "lat": 42.8784,
+   "lon": -100.5393,
+   "name": "Cherry County Hospital",
+   "phone": "402-376-2525"
+  },
+  {
+   "city": "Omaha",
+   "countyFIPS": "31055",
+   "lat": 41.238,
+   "lon": -96.0288,
+   "name": "Chi Health Bergan Mercy",
+   "phone": "402-398-6020"
+  },
+  {
+   "city": "Kearney",
+   "countyFIPS": "31019",
+   "lat": 40.7065,
+   "lon": -99.0814,
+   "name": "Chi Health Good Samaritan",
+   "phone": "308-865-7900"
+  },
+  {
+   "approximate": true,
+   "city": "Omaha",
+   "countyFIPS": "31055",
+   "lat": 41.297,
+   "lon": -96.154,
+   "name": "Chi Health Immanuel",
+   "phone": "402-572-2121"
+  },
+  {
+   "city": "Omaha",
+   "countyFIPS": "31055",
+   "lat": 41.2375,
+   "lon": -96.1775,
+   "name": "Chi Health Lakeside",
+   "phone": "402-717-8000"
+  },
+  {
+   "city": "Papillion",
+   "countyFIPS": "31153",
+   "lat": 41.1384,
+   "lon": -96.0429,
+   "name": "Chi Health Midlands",
+   "phone": "402-593-3000"
+  },
+  {
+   "city": "Plainview",
+   "countyFIPS": "31139",
+   "lat": 42.3581,
+   "lon": -97.7852,
+   "name": "Chi Health Plainview Hospital",
+   "phone": "402-582-4245"
+  },
+  {
+   "city": "Schuyler",
+   "countyFIPS": "31037",
+   "lat": 41.4546,
+   "lon": -97.0608,
+   "name": "Chi Health Schuyler",
+   "phone": "402-352-2441"
+  },
+  {
+   "approximate": true,
+   "city": "Nebraska City",
+   "countyFIPS": "31131",
+   "lat": 40.638,
+   "lon": -96.131,
+   "name": "Chi Health St Mary's",
+   "phone": "402-873-3321"
+  },
+  {
+   "city": "Lincoln",
+   "countyFIPS": "31109",
+   "lat": 40.808,
+   "lon": -96.6253,
+   "name": "Chi Health St. Elizabeth",
+   "phone": "402-219-7700"
+  },
+  {
+   "city": "Grand Island",
+   "countyFIPS": "31079",
+   "lat": 40.9243,
+   "lon": -98.37,
+   "name": "Chi Health St. Francis",
+   "phone": "308-384-4600"
+  },
+  {
+   "city": "Omaha",
+   "countyFIPS": "31055",
+   "lat": 41.2597,
+   "lon": -96.0429,
+   "name": "Children's Nebraska",
+   "phone": "402-955-5400"
+  },
+  {
+   "city": "Columbus",
+   "countyFIPS": "31141",
+   "lat": 41.4533,
+   "lon": -97.3841,
+   "name": "Columbus Community Hospital, Inc",
+   "phone": "402-562-7118"
+  },
+  {
+   "city": "Mccook",
+   "countyFIPS": "31145",
+   "lat": 40.2044,
+   "lon": -100.6095,
+   "name": "Community Hospital",
+   "phone": "308-344-2650"
+  },
+  {
+   "approximate": true,
+   "city": "Falls City",
+   "countyFIPS": "31147",
+   "lat": 40.124,
+   "lon": -95.719,
+   "name": "Community Medical Center, Inc",
+   "phone": "402-245-2428"
+  },
+  {
+   "city": "Cozad",
+   "countyFIPS": "31047",
+   "lat": 40.8632,
+   "lon": -99.983,
+   "name": "Cozad Community Hospital",
+   "phone": "308-784-2261"
+  },
+  {
+   "city": "Crete",
+   "countyFIPS": "31151",
+   "lat": 40.6429,
+   "lon": -96.9372,
+   "name": "Crete Area Medical Center",
+   "phone": "402-826-2102"
+  },
+  {
+   "city": "Benkelman",
+   "countyFIPS": "31057",
+   "lat": 40.0524,
+   "lon": -101.537,
+   "name": "Dundy County Hospital",
+   "phone": "308-423-2204"
+  },
+  {
+   "city": "Norfolk",
+   "countyFIPS": "31119",
+   "lat": 42.0326,
+   "lon": -97.451,
+   "name": "Faith Health",
+   "phone": "402-371-4880"
+  },
+  {
+   "city": "Geneva",
+   "countyFIPS": "31059",
+   "lat": 40.5244,
+   "lon": -97.5854,
+   "name": "Fillmore County Hospital",
+   "phone": "402-759-3167"
+  },
+  {
+   "city": "Franklin",
+   "countyFIPS": "31061",
+   "lat": 40.1016,
+   "lon": -98.9547,
+   "name": "Franklin County Memorial Hospital",
+   "phone": "308-425-6221"
+  },
+  {
+   "city": "Friend",
+   "countyFIPS": "31151",
+   "lat": 40.6536,
+   "lon": -97.2824,
+   "name": "Friend Community Healthcare System",
+   "phone": "402-947-2541"
+  },
+  {
+   "approximate": true,
+   "city": "Oshkosh",
+   "countyFIPS": "31069",
+   "lat": 41.633,
+   "lon": -102.303,
+   "name": "Garden County Health Services",
+   "phone": "308-772-3283"
+  },
+  {
+   "city": "Genoa",
+   "countyFIPS": "31141",
+   "lat": 41.4435,
+   "lon": -97.7334,
+   "name": "Genoa Community Hospital",
+   "phone": "402-993-2283"
+  },
+  {
+   "city": "Gordon",
+   "countyFIPS": "31161",
+   "lat": 42.8119,
+   "lon": -102.2008,
+   "name": "Gordon Memorial Hospital District",
+   "phone": "308-282-0401"
+  },
+  {
+   "city": "Gothenburg",
+   "countyFIPS": "31047",
+   "lat": 40.9382,
+   "lon": -100.1538,
+   "name": "Gothenburg Health",
+   "phone": "308-537-3661"
+  },
+  {
+   "city": "Grand Island",
+   "countyFIPS": "31079",
+   "lat": 40.8854,
+   "lon": -98.3822,
+   "name": "Grand Island Regional Medical Center",
+   "phone": "308-675-5000"
+  },
+  {
+   "city": "North Platte",
+   "countyFIPS": "31111",
+   "lat": 41.1208,
+   "lon": -100.7679,
+   "name": "Great Plains Health",
+   "phone": "308-568-8000"
+  },
+  {
+   "city": "Alma",
+   "countyFIPS": "31083",
+   "lat": 40.1055,
+   "lon": -99.3644,
+   "name": "Harlan County Health System",
+   "phone": "308-928-2151"
+  },
+  {
+   "city": "Henderson",
+   "countyFIPS": "31185",
+   "lat": 40.7829,
+   "lon": -97.8076,
+   "name": "Henderson Community Hospital",
+   "phone": "402-723-4512"
+  },
+  {
+   "city": "St Paul",
+   "countyFIPS": "31093",
+   "lat": 41.2164,
+   "lon": -98.4626,
+   "name": "Howard County Medical Center",
+   "phone": "308-754-4421"
+  },
+  {
+   "city": "Fairbury",
+   "countyFIPS": "31095",
+   "lat": 40.1556,
+   "lon": -97.176,
+   "name": "Jefferson Community Health & Life",
+   "phone": "402-729-3351"
+  },
+  {
+   "city": "Broken Bow",
+   "countyFIPS": "31041",
+   "lat": 41.4091,
+   "lon": -99.6324,
+   "name": "Jennie M Melham Memorial Medical Center",
+   "phone": "308-872-4100"
+  },
+  {
+   "city": "Tecumseh",
+   "countyFIPS": "31097",
+   "lat": 40.3792,
+   "lon": -96.1973,
+   "name": "Johnson County Hospital",
+   "phone": "402-335-3361"
+  },
+  {
+   "city": "Minden",
+   "countyFIPS": "31099",
+   "lat": 40.4957,
+   "lon": -98.9433,
+   "name": "Kearney County Health Services Hospital",
+   "phone": "308-832-3400"
+  },
+  {
+   "city": "Kearney",
+   "countyFIPS": "31019",
+   "lat": 40.6814,
+   "lon": -99.1114,
+   "name": "Kearney Regional Medical Center",
+   "phone": "308-455-3600"
+  },
+  {
+   "city": "Kimball",
+   "countyFIPS": "31105",
+   "lat": 41.2344,
+   "lon": -103.6654,
+   "name": "Kimball Health Services",
+   "phone": "308-235-1952"
+  },
+  {
+   "city": "Lexington",
+   "countyFIPS": "31047",
+   "lat": 40.7859,
+   "lon": -99.7575,
+   "name": "Lexington Regional Health Center",
+   "phone": "308-324-5651"
+  },
+  {
+   "city": "Hastings",
+   "countyFIPS": "31001",
+   "lat": 40.592,
+   "lon": -98.3875,
+   "name": "Mary Lanning Healthcare",
+   "phone": "402-463-4521"
+  },
+  {
+   "city": "Blair",
+   "countyFIPS": "31177",
+   "lat": 41.551,
+   "lon": -96.1455,
+   "name": "Memorial Community Hospital & Health System",
+   "phone": "402-426-1502"
+  },
+  {
+   "city": "Seward",
+   "countyFIPS": "31159",
+   "lat": 40.9101,
+   "lon": -97.0918,
+   "name": "Memorial Health Care Systems",
+   "phone": "402-643-2971"
+  },
+  {
+   "city": "Aurora",
+   "countyFIPS": "31081",
+   "lat": 40.8719,
+   "lon": -98.0096,
+   "name": "Memorial Hospital",
+   "phone": "402-694-3171"
+  },
+  {
+   "city": "Central City",
+   "countyFIPS": "31121",
+   "lat": 41.1066,
+   "lon": -98.0036,
+   "name": "Merrick Medical Center",
+   "phone": "308-946-3015"
+  },
+  {
+   "city": "Fremont",
+   "countyFIPS": "31053",
+   "lat": 41.4515,
+   "lon": -96.4923,
+   "name": "Methodist Fremont Health",
+   "phone": "402-721-1610"
+  },
+  {
+   "city": "Bridgeport",
+   "countyFIPS": "31123",
+   "lat": 41.6621,
+   "lon": -103.0915,
+   "name": "Morrill County Community Hospital",
+   "phone": "308-262-1616"
+  },
+  {
+   "city": "Omaha",
+   "countyFIPS": "31055",
+   "lat": 41.2321,
+   "lon": -96.1348,
+   "name": "Nebraska Orthopaedic Hospital",
+   "phone": "402-609-3000"
+  },
+  {
+   "approximate": true,
+   "city": "Auburn",
+   "countyFIPS": "31127",
+   "lat": 40.387,
+   "lon": -95.853,
+   "name": "Nemaha County Hospital",
+   "phone": "402-274-4366"
+  },
+  {
+   "approximate": true,
+   "city": "Lynch",
+   "countyFIPS": "31015",
+   "lat": 42.894,
+   "lon": -98.773,
+   "name": "Niobrara Valley Hospital",
+   "phone": "402-569-2451"
+  },
+  {
+   "city": "Ogallala",
+   "countyFIPS": "31101",
+   "lat": 41.1509,
+   "lon": -101.7204,
+   "name": "Ogallala Community Hospital",
+   "phone": "308-284-4011"
+  },
+  {
+   "city": "Omaha",
+   "countyFIPS": "31055",
+   "lat": 41.2451,
+   "lon": -95.9748,
+   "name": "Omaha Va Medical Center (va Nebraska Western Iowa Healthcare System)",
+   "phone": "402-346-8800"
+  },
+  {
+   "approximate": true,
+   "city": "Osmond",
+   "countyFIPS": "31139",
+   "lat": 42.271,
+   "lon": -97.611,
+   "name": "Osmond General Hospital",
+   "phone": "402-748-3393"
+  },
+  {
+   "city": "Pawnee City",
+   "countyFIPS": "31133",
+   "lat": 40.1085,
+   "lon": -96.1507,
+   "name": "Pawnee County Memorial Hospital",
+   "phone": "402-852-2231"
+  },
+  {
+   "approximate": true,
+   "city": "Pender",
+   "countyFIPS": "31173",
+   "lat": 42.154,
+   "lon": -96.534,
+   "name": "Pender Community Hospital",
+   "phone": "402-385-3083"
+  },
+  {
+   "city": "Grant",
+   "countyFIPS": "31135",
+   "lat": 40.848,
+   "lon": -101.7267,
+   "name": "Perkins County Health Services",
+   "phone": "308-352-7200"
+  },
+  {
+   "city": "Holdrege",
+   "countyFIPS": "31137",
+   "lat": 40.4471,
+   "lon": -99.3821,
+   "name": "Phelps Memorial Health Center",
+   "phone": "308-995-2211"
+  },
+  {
+   "city": "Wayne",
+   "countyFIPS": "31179",
+   "lat": 42.241,
+   "lon": -97.0081,
+   "name": "Providence Medical Center",
+   "phone": "402-375-3800"
+  },
+  {
+   "city": "Scottsbluff",
+   "countyFIPS": null,
+   "lat": 41.8852,
+   "lon": -103.6657,
+   "name": "Regional West Medical Center",
+   "phone": "308-635-3711"
+  },
+  {
+   "city": "Bassett",
+   "countyFIPS": "31089",
+   "lat": 42.5758,
+   "lon": -99.5383,
+   "name": "Rock County Hospital",
+   "phone": "402-684-3366"
+  },
+  {
+   "approximate": true,
+   "city": "Wahoo",
+   "countyFIPS": "31155",
+   "lat": 41.223,
+   "lon": -96.642,
+   "name": "Saunders Medical Center",
+   "phone": "402-443-4191"
+  },
+  {
+   "approximate": true,
+   "city": "Sidney",
+   "countyFIPS": "31033",
+   "lat": 41.214,
+   "lon": -103.012,
+   "name": "Sidney Regional Medical Center",
+   "phone": "308-254-5825"
+  },
+  {
+   "city": "West Point",
+   "countyFIPS": "31039",
+   "lat": 41.8432,
+   "lon": -96.7067,
+   "name": "St Francis Memorial Hospital",
+   "phone": "402-372-2404"
+  },
+  {
+   "city": "Hebron",
+   "countyFIPS": "31169",
+   "lat": 40.1602,
+   "lon": -97.5945,
+   "name": "Thayer County Health Services",
+   "phone": "402-768-6041"
+  },
+  {
+   "approximate": true,
+   "city": "Omaha",
+   "countyFIPS": "31055",
+   "lat": 41.297,
+   "lon": -96.154,
+   "name": "The Nebraska Medical Center",
+   "phone": "402-559-4000"
+  },
+  {
+   "city": "Omaha",
+   "countyFIPS": "31055",
+   "lat": 41.2596,
+   "lon": -96.0417,
+   "name": "The Nebraska Methodist Hospital",
+   "phone": "402-354-4000"
+  },
+  {
+   "approximate": true,
+   "city": "Cambridge",
+   "countyFIPS": "31065",
+   "lat": 40.192,
+   "lon": -99.91,
+   "name": "Tri Valley Health System",
+   "phone": "308-697-3329"
+  },
+  {
+   "approximate": true,
+   "city": "Winnebago",
+   "countyFIPS": "31173",
+   "lat": 42.154,
+   "lon": -96.534,
+   "name": "Twelve Clans Unity Hospital",
+   "phone": "402-878-2231"
+  },
+  {
+   "city": "Ord",
+   "countyFIPS": "31175",
+   "lat": 41.6031,
+   "lon": -98.9428,
+   "name": "Valley County Health System",
+   "phone": "308-728-4200"
+  },
+  {
+   "city": "Red Cloud",
+   "countyFIPS": "31181",
+   "lat": 40.0911,
+   "lon": -98.5276,
+   "name": "Webster County Community Hospital",
+   "phone": "402-746-5600"
+  },
+  {
+   "approximate": true,
+   "city": "York",
+   "countyFIPS": "31185",
+   "lat": 40.873,
+   "lon": -97.597,
+   "name": "York General Health Care Services",
+   "phone": "402-362-6671"
+  }
+ ],
+ "patrol": {
+  "name": "Nebraska State Patrol Highway Helpline",
+  "phone": "*55"
+ },
+ "roads": {
+  "alt": "1-800-906-9069",
+  "name": "Nebraska 511 road conditions",
+  "phone": "511"
+ },
+ "sources": {
+  "hospitals": "CMS Hospital General Information, emergency_services = Yes",
+  "offices": "NWS county table (StormRadioCore CountyData) + office pages (research 04)",
+  "sheriffs": "NE PSC PSAP contacts 8/1/2025",
+  "utilities": "EIA-861 2025 Service_Territory (Counties_States)"
+ },
+ "state": "NE",
+ "version": 1
+}

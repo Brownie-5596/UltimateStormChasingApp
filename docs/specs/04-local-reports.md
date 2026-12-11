@@ -38,4 +38,38 @@ and always know who to call.
 - Report formatter produces all three outputs.
 
 ## Status
-_Not started._
+**Built** on `feat/04-local-reports` (2026-12-11). Logic in `Packages/LocalCore` (tested on Linux), screens in
+`App/Features/Local`.
+
+Done:
+- Feed › Local list: engine feed (`local-reports`, format in `Packages/LocalCore/LOCAL_REPORTS_FEED.md`; spec 05 isn't
+  merged, so example items can be switched on), the radio's NWS / SpotterNetwork / mPING reports, IEMBot (storm reports,
+  special weather statements, damage surveys from nearby offices), Bluesky accounts and searches (no login), RSS.
+  Each item: source, time ago, place, distance and direction from you, photo/video flags, link to the original.
+- Urgency ranking with editable keyword lists (urgent / notable / low), duplicate merging (same place + 30 min +
+  similar words, same link, or the engine's group), mutes by source, word, county or single item, and county choice
+  (everywhere, near you, within X miles, under warnings near you). Offline place finding ("3 mi SW of Larimore",
+  "Larimore, ND", "Grand Forks County", or a town name near you).
+- Speech for urgent items through the radio: own sound, priority below warnings (7 max), never interrupts, silent while
+  snoozed; off by default.
+- Replay: every report is saved per day; Replay scrubs through a day on a map with your track.
+- Map: a MapKit map of the items in Feed › Local, and the `local.reports` layer declared in the manifest with
+  `LocalMapLayer.geoJSON` ready for spec 01's map engine.
+- Who to call: NWS office (spotter line when typed in, else main number), sheriff / dispatch non-emergency, power
+  companies (star yours), state road line, highway patrol (\*55 in NE), nearest ERs, your own numbers. One tap to call.
+  Data for ND, SD, NE, MN, IA, KS built by `Packages/LocalCore/tools/build_whotocall.py`; ND and NE sheriffs bundled.
+- Report formatter: phone script (read-aloud friendly), X post for the share sheet, SpotterNetwork text, and an mPING
+  report (sent directly with an mPING key, otherwise opens mPING). Includes winter kinds (heavy snow, blizzard, ice).
+
+Decisions changed (from the research):
+- Who-to-call sources follow `docs/research/04-local-reports.md` §5 (HIFLD is gone): ND POST list, NE PSC PSAP list,
+  EIA-861 2025, CMS hospitals. SD/MN/IA/KS sheriffs are not bundled (the 2019 HIFLD archive wasn't reachable); the card
+  says so and the owner can add numbers.
+- SpotterNetwork has no public report API: the formatter copies the text and opens the site.
+- The Storm Radio scanner news accounts stay in the radio's settings (not moved, so the radio's files aren't touched);
+  Feed › Local › Sources lists them as links. The engine reads X/Facebook.
+
+Not done / later:
+- Spec 01 map layer drawing (waits for the map engine; data is ready).
+- Bluesky handles, RSS feeds and spotter lines must be filled in by the owner.
+- 27 small Nebraska counties have no dispatch number in the NE PSC list.
