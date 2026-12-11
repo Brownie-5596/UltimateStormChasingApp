@@ -5,6 +5,7 @@ import ChaseKit
 enum AppModules {
     static let all: [AppModule] = [
         FoundationModule(),
+        MapEngineModule(),
         // Add your module below, e.g. `LocalModule(),` (spec 04) or `ChaseLogModule(),` (spec 06).
     ]
 }
