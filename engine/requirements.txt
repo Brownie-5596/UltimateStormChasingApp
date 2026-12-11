@@ -1,0 +1,13 @@
+aiohttp>=3.9
+feedparser>=6.0.11
+PyYAML>=6.0
+playwright>=1.45
+# Close lightning (GOES GLM files). Optional: without it the glm source just reports it's unavailable.
+h5py>=3.10
+numpy>=1.26
+# Tray icon. Optional.
+pystray>=0.19
+Pillow>=10.0
+# Tests
+pytest>=8.0
+pytest-asyncio>=0.23
