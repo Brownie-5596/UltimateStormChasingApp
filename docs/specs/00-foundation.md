@@ -50,4 +50,23 @@ other module plugs into, without changing the original Storm Radio repo.
 - Branch pushes don't publish to `latest`.
 
 ## Status
-_Not started._
+**Done (branch `feat/00-foundation`), waiting for review and merge.**
+
+- Storm Radio copied in from `Brownie-5596/stormRadio` at `60c0c05` (first commit is the unchanged copy, so the PR's
+  second commit shows exactly what changed). Its `CLAUDE.md` is `docs/STORM_RADIO_NOTES.md` (with a "what changed"
+  preface); `docs/RULES.md` is copied to `CLAUDE.md` with a "Radio engine notes" pointer; its README is merged into
+  `README.md` as "What the radio does".
+- Identity: bundle id `com.ultimatestormchasing.app`, display name "Ultimate Chase", Xcode target/product
+  `UltimateChase` (`UltimateChase.ipa`), new placeholder icon (`tools/make_app_icon.py` redraws it).
+- Release channel: only `main` publishes to `latest` + the SideStore/AltStore source; branches upload
+  `UltimateChase-<branch>-build<run>` artifacts. `UpdateChecker` reads this repo. Version numbers are now `0.3.<run>`.
+  CI now runs every package's tests and fails the build if any fail (Storm Radio's workflow ignored test failures).
+- Five tabs with the moved screens and placeholders; Dashboard and Chase are registry-driven sectioned tabs.
+- ChaseKit: `ModuleRegistry` + `JobScheduler`, `ChaseSettings` (+ per-module `ModuleSettings`, combined export,
+  Storm Radio import), `TrackStore`, `OfflineStore`, `RemoteFeedClient`, `ExportKit`. 18 tests; Storm Radio's 99 still pass.
+- Decisions made here (see `docs/ARCHITECTURE.md`):
+  - Chase settings are a separate file `chase-settings.json` next to Storm Radio's untouched `settings.json`; module
+    settings live under `modules["<id>"]` so modules never edit a shared struct.
+  - The track records while radio monitoring is on (that's when the app has location).
+  - Glance mode = Dynamic Type raised to accessibility sizes app-wide (Settings › Chasing › Big text while driving).
+  - Remote feeds: one JSON envelope (`ultimate-chase-feed`), HTTP transport for now; spec 05 may add ntfy.

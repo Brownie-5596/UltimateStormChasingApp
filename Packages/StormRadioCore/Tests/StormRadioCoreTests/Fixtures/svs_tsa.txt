@@ -1,0 +1,36 @@
+379 
+WWUS54 KTSA 070843
+SVSTSA
+
+Severe Weather Statement
+National Weather Service Tulsa OK
+343 AM CDT Tue May 7 2024
+
+ARC033-131-OKC079-135-070852-
+/O.EXP.KTSA.SV.W.0195.000000T0000Z-240507T0845Z/
+Crawford AR-Sebastian AR-Sequoyah OK-Le Flore OK-
+343 AM CDT Tue May 7 2024
+
+...THE SEVERE THUNDERSTORM WARNING FOR SOUTHWESTERN CRAWFORD...
+NORTHWESTERN SEBASTIAN...SOUTHEASTERN SEQUOYAH AND NORTHEASTERN LE
+FLORE COUNTIES WILL EXPIRE AT 345 AM CDT...
+
+The storm which prompted the warning has weakened below severe
+limits, and no longer poses an immediate threat to life or property.
+Therefore, the warning will be allowed to expire.  However, heavy
+rain is still possible with this thunderstorm.
+
+A Tornado Watch remains in effect until 700 AM CDT for northwestern
+and west central Arkansas...and southeastern and east central
+Oklahoma.
+
+&&
+
+LAT...LON 3529 9458 3527 9481 3532 9481 3534 9483
+      3536 9483 3537 9485 3536 9487 3544 9489
+      3560 9420 3534 9413
+TIME...MOT...LOC 0842Z 258DEG 52KT 3545 9436 
+
+$$
+
+

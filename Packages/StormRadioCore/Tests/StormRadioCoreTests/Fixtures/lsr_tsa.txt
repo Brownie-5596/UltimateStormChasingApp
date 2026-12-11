@@ -1,0 +1,27 @@
+647 
+NWUS54 KTSA 071851
+LSRTSA
+
+Preliminary Local Storm Report
+National Weather Service Tulsa OK
+151 PM CDT Tue May 7 2024
+
+..TIME...   ...EVENT...      ...CITY LOCATION...     ...LAT.LON...
+..DATE...   ....MAG....      ..COUNTY LOCATION..ST.. ...SOURCE....
+            ..REMARKS..
+
+0315 AM     Tstm Wnd Dmg     Crosses                 35.88N 93.91W
+05/07/2024                   Madison            AR   Public           
+
+            Extensive tree damage or trees downed in the 
+            Crosses area. Some trees downed onto a home. 
+            Possible tornado. 
+
+
+&&
+
+$$
+
+JDS
+
+

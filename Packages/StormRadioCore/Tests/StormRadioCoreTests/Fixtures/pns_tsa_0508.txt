@@ -1,0 +1,88 @@
+624 
+NOUS44 KTSA 110316
+PNSTSA
+ARZ001-002-010-011-019-020-029-OKZ049-053>076-111530-
+
+Public Information Statement
+National Weather Service Tulsa OK
+1016 PM CDT Fri May 10 2024
+
+...NWS Damage Survey for 5/8/2024 Tornado Event...
+
+.DOTYVILLE OKLAHOMA TORNADO...
+
+Rating:                 EF1
+Estimated Peak Wind:    90 to 100 mph
+Path Length /statute/:  4.0 miles
+Path Width /maximum/:   450 yards
+Fatalities:             0
+Injuries:               0
+
+Start Date:             05/08/2024
+Start Time:             02:15 PM CDT
+Start Location:         2 NW Narcissa / Ottawa County / OK
+Start Lat/Lon:          36.8288 / -94.9499
+
+End Date:               05/08/2024
+End Time:               02:23 PM CDT
+End Location:           3 S Miami / Ottawa County / OK
+End Lat/Lon:            36.8308 / -94.8775
+
+Survey Summary:
+This tornado developed west of the S 520 Road and south of the E 130
+Road. It moved east-northeast across Highway 69, then appeared to
+briefly move to the southeast, and then back to the east as it moved
+generally along the E 130 Road to where it likely dissipated, east of
+E St SW. Numerous trees were uprooted, a few homes were damaged, and
+an outbuilding was destroyed. Storm chasers observed this tornado.
+The supercell that produced this tornado also produced two brief
+tornadoes prior to this one.
+
+.PAINTHOUSE OKLAHOMA TORNADO...
+
+Rating:                 EF1
+Estimated Peak Wind:    90 to 100 mph
+Path Length /statute/:  0.3 miles
+Path Width /maximum/:   60 yards
+Fatalities:             0
+Injuries:               0
+
+Start Date:             05/08/2024
+Start Time:             02:51 PM CDT
+Start Location:         2 NW Seneca / Ottawa County / MO
+Start Lat/Lon:          36.8601 / -94.6379
+
+End Date:               05/08/2024
+End Time:               02:52 PM CDT
+End Location:           2 NW Seneca / Ottawa County / MO
+End Lat/Lon:            36.8582 / -94.6333
+
+Survey Summary:
+This tornado developed in a neighborhood off the E 105 Road and
+moved southeast, dissipating south of the E 110 Road. The tornado
+damaged several homes and uprooted trees along its path. A Ring
+camera caught the tornado, as did a number of storm chasers and
+spotters.
+
+&&
+
+EF Scale: The Enhanced Fujita Scale classifies tornadoes into the
+following categories:
+
+EF0.....65 to 85 mph
+EF1.....86 to 110 mph
+EF2.....111 to 135 mph
+EF3.....136 to 165 mph
+EF4.....166 to 200 mph
+EF5.....>200 mph
+
+NOTE:
+The information in this statement is preliminary and subject to
+change pending final review of the events and publication in
+NWS Storm Data.
+
+$$
+
+EJC/SFP/MEP
+
+

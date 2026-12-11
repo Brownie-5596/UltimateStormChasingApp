@@ -1,0 +1,50 @@
+
+000
+FLUS42 KFFC 291557
+HWOFFC
+
+Hazardous Weather Outlook
+National Weather Service Peachtree City GA
+1057 AM EST Sun Nov 29 2026
+
+GAZ001>009-011>016-019>025-027-030>039-041>062-066>076-078>086-
+089>098-102>113-301600-
+Baldwin-Banks-Barrow-Bartow-Bibb-Bleckley-Butts-Carroll-Catoosa-
+Chattahoochee-Chattooga-Cherokee-Clarke-Clayton-Cobb-Coweta-
+Crawford-Crisp-Dade-Dawson-DeKalb-Dodge-Dooly-Douglas-Emanuel-
+Fannin-Fayette-Floyd-Forsyth-Gilmer-Glascock-Gordon-Greene-
+Gwinnett-Hall-Hancock-Haralson-Harris-Heard-Henry-Houston-Jackson-
+Jasper-Jefferson-Johnson-Jones-Lamar-Laurens-Lumpkin-Macon-
+Madison-Marion-Meriwether-Monroe-Montgomery-Morgan-Murray-
+Muscogee-Newton-North Fulton-Oconee-Oglethorpe-Paulding-Peach-
+Pickens-Pike-Polk-Pulaski-Putnam-Rockdale-Schley-South Fulton-
+Spalding-Stewart-Sumter-Talbot-Taliaferro-Taylor-Telfair-Toombs-
+Towns-Treutlen-Troup-Twiggs-Union-Upson-Walker-Walton-Warren-
+Washington-Webster-Wheeler-White-Whitfield-Wilcox-Wilkes-
+Wilkinson-
+1057 AM EST Sun Nov 29 2026
+
+This Hazardous Weather Outlook is for north and central Georgia.
+
+.DAY ONE...This Afternoon and Tonight...
+
+Widespread rain and isolated thunderstorms are expected from this
+afternoon into tonight. A few storms could be strong to severe in
+northwest Georgia.
+
+Winds will become breezy out of the south this afternoon into this
+evening, with gusts to 35 mph across north Georgia.
+
+.DAYS TWO THROUGH SEVEN...Monday through Saturday...
+
+Another system may bring widespread rainfall, thunderstorms, and 
+breezy conditions to the area Friday into Saturday. 
+
+.SPOTTER INFORMATION STATEMENT...
+
+Spotter activation is not requested but spotters are encouraged 
+to submit reports of severe weather through the web by going to 
+weather.gov/atlanta.
+
+$$
+

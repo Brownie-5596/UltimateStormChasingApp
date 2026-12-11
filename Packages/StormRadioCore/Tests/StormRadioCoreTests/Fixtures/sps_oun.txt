@@ -1,0 +1,53 @@
+561 
+WWUS84 KOUN 070550
+SPSOUN
+
+Special Weather Statement
+National Weather Service Norman OK
+1250 AM CDT Tue May 7 2024
+ 
+OKZ039>041-046-070615-
+Stephens OK-Carter OK-Garvin OK-Murray OK-
+1250 AM CDT Tue May 7 2024
+
+...A strong thunderstorm will impact portions of southwestern Garvin,
+northeastern Stephens, northwestern Carter and west central Murray
+Counties through 115 AM CDT...
+
+At 1250 AM CDT, Doppler radar was tracking a strong thunderstorm 4
+miles northwest of Velma, moving east at 45 mph.
+
+HAZARD...Wind gusts of 30 mph and half inch hail.
+
+SOURCE...Radar indicated.
+
+IMPACT...Gusty winds could knock down tree limbs and blow around 
+         unsecured objects. Minor damage to outdoor objects is 
+         possible.
+
+Locations impacted include...
+Elmore City, Velma, Katie, Foster, Tatums, Ratliff City, Hennepin,
+Pooleville, and Pernell.
+
+PRECAUTIONARY/PREPAREDNESS ACTIONS...
+
+If outdoors, consider seeking shelter inside a building. 
+
+This storm may intensify, so be certain to monitor NOAA Weather
+Radio, local radio stations or available television stations for
+additional information and possible warnings from the National
+Weather Service.
+
+&&
+
+LAT...LON 3439 9779 3457 9782 3467 9735 3439 9734
+TIME...MOT...LOC 0550Z 261DEG 37KT 3450 9771 
+
+MAX HAIL SIZE...0.50 IN
+MAX WIND GUST...30 MPH
+
+$$
+
+30
+
+
