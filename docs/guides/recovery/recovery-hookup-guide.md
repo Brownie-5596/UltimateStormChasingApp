@@ -6,8 +6,8 @@ gear:
 - **kinetic recovery rope:** AXSIPEIX, 7/8" × 30 ft. Its label says 31,700 lb minimum breaking strength, 10,566 lb
   working load limit and 35% stretch. It came with **two soft shackles**.
 - **tow strap:** loop ends, no hooks
-- **receiver shackle mount with a metal D-shackle** (45,000 lb breaking strength), pinned into the Titan's
-  receiver; no ball mount
+- **receiver shackle mount with a metal D-shackle**, pinned into the Titan's receiver with a 5/8" pin and clip; no
+  ball mount. The mount's listing gives about 11,000 lb working load and 45,000 lb breaking strength.
 - **factory front tow hooks** on the Titan
 - **sand and a shovel**
 - **two traction boards:** X-BULL recovery tracks, 3rd gen
@@ -86,7 +86,8 @@ truck is the safer option. Go ahead only if they want your help.
   - Pull **straight in line with the receiver**, not at an angle. Factor 55, for example, warns never to exceed the
     factory receiver's pull rating and never to side-load the shackle (source 4).
   - Yours is rated 45,000 lb to break, well above the rope's 31,700 lb. That's the right way round: if anything
-    fails, it should be the rope, not a steel part that can fly. The weakest links are still the stuck vehicle's
+    fails, it should be the rope, not a steel part that can fly. The mount's listed working load (about 11,000 lb) is
+    above the receiver's 10,000 lb trailer rating, so the receiver is the Titan's limit, not the mount. The weakest links are still the stuck vehicle's
     tow point and your receiver (which has only a trailer rating), so keep every pull gentle.
   - A metal D-shackle is the right choice here: hard shackles suit steel recovery points with sharp edges, where a soft
     shackle could be cut (source 6).
@@ -192,8 +193,8 @@ The Titan manual adds that the line must not touch any suspension, steering, bra
     every rule, so it won't stretch the way it's meant to. **On cars and small crossovers, use the strap.**
   - Its label's working load limit (10,566 lb) is exactly one-third of the breaking strength. Don't read it as a
     rating for the vehicle.
-  - ⚠️ Check: no AXSIPEIX instructions turned up online. If an instruction card came in the bag, its sizing rule and
-    speed limit win over the numbers here.
+  - No AXSIPEIX instructions exist (none came with it, and none online), so the sizing rules and the 5 mph limit
+    above are what to go by.
 - **Speed:** 5 mph is the most any maker allows (sources 6, 9). Start slower: the rope's stretch does the work.
   "You can only go too fast once" (source 6).
 - **Slack:** for a real kinetic pull on rated points, leave about 2–3 m (6–10 ft) of slack, not more (sources 5, 10).
@@ -299,18 +300,17 @@ the last try before a tow truck.
 
 Already answered (December 2026): the Titan has factory front tow hooks; the rope is an AXSIPEIX 7/8" × 30 ft
 (31,700 lb) with two soft shackles; the strap has no hooks; the receiver mount is a block pinned into the
-receiver (no ball mount) with a D-shackle rated 45,000 lb to break; the boards are X-BULL 3rd gen.
+receiver with a 5/8" pin and clip (no ball mount); the mount is listed at about 11,000 lb working load and 45,000 lb
+breaking strength; the rope came with no instructions; the boards are X-BULL 3rd gen.
 
 Still open:
 - ⚠️ The Titan's GVWR, from the door-jamb sticker. Third-party listings say roughly 7,000–7,200 lb.
-- ⚠️ The receiver shackle block's own rating, if it's stamped on it, and that the hitch pin is a 5/8" steel pin with
-  its clip.
-- ⚠️ Any instruction card that came with the AXSIPEIX rope: its sizing rule and speed limit.
 - ⚠️ The X-BULL cold limit (−4 °F, secondhand), and any cold-weather guidance for the soft shackles.
 - ⚠️ Gear to add: a recovery damper (or a dedicated heavy blanket), and leashes for the traction boards.
 - ⚠️ The Titan manual contradicts itself on straps. It says to "use a tow strap or other device designed specifically
   for vehicle recovery", then that "ropes or canvas straps are not recommended for use in vehicle towing or recovery"
-  (source 1). Modern recovery ropes and straps are designed for this. Follow their maker's instructions.
+  (source 1). Modern recovery ropes and straps are designed for this. Follow their maker's instructions where they
+  exist, and this guide otherwise.
 
 ## Sources
 
