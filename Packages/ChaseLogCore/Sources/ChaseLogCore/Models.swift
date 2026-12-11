@@ -251,7 +251,7 @@ public struct ChaseExpense: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-/// A Kestrel reading typed in by hand (Xavier's Kestrel 3000: wind, temperature, humidity, dewpoint, wind chill,
+/// A Kestrel reading typed in by hand (the owner's Kestrel 3000: wind, temperature, humidity, dewpoint, wind chill,
 /// heat index; no pressure). Stamped with time and place.
 public struct KestrelReading: Codable, Hashable, Identifiable, Sendable {
     public var id: String
