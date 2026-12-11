@@ -64,12 +64,12 @@ Done:
 Decisions changed (from the research):
 - Who-to-call sources follow `docs/research/04-local-reports.md` §5 (HIFLD is gone): ND POST list, NE PSC PSAP list,
   EIA-861 2025, CMS hospitals. SD/MN/IA/KS sheriffs are not bundled (the 2019 HIFLD archive wasn't reachable); the card
-  says so and Xavier can add numbers.
+  says so and the owner can add numbers.
 - SpotterNetwork has no public report API: the formatter copies the text and opens the site.
 - The Storm Radio scanner news accounts stay in the radio's settings (not moved, so the radio's files aren't touched);
   Feed › Local › Sources lists them as links. The engine reads X/Facebook.
 
 Not done / later:
 - Spec 01 map layer drawing (waits for the map engine; data is ready).
-- Bluesky handles, RSS feeds and spotter lines must be filled in by Xavier.
+- Bluesky handles, RSS feeds and spotter lines must be filled in by the owner.
 - 27 small Nebraska counties have no dispatch number in the NE PSC list.

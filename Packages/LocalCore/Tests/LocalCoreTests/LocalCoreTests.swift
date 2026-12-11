@@ -291,7 +291,7 @@ final class WhoToCallTests: XCTestCase {
 
 final class FormatterTests: XCTestCase {
     var formatter: ReportFormatter {
-        ReportFormatter(reporter: ReporterInfo(name: "Xavier", spotterID: "FGF12", hashtags: ["ndwx"]),
+        ReportFormatter(reporter: ReporterInfo(name: "Test Chaser", spotterID: "FGF12", hashtags: ["ndwx"]),
                         timeZone: TimeZone(identifier: "America/Chicago")!)
     }
     let larimore = LocalGazetteer.shared.find("Larimore", state: "ND")[0].point

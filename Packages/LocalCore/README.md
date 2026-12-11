@@ -9,7 +9,7 @@ Linux-testable logic for Feed › Local. The screens are in `App/Features/Local/
 | `Merge.swift` | Duplicate merging into `LocalCluster`s and feed order. |
 | `Mute.swift` | Mutes (source, word, county, single items) and county scopes (everywhere, near you, within X miles, under warnings). |
 | `Places.swift` | Offline town list (`Resources/places.txt`), "3 mi SW of Larimore" wording, and a text geocoder. |
-| `WhoToCall.swift` | Bundled who-to-call data (`Resources/whotocall_<ST>.json`), Xavier's overrides, and the card. |
+| `WhoToCall.swift` | Bundled who-to-call data (`Resources/whotocall_<ST>.json`), the owner's overrides, and the card. |
 | `ReportFormatter.swift` | Phone script, X post, SpotterNetwork text and mPING report from what you saw. |
 | `Sources.swift` | Bluesky (no login), RSS and IEMBot readers. |
 | `Replay.swift` | On-disk history (one JSON-lines file per day) and replay. |
@@ -39,4 +39,4 @@ Coverage today (built 2026-12-11):
 
 Outage numbers are bundled for OPPD, Otter Tail, MidAmerican, Black Hills, NorthWestern and Minnesota Power (checked on
 their sites) and Montana-Dakota, Xcel and NPPD (marked "check"). Co-ops and city utilities are listed by name without a
-number; Xavier adds the ones he needs (long-press on the card) and stars his utility for each county.
+number; the owner adds the ones he needs (long-press on the card) and stars his utility for each county.

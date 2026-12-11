@@ -64,7 +64,7 @@ public struct WhoToCallState: Codable, Hashable, Sendable {
 }
 
 /// NWS offices that serve our states: main numbers from each office's page footer (checked 2026-12-11). Spotter lines
-/// aren't published; Xavier types them in from his spotter training card.
+/// aren't published; the owner types them in from his spotter training card.
 public enum NWSOfficePhones {
     public static let main: [String: String] = [
         "BIS": "701-250-4224", "FGF": "701-772-0720", "ABR": "605-225-0519", "FSD": "605-330-4247", "UNR": "605-341-9271",
@@ -104,9 +104,9 @@ public final class WhoToCallDirectory: @unchecked Sendable {
     }
 }
 
-// MARK: - Xavier's edits
+// MARK: - the owner's edits
 
-/// A number Xavier added or changed by hand.
+/// A number the owner added or changed by hand.
 public struct WhoToCallCustom: Codable, Hashable, Identifiable, Sendable {
     public var id: String
     public var name: String
@@ -127,7 +127,7 @@ public struct WhoToCallOverrides: Codable, Hashable, Sendable {
     public var spotterLines: [String: String]
     /// Sheriff / dispatch non-emergency numbers by county FIPS (replaces the bundled one).
     public var sheriffs: [String: String]
-    /// The electric utility Xavier picked for a county (by name), shown first.
+    /// The electric utility the owner picked for a county (by name), shown first.
     public var starredUtility: [String: String]
     /// Outage numbers for utilities the bundled file has none for, by utility name.
     public var utilityPhones: [String: String]
@@ -182,7 +182,7 @@ public struct WhoToCallEntry: Identifiable, Hashable, Sendable {
     public var phone: String?
     /// Extra line ("Main number: enter your spotter line in settings", "12 mi NE, Grand Forks").
     public var detail: String?
-    /// From an official list or Xavier's own edit; false = "check this number".
+    /// From an official list or the owner's own edit; false = "check this number".
     public var verified: Bool
     /// Some entry can be starred or edited (sheriff, utility, spotter).
     public var editKey: String?

@@ -138,7 +138,7 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
     public var hasPhoto: Bool
     public var hasVideo: Bool
     public var place: LocalPlace?
-    /// Urgency the engine worked out (0–3). The app ranks again with Xavier's own keyword lists.
+    /// Urgency the engine worked out (0–3). The app ranks again with the owner's own keyword lists.
     public var urgency: Int?
     public var keywordsMatched: [String]?
     /// The engine's duplicate group, if it merged reports itself.
