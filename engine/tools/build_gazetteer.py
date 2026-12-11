@@ -7,7 +7,7 @@ Run again only to refresh the data (once a year at most):
 
 Needs internet and the `wordfreq` package (pip install wordfreq), used to flag small towns whose names are also
 everyday words or first names ("Hope", "Winner", "Martin", "Outlook"): the engine then only accepts those with
-"in/near/of" or a state next to them. The result is committed, so Xavier never has to run this.
+"in/near/of" or a state next to them. The result is committed, so the owner never has to run this.
 """
 from __future__ import annotations
 

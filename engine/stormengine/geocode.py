@@ -2,7 +2,7 @@
 
 Understands "3 mi SW of Larimore", "near Fremont, NE", "in Cass County", "Grand Forks". When a name exists in several
 states it picks the one in the state written next to it, else in the source's area, else nearest the source's area
-or Xavier, else in the home states. Falls back to the source's own area ("near Omaha, NE") when nothing is named.
+or the owner, else in the home states. Falls back to the source's own area ("near Omaha, NE") when nothing is named.
 """
 from __future__ import annotations
 
@@ -96,7 +96,7 @@ class County:
 
 @dataclass
 class GeoHint:
-    """What the engine knows before reading the text: the source's area and Xavier's position."""
+    """What the engine knows before reading the text: the source's area and the owner's position."""
     states: list[str] = field(default_factory=list)
     center: tuple[float, float] | None = None
     radius_miles: float = 150

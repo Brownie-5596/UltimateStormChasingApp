@@ -1,5 +1,5 @@
 """What the engine remembers between restarts, in data/ (git-ignored): recent items, seen ids, daily counters,
-pauses, the email bookmark. Xavier's position is never written to disk.
+pauses, the email bookmark. The owner's position is never written to disk.
 """
 from __future__ import annotations
 

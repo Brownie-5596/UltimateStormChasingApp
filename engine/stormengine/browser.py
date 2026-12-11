@@ -1,6 +1,6 @@
 """The one logged-in Chrome window the X and Facebook watchers share.
 
-- Uses its own profile folder (engine/.profile, git-ignored); Xavier logs in once with `Log In To X and Facebook`.
+- Uses its own profile folder (engine/.profile, git-ignored); the owner logs in once with `Log In To X and Facebook`.
 - One page load at a time, at least `min_seconds_between_loads` apart (plus random extra), like a person
   clicking between tabs. Each site gets its own tab, reused.
 - Closes itself after `idle_close_minutes` with nothing to do, and opens again when needed.
@@ -137,7 +137,7 @@ class BrowserManager:
 
 
 async def login_session(cfg: dict[str, Any]) -> None:
-    """Opens the watcher's browser on the X and Facebook login pages and waits for Xavier to finish."""
+    """Opens the watcher's browser on the X and Facebook login pages and waits for the owner to finish."""
     mgr = BrowserManager({**cfg, "headless": False})
     ctx = await mgr._ensure()
     x = ctx.pages[0] if ctx.pages else await ctx.new_page()

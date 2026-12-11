@@ -122,7 +122,7 @@ Place names are found offline from the US Census town and county lists (11 state
  "sources": [{"id": "x-watch-list", "kind": "x", "state": "ok", "lastOk": "…", "problem": "…"}]}
 ```
 
-`sources[].state`: `ok`, `checking`, `waiting` (not chasing / no warnings), `paused` (by Xavier or after a site
+`sources[].state`: `ok`, `checking`, `waiting` (not chasing / no warnings), `paused` (by the owner or after a site
 warning), `problem` (errors; see `problem`/`lastError`), `needs setup`, `off`. The HTTP file has more per-source
 fields (`name`, `note`, `lastRun`, `nextRun`, `foundTotal`, `everyMinutes`, `activeWhen`, `area`). The ntfy copy is
 shortened (first 15 sources). If `generated` is old, the engine (or the PC) is off: show its age.
@@ -152,7 +152,7 @@ Only while chasing with a position from the app (source kind `glm`). Flashes fro
 
 ## 4. What the app sends to the engine
 
-### Its position ("Where's Xavier")
+### Its position ("Where's the owner")
 
 Every ~5 minutes while chasing, rounded to 2 decimals (~1 km). Either:
 

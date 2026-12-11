@@ -3,7 +3,7 @@ feed files for the app (/feeds/<feed>.json).
 
 Who can do what:
 - /feeds/… can be read by anyone who can reach the engine (the iPad app over Tailscale, for example).
-- Everything else only from this PC, or with the ENGINE_WEB_PASSWORD from .env (user name "xavier" or anything).
+- Everything else only from this PC, or with the ENGINE_WEB_PASSWORD from .env (user name "owner" or anything).
 - Buttons carry a secret form code so a web site open in another tab can't press them.
 - Other programs (spec 14's storm detector) send pings with POST /api/ping and the ENGINE_API_TOKEN.
 """

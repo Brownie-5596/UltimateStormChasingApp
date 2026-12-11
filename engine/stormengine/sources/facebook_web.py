@@ -2,7 +2,7 @@
 
 One source holds a list of Pages. Each check opens just one Page (the one waited on longest), reads the posts on
 the first screen, and moves on; a Page is never opened more often than every `page_min_minutes`. Checkpoints,
-"temporarily blocked", "going too fast" or a login wall stop Facebook for a while and ping Xavier.
+"temporarily blocked", "going too fast" or a login wall stop Facebook for a while and ping the owner.
 Facebook hides exact post times, so times come from the "2h" / "15m" labels when visible, else the time it was seen.
 """
 from __future__ import annotations

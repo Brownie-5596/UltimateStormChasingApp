@@ -48,7 +48,7 @@ class SiteWarning(Exception):
 
 
 class SourceProblem(Exception):
-    """The source's settings are incomplete (plain-language message for Xavier)."""
+    """The source's settings are incomplete (plain-language message for the owner)."""
 
 
 @dataclass

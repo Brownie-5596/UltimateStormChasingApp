@@ -50,7 +50,7 @@ URGENCY_LABELS = {3: "top", 2: "high", 1: "weather", 0: "other"}
 @dataclass
 class Item:
     id: str                        # stable: "<kind>:<source's own id or a hash>"
-    source: str                    # who posted it, as Xavier would say it ("Omaha Scanner", "Cass County Sheriff")
+    source: str                    # who posted it, as the owner would say it ("Omaha Scanner", "Cass County Sheriff")
     source_kind: str               # x | facebook | bluesky | email | rss | engine
     source_id: str                 # which engine source found it (config id)
     text: str

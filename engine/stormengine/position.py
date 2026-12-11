@@ -1,4 +1,4 @@
-"""Where's Xavier: the app sends a rounded position (about 1 km) every few minutes while chasing.
+"""Where's the owner: the app sends a rounded position (about 1 km) every few minutes while chasing.
 
 It arrives on the private ntfy position topic (or POST /api/position on the engine's web server). It is kept in
 memory only: never written to disk, never in a feed.

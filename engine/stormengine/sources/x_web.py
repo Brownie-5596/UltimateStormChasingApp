@@ -5,7 +5,7 @@ and put the List's address here. One page load then covers them all.
 
 Posts are read from the page's own data as it loads (the timeline JSON the site fetches), with the visible posts on
 screen as a fallback. Any warning, login or "something went wrong" page stops X for a while (browser
-pause_hours_on_warning) and pings Xavier.
+pause_hours_on_warning) and pings the owner.
 """
 from __future__ import annotations
 
