@@ -6,7 +6,8 @@ ever be lost: every merge can be undone, and earlier versions always stay in the
 > This replaces the old line "Don't merge your own pull request" in CLAUDE.md / docs/RULES.md.
 
 ## Never
-- Never force-push, rebase or rewrite `main`'s history, and never delete `main`, tags or other sessions' branches.
+- Never force-push, rebase or rewrite `main`'s history, and never delete `main`, `restore/*` branches or other
+  sessions' branches.
 - Never commit straight to `main`. Always merge through a pull request.
 - Never merge with red checks, failing tests or unresolved conflicts.
 
@@ -44,6 +45,9 @@ Leave the pull request open for the Integration session (spec 99), with a commen
 green, conflicts in shared files aren't clear-cut, you had to touch another module's folder, or you're unsure.
 
 ## Restore points
-After each wave, the Integration session tags the last good commit `wave-<N>-good`. If something goes badly wrong,
-undo back to that tag with revert commits (`git revert --no-commit <tag>..HEAD`, then commit on a branch and merge
-it through a pull request). Never reset `main`.
+After each wave, the Integration session saves the last good commit as a branch named `restore/wave-<N>-good`
+(cloud sessions can't push tags, so restore points are branches):
+`git push origin <sha>:refs/heads/restore/wave-<N>-good`. Never delete or move these branches.
+If something goes badly wrong, undo back to a restore point with revert commits
+(`git revert --no-commit restore/wave-<N>-good..HEAD`, then commit on a branch and merge it through a pull request).
+Never reset `main`.
