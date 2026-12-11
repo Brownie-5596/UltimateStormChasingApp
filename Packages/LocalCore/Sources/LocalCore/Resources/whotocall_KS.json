@@ -1,0 +1,3642 @@
+{
+ "counties": {
+  "20001": {
+   "name": "Allen County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 5795,
+     "name": "City of Elsmore - (KS)"
+    },
+    {
+     "eiaID": 9418,
+     "name": "City of Iola - (KS)"
+    },
+    {
+     "eiaID": 10533,
+     "name": "City of La Harpe - (KS)"
+    },
+    {
+     "eiaID": 12909,
+     "name": "City of Moran - (KS)"
+    },
+    {
+     "eiaID": 16876,
+     "name": "City of Savonburg - (KS)"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    }
+   ]
+  },
+  "20003": {
+   "name": "Anderson County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 6965,
+     "name": "City of Garnett - (KS)"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 10000,
+     "name": "Evergy Metro"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    }
+   ]
+  },
+  "20005": {
+   "name": "Atchison County",
+   "offices": [
+    "EAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2354,
+     "name": "Brown-Atchison E C A Inc"
+    },
+    {
+     "eiaID": 8871,
+     "name": "City of Horton - (KS)"
+    },
+    {
+     "eiaID": 11207,
+     "name": "City of Muscotah"
+    },
+    {
+     "eiaID": 5334,
+     "name": "Doniphan Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10019,
+     "name": "FreeState Electric Coop"
+    }
+   ]
+  },
+  "20007": {
+   "name": "Barber County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 296,
+     "name": "Alfalfa Electric Coop, Inc"
+    },
+    {
+     "eiaID": 2774,
+     "name": "CMS Electric Coop Inc"
+    },
+    {
+     "eiaID": 9463,
+     "name": "City of Isabel - (KS)"
+    },
+    {
+     "eiaID": 10351,
+     "name": "City of Kiowa - (KS)"
+    },
+    {
+     "eiaID": 13570,
+     "name": "Ninnescah Rural E C A Inc"
+    },
+    {
+     "eiaID": 60839,
+     "name": "Southern Pioneer Electric Company"
+    }
+   ]
+  },
+  "20009": {
+   "name": "Barton County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 40208,
+     "name": "Ark Valley Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 5802,
+     "name": "City of Ellinwood - (KS)"
+    },
+    {
+     "eiaID": 8703,
+     "name": "City of Hoisington - (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    },
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20011": {
+   "name": "Bourbon County",
+   "offices": [
+    "SGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2270,
+     "name": "City of Bronson"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 10000,
+     "name": "Evergy Metro"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    }
+   ]
+  },
+  "20013": {
+   "name": "Brown County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2354,
+     "name": "Brown-Atchison E C A Inc"
+    },
+    {
+     "eiaID": 8871,
+     "name": "City of Horton - (KS)"
+    },
+    {
+     "eiaID": 12896,
+     "name": "City of Morrill - (KS)"
+    },
+    {
+     "eiaID": 16135,
+     "name": "City of Robinson - (KS)"
+    },
+    {
+     "eiaID": 16518,
+     "name": "City of Sabetha - (KS)"
+    },
+    {
+     "eiaID": 5334,
+     "name": "Doniphan Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    }
+   ]
+  },
+  "20015": {
+   "name": "Butler County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2641,
+     "name": "Butler Rural El Coop Assn, Inc - (KS)"
+    },
+    {
+     "eiaID": 2961,
+     "name": "Caney Valley El Coop Assn, Inc"
+    },
+    {
+     "eiaID": 998,
+     "name": "City of Augusta - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 18316,
+     "name": "Sumner-Cowley Elec Coop, Inc"
+    }
+   ]
+  },
+  "20017": {
+   "name": "Chase County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2641,
+     "name": "Butler Rural El Coop Assn, Inc - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 6431,
+     "name": "Flint Hills Rural E C A, Inc"
+    }
+   ]
+  },
+  "20019": {
+   "name": "Chautauqua County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2961,
+     "name": "Caney Valley El Coop Assn, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    }
+   ]
+  },
+  "20021": {
+   "name": "Cherokee County",
+   "offices": [
+    "SGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 5860,
+     "name": "Empire District Electric Co"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    },
+    {
+     "eiaID": 18962,
+     "name": "Twin Valley Electric Coop Inc"
+    }
+   ]
+  },
+  "20023": {
+   "name": "Cheyenne County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 17872,
+     "name": "City of St Francis - (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    }
+   ]
+  },
+  "20025": {
+   "name": "Clark County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2774,
+     "name": "CMS Electric Coop Inc"
+    },
+    {
+     "eiaID": 911,
+     "name": "City of Ashland - (KS)"
+    },
+    {
+     "eiaID": 60839,
+     "name": "Southern Pioneer Electric Company"
+    },
+    {
+     "eiaID": 19820,
+     "name": "Victory Electric Coop Assn Inc"
+    }
+   ]
+  },
+  "20027": {
+   "name": "Clay County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 23826,
+     "name": "Bluestem Electric Coop Inc"
+    },
+    {
+     "eiaID": 3710,
+     "name": "City of Clay Center - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    }
+   ]
+  },
+  "20029": {
+   "name": "Cloud County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 23826,
+     "name": "Bluestem Electric Coop Inc"
+    },
+    {
+     "eiaID": 7269,
+     "name": "City of Glasco - (KS)"
+    },
+    {
+     "eiaID": 4704,
+     "name": "DS&O Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    }
+   ]
+  },
+  "20031": {
+   "name": "Coffey County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2551,
+     "name": "City of Burlington - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 10000,
+     "name": "Evergy Metro"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    }
+   ]
+  },
+  "20033": {
+   "name": "Comanche County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2774,
+     "name": "CMS Electric Coop Inc"
+    },
+    {
+     "eiaID": 13570,
+     "name": "Ninnescah Rural E C A Inc"
+    },
+    {
+     "eiaID": 60839,
+     "name": "Southern Pioneer Electric Company"
+    }
+   ]
+  },
+  "20035": {
+   "name": "Cowley County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2641,
+     "name": "Butler Rural El Coop Assn, Inc - (KS)"
+    },
+    {
+     "eiaID": 2961,
+     "name": "Caney Valley El Coop Assn, Inc"
+    },
+    {
+     "eiaID": 19344,
+     "name": "City of Udall - (KS)"
+    },
+    {
+     "eiaID": 20813,
+     "name": "City of Winfield - (KS)"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 18316,
+     "name": "Sumner-Cowley Elec Coop, Inc"
+    }
+   ]
+  },
+  "20037": {
+   "name": "Crawford County",
+   "offices": [
+    "SGF"
+   ],
+   "utilities": [
+    {
+     "eiaID": 764,
+     "name": "City of Arcadia - (KS)"
+    },
+    {
+     "eiaID": 832,
+     "name": "City of Arma - (KS)"
+    },
+    {
+     "eiaID": 7257,
+     "name": "City of Girard - (KS)"
+    },
+    {
+     "eiaID": 11206,
+     "name": "City of Mulberry - (KS)"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    }
+   ]
+  },
+  "20039": {
+   "name": "Decatur County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13948,
+     "name": "City of Oberlin - (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    }
+   ]
+  },
+  "20041": {
+   "name": "Dickinson County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 23826,
+     "name": "Bluestem Electric Coop Inc"
+    },
+    {
+     "eiaID": 3366,
+     "name": "City of Chapman - (KS)"
+    },
+    {
+     "eiaID": 5919,
+     "name": "City of Enterprise - (KS)"
+    },
+    {
+     "eiaID": 8490,
+     "name": "City of Herington - (KS)"
+    },
+    {
+     "eiaID": 4704,
+     "name": "DS&O Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 6431,
+     "name": "Flint Hills Rural E C A, Inc"
+    }
+   ]
+  },
+  "20043": {
+   "name": "Doniphan County",
+   "offices": [
+    "EAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2354,
+     "name": "Brown-Atchison E C A Inc"
+    },
+    {
+     "eiaID": 5839,
+     "name": "City of Elwood - (KS)"
+    },
+    {
+     "eiaID": 18959,
+     "name": "City of Troy - (KS)"
+    },
+    {
+     "eiaID": 20192,
+     "name": "City of Wathena - (KS)"
+    },
+    {
+     "eiaID": 5334,
+     "name": "Doniphan Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    }
+   ]
+  },
+  "20045": {
+   "name": "Douglas County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1148,
+     "name": "City of Baldwin City- (KS)"
+    },
+    {
+     "eiaID": 6019,
+     "name": "City of Eudora - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10000,
+     "name": "Evergy Metro"
+    },
+    {
+     "eiaID": 10019,
+     "name": "FreeState Electric Coop"
+    }
+   ]
+  },
+  "20047": {
+   "name": "Edwards County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13570,
+     "name": "Ninnescah Rural E C A Inc"
+    },
+    {
+     "eiaID": 19820,
+     "name": "Victory Electric Coop Assn Inc"
+    }
+   ]
+  },
+  "20049": {
+   "name": "Elk County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2961,
+     "name": "Caney Valley El Coop Assn, Inc"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    }
+   ]
+  },
+  "20051": {
+   "name": "Ellis County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20053": {
+   "name": "Ellsworth County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 40208,
+     "name": "Ark Valley Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 8781,
+     "name": "City of Holyrood - (KS)"
+    },
+    {
+     "eiaID": 4704,
+     "name": "DS&O Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20055": {
+   "name": "Finney County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 6941,
+     "name": "City of Garden City"
+    },
+    {
+     "eiaID": 10728,
+     "name": "Lane-Scott Electric Coop, Inc"
+    },
+    {
+     "eiaID": 15073,
+     "name": "Pioneer Electric Coop, Inc - (KS)"
+    },
+    {
+     "eiaID": 19820,
+     "name": "Victory Electric Coop Assn Inc"
+    },
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20057": {
+   "name": "Ford County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2774,
+     "name": "CMS Electric Coop Inc"
+    },
+    {
+     "eiaID": 19820,
+     "name": "Victory Electric Coop Assn Inc"
+    }
+   ]
+  },
+  "20059": {
+   "name": "Franklin County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14229,
+     "name": "City of Ottawa - (KS)"
+    },
+    {
+     "eiaID": 15201,
+     "name": "City of Pomona - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10000,
+     "name": "Evergy Metro"
+    }
+   ]
+  },
+  "20061": {
+   "name": "Geary County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 23826,
+     "name": "Bluestem Electric Coop Inc"
+    },
+    {
+     "eiaID": 4704,
+     "name": "DS&O Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 6431,
+     "name": "Flint Hills Rural E C A, Inc"
+    }
+   ]
+  },
+  "20063": {
+   "name": "Gove County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10728,
+     "name": "Lane-Scott Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20065": {
+   "name": "Graham County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 8599,
+     "name": "City of Hill City -(KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20067": {
+   "name": "Grant County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 15073,
+     "name": "Pioneer Electric Coop, Inc - (KS)"
+    }
+   ]
+  },
+  "20069": {
+   "name": "Gray County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2774,
+     "name": "CMS Electric Coop Inc"
+    },
+    {
+     "eiaID": 3535,
+     "name": "City of Cimarron - (KS)"
+    },
+    {
+     "eiaID": 12838,
+     "name": "City of Montezuma - (KS)"
+    },
+    {
+     "eiaID": 15073,
+     "name": "Pioneer Electric Coop, Inc - (KS)"
+    },
+    {
+     "eiaID": 19820,
+     "name": "Victory Electric Coop Assn Inc"
+    },
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20071": {
+   "name": "Greeley County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20073": {
+   "name": "Greenwood County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2641,
+     "name": "Butler Rural El Coop Assn, Inc - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    }
+   ]
+  },
+  "20075": {
+   "name": "Hamilton County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 15073,
+     "name": "Pioneer Electric Coop, Inc - (KS)"
+    },
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20077": {
+   "name": "Harper County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 296,
+     "name": "Alfalfa Electric Coop, Inc"
+    },
+    {
+     "eiaID": 701,
+     "name": "City of Anthony - (KS)"
+    },
+    {
+     "eiaID": 989,
+     "name": "City of Attica - (KS)"
+    },
+    {
+     "eiaID": 13570,
+     "name": "Ninnescah Rural E C A Inc"
+    },
+    {
+     "eiaID": 60839,
+     "name": "Southern Pioneer Electric Company"
+    },
+    {
+     "eiaID": 18316,
+     "name": "Sumner-Cowley Elec Coop, Inc"
+    },
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20079": {
+   "name": "Harvey County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 40208,
+     "name": "Ark Valley Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 2641,
+     "name": "Butler Rural El Coop Assn, Inc - (KS)"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 6431,
+     "name": "Flint Hills Rural E C A, Inc"
+    },
+    {
+     "eiaID": 16920,
+     "name": "Sedgwick County El Coop Assn Inc"
+    }
+   ]
+  },
+  "20081": {
+   "name": "Haskell County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2774,
+     "name": "CMS Electric Coop Inc"
+    },
+    {
+     "eiaID": 15073,
+     "name": "Pioneer Electric Coop, Inc - (KS)"
+    },
+    {
+     "eiaID": 60839,
+     "name": "Southern Pioneer Electric Company"
+    },
+    {
+     "eiaID": 19820,
+     "name": "Victory Electric Coop Assn Inc"
+    }
+   ]
+  },
+  "20083": {
+   "name": "Hodgeman County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 9732,
+     "name": "City of Jetmore -(KS)"
+    },
+    {
+     "eiaID": 10728,
+     "name": "Lane-Scott Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 19820,
+     "name": "Victory Electric Coop Assn Inc"
+    }
+   ]
+  },
+  "20085": {
+   "name": "Jackson County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 23826,
+     "name": "Bluestem Electric Coop Inc"
+    },
+    {
+     "eiaID": 2354,
+     "name": "Brown-Atchison E C A Inc"
+    },
+    {
+     "eiaID": 8770,
+     "name": "City of Holton - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10019,
+     "name": "FreeState Electric Coop"
+    },
+    {
+     "eiaID": 13386,
+     "name": "Nemaha-Marshall E C A, Inc"
+    }
+   ]
+  },
+  "20087": {
+   "name": "Jefferson County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2354,
+     "name": "Brown-Atchison E C A Inc"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10019,
+     "name": "FreeState Electric Coop"
+    }
+   ]
+  },
+  "20089": {
+   "name": "Jewell County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 11572,
+     "name": "City of Mankato - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    }
+   ]
+  },
+  "20091": {
+   "name": "Johnson County",
+   "offices": [
+    "EAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 6949,
+     "name": "City of Gardner - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10000,
+     "name": "Evergy Metro"
+    }
+   ]
+  },
+  "20093": {
+   "name": "Kearny County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10628,
+     "name": "City of Lakin - (KS)"
+    },
+    {
+     "eiaID": 15073,
+     "name": "Pioneer Electric Coop, Inc - (KS)"
+    },
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20095": {
+   "name": "Kingman County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 40208,
+     "name": "Ark Valley Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 10321,
+     "name": "City of Kingman - (KS)"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 13570,
+     "name": "Ninnescah Rural E C A Inc"
+    },
+    {
+     "eiaID": 16920,
+     "name": "Sedgwick County El Coop Assn Inc"
+    },
+    {
+     "eiaID": 60839,
+     "name": "Southern Pioneer Electric Company"
+    },
+    {
+     "eiaID": 18316,
+     "name": "Sumner-Cowley Elec Coop, Inc"
+    },
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20097": {
+   "name": "Kiowa County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2774,
+     "name": "CMS Electric Coop Inc"
+    },
+    {
+     "eiaID": 7631,
+     "name": "City of Greensburg - (KS)"
+    },
+    {
+     "eiaID": 13570,
+     "name": "Ninnescah Rural E C A Inc"
+    },
+    {
+     "eiaID": 60839,
+     "name": "Southern Pioneer Electric Company"
+    },
+    {
+     "eiaID": 19820,
+     "name": "Victory Electric Coop Assn Inc"
+    }
+   ]
+  },
+  "20099": {
+   "name": "Labette County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 408,
+     "name": "City of Altamont - (KS)"
+    },
+    {
+     "eiaID": 3454,
+     "name": "City of Chetopa - (KS)"
+    },
+    {
+     "eiaID": 3892,
+     "name": "City of Coffeyville - (KS)"
+    },
+    {
+     "eiaID": 5860,
+     "name": "Empire District Electric Co"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    },
+    {
+     "eiaID": 18962,
+     "name": "Twin Valley Electric Coop Inc"
+    }
+   ]
+  },
+  "20101": {
+   "name": "Lane County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 5154,
+     "name": "City of Dighton - (KS)"
+    },
+    {
+     "eiaID": 10728,
+     "name": "Lane-Scott Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    }
+   ]
+  },
+  "20103": {
+   "name": "Leavenworth County",
+   "offices": [
+    "EAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10000,
+     "name": "Evergy Metro"
+    },
+    {
+     "eiaID": 10019,
+     "name": "FreeState Electric Coop"
+    }
+   ]
+  },
+  "20105": {
+   "name": "Lincoln County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 11017,
+     "name": "City of Lincoln Center - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20107": {
+   "name": "Linn County",
+   "offices": [
+    "EAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1726,
+     "name": "City of Blue Mound - (KS)"
+    },
+    {
+     "eiaID": 15336,
+     "name": "City of Prescott - (KS)"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 10000,
+     "name": "Evergy Metro"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    }
+   ]
+  },
+  "20109": {
+   "name": "Logan County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10728,
+     "name": "Lane-Scott Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20111": {
+   "name": "Lyon County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 6431,
+     "name": "Flint Hills Rural E C A, Inc"
+    }
+   ]
+  },
+  "20113": {
+   "name": "McPherson County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 40208,
+     "name": "Ark Valley Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 6931,
+     "name": "City of Galva - (KS)"
+    },
+    {
+     "eiaID": 11040,
+     "name": "City of Lindsborg - (KS)"
+    },
+    {
+     "eiaID": 12208,
+     "name": "City of McPherson - (KS)"
+    },
+    {
+     "eiaID": 13029,
+     "name": "City of Moundridge - (KS)"
+    },
+    {
+     "eiaID": 4704,
+     "name": "DS&O Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 6431,
+     "name": "Flint Hills Rural E C A, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    }
+   ]
+  },
+  "20115": {
+   "name": "Marion County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2641,
+     "name": "Butler Rural El Coop Assn, Inc - (KS)"
+    },
+    {
+     "eiaID": 8629,
+     "name": "City of Hillsboro - (KS)"
+    },
+    {
+     "eiaID": 11658,
+     "name": "City of Marion - (KS)"
+    },
+    {
+     "eiaID": 4704,
+     "name": "DS&O Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 6431,
+     "name": "Flint Hills Rural E C A, Inc"
+    }
+   ]
+  },
+  "20117": {
+   "name": "Marshall County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 23826,
+     "name": "Bluestem Electric Coop Inc"
+    },
+    {
+     "eiaID": 1033,
+     "name": "City of Axtell - (KS)"
+    },
+    {
+     "eiaID": 17754,
+     "name": "City of Summerfield - (KS)"
+    },
+    {
+     "eiaID": 27545,
+     "name": "City of Vermillion - (KS)"
+    },
+    {
+     "eiaID": 20189,
+     "name": "City of Waterville - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 13386,
+     "name": "Nemaha-Marshall E C A, Inc"
+    }
+   ]
+  },
+  "20119": {
+   "name": "Meade County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2774,
+     "name": "CMS Electric Coop Inc"
+    },
+    {
+     "eiaID": 12242,
+     "name": "City of Meade - (KS)"
+    },
+    {
+     "eiaID": 60839,
+     "name": "Southern Pioneer Electric Company"
+    },
+    {
+     "eiaID": 19820,
+     "name": "Victory Electric Coop Assn Inc"
+    }
+   ]
+  },
+  "20121": {
+   "name": "Miami County",
+   "offices": [
+    "EAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14203,
+     "name": "City of Osawatomie - (KS)"
+    },
+    {
+     "eiaID": 10000,
+     "name": "Evergy Metro"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    }
+   ]
+  },
+  "20123": {
+   "name": "Mitchell County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1525,
+     "name": "City of Beloit - (KS)"
+    },
+    {
+     "eiaID": 3191,
+     "name": "City of Cawker City - (KS)"
+    },
+    {
+     "eiaID": 7287,
+     "name": "City of Glen Elder - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    }
+   ]
+  },
+  "20125": {
+   "name": "Montgomery County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2961,
+     "name": "Caney Valley El Coop Assn, Inc"
+    },
+    {
+     "eiaID": 3892,
+     "name": "City of Coffeyville - (KS)"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 18962,
+     "name": "Twin Valley Electric Coop Inc"
+    }
+   ]
+  },
+  "20127": {
+   "name": "Morris County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 8490,
+     "name": "City of Herington - (KS)"
+    },
+    {
+     "eiaID": 4704,
+     "name": "DS&O Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 6431,
+     "name": "Flint Hills Rural E C A, Inc"
+    }
+   ]
+  },
+  "20129": {
+   "name": "Morton County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 15073,
+     "name": "Pioneer Electric Coop, Inc - (KS)"
+    },
+    {
+     "eiaID": 19160,
+     "name": "Tri-County Electric Coop, Inc (OK)"
+    }
+   ]
+  },
+  "20131": {
+   "name": "Nemaha County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2354,
+     "name": "Brown-Atchison E C A Inc"
+    },
+    {
+     "eiaID": 3294,
+     "name": "City of Centralia - (KS)"
+    },
+    {
+     "eiaID": 16518,
+     "name": "City of Sabetha - (KS)"
+    },
+    {
+     "eiaID": 16922,
+     "name": "City of Seneca - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 13386,
+     "name": "Nemaha-Marshall E C A, Inc"
+    }
+   ]
+  },
+  "20133": {
+   "name": "Neosho County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3355,
+     "name": "City of Chanute (KS)"
+    },
+    {
+     "eiaID": 5957,
+     "name": "City of Erie - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    },
+    {
+     "eiaID": 18962,
+     "name": "Twin Valley Electric Coop Inc"
+    }
+   ]
+  },
+  "20135": {
+   "name": "Ness County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10728,
+     "name": "Lane-Scott Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20137": {
+   "name": "Norton County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13819,
+     "name": "City of Norton"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    }
+   ]
+  },
+  "20139": {
+   "name": "Osage County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2547,
+     "name": "City of Burlingame - (KS)"
+    },
+    {
+     "eiaID": 14199,
+     "name": "City of Osage City - (KS)"
+    },
+    {
+     "eiaID": 16834,
+     "name": "City of Scranton - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10000,
+     "name": "Evergy Metro"
+    },
+    {
+     "eiaID": 10019,
+     "name": "FreeState Electric Coop"
+    }
+   ]
+  },
+  "20141": {
+   "name": "Osborne County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 14214,
+     "name": "City of Osborne - (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20143": {
+   "name": "Ottawa County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 23826,
+     "name": "Bluestem Electric Coop Inc"
+    },
+    {
+     "eiaID": 21533,
+     "name": "City of Minneapolis - (KS)"
+    },
+    {
+     "eiaID": 4704,
+     "name": "DS&O Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    }
+   ]
+  },
+  "20145": {
+   "name": "Pawnee County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10713,
+     "name": "City of Larned - (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13570,
+     "name": "Ninnescah Rural E C A Inc"
+    }
+   ]
+  },
+  "20147": {
+   "name": "Phillips County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    }
+   ]
+  },
+  "20149": {
+   "name": "Pottawatomie County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 23826,
+     "name": "Bluestem Electric Coop Inc"
+    },
+    {
+     "eiaID": 17894,
+     "name": "City of St Marys - (KS)"
+    },
+    {
+     "eiaID": 20069,
+     "name": "City of Wamego - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10019,
+     "name": "FreeState Electric Coop"
+    },
+    {
+     "eiaID": 13386,
+     "name": "Nemaha-Marshall E C A, Inc"
+    }
+   ]
+  },
+  "20151": {
+   "name": "Pratt County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 9541,
+     "name": "City of Iuka - (KS)"
+    },
+    {
+     "eiaID": 15321,
+     "name": "City of Pratt- (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13570,
+     "name": "Ninnescah Rural E C A Inc"
+    },
+    {
+     "eiaID": 60839,
+     "name": "Southern Pioneer Electric Company"
+    }
+   ]
+  },
+  "20153": {
+   "name": "Rawlins County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 8497,
+     "name": "City of Herndon"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    }
+   ]
+  },
+  "20155": {
+   "name": "Reno County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 40208,
+     "name": "Ark Valley Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 8279,
+     "name": "City of Haven - (KS)"
+    },
+    {
+     "eiaID": 18086,
+     "name": "City of Sterling - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13570,
+     "name": "Ninnescah Rural E C A Inc"
+    },
+    {
+     "eiaID": 16920,
+     "name": "Sedgwick County El Coop Assn Inc"
+    },
+    {
+     "eiaID": 60839,
+     "name": "Southern Pioneer Electric Company"
+    }
+   ]
+  },
+  "20157": {
+   "name": "Republic County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 1512,
+     "name": "City of Belleville - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    }
+   ]
+  },
+  "20159": {
+   "name": "Rice County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 40208,
+     "name": "Ark Valley Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 18086,
+     "name": "City of Sterling - (KS)"
+    },
+    {
+     "eiaID": 4704,
+     "name": "DS&O Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    }
+   ]
+  },
+  "20161": {
+   "name": "Riley County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 23826,
+     "name": "Bluestem Electric Coop Inc"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 6431,
+     "name": "Flint Hills Rural E C A, Inc"
+    }
+   ]
+  },
+  "20163": {
+   "name": "Rooks County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 18137,
+     "name": "City of Stockton - (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20165": {
+   "name": "Rush County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10559,
+     "name": "City of La Crosse - (KS)"
+    },
+    {
+     "eiaID": 10728,
+     "name": "Lane-Scott Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20167": {
+   "name": "Russell County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 11299,
+     "name": "City of Lucas- (KS)"
+    },
+    {
+     "eiaID": 11306,
+     "name": "City of Luray - (KS)"
+    },
+    {
+     "eiaID": 16440,
+     "name": "City of Russell - (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20169": {
+   "name": "Saline County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 40208,
+     "name": "Ark Valley Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 4704,
+     "name": "DS&O Electric Cooperative, Inc."
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    }
+   ]
+  },
+  "20171": {
+   "name": "Scott County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 10728,
+     "name": "Lane-Scott Electric Coop, Inc"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20173": {
+   "name": "Sedgwick County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2641,
+     "name": "Butler Rural El Coop Assn, Inc - (KS)"
+    },
+    {
+     "eiaID": 13035,
+     "name": "City of Mount Hope - (KS)"
+    },
+    {
+     "eiaID": 13095,
+     "name": "City of Mulvane - (KS)"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 16920,
+     "name": "Sedgwick County El Coop Assn Inc"
+    },
+    {
+     "eiaID": 18316,
+     "name": "Sumner-Cowley Elec Coop, Inc"
+    }
+   ]
+  },
+  "20175": {
+   "name": "Seward County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2774,
+     "name": "CMS Electric Coop Inc"
+    },
+    {
+     "eiaID": 15073,
+     "name": "Pioneer Electric Coop, Inc - (KS)"
+    },
+    {
+     "eiaID": 60839,
+     "name": "Southern Pioneer Electric Company"
+    },
+    {
+     "eiaID": 19160,
+     "name": "Tri-County Electric Coop, Inc (OK)"
+    }
+   ]
+  },
+  "20177": {
+   "name": "Shawnee County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10019,
+     "name": "FreeState Electric Coop"
+    }
+   ]
+  },
+  "20179": {
+   "name": "Sheridan County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20181": {
+   "name": "Sherman County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 7374,
+     "name": "City of Goodland - (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    }
+   ]
+  },
+  "20183": {
+   "name": "Smith County",
+   "offices": [
+    "GID"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    },
+    {
+     "eiaID": 17642,
+     "name": "Southern Public Power District"
+    }
+   ]
+  },
+  "20185": {
+   "name": "Stafford County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 40208,
+     "name": "Ark Valley Elec Coop Assn, Inc"
+    },
+    {
+     "eiaID": 26894,
+     "name": "City of Radium - (KS)"
+    },
+    {
+     "eiaID": 17879,
+     "name": "City of St. John - (KS)"
+    },
+    {
+     "eiaID": 17924,
+     "name": "City of Stafford - (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13570,
+     "name": "Ninnescah Rural E C A Inc"
+    }
+   ]
+  },
+  "20187": {
+   "name": "Stanton County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 9776,
+     "name": "City of Johnson - (KS)"
+    },
+    {
+     "eiaID": 15073,
+     "name": "Pioneer Electric Coop, Inc - (KS)"
+    }
+   ]
+  },
+  "20189": {
+   "name": "Stevens County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 2774,
+     "name": "CMS Electric Coop Inc"
+    },
+    {
+     "eiaID": 9011,
+     "name": "City of Hugoton - (KS)"
+    },
+    {
+     "eiaID": 15073,
+     "name": "Pioneer Electric Coop, Inc - (KS)"
+    }
+   ]
+  },
+  "20191": {
+   "name": "Sumner County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 13095,
+     "name": "City of Mulvane - (KS)"
+    },
+    {
+     "eiaID": 14276,
+     "name": "City of Oxford - (KS)"
+    },
+    {
+     "eiaID": 20315,
+     "name": "City of Wellington - (KS)"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 16920,
+     "name": "Sedgwick County El Coop Assn Inc"
+    },
+    {
+     "eiaID": 18316,
+     "name": "Sumner-Cowley Elec Coop, Inc"
+    }
+   ]
+  },
+  "20193": {
+   "name": "Thomas County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 3913,
+     "name": "City of Colby - (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    }
+   ]
+  },
+  "20195": {
+   "name": "Trego County",
+   "offices": [
+    "DDC"
+   ],
+   "utilities": [
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 20476,
+     "name": "Western Coop Electric Assn Inc"
+    }
+   ]
+  },
+  "20197": {
+   "name": "Wabaunsee County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 23826,
+     "name": "Bluestem Electric Coop Inc"
+    },
+    {
+     "eiaID": 385,
+     "name": "City of Alma - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 6431,
+     "name": "Flint Hills Rural E C A, Inc"
+    },
+    {
+     "eiaID": 10019,
+     "name": "FreeState Electric Coop"
+    }
+   ]
+  },
+  "20199": {
+   "name": "Wallace County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 16988,
+     "name": "City of Sharon Springs - (KS)"
+    },
+    {
+     "eiaID": 12524,
+     "name": "Midwest Energy Inc - (KS)"
+    },
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20201": {
+   "name": "Washington County",
+   "offices": [
+    "TOP"
+   ],
+   "utilities": [
+    {
+     "eiaID": 23826,
+     "name": "Bluestem Electric Coop Inc"
+    },
+    {
+     "eiaID": 20141,
+     "name": "City of Washington - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 13386,
+     "name": "Nemaha-Marshall E C A, Inc"
+    },
+    {
+     "eiaID": 13799,
+     "name": "Prairie Land Electric Coop Inc"
+    },
+    {
+     "eiaID": 16267,
+     "name": "Rolling Hills Electric Coop"
+    }
+   ]
+  },
+  "20203": {
+   "name": "Wichita County",
+   "offices": [
+    "GLD"
+   ],
+   "utilities": [
+    {
+     "eiaID": 20510,
+     "name": "Wheatland Electric Coop, Inc"
+    }
+   ]
+  },
+  "20205": {
+   "name": "Wilson County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 6762,
+     "name": "City of Fredonia - (KS)"
+    },
+    {
+     "eiaID": 13380,
+     "name": "City of Neodesha - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    }
+   ]
+  },
+  "20207": {
+   "name": "Woodson County",
+   "offices": [
+    "ICT"
+   ],
+   "utilities": [
+    {
+     "eiaID": 18945,
+     "name": "City of Toronto - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10005,
+     "name": "Evergy Kansas South, Inc"
+    },
+    {
+     "eiaID": 16854,
+     "name": "Heartland Rural Elec Coop, Inc"
+    }
+   ]
+  },
+  "20209": {
+   "name": "Wyandotte County",
+   "offices": [
+    "EAX"
+   ],
+   "utilities": [
+    {
+     "eiaID": 9996,
+     "name": "City of Kansas City - (KS)"
+    },
+    {
+     "eiaID": 22500,
+     "name": "Evergy Kansas Central, Inc"
+    },
+    {
+     "eiaID": 10000,
+     "name": "Evergy Metro"
+    }
+   ]
+  }
+ },
+ "format": "ultimate-chase-whotocall",
+ "hospitals": [
+  {
+   "city": "Ottawa",
+   "countyFIPS": "20059",
+   "lat": 38.5972,
+   "lon": -95.2687,
+   "name": "Adventhealth Ottawa",
+   "phone": "785-229-8200"
+  },
+  {
+   "city": "Shawnee Mission",
+   "countyFIPS": "20091",
+   "lat": 38.9952,
+   "lon": -94.6923,
+   "name": "Adventhealth Shawnee Mission",
+   "phone": "913-676-2152"
+  },
+  {
+   "city": "Overland Park",
+   "countyFIPS": "20091",
+   "lat": 38.8317,
+   "lon": -94.6792,
+   "name": "Adventhealth South Overland Park, Inc",
+   "phone": "913-373-2000"
+  },
+  {
+   "approximate": true,
+   "city": "Iola",
+   "countyFIPS": "20001",
+   "lat": 37.884,
+   "lon": -95.301,
+   "name": "Allen County Regional Hospital",
+   "phone": "620-365-1021"
+  },
+  {
+   "approximate": true,
+   "city": "Atchison",
+   "countyFIPS": "20005",
+   "lat": 39.533,
+   "lon": -95.313,
+   "name": "Amberwell Atchison Association",
+   "phone": "913-360-2131"
+  },
+  {
+   "city": "Garnett",
+   "countyFIPS": "20003",
+   "lat": 38.2802,
+   "lon": -95.2493,
+   "name": "Anderson County Hospital",
+   "phone": "785-448-3131"
+  },
+  {
+   "city": "Manhattan",
+   "countyFIPS": "20161",
+   "lat": 39.2017,
+   "lon": -96.5982,
+   "name": "Ascension Via Christi Hospital Manhattan, Inc",
+   "phone": "785-776-3322"
+  },
+  {
+   "city": "Wichita",
+   "countyFIPS": "20173",
+   "lat": 37.7247,
+   "lon": -97.5124,
+   "name": "Ascension Via Christi Hospital St. Teresa, Inc.",
+   "phone": "316-268-5000"
+  },
+  {
+   "city": "Wichita",
+   "countyFIPS": "20173",
+   "lat": 37.7002,
+   "lon": -97.3317,
+   "name": "Ascension Via Christi Hospitals Wichita, Inc.",
+   "phone": "316-268-5000"
+  },
+  {
+   "city": "Ashland",
+   "countyFIPS": "20025",
+   "lat": 37.1902,
+   "lon": -99.7789,
+   "name": "Ashland Health Center",
+   "phone": "620-635-2241"
+  },
+  {
+   "city": "Ulysses",
+   "countyFIPS": "20067",
+   "lat": 37.5839,
+   "lon": -101.3581,
+   "name": "Bob Wilson Memorial Hospital",
+   "phone": "620-356-1266"
+  },
+  {
+   "city": "Caldwell",
+   "countyFIPS": "20191",
+   "lat": 37.0324,
+   "lon": -97.5952,
+   "name": "Caldwell Regional Medical Center",
+   "phone": "620-845-6492"
+  },
+  {
+   "city": "Dodge City",
+   "countyFIPS": "20057",
+   "lat": 37.7855,
+   "lon": -100.015,
+   "name": "Centura St. Catherine-dodge City",
+   "phone": "620-225-8400"
+  },
+  {
+   "city": "St Francis",
+   "countyFIPS": "20023",
+   "lat": 39.7711,
+   "lon": -101.8024,
+   "name": "Cheyenne County Hospital",
+   "phone": "785-332-2104"
+  },
+  {
+   "city": "Colby",
+   "countyFIPS": "20193",
+   "lat": 39.3797,
+   "lon": -101.0459,
+   "name": "Citizens Medical Center",
+   "phone": "785-462-7511"
+  },
+  {
+   "city": "Hoisington",
+   "countyFIPS": "20009",
+   "lat": 38.5216,
+   "lon": -98.778,
+   "name": "Clara Barton Hospital",
+   "phone": "620-653-2114"
+  },
+  {
+   "city": "Clay Center",
+   "countyFIPS": "20027",
+   "lat": 39.3917,
+   "lon": -97.1241,
+   "name": "Clay County Medical Center",
+   "phone": "785-632-2144"
+  },
+  {
+   "city": "Concordia",
+   "countyFIPS": "20029",
+   "lat": 39.5525,
+   "lon": -97.6593,
+   "name": "Cloud County Health Center",
+   "phone": "785-243-1234"
+  },
+  {
+   "city": "Burlington",
+   "countyFIPS": "20031",
+   "lat": 38.201,
+   "lon": -95.7385,
+   "name": "Coffey County Hospital",
+   "phone": "620-364-2121"
+  },
+  {
+   "city": "Coffeyville",
+   "countyFIPS": "20125",
+   "lat": 37.0405,
+   "lon": -95.64,
+   "name": "Coffeyville Regional Medical Center, Inc",
+   "phone": "620-251-1200"
+  },
+  {
+   "city": "Coldwater",
+   "countyFIPS": "20033",
+   "lat": 37.2689,
+   "lon": -99.3321,
+   "name": "Comanche County Hospital",
+   "phone": "620-582-2144"
+  },
+  {
+   "city": "Onaga",
+   "countyFIPS": "20149",
+   "lat": 39.4952,
+   "lon": -96.173,
+   "name": "Community Hospital, Onaga and St Marys Campus",
+   "phone": "785-889-4274"
+  },
+  {
+   "approximate": true,
+   "city": "Marysville",
+   "countyFIPS": "20117",
+   "lat": 39.783,
+   "lon": -96.521,
+   "name": "Community Memorial Healthcare, Inc.",
+   "phone": "785-562-2311"
+  },
+  {
+   "city": "Oberlin",
+   "countyFIPS": "20039",
+   "lat": 39.8161,
+   "lon": -100.5378,
+   "name": "Decatur Health",
+   "phone": "785-475-2208"
+  },
+  {
+   "city": "Ellinwood",
+   "countyFIPS": "20009",
+   "lat": 38.36,
+   "lon": -98.5811,
+   "name": "Ellinwood District Hospital",
+   "phone": "620-564-2548"
+  },
+  {
+   "city": "Ellsworth",
+   "countyFIPS": "20053",
+   "lat": 38.7436,
+   "lon": -98.2189,
+   "name": "Ellsworth County Medical Center",
+   "phone": "785-472-3111"
+  },
+  {
+   "city": "Winchester",
+   "countyFIPS": "20087",
+   "lat": 39.3253,
+   "lon": -95.2701,
+   "name": "F W Huston Medical Center",
+   "phone": "913-774-4340"
+  },
+  {
+   "city": "Fredonia",
+   "countyFIPS": "20205",
+   "lat": 37.5337,
+   "lon": -95.8149,
+   "name": "Fredonia Regional Hospital",
+   "phone": "620-378-2121"
+  },
+  {
+   "city": "Girard",
+   "countyFIPS": "20037",
+   "lat": 37.5139,
+   "lon": -94.8584,
+   "name": "Girard Medical Center",
+   "phone": "620-724-8291"
+  },
+  {
+   "city": "Goodland",
+   "countyFIPS": "20181",
+   "lat": 39.3576,
+   "lon": -101.714,
+   "name": "Goodland Regional Medical Center",
+   "phone": "785-890-3625"
+  },
+  {
+   "city": "Quinter",
+   "countyFIPS": "20063",
+   "lat": 39.0672,
+   "lon": -100.2396,
+   "name": "Gove County Medical Center",
+   "phone": "785-754-3341"
+  },
+  {
+   "city": "Hill City",
+   "countyFIPS": "20065",
+   "lat": 39.3719,
+   "lon": -99.8446,
+   "name": "Graham County Hospital",
+   "phone": "785-421-2121"
+  },
+  {
+   "city": "Sabetha",
+   "countyFIPS": "20131",
+   "lat": 39.8988,
+   "lon": -95.8072,
+   "name": "Great Plains of Sabetha",
+   "phone": "785-284-2121"
+  },
+  {
+   "city": "Tribune",
+   "countyFIPS": "20071",
+   "lat": 38.4793,
+   "lon": -101.7887,
+   "name": "Greeley County Health Services",
+   "phone": "620-376-4221"
+  },
+  {
+   "city": "Eureka",
+   "countyFIPS": "20073",
+   "lat": 37.8354,
+   "lon": -96.2942,
+   "name": "Greenwood County Hospital",
+   "phone": "620-583-7451"
+  },
+  {
+   "city": "Ransom",
+   "countyFIPS": "20135",
+   "lat": 38.6366,
+   "lon": -99.9314,
+   "name": "Grisell Memorial Hospital",
+   "phone": "785-731-2231"
+  },
+  {
+   "approximate": true,
+   "city": "Syracuse",
+   "countyFIPS": "20075",
+   "lat": 37.995,
+   "lon": -101.794,
+   "name": "Hamilton County Hospital",
+   "phone": "620-384-7461"
+  },
+  {
+   "city": "Hanover",
+   "countyFIPS": "20201",
+   "lat": 39.8914,
+   "lon": -96.8749,
+   "name": "Hanover Hospital",
+   "phone": "785-337-2214"
+  },
+  {
+   "city": "Hays",
+   "countyFIPS": "20051",
+   "lat": 38.8785,
+   "lon": -99.2992,
+   "name": "Hays Medical Center",
+   "phone": "785-623-5000"
+  },
+  {
+   "city": "Hiawatha",
+   "countyFIPS": "20013",
+   "lat": 39.8519,
+   "lon": -95.5305,
+   "name": "Hiawatha Community Hospital",
+   "phone": "785-742-2131"
+  },
+  {
+   "city": "Jetmore",
+   "countyFIPS": "20083",
+   "lat": 38.0836,
+   "lon": -99.9032,
+   "name": "Hodgeman County Health Center",
+   "phone": "620-357-8361"
+  },
+  {
+   "city": "Holton",
+   "countyFIPS": "20085",
+   "lat": 39.4806,
+   "lon": -95.756,
+   "name": "Holton Community Hospital",
+   "phone": "785-364-2116"
+  },
+  {
+   "city": "Lyons",
+   "countyFIPS": "20159",
+   "lat": 38.3418,
+   "lon": -98.2162,
+   "name": "Hospital District #1 of Rice County",
+   "phone": "620-257-5173"
+  },
+  {
+   "city": "Anthony",
+   "countyFIPS": "20077",
+   "lat": 37.2239,
+   "lon": -98.0393,
+   "name": "Hospital District #6 Patterson Health Center",
+   "phone": "620-914-1200"
+  },
+  {
+   "city": "Hutchinson",
+   "countyFIPS": "20155",
+   "lat": 38.0794,
+   "lon": -97.8945,
+   "name": "Hutchinson Regional Medical Center Inc",
+   "phone": "620-665-2000"
+  },
+  {
+   "city": "Fort Riley",
+   "countyFIPS": "20061",
+   "lat": 39.0845,
+   "lon": -96.7638,
+   "name": "Irwin Ach (ft Riley)",
+   "phone": "785-239-7000"
+  },
+  {
+   "city": "Mankato",
+   "countyFIPS": "20089",
+   "lat": 39.7881,
+   "lon": -98.2012,
+   "name": "Jewell County Hospital",
+   "phone": "785-378-3137"
+  },
+  {
+   "city": "Andover",
+   "countyFIPS": "20015",
+   "lat": 37.7233,
+   "lon": -97.1466,
+   "name": "Kansas Medical Center Llc",
+   "phone": "316-300-4000"
+  },
+  {
+   "city": "Lakin",
+   "countyFIPS": "20093",
+   "lat": 37.946,
+   "lon": -101.252,
+   "name": "Kearny County Hospital",
+   "phone": "620-355-7111"
+  },
+  {
+   "city": "Kingman",
+   "countyFIPS": "20095",
+   "lat": 37.6468,
+   "lon": -98.1232,
+   "name": "Kingman Healthcare Center",
+   "phone": "620-532-3147"
+  },
+  {
+   "city": "Greensburg",
+   "countyFIPS": "20097",
+   "lat": 37.6061,
+   "lon": -99.3011,
+   "name": "Kiowa County Memorial Hospital",
+   "phone": "620-723-3341"
+  },
+  {
+   "approximate": true,
+   "city": "Kiowa",
+   "countyFIPS": "20007",
+   "lat": 37.223,
+   "lon": -98.685,
+   "name": "Kiowa District Hospital",
+   "phone": "620-825-4131"
+  },
+  {
+   "approximate": true,
+   "city": "Parsons",
+   "countyFIPS": "20099",
+   "lat": 37.191,
+   "lon": -95.297,
+   "name": "Labette Health",
+   "phone": "620-421-4880"
+  },
+  {
+   "city": "Dighton",
+   "countyFIPS": "20101",
+   "lat": 38.48,
+   "lon": -100.469,
+   "name": "Lane County Hospital",
+   "phone": "620-397-5321"
+  },
+  {
+   "city": "Lindsborg",
+   "countyFIPS": "20113",
+   "lat": 38.5734,
+   "lon": -97.6837,
+   "name": "Lindsborg Community Hospital",
+   "phone": "785-227-3308"
+  },
+  {
+   "city": "Lawrence",
+   "countyFIPS": "20045",
+   "lat": 38.9794,
+   "lon": -95.2477,
+   "name": "Lmh",
+   "phone": "785-505-5000"
+  },
+  {
+   "city": "Oakley",
+   "countyFIPS": "20109",
+   "lat": 39.1273,
+   "lon": -100.8623,
+   "name": "Logan County Hospital",
+   "phone": "785-672-3211"
+  },
+  {
+   "city": "Mcpherson",
+   "countyFIPS": "20113",
+   "lat": 38.3783,
+   "lon": -97.6722,
+   "name": "Mcpherson Hospital",
+   "phone": "620-241-2250"
+  },
+  {
+   "city": "Meade",
+   "countyFIPS": "20119",
+   "lat": 37.2855,
+   "lon": -100.3345,
+   "name": "Meade District Hospital",
+   "phone": "620-873-2141"
+  },
+  {
+   "city": "Medicine Lodge",
+   "countyFIPS": "20007",
+   "lat": 37.2892,
+   "lon": -98.5776,
+   "name": "Medicine Lodge Memorial Hospital",
+   "phone": "620-886-3771"
+  },
+  {
+   "city": "Abilene",
+   "countyFIPS": "20041",
+   "lat": 38.9249,
+   "lon": -97.2062,
+   "name": "Memorial Hospital",
+   "phone": "785-263-2100"
+  },
+  {
+   "city": "Overland Park",
+   "countyFIPS": "20091",
+   "lat": 38.9129,
+   "lon": -94.6548,
+   "name": "Menorah Medical Center",
+   "phone": "913-498-6000"
+  },
+  {
+   "city": "Columbus",
+   "countyFIPS": "20021",
+   "lat": 37.1721,
+   "lon": -94.8437,
+   "name": "Mercy Hospital Columbus",
+   "phone": "620-429-2545"
+  },
+  {
+   "approximate": true,
+   "city": "Pittsburg",
+   "countyFIPS": "20037",
+   "lat": 37.506,
+   "lon": -94.854,
+   "name": "Mercy Hospital Pittsburg, Inc",
+   "phone": "620-231-6100"
+  },
+  {
+   "city": "Moundridge",
+   "countyFIPS": "20113",
+   "lat": 38.2051,
+   "lon": -97.5169,
+   "name": "Mercy Hospital, Inc",
+   "phone": "620-345-6391"
+  },
+  {
+   "city": "Paola",
+   "countyFIPS": "20121",
+   "lat": 38.5634,
+   "lon": -94.8482,
+   "name": "Miami County Medical Center",
+   "phone": "913-294-2327"
+  },
+  {
+   "city": "Minneola",
+   "countyFIPS": "20057",
+   "lat": 37.4418,
+   "lon": -100.0137,
+   "name": "Minneola District Hospital",
+   "phone": "620-885-4264"
+  },
+  {
+   "city": "Beloit",
+   "countyFIPS": "20123",
+   "lat": 39.4666,
+   "lon": -98.1143,
+   "name": "Mitchell County Hospital Health Systems",
+   "phone": "785-738-2266"
+  },
+  {
+   "city": "Elkhart",
+   "countyFIPS": "20129",
+   "lat": 37.0027,
+   "lon": -101.9048,
+   "name": "Morton County Hospital",
+   "phone": "620-697-2141"
+  },
+  {
+   "city": "Seneca",
+   "countyFIPS": "20131",
+   "lat": 39.8375,
+   "lon": -96.0773,
+   "name": "Nemaha Valley Community Hospital",
+   "phone": "785-336-6181"
+  },
+  {
+   "city": "Chanute",
+   "countyFIPS": "20133",
+   "lat": 37.6756,
+   "lon": -95.471,
+   "name": "Neosho Memorial Regional Medical Center",
+   "phone": "620-431-4000"
+  },
+  {
+   "approximate": true,
+   "city": "Ness City",
+   "countyFIPS": "20135",
+   "lat": 38.48,
+   "lon": -99.909,
+   "name": "Ness County Hospital District #2",
+   "phone": "785-798-2291"
+  },
+  {
+   "city": "Emporia",
+   "countyFIPS": "20111",
+   "lat": 38.4122,
+   "lon": -96.1952,
+   "name": "Newman Regional Health",
+   "phone": "620-343-6800"
+  },
+  {
+   "city": "Newton",
+   "countyFIPS": "20079",
+   "lat": 38.0221,
+   "lon": -97.3339,
+   "name": "Nmc Health",
+   "phone": "316-283-2700"
+  },
+  {
+   "city": "Norton",
+   "countyFIPS": "20137",
+   "lat": 39.8385,
+   "lon": -99.8887,
+   "name": "Norton County Hospital",
+   "phone": "785-877-3351"
+  },
+  {
+   "city": "Osborne",
+   "countyFIPS": "20141",
+   "lat": 39.4501,
+   "lon": -98.6973,
+   "name": "Osborne County Memorial Hospital",
+   "phone": "785-346-2121"
+  },
+  {
+   "city": "Minneapolis",
+   "countyFIPS": "20143",
+   "lat": 39.1288,
+   "lon": -97.7044,
+   "name": "Ottawa County Health Center",
+   "phone": "785-392-2122"
+  },
+  {
+   "city": "Overland Park",
+   "countyFIPS": "20091",
+   "lat": 38.9387,
+   "lon": -94.7236,
+   "name": "Overland Park Reg Med Ctr",
+   "phone": "913-541-5000"
+  },
+  {
+   "city": "Larned",
+   "countyFIPS": "20145",
+   "lat": 38.1842,
+   "lon": -99.1067,
+   "name": "Pawnee Valley Community Hospital",
+   "phone": "620-285-3161"
+  },
+  {
+   "city": "Phillipsburg",
+   "countyFIPS": "20147",
+   "lat": 39.7558,
+   "lon": -99.3135,
+   "name": "Phillips County Hospital",
+   "phone": "785-543-5226"
+  },
+  {
+   "city": "Pratt",
+   "countyFIPS": "20151",
+   "lat": 37.6458,
+   "lon": -98.7293,
+   "name": "Pratt Regional Medical Center",
+   "phone": "620-450-1160"
+  },
+  {
+   "city": "Kansas City",
+   "countyFIPS": "20209",
+   "lat": 39.1285,
+   "lon": -94.7839,
+   "name": "Providence Medical Center",
+   "phone": "913-596-4000"
+  },
+  {
+   "city": "Atwood",
+   "countyFIPS": "20153",
+   "lat": 39.8133,
+   "lon": -101.0384,
+   "name": "Rawlins County Health Center",
+   "phone": "785-626-3211"
+  },
+  {
+   "city": "Belleville",
+   "countyFIPS": "20157",
+   "lat": 39.8192,
+   "lon": -97.637,
+   "name": "Republic County Hospital",
+   "phone": "785-527-2254"
+  },
+  {
+   "city": "Plainville",
+   "countyFIPS": "20163",
+   "lat": 39.2449,
+   "lon": -99.2982,
+   "name": "Rooks County Health Center",
+   "phone": "785-688-4401"
+  },
+  {
+   "city": "La Crosse",
+   "countyFIPS": "20165",
+   "lat": 38.5305,
+   "lon": -99.3167,
+   "name": "Rush County Memorial Hospital",
+   "phone": "785-222-2545"
+  },
+  {
+   "city": "Russell",
+   "countyFIPS": "20167",
+   "lat": 38.8841,
+   "lon": -98.8599,
+   "name": "Russell Regional Hospital",
+   "phone": "785-483-3131"
+  },
+  {
+   "city": "Leavenworth",
+   "countyFIPS": "20103",
+   "lat": 39.2839,
+   "lon": -94.9037,
+   "name": "Saint John Hospital",
+   "phone": "913-680-6000"
+  },
+  {
+   "city": "Salina",
+   "countyFIPS": "20169",
+   "lat": 38.8343,
+   "lon": -97.6093,
+   "name": "Salina Regional Health Center",
+   "phone": "785-452-7000"
+  },
+  {
+   "city": "Satanta",
+   "countyFIPS": "20081",
+   "lat": 37.4374,
+   "lon": -100.9857,
+   "name": "Satanta District Hospital, Clinics, & Ltcu",
+   "phone": "620-682-8414"
+  },
+  {
+   "city": "Arkansas City",
+   "countyFIPS": "20035",
+   "lat": 37.1289,
+   "lon": -97.0373,
+   "name": "Sck Health",
+   "phone": "620-442-2500"
+  },
+  {
+   "city": "Scott City",
+   "countyFIPS": "20171",
+   "lat": 38.4662,
+   "lon": -100.9065,
+   "name": "Scott County Hospital",
+   "phone": "620-872-5811"
+  },
+  {
+   "city": "Sedan",
+   "countyFIPS": "20019",
+   "lat": 37.133,
+   "lon": -96.1903,
+   "name": "Sedan City Hospital",
+   "phone": "620-725-3115"
+  },
+  {
+   "city": "Hoxie",
+   "countyFIPS": "20179",
+   "lat": 39.3542,
+   "lon": -100.4326,
+   "name": "Sheridan County Hospital",
+   "phone": "785-675-3281"
+  },
+  {
+   "city": "Smith Center",
+   "countyFIPS": "20183",
+   "lat": 39.7852,
+   "lon": -98.7718,
+   "name": "Smith County Memorial Hospital",
+   "phone": "785-282-6845"
+  },
+  {
+   "city": "Liberal",
+   "countyFIPS": "20175",
+   "lat": 37.0543,
+   "lon": -100.9257,
+   "name": "Southwest Medical Center",
+   "phone": "620-624-1651"
+  },
+  {
+   "city": "Marion",
+   "countyFIPS": "20115",
+   "lat": 38.3429,
+   "lon": -97.0101,
+   "name": "St Luke Hospital & Living Center",
+   "phone": "620-382-2177"
+  },
+  {
+   "city": "Garden City",
+   "countyFIPS": "20055",
+   "lat": 37.969,
+   "lon": -100.8691,
+   "name": "St. Catherine Hospital - Garden City",
+   "phone": "620-225-8400"
+  },
+  {
+   "city": "Stafford",
+   "countyFIPS": "20185",
+   "lat": 37.9568,
+   "lon": -98.5961,
+   "name": "Stafford County Hospital",
+   "phone": "620-234-5221"
+  },
+  {
+   "city": "Johnson",
+   "countyFIPS": "20187",
+   "lat": 37.5735,
+   "lon": -101.7495,
+   "name": "Stanton County Hospital",
+   "phone": "620-492-6250"
+  },
+  {
+   "city": "Hugoton",
+   "countyFIPS": "20189",
+   "lat": 37.1716,
+   "lon": -101.3497,
+   "name": "Stevens County Hospital",
+   "phone": "620-544-8511"
+  },
+  {
+   "city": "Junction City",
+   "countyFIPS": "20061",
+   "lat": 39.0137,
+   "lon": -96.85,
+   "name": "Stormont Vail Health Flint Hills, Llc",
+   "phone": "785-238-4131"
+  },
+  {
+   "city": "Topeka",
+   "countyFIPS": "20177",
+   "lat": 39.0512,
+   "lon": -95.6957,
+   "name": "Stormont Vail Hospital",
+   "phone": "785-354-6121"
+  },
+  {
+   "city": "El Dorado",
+   "countyFIPS": "20015",
+   "lat": 37.8175,
+   "lon": -96.8585,
+   "name": "Susan B Allen Memorial Hospital",
+   "phone": "316-321-3300"
+  },
+  {
+   "city": "Wakeeney",
+   "countyFIPS": "20195",
+   "lat": 39.027,
+   "lon": -99.8716,
+   "name": "Trego County Lemke Memorial Hospital",
+   "phone": "785-743-2182"
+  },
+  {
+   "city": "Topeka",
+   "countyFIPS": "20177",
+   "lat": 39.0561,
+   "lon": -95.6962,
+   "name": "University of Kansas Health System - St Francis Campus",
+   "phone": "785-295-8000"
+  },
+  {
+   "city": "Olathe",
+   "countyFIPS": "20091",
+   "lat": 38.8546,
+   "lon": -94.8224,
+   "name": "University of Kansas Health System Olathe Hospital",
+   "phone": "913-445-4200"
+  },
+  {
+   "city": "Kansas City",
+   "countyFIPS": "20209",
+   "lat": 39.0573,
+   "lon": -94.6084,
+   "name": "University of Kansas Hospital",
+   "phone": "913-588-5000"
+  },
+  {
+   "city": "Great Bend",
+   "countyFIPS": "20009",
+   "lat": 38.3563,
+   "lon": -98.7915,
+   "name": "University of Ks Hlth System Great Bend Campus",
+   "phone": "620-792-8830"
+  },
+  {
+   "city": "Topeka",
+   "countyFIPS": "20177",
+   "lat": 39.0274,
+   "lon": -95.7249,
+   "name": "Va Eastern Kansas Healthcare System",
+   "phone": "913-682-2000"
+  },
+  {
+   "city": "Wamego",
+   "countyFIPS": "20149",
+   "lat": 39.2044,
+   "lon": -96.3188,
+   "name": "Wamego Health Center",
+   "phone": "785-456-2295"
+  },
+  {
+   "city": "Washington",
+   "countyFIPS": "20201",
+   "lat": 39.8175,
+   "lon": -97.0461,
+   "name": "Washington County Hospital",
+   "phone": "785-325-2211"
+  },
+  {
+   "city": "Wichita",
+   "countyFIPS": "20173",
+   "lat": 37.6946,
+   "lon": -97.299,
+   "name": "Wesley Medical Center",
+   "phone": "316-962-2000"
+  },
+  {
+   "city": "Leoti",
+   "countyFIPS": "20203",
+   "lat": 38.4761,
+   "lon": -101.3555,
+   "name": "Wichita County Health Center",
+   "phone": "620-375-2233"
+  },
+  {
+   "city": "Wichita",
+   "countyFIPS": "20173",
+   "lat": 37.6798,
+   "lon": -97.2765,
+   "name": "Wichita Va Medical Center",
+   "phone": "316-685-2221"
+  },
+  {
+   "city": "Winfield",
+   "countyFIPS": "20035",
+   "lat": 37.2447,
+   "lon": -96.9826,
+   "name": "William Newton Hospital",
+   "phone": "620-221-2300"
+  },
+  {
+   "approximate": true,
+   "city": "Neodesha",
+   "countyFIPS": "20205",
+   "lat": 37.559,
+   "lon": -95.745,
+   "name": "Wilson Medical Center",
+   "phone": "620-325-2611"
+  }
+ ],
+ "patrol": null,
+ "roads": {
+  "alt": "1-800-585-7623",
+  "name": "KanDrive road conditions",
+  "phone": "511"
+ },
+ "sources": {
+  "hospitals": "CMS Hospital General Information, emergency_services = Yes",
+  "offices": "NWS county table (StormRadioCore CountyData) + office pages (research 04)",
+  "sheriffs": "not bundled yet: add by hand",
+  "utilities": "EIA-861 2025 Service_Territory (Counties_States)"
+ },
+ "state": "KS",
+ "version": 1
+}
