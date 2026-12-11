@@ -160,7 +160,8 @@ county near both bases is the universal ingestion path.
 
 - OK to run the X/Facebook watcher on your **main** accounts (risk of lock/suspension), or create a separate X account
   (allowed by X; a second Facebook account is against Meta's rules)?
-- Will the PC stay on at home while you chase? If not: willing to sign up for Oracle Cloud or Google Cloud (card needed)?
+- ~~Will the PC stay on at home while you chase?~~ **Answered 2026-12-11: Xavier is fine with local reports as long as
+  the engine runs on his own computer.** Build the engine for the home PC only; the free-cloud-VM half is not needed.
 - Create a dedicated mailbox (e.g. a new Gmail with 2-Step Verification + app password) and subscribe it by email to:
   Grand Forks CodeRED, Cass Clay Alerts, Douglas County CodeRED/ReachWell, NSP AMBER/EMA, Alert Iowa counties, etc.
 - Pay for the X API as an optional plugin, yes or no?

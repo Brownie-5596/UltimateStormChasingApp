@@ -28,7 +28,7 @@
 | [16 Damage finder](16-damage-finder.md) | MRMS rotation/MESH tracks + LSR clusters first, then Sentinel-2 dNDVI (Earth Search, no key). Verify against NWS DAT tracks (downloadable as GeoJSON). Sentinel-1 is optional. |
 | [17 Drift map](17-drift-map.md) | Driftability = NWS Aberdeen/Grand Forks blowing-snow model (Baggaley–Hanesiak), with snow age derived from SNODAS + HRRR/RRFS. Times Tabler's fetch factor from 1 m canopy height and NLCD. WSSI Blowing Snow is only a cross-check. |
 | [18 Guides content](18-guides-content.md) | Recovery guide from the 2008 Titan owner's manual plus rope/strap makers' guides: kinetic pulls only on frame-mounted rated points. Damage guide uses the 2007 EF scale's 28 DIs; the ASCE 83 standard is still unpublished. |
-| [19 Later](19-later.md) | Hail counter copies a published piezo-plate design. Placefiles are served by the engine. SDR scanner = Trunk Recorder / SDRTrunk + Rdio Scanner. Broadcastify's terms forbid automated recording and transcription. |
+| [19 Later](19-later.md) | Hail counter copies a published piezo-plate design. Placefiles are served by the engine. SDR scanner = Trunk Recorder / SDRTrunk + Rdio Scanner. Broadcastify's published terms forbid automated recording and transcription, but Xavier reports Broadcastify OK'd his use. |
 | 99 Integration | Process spec; nothing to research. |
 
 ## Decisions that change the plan
@@ -68,7 +68,9 @@
   rain and never ships soil rasters.
 - **Rain overlay via the MRMS QPE ImageServer** (`exportImage` / `getSamples`), not GRIB2, in the app (08). Check its
   units once (it says inches; one sample looked like mm).
-- **ND, SD and MN have no documented 511 API** (08). Adapters read the same JSON their web maps load (fragile).
+- **ND, SD and MN have 511 websites but no documented 511 developer API** (08). Adapters read the same files their
+  511 web maps load. For ND these are plain GeoJSON files on `travelfiles.dot.nd.gov` (roads, cameras, plows, RWIS,
+  work zones), which work today but could change without notice.
   Iowa DOT's CC BY 4.0 Midwest road-conditions layer covers five of the six states and is the backup.
 - **RWIS from IEM is thin** (08/12/17): no live ND or KS rows, no SD pavement temperatures, visibility only in MN. Use
   ND and SD state feeds directly.
@@ -140,9 +142,10 @@
   credit); NLCD misses most of them.
 
 ### Rights and terms
-- **Broadcastify** (19): its terms require a commercial license for automated access, recording, relaying or use in
-  third-party apps, and Premium doesn't grant those rights. Transcription must use our own SDR audio. This may also
-  affect Storm Radio's existing Premium stream mixer; that is flagged for Xavier, not changed.
+- **Broadcastify** (19): the published terms require a commercial license for automated access, recording, relaying
+  or use in third-party apps, and say Premium doesn't grant those rights. **Xavier reports Broadcastify told him his use
+  is OK (2026-12-11)**, so Storm Radio's mixer stays as it is. Keep that reply on file. Transcribing Broadcastify audio
+  needs the OK to cover transcription; otherwise use our own SDR audio.
 - **North Dakota's SIRN P25 system encrypts law enforcement** (AES-256), so a scanner is of limited use there (19).
 - **Credits needed in the app**: OpenFreeMap/OSM, WRI/Meta canopy height (CC BY 4.0), Iowa DOT layers (CC BY 4.0),
   Open-Meteo (CC BY 4.0), Esri when used.
@@ -154,6 +157,13 @@ terms, Stadia docs, SpotterNetwork terms (404), Instagram Help Center. Also not 
 opening a local `pmtiles://file://` file, and the ad-hoc signing route for App Groups. Each file lists its own
 unverified items.
 
+## Answered by Xavier
+- **Engine host (05):** local reports are fine as long as the engine runs on his own computer. Build it for the home PC;
+  no cloud VM.
+- **Broadcastify (19):** Broadcastify told him his use is OK. The mixer stays as it is.
+- **ND 511 (08):** ND has a 511 website (the NDDOT travel map). The research means there is no documented developer
+  API; the app reads the same public GeoJSON files that site loads.
+
 ## Questions for Xavier
 Each file ends with its own list; these are the ones that block or shape a build.
 - **Which red Kestrel** (3000, 5100 Racing with LiNK, or a DROP)? (06)
@@ -162,7 +172,5 @@ Each file ends with its own list; these are the ones that block or shape a build
 - **Truck facts**: 2WD or 4WD, stock height or lift/rack, tank size and mpg, factory front tow hooks? (08, 09, 10, 18)
 - **Accounts and keys, all optional**: ArcGIS key for Esri imagery; mPING key; a dedicated alert mailbox; a
   Castle Rock 511 XML login as a backup; a Copernicus account only if Sentinel Hub is used. (01, 04, 05, 08, 16)
-- **X/Facebook watcher**: run on your main accounts (lock risk) or a separate X account? Will the PC stay on while you
-  chase? (05)
+- **X/Facebook watcher**: run on your main accounts (lock risk) or a separate X account? (05)
 - **Offline storage budget** on the iPad (~2–3 GB for base map + terrain)? (01)
-- **Broadcastify**: are you OK with the terms finding for the existing Premium mixer? (19)

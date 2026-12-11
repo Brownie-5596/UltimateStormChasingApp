@@ -229,8 +229,10 @@ Notes:
   MRMS samples, so it doesn't ship soil rasters.
 - **Spec 08 rain source:** the app uses the **MRMS ImageServer** (exportImage/getSamples), not GRIB2. GRIB2 from AWS is
   for the engine/pipeline only.
-- **Spec 08 "511 for each state":** 3 of 6 states (ND, SD, MN) have no documented public API. We rely on the same
-  undocumented JSON/GraphQL the state web maps use, and on Iowa DOT's CC BY 4.0 **Midwest Winter Road Conditions**
+- **Spec 08 "511 for each state":** every state has a 511 website (ND's is the NDDOT travel map / ND Roads, travel.dot.nd.gov).
+  What 3 of 6 states (ND, SD, MN) lack is a *documented developer API* for it. We read the same JSON/GraphQL files their
+  511 web maps load. For ND those are plain GeoJSON files on `travelfiles.dot.nd.gov`, which returned 200 on 2026-12-11.
+  We also use and on Iowa DOT's CC BY 4.0 **Midwest Winter Road Conditions**
   layer, which already covers ND, SD, NE, MN and KS conditions.
 - **Spec 17:** the NWS Aberdeen blowing-snow model code is readable in the page source. It can be ported directly, so
   there's no need to re-derive BH05 from the paper.
