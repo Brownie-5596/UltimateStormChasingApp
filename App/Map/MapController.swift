@@ -69,7 +69,7 @@ final class MapController: NSObject, ObservableObject {
     /// A tiny empty style the map starts with (so it never loads a demo style from the internet).
     static let blankStyleURL: URL = {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("ultimate-chase-blank-style.json")
-        try? Data(#"{"version":8,"sources":{},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#1C1C1E"}}]}"#.utf8)
+        try? Data(##"{"version":8,"sources":{},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#1C1C1E"}}]}"##.utf8)
             .write(to: url, options: .atomic)
         return url
     }()
