@@ -1,6 +1,6 @@
 # 11 — Dashboard tab (weather wall + night & photo)
 
-**Goal:** the weather-wall view Xavier liked at UND (weather.atmos.und.edu/weather-wall), but for wherever he is, on
+**Goal:** the weather-wall view the owner liked at UND (weather.atmos.und.edu/weather-wall), but for wherever he is, on
 the iPad. Storm Radio's Products screen is already here as a section (moved by spec 00).
 
 **Owns:** `App/Features/Dashboard/`, `Packages/DashboardCore/`.
@@ -29,7 +29,7 @@ the iPad. Storm Radio's Products screen is already here as a section (moved by s
 - **Post-storm sky alert**: mammatus, sunset light or a rainbow behind a departing storm is likely.
 - **Structure light planner**: which side of the storm has the best light, from sun angle and storm motion.
 - Lightning safety countdown (30 minutes since the last close strike) when outside with the tripod.
-- Room for Xavier's existing aurora tools (link or embed).
+- Room for the owner's existing aurora tools (link or embed).
 
 ## Done when
 Panels load and cache for a GPS region, modes and big-text mode work, the night section's calculators work.

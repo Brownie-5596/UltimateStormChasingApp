@@ -58,7 +58,7 @@ Notes:
      `out`, optional `comment`, `color`; allowed in `sequence`, `clip`, `clipitem` per Apple's DTD) are honoured.
      Community posts disagree for older versions, and editingtools' converter relies on this route. → **Generate an
      xmeml v4 file with one sequence containing the clip on V1 + sequence markers (and the same markers on the
-     clipitem).** Must be tested on Xavier's Premiere (§6).
+     clipitem).** Must be tested on the owner's Premiere (§6).
   2. **UXP plugin** (Premiere 25.0+ `Markers.getMarkers()` / `createAddMarkerAction`; `Marker` class since 25.6)
      can add markers from a CSV directly to the active sequence or clip. More work, but the most reliable. Keep as
      plan B. CEP/ExtendScript still exists, but Adobe is moving to UXP (end-of-support date unverified).
@@ -68,7 +68,7 @@ Notes:
   grab full-res frames from the master). Direction from a fisheye: the lens (front/back) plus the angle of the flash
   centroid from the image centre gives a rough azimuth relative to the camera body. Exact world direction needs the
   camera heading: either the truck's GPS course from the chase log (camera usually faces forward) or gyro via
-  telemetry-parser. Simplest robust path: Xavier exports an **equirectangular MP4** from Insta360 Studio, where
+  telemetry-parser. Simplest robust path: the owner exports an **equirectangular MP4** from Insta360 Studio, where
   x-position maps linearly to yaw (`yaw = x/width·360° − 180°`) relative to the reframe's front.
 - **Passing-car headlights**: headlights are low in the frame, persistent for many frames and move. Lightning is a
   global or upper-frame jump for 1–10 frames. Use boltseeker's blob test plus an **upper-region mask** (default: top
@@ -84,7 +84,7 @@ Notes:
 - **ExifTool + RAW in place**: writing into ARW is supported, but sidecars are safer and are what Lightroom reads for
   proprietary RAW. Known pitfalls (ExifTool forum via search): `-o %d%f.xmp` **refuses to overwrite an existing
   sidecar**. Lightroom may ignore a sidecar if its timestamp isn't newer than the RAW. For photos already in the
-  catalogue, Xavier must run **Metadata ▸ Read Metadata from Files**, which overwrites catalogue edits for those
+  catalogue, the owner must run **Metadata ▸ Read Metadata from Files**, which overwrites catalogue edits for those
   fields.
 - **Sprites**: they're dim, red, last 1–2 frames at 30 fps, and appear **above** distant storm tops, often with no
   bright parent flash visible in frame. Plain global brightness misses them. Use a red-channel difference image
@@ -139,7 +139,7 @@ ffmpeg/numpy in the tests, so no big binaries are committed).
    or plain HTTPS listing; don't rely on `nexradaws` until it's confirmed to use the new bucket. Also: SPC reports CSV,
    IEM LSR CSV by WFO/state, IEM RAOB JSON (nearest 00Z/12Z), SounderPy model soundings (RAP/HRRR) at marks or the
    target, the track GPX, and a `README.txt` index. Folder `YYYY-MM-DD_<target>/` ready for GR2Analyst (Level II files
-   can be opened directly; GR2Analyst is paid software Xavier owns, unverified).
+   can be opened directly; GR2Analyst is paid software the owner owns, unverified).
 - **Libraries:** `av`, `opencv-python`, `numpy`, `Pillow`, `gpxpy`, `pyexiftool` 0.5.6 (or plain subprocess),
   `boto3`, `sounderpy`, `pytest`. Ship `ffmpeg.exe` and `exiftool.exe` paths in a `config.toml`, not in git.
 - **Skip:** Insta360 Media SDK (needs approval; Studio export is enough), vld (AGPL), EDL markers.
@@ -148,7 +148,7 @@ ffmpeg/numpy in the tests, so no big binaries are committed).
 
 - **Spec 07, tool 1 (Premiere markers):** the import file is an **FCP7 XML (xmeml) sequence with markers, opened via
   File ▸ Import**, not a marker CSV, because Premiere can't import CSV markers. Plan B is a small UXP panel. The first
-  build must include a test file Xavier opens in his Premiere version.
+  build must include a test file the owner opens in his Premiere version.
 - **Spec 07, tool 1 (360):** detect on **Insta360 Studio equirect exports** by default; raw `.insv` is best-effort
   (per-lens scan, rough direction) with no stitching.
 - **Spec 07, tool 4 (mark sync):** add a **clock-slate screen to the Chase tab** (spec 06) so camera offsets are
@@ -160,7 +160,7 @@ ffmpeg/numpy in the tests, so no big binaries are committed).
 - **Spec 07, tool 5:** Lightroom Classic's Map module already auto-tags from GPX (minute-level offset). Our tool is
   still useful but lower priority. Build it after the flash finder and mark sync.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Which **Premiere Pro version** do you run (Help ▸ About)? Please open the test XML the build session produces and
   confirm the markers show up.

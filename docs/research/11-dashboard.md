@@ -6,7 +6,7 @@
 
 | Name | Link | What it does | License / terms | What to copy / learn |
 |---|---|---|---|---|
-| **UND Virtual Weather Wall** (the thing Xavier liked) | https://weather.atmos.und.edu/weather-wall ✅ 200 | Panels: Regional ASOS time series, ceilometer time series, sounding analysis, NEXRAD analysis, surface analysis, RAP analysis, HRRR / GFS / CONUS WRF / regional WRF forecasts, forecast meteogram, NWS products. Images are static PNGs, e.g. `/uploads/graphics/asos_timeseries/asos_timeseries_20261211_015002_00-GFK.png`, `/uploads/graphics/sounding/sounding_20261211_000000_01-anl-kgfk.png` (file names change every run) | No terms found (unverified) | **The panel list to copy.** All of it is Grand Forks-centred, so for "wherever he is" we rebuild the same panels from the national sources below. Linking to the UND page from the Grand Forks region preset is easy and free. |
+| **UND Virtual Weather Wall** (the thing the owner liked) | https://weather.atmos.und.edu/weather-wall ✅ 200 | Panels: Regional ASOS time series, ceilometer time series, sounding analysis, NEXRAD analysis, surface analysis, RAP analysis, HRRR / GFS / CONUS WRF / regional WRF forecasts, forecast meteogram, NWS products. Images are static PNGs, e.g. `/uploads/graphics/asos_timeseries/asos_timeseries_20261211_015002_00-GFK.png`, `/uploads/graphics/sounding/sounding_20261211_000000_01-anl-kgfk.png` (file names change every run) | No terms found (unverified) | **The panel list to copy.** All of it is Grand Forks-centred, so for "wherever he is" we rebuild the same panels from the national sources below. Linking to the UND page from the Grand Forks region preset is easy and free. |
 | SPC Mesoanalysis | https://www.spc.noaa.gov/exper/mesoanalysis/ ✅ | Hourly RAP-based parameter maps by sector | Public domain (NOAA) | Use its images directly (section 2). |
 | SounderPy | https://pypi.org/project/sounderpy/ ✅ (v3.3.0, 2026-11-23, MIT per PyPI classifier); site https://sounderpy.app | Python: gets observed / model / reanalysis profiles and draws SPC-style soundings and hodographs | MIT | The engine-rendered sounding option. Depends on cartopy, metpy, arm-pyart, cfgrib/eccodes (heavy, but fine on the PC). |
 | MetPy | https://pypi.org/project/MetPy/ (1.7.1 installed and tested here) | Thermodynamics, `Level3File` reader for NEXRAD Level III | BSD-3 | Tested: reads the VAD Wind Profile (product 48) and its text table. Reference for the Swift formulas. |
@@ -141,9 +141,9 @@ density as a proxy.
 - Galactic Center: RA 17h45m40s, Dec −29.008° (J2000). Altitude/azimuth comes from local sidereal time; "core
   visible" = GC altitude > 5–10°, sun altitude < −18° (astronomical night), and the moon below the horizon or
   < 30 % lit. **At Grand Forks (47.9° N) the core never rises above ≈ 13°; at Omaha (41.3° N) about 20°.** Tell
-  Xavier the core is low on the southern horizon up there and needs a clear, dark southern view.
+  the owner the core is low on the southern horizon up there and needs a clear, dark southern view.
 - Aurora: SWPC OVATION JSON is a 360 × 181 lon/lat grid of probabilities (≈ 925 KB). Fetch it only when the Night
-  section is open and on Wi-Fi, or let the engine trim it. The spec says "room for Xavier's existing aurora tools", so
+  section is open and on Wi-Fi, or let the engine trim it. The spec says "room for the owner's existing aurora tools", so
   link or embed those instead of rebuilding.
 
 ## 3. Gaps and blockers
@@ -218,7 +218,7 @@ density as a proxy.
     sun-facing side).
   - Rainbow hint: sun altitude < 42° with rain on the anti-sun side.
   - Lightning countdown: manual button, plus engine GLM when available.
-  - Aurora: link to Xavier's tools, and OVATION only on Wi-Fi.
+  - Aurora: link to the owner's tools, and OVATION only on Wi-Fi.
 - **Skip:** scraping Pivotal/COD/WoFS image stores; Blitzortung; on-device GRIB decoding; NOMADS from the app (keep
   NOMADS to the engine).
 
@@ -235,7 +235,7 @@ density as a proxy.
 - **ProbSevere's per-cell motion (`MOTION_EAST/SOUTH`) is a free source of radar storm tracks.** Shared with spec 12
   for storm-track ETAs.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Which of your aurora tools should the Night section link to (URLs or app names)?
 - Do you want the engine (PC) to render regional HRRR/RRFS images and SounderPy soundings, or is the in-app

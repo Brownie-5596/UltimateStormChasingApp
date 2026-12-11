@@ -13,7 +13,7 @@ licence of everything we'd summarize.
 
 | Name | Link | What it says | License | Use |
 |---|---|---|---|---|
-| **2008 Nissan Titan Owner's Manual**, §6-14 "Vehicle recovery (freeing a stuck vehicle)" | https://owners.nissanusa.com/content/techpub/ManualsAndGuides/Titan/2008/2008-Titan-owner-manual.pdf ✅ 200 (5.8 MB) | Quoted text: "use a tow strap or other device designed specifically for vehicle recovery. Always follow the recovery device manufacturer's instructions. Attach the tow strap to the towing hook (if so equipped)." "Tow chains or cables must be attached only to the main structural members of the vehicle or the towing hooks (if so equipped)." "Use the towing hook … only to free a vehicle stuck in sand, snow, mud, etc. Never tow the vehicle for a long distance using only the towing hook." "The towing hook is under tremendous force … Never pull the hook at an angle. Always pull the cable straight out from the front or rear." "Pulling devices should be routed so they do not touch any part of the suspension, steering, brake or cooling systems." "**Pulling devices such as ropes or canvas straps are not recommended for use in vehicle towing or recovery.**" "Stand clear of a stuck vehicle." Rocking procedure: VDC off, E-Lock on, rock between R and D, **don't spin tires above 35 mph (12 mph with E-Lock)**. Front "Tow hooks (if so equipped)" are listed at P. 6-14 | © Nissan. Summarize and cite; quote short lines only | Titan section of the guide. **Note the conflict:** Nissan discourages "ropes or canvas straps" in general wording while recommending purpose-built recovery devices. Flag for Xavier (§6) |
+| **2008 Nissan Titan Owner's Manual**, §6-14 "Vehicle recovery (freeing a stuck vehicle)" | https://owners.nissanusa.com/content/techpub/ManualsAndGuides/Titan/2008/2008-Titan-owner-manual.pdf ✅ 200 (5.8 MB) | Quoted text: "use a tow strap or other device designed specifically for vehicle recovery. Always follow the recovery device manufacturer's instructions. Attach the tow strap to the towing hook (if so equipped)." "Tow chains or cables must be attached only to the main structural members of the vehicle or the towing hooks (if so equipped)." "Use the towing hook … only to free a vehicle stuck in sand, snow, mud, etc. Never tow the vehicle for a long distance using only the towing hook." "The towing hook is under tremendous force … Never pull the hook at an angle. Always pull the cable straight out from the front or rear." "Pulling devices should be routed so they do not touch any part of the suspension, steering, brake or cooling systems." "**Pulling devices such as ropes or canvas straps are not recommended for use in vehicle towing or recovery.**" "Stand clear of a stuck vehicle." Rocking procedure: VDC off, E-Lock on, rock between R and D, **don't spin tires above 35 mph (12 mph with E-Lock)**. Front "Tow hooks (if so equipped)" are listed at P. 6-14 | © Nissan. Summarize and cite; quote short lines only | Titan section of the guide. **Note the conflict:** Nissan discourages "ropes or canvas straps" in general wording while recommending purpose-built recovery devices. Flag for the owner (§6) |
 | **TRED "Guidelines for Safe Use of Kinetic Recovery Ropes"** (PDF) | https://cdn.shopify.com/s/files/1/0662/1809/files/TRED_Kinetic_Rope_Guidelines_WEB.pdf ✅ 200 | NEVER attach to tow balls, tow bars, tie-down points or tow hooks; only to rated recovery points or devices. **Rope MBS 2–3× the GVM of the lighter vehicle.** Wet rope may be ~20 % under strength. Damper or blanket midway on the rope. Bystanders ≥ 1.5× unstretched rope length, to the side, never in line. Vehicles in line (≤ 10° off). Gap 2–3 m less than rope length. Load-rated bow shackles (pin seated then backed off ¼–1 turn); soft shackles "a safer, lighter solution"; never join ropes with metal | © TRED (Australian). Paraphrase | Core of "Rope vs strap" and "Setup" |
 | **Yankum Ropes Q&A** | https://yankum.com/pages/recovery-qanda ✅ 200 | At ~5 mph a vehicle applies roughly its own weight in pull force (half at 2.5 mph). **Don't exceed 5 mph.** Example 30,000 lb MBS rope → 7,500 lb vehicle at 4:1. Screw-in bumper tow hooks on most cars/SUVs "are not meant for yanking… can pop out". **A hitch pin is weaker in shear** than a square tube receiver mount. Never loop over the hitch ball. After ~5 back-to-back pulls the rope is warm and stretched, so wait ~5 min. If no movement after 2 full pulls, rethink. Soft shackles to join two ropes | © Yankum. Paraphrase | Speed and pull-count guidance; receiver-mount caveat for the Titan |
 | Southern Ropes kinetic rope page | https://www.southernropes.com/pages/kinetic-tow-rope (search result) | Kinetic ropes stretch > 20 %; forces can exceed anchor or shackle limits; never on a winch, no knots, don't combine with chains or cables | © | Supporting |
@@ -68,7 +68,7 @@ in that state.
   a standard number we haven't seen.
 - **Titan receiver mount rating:** the manual gives trailer hitch ratings, not recovery ratings for the receiver.
   Yankum notes the **hitch pin in shear is the weak link**. → The guide says to use a rated receiver shackle block with
-  a grade-rated pin, pull straight, and treat the receiver as a strap/gentle-tug point unless Xavier confirms the
+  a grade-rated pin, pull straight, and treat the receiver as a strap/gentle-tug point unless the owner confirms the
   mount's rating. Is the Titan fitted with front tow hooks? The manual says "if so equipped". Check his truck (§6).
 - **Tow eye lookup table:** manufacturer portals vary; Ford and Mopar block scripts. The build session should fill
   the table from owner's manuals (search "\<model\> \<year\> owner's manual towing eye") and **mark each row
@@ -76,7 +76,7 @@ in that state.
 - **DOD tables are images on SPC.** Retype from the JPGs or the TTU PDF (expected/lower/upper mph), and check twice.
 - **Rural DIs not in the US scale:** grain bins, center pivots, vehicles and power poles (wood distribution poles
   aren't a US DI; only transmission towers TLT and free-standing poles FSP are). → Use the Canadian guide (C-FSGB)
-  and the draft ASCE list as "for documentation, not for rating", and tell Xavier the NWS surveyor decides.
+  and the draft ASCE list as "for documentation, not for rating", and tell the owner the NWS surveyor decides.
 - **Licences:** NWS/SPC text is public domain. Canadian government text is free for non-commercial reproduction with
   title, author and source URL. Western University's PDF and vendor/manual text are copyrighted, so paraphrase with
   citation (fine for a personal, public repo; no images).
@@ -108,7 +108,7 @@ in that state.
     (see `docs/research/06-chase-tab.md`).
   - Status box: "The ASCE 83 tornado wind-speed standard is still in committee ballots (NIST, Mar 2026). When it's
     published, DIs will change (new grain bin, pivot, vehicle, tree DIs)."
-- Every guide ends with a Sources list (URLs above) and ⚠️ marks on anything Xavier must check.
+- Every guide ends with a Sources list (URLs above) and ⚠️ marks on anything the owner must check.
 
 ## 5. Decisions that change the plan
 
@@ -120,7 +120,7 @@ in that state.
   to use purpose-built recovery devices on the tow hooks. The guide should state this honestly and recommend kinetic
   pulls **only on frame-mounted rated points**, never the hitch ball.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Does your **2008 Titan have the factory front tow hooks** (frame-mounted, "if so equipped")? Is it 4x4 with E-Lock?
 - What's the **rated capacity of your receiver shackle mount and its pin** (stamped WLL)? What are your **kinetic

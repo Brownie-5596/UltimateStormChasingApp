@@ -83,7 +83,7 @@ county near both bases is the universal ingestion path.
 - **iOS ntfy priorities** (source `ntfy-ios` `NotificationContent.swift` ✅): 1–2 = passive, 3 = active, **4 = Time
   Sensitive**, **5 = Time Sensitive, or Critical Alert** if the user enabled critical alerts for the topic and iOS
   granted it. Critical-alert support is in the **unreleased v1.8.0** notes ("bypass silent mode and Do Not Disturb");
-  the App Store v1.7.0 gives Time Sensitive (breaks through Focus if Xavier allows ntfy's Time Sensitive notifications in
+  the App Store v1.7.0 gives Time Sensitive (breaks through Focus if the owner allows ntfy's Time Sensitive notifications in
   that Focus). The ntfy FAQ still calls the iOS app "bare bones and… a little buggy".
 - **SMS-only county alerts** can't be read by the engine. Workaround (untested): an iPhone Shortcuts "Message"
   automation that forwards texts from the alert short code to an ntfy topic or email.
@@ -110,7 +110,7 @@ county near both bases is the universal ingestion path.
   / `UserTweets`) with DOM `article[data-testid="tweet"]` as fallback (both are community-documented, change often —
   unverified). Cadence (judgment, not a documented safe rate): only while chasing mode is on or a watch/warning covers
   a watched county; reload every 4–6 min ±30 % jitter; no scrolling beyond the first screen; pause 2 h on any
-  "Something went wrong / rate limit / verify" page and ping Xavier; daily cap ~150 loads.
+  "Something went wrong / rate limit / verify" page and ping the owner; daily cap ~150 loads.
 - **Facebook watcher:** rotate pages; one page load every ~3 min, each Page no more than every 20–30 min; first screen
   only (`[role="article"]`); hard stop + ping on checkpoint / "temporarily blocked" / login wall. Note Meta allows one
   personal account per person, so a "burner" account itself breaks Meta's rules; X allows multiple accounts.
@@ -131,7 +131,7 @@ county near both bases is the universal ingestion path.
   binPath="C:\path\ntfy.exe serve" start=auto`, `auth-default-access: deny-all`, `upstream-base-url: "https://ntfy.sh"`)
   and expose it with **Tailscale Funnel** (free on all plans, ports 443/8443/10000, beta, unspecified bandwidth limits) —
   no domain needed. Cloudflare named Tunnel needs your own domain; Quick Tunnels are "for testing and development".
-- **Where's Xavier:** app publishes a rounded position (2 decimals ≈ 1 km) to a random `…-pos` ntfy topic every 5 min
+- **Where's the owner:** app publishes a rounded position (2 decimals ≈ 1 km) to a random `…-pos` ntfy topic every 5 min
   in chasing mode (~120 msgs/day from the hotspot IP, under 250); engine subscribes. Never logged to the repo.
 - **Optional cloud half:** if the PC can't stay on, run everything **except** the X/Facebook browser on an Oracle A1
   or GCP e2-micro VM (systemd). Expect Oracle idle-reclaim risk; GCP's 1 GB egress is fine for ntfy-based transport.
@@ -156,13 +156,13 @@ county near both bases is the universal ingestion path.
   step; the engine adds the map feed, dedupe and ranking.
 - **Iowa is easy:** Alert Iowa covers ~92 counties with one Rave/Smart911 sign-up → email ingestion.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
-- ~~Main accounts or separate ones?~~ **Answered 2026-12-11:** use a **separate X account** for the watcher. Xavier
+- ~~Main accounts or separate ones?~~ **Answered 2026-12-11:** use a **separate X account** for the watcher. The owner
   already has two Facebook accounts (personal and gaming) and doesn't mind which one is used. Use the **gaming** account,
   so a lock never touches the personal one. Meta's rules allow one personal account per person, so that account carries
   a lock risk either way. The engine must stay slow and logged-in-human-like (see section 3).
-- ~~Will the PC stay on at home while you chase?~~ **Answered 2026-12-11: Xavier is fine with local reports as long as
+- ~~Will the PC stay on at home while you chase?~~ **Answered 2026-12-11: the owner is fine with local reports as long as
   the engine runs on his own computer.** Build the engine for the home PC only; the free-cloud-VM half is not needed.
 - Create a dedicated mailbox (e.g. a new Gmail with 2-Step Verification + app password) and subscribe it by email to:
   Grand Forks CodeRED, Cass Clay Alerts, Douglas County CodeRED/ReachWell, NSP AMBER/EMA, Alert Iowa counties, etc.

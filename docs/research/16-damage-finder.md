@@ -69,6 +69,6 @@ Nothing makes our version unnecessary. MRMS rotation tracks plus the DAT already
 - **Choose validation events from 2021 on**, because the MRMS AWS archive starts 2020-10-14.
 - **Power outages**: no free real-time source. Drop it from the proof of concept or leave it to spec 05.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 - Create a free **Copernicus Data Space Ecosystem** account only if we use Sentinel Hub or CDSE downloads. Earth Search plus Planetary Computer need no account. Store credentials in `.env`, never in the repo.
 - Which 3+ past events should be the validation set? Ideally ones he chased or surveyed himself, so his photos add ground truth.
