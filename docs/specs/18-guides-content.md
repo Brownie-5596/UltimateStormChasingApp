@@ -5,7 +5,7 @@ simple diagrams (SVG) where they help.
 
 **Owns:** `docs/guides/`.
 
-## 1. Recovery hookup guide (built around Xavier's gear)
+## 1. Recovery hookup guide (built around the owner's gear)
 Gear: kinetic recovery rope, tow strap, soft shackle, receiver-hitch shackle mount on the Titan, sand, shovel, two
 traction boards.
 - **First, try not to pull**: dig out, traction boards, sand; when that's enough.
@@ -32,7 +32,7 @@ traction boards.
 
 ## Rules
 Be accurate and conservative on safety. Use public-domain or original wording, cite sources at the bottom of each guide,
-and mark anything that needs Xavier's check.
+and mark anything that needs the owner's check.
 
 ## Status
 **Done (first version, December 2026), on branch `feat/18-guides`.** Everything is in `docs/guides/` (see its README):
@@ -47,4 +47,4 @@ Changes from this spec:
   snow, mud or a ditch. The guide treats tow-eye pulls as steady, strap-only, owner's-choice pulls, and "no eye, no
   hooks" as a tow-truck job.
 
-Items needing Xavier's check are listed at the end of each guide.
+Items needing the owner's check are listed at the end of each guide.

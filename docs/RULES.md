@@ -3,7 +3,7 @@
 > The foundation session (spec 00) copies this file to `CLAUDE.md` at the repo root so every later session loads it
 > automatically. Until then, read it here.
 
-Single-user, personal app for Xavier, a storm chaser based in Grand Forks, ND and Omaha, NE (summers). He chases
+Single-user, personal app for its owner, a storm chaser based in Grand Forks, ND and Omaha, NE (summers). He chases
 within ~5 hours of either base (ND, SD, NE, MN, IA, KS and nearby), in a 2008 Nissan Titan, mostly alone, and uses
 an **iPad Pro 13" (Wi-Fi only, on his phone's hotspot)** while chasing, plus an iPhone 16 Pro. He also chases winter
 storms (heavy snow bands, ground blizzards) and helps stranded drivers.
@@ -39,7 +39,7 @@ Packages/
   ChaseKit/                shared, Linux-testable models and services (owned by spec 00, extend carefully)
   <Module>Core/            each module's Linux-testable logic, with tests
 data/                      Python "data factory" that builds offline map layers: data/pipelines/<module>/
-engine/                    Python background engine on Xavier's PC or a small cloud server (spec 05)
+engine/                    Python background engine on the owner's PC or a small cloud server (spec 05)
 tools/media/               Python tools for the Windows PC (footage, photos, posts)
 research/                  proof-of-concept science projects (Python), one folder each
 docs/                      PLAN, ARCHITECTURE, RULES, specs/, research/, guides/
@@ -65,16 +65,19 @@ docs/                      PLAN, ARCHITECTURE, RULES, specs/, research/, guides/
 - **Settings**: Codable, always decoded through the lenient merge-onto-defaults path (the `SettingsIO` pattern from
   Storm Radio). New settings get defaults. The app can import a Storm Radio settings export.
 - Keep spoken text TTS-friendly (no URLs; spell out letters like "N W S").
-- Plain-language UI text. Xavier is a meteorology student; weather jargon is fine, programmer jargon is not.
+- Plain-language UI text. The owner is a meteorology student; weather jargon is fine, programmer jargon is not.
 
 ## Privacy and secrets (this repo is public)
-- Never commit API keys, passwords, cookies, browser profiles, phone numbers, Xavier's address or home coordinates.
+- **Never write the owner's personal name anywhere on GitHub**: not in files, code comments, commit messages, branch
+  names, pull request titles or descriptions, issues or comments. Call him "the owner" in docs and "you" when
+  writing to him (pull requests, issues). If you find his name anywhere, replace it.
+- Never commit API keys, passwords, cookies, browser profiles, phone numbers, the owner's address or home coordinates.
   Use `.env` files (git-ignored) and GitHub Actions secrets.
 - The background engine's logged-in browser profile lives only on the machine that runs it.
 
 ## Pull request checklist
 - What's done, what isn't, and why.
 - "Shared files touched" list.
-- Anything Xavier must do by hand (keys, logins, settings), in plain steps.
+- Anything the owner must do by hand (keys, logins, settings), in plain steps.
 - How to test it on the iPad, step by step.
 - Update the "Status" section at the bottom of your spec, and any decision you changed.

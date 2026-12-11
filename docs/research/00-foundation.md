@@ -4,7 +4,7 @@
 
 Kept short on purpose: the foundation is mostly "copy Storm Radio and rename", and Storm Radio's build pipeline already
 works. This file covers what the build session needs to know about sideloading limits, the macOS runners, XcodeGen and
-the SideStore/AltStore source file. (EU alternative marketplaces don't matter here: Xavier is in the US.)
+the SideStore/AltStore source file. (EU alternative marketplaces don't matter here: the owner is in the US.)
 
 ## 1. Already exists
 
@@ -13,7 +13,7 @@ the SideStore/AltStore source file. (EU alternative marketplaces don't matter he
 | **Storm Radio's own pipeline** (read-only clone of `Brownie-5596/stormRadio`, checked 2026-12-11) | `.github/workflows/build-ios.yml`, `tools/make_altstore_source.py`, `App/Services/UpdateChecker.swift`, `project.yml` | `macos-15` runner → `swift test` in `Packages/StormRadioCore` → `brew install xcodegen` → `xcodegen generate` → unsigned `xcodebuild … CODE_SIGNING_ALLOWED=NO` → zip `Payload/` → `.ipa` → upload artifact → write `altstore-source.json` from the built Info.plist → force-move tag `latest` and upload to the `latest` prerelease | the user's own code | **Copy it as is.** Only the release step needs the branch condition (spec step 3), the names change, and `UpdateChecker.repo` must point at this repo. It already reads permissions from the built Info.plist so the source matches the IPA. |
 | SideStore | https://sidestore.io/ ✅ 200 · source read via shallow `git clone` of `SideStore/SideStore` (last commit 2026-12-06) | On-device sideloading and 7-day auto-refresh with a free Apple ID, through the LocalDevVPN app + a pairing file (no PC needed after setup). iOS 14+. | AGPL-3.0 (unverified, not re-read) | How it handles app extensions and App Groups (below). |
 | AltStore Classic | https://faq.altstore.io/altstore-classic/app-ids ✅ | Same idea, needs AltServer on a PC on the same Wi-Fi to refresh | – | Its source-file format is the one SideStore reads. |
-| Sideloadly | https://sideloadly.io ✅ (via search) | PC/Mac tool, signs with a free Apple ID over USB/Wi-Fi; Storm Radio's README tells Xavier to use it | freeware | Has an option to remove app extensions at install time. |
+| Sideloadly | https://sideloadly.io ✅ (via search) | PC/Mac tool, signs with a free Apple ID over USB/Wi-Fi; Storm Radio's README tells the owner to use it | freeware | Has an option to remove app extensions at install time. |
 | XcodeGen | https://github.com/yonaskolb/XcodeGen (CHANGELOG read: latest **2.49.1**) | `project.yml` → `.xcodeproj` | MIT | Already used by Storm Radio. Widget/Live Activity extension targets (spec 12) go in the same `project.yml` as a second target of `type: app-extension`. |
 | GitHub-hosted macOS runners | https://github.com/actions/runner-images ✅ (README + image readmes read 2026-12-11) | Free macOS build machines for public repos | – | See versions below. |
 
@@ -157,7 +157,7 @@ docs:
   Ultimate Chase's Radio tab is trusted.
 - **Runner:** keep `macos-15` with Xcode 16.4 pinned. `macos-latest` now means macOS 26 / Xcode 26.6.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Do you install with **SideStore on the iPad** or **Sideloadly from the PC**? (This decides whether the three-app
   limit bites and how the 7-day refresh happens.)

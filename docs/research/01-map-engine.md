@@ -86,7 +86,7 @@ Notes:
   1. `usgs-imagery` (default): `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}`, 256, maxzoom 16, attribution "USGS The National Map: Orthoimagery", offline allowed.
   2. `usgs-naip-hires`: NAIP ImageServer `exportImage` URL above, tileSize 512, minzoom 15, maxzoom 19; offline allowed (small areas).
   3. `esri-world-imagery` (hidden until a key is in the Keychain): `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=<key>`, 256, maxzoom 19, attribution "Powered by Esri · Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community", offline **not** allowed. Optionally mark the source volatile (`MLNSource.isVolatile`, in the 2026 globe pre-releases) so its tiles never hit the disk cache — check it exists in the release you pin.
-  4. Optional keyed extras: MapTiler satellite (free plan, 100k requests/month), Mapbox satellite (750k raster tiles/month). Leave them as commented entries until Xavier wants them; neither adds much over NAIP + Esri in the plains.
+  4. Optional keyed extras: MapTiler satellite (free plan, 100k requests/month), Mapbox satellite (750k raster tiles/month). Leave them as commented entries until the owner wants them; neither adds much over NAIP + Esri in the plains.
 - **Hillshade:** Mapterhorn extract per state at `--maxzoom=11` (~92 MB for ND; z10 for smaller) as a `raster-dem` source with `"encoding": "terrarium", "tileSize": 512` and a `hillshade` layer; online fallback `https://tiles.mapterhorn.com/tilejson.json`. If WebP fails on device, use AWS Terrain Tiles (`terrarium`, PNG, z≤15) or USGS Shaded Relief raster tiles.
 - **Offline imagery:** `MLNTilePyramidOfflineRegion` with a style that contains only the chosen imagery source, bounds = user-drawn box or route corridor, zoom 8–15 (16 optional), with a size estimate shown first (≈30 KB per tile). Only USGS sources.
 - **Download manager:** reads each module's `manifest.json` from GitHub releases (`https://github.com/<owner>/<repo>/releases/download/layers-<module>/manifest.json`), downloads with `URLSession` background-capable download tasks over Wi-Fi only by default (`allowsExpensiveNetworkAccess = false`, `allowsConstrainedNetworkAccess = false`), verifies size/sha256, stores in `Application Support/Layers/<module>/`.
@@ -102,7 +102,7 @@ Notes:
 - **Hillshade source: Mapterhorn** (open, 3DEP-based Terrarium PMTiles) at z10–11 per state, instead of an unspecified hillshade.
 - **MapLibre iOS version floor: 7.1.0** (the spec only names the package).
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Create an **ArcGIS Location Platform** account and an API key with the Basemaps privilege if you want Esri imagery (free tier, 2 M tiles/month). Paste it into the app's Settings; it's stored in the Keychain, never in the repo. Remember it expires (max 1 year).
 - Storage budget on the iPad for offline maps: the six-state base map is ~0.9 GB, terrain ~0.5 GB for six states at z11, plus imagery boxes. Is ~2–3 GB OK?

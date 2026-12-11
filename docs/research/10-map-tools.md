@@ -50,8 +50,8 @@ Notes:
 | **Wi-Fi-only iPad on a phone hotspot sees no cellular info at all** | iPad has no cellular radio; CoreTelephony returns nothing | Log on the **iPhone** too: `CTTelephonyNetworkInfo().serviceCurrentRadioAccessTechnology` (iOS 12+; values `CTRadioAccessTechnologyLTE`, `…NRNSA` (iOS 14.1+), `…NR`, `…WCDMA`, …; `nil` when not registered). Carrier name is gone (`CTCarrier` deprecated in iOS 16). On the iPad, log `NWPathMonitor` (`status`, `usesInterfaceType(.wifi)`, `isExpensive` — **true for Personal Hotspot** per Apple docs, `isConstrained` = Low Data Mode) plus active probes. |
 | What an app *can* measure | – | (1) path up/down events from NWPathMonitor; (2) a tiny HTTPS probe every 30–60 s while moving (HEAD to a fast endpoint, e.g. our GitHub release CDN or api.weather.gov) → success, latency, and occasionally bytes/s from a real download; (3) iPhone only: radio access technology. Combine with GPS from the chase log. |
 | iPhone background logging | App must stay alive in the background | Background location mode (allowed for sideloaded apps — check in spec 06 research); log only when moving. Sync to the iPad via the PC engine or an export file (no push). |
-| FCC coverage is carrier-claimed and optimistic | Modelled, not measured | Show as a faint background ("carrier claims") under our measured log; let Xavier pick his carrier. |
-| FCC bulk download needs an account/API token | (unverified) | Xavier downloads his carrier's state files once (or creates an account for the pipeline); pipeline converts hexes to PMTiles. |
+| FCC coverage is carrier-claimed and optimistic | Modelled, not measured | Show as a faint background ("carrier claims") under our measured log; let the owner pick his carrier. |
+| FCC bulk download needs an account/API token | (unverified) | The owner downloads his carrier's state files once (or creates an account for the pipeline); pipeline converts hexes to PMTiles. |
 | Routing graph size on the iPad | Must fit memory | Estimate: ND ≈ 150k ways → ~400–600k directed edges; CSR with float32 coords + 12 bytes per edge ≈ 10–20 MB per state (estimate, not measured). Load one or two states at a time; memory-map the file. |
 | Turn restrictions / one-ways | Rural roads rarely have them | Honour OSM `oneway`; ignore turn restrictions (acceptable for escape/intercept on section-line roads). |
 | SpotterNetwork terms unknown | ToS page 404 | Use for personal display only, poll ≤ once/min (Storm Radio already does). |
@@ -70,7 +70,7 @@ Notes:
 - **Chaser traffic:** poll `gr-no.txt` once a minute while the Map tab or a chase is active, parse lat/lon/heading/time only, drop positions older than 15–30 min, render as a MapLibre `heatmap` layer (GeoJSON source) and compute "busy road ahead" = count of positions within 300 m of the road ahead in the next 10 mi. Livestream taps reuse Storm Radio's chaser code.
 - **Cell signal layer:**
   - From spec 06's log: points with `{time, lat, lon, ok, latency_ms, kbps?, rat?, device}` → GeoJSON → `circle`/line layer coloured by quality; "dead zone ahead" = route segments within 500 m of ≥ 2 past failures and no recent success.
-  - Optional background: pipeline converts FCC mobile hexes (H3 r9) for Xavier's carrier, 4G/5G outdoor-stationary, into `coverage-<carrier>-<ST>.pmtiles` (tippecanoe), release `layers-coverage`.
+  - Optional background: pipeline converts FCC mobile hexes (H3 r9) for the owner's carrier, 4G/5G outdoor-stationary, into `coverage-<carrier>-<ST>.pmtiles` (tippecanoe), release `layers-coverage`.
 - **Skip:** GraphHopper, OSRM, Mapbox Navigation, OpenCelliD (tower locations don't tell coverage), Mozilla Location Service (dead).
 
 ## 5. Decisions that change the plan
@@ -79,9 +79,9 @@ Notes:
 - **Storm motion fallbacks:** besides warning motion and tap, use NOAA MRMS **ProbSevere** objects (motion vector + polygon) and **IEM NEXRAD storm attributes** (`drct`/`sknt`). Not in the spec today.
 - **Cell signal = "did data work" from active probes, not signal strength.** On the Wi-Fi-only iPad only connectivity/latency can be measured; radio technology (LTE/5G) can only be logged by the app running on the iPhone. Spec 06's logger should run on both devices.
 - **SpotterNetwork feed contains personal details** even in the "no names" variant; the density layer must parse positions only.
-- **FCC coverage needs Xavier's carrier choice** and likely a manual or account-based download.
+- **FCC coverage needs the owner's carrier choice** and likely a manual or account-based download.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Which mobile carrier is your phone on (for the optional FCC coverage background)? Willing to create a free FCC broadband-map account (or download the state files by hand once)?
 - Default rules for escape/intercept: allow gravel always? Allow dirt/trail only if not rained on in the last 24 h? Never minimum-maintenance roads?

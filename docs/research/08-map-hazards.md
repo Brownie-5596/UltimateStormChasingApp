@@ -144,17 +144,17 @@ Notes:
 - **No public low-water-crossing lists** for ND/SD/NE/MN/IA/KS. **Workaround:** derive candidates in the pipeline:
   (1) OSM `highway=ford` / `ford=yes` / `bridge=low_water_crossing`; (2) every place a non-paved or local road crosses an
   NHD/NWM flowline **without** an NBI bridge (spec 03) or OSM `bridge=*` / `tunnel=culvert` within ~30 m, ranked by
-  stream order and by the road being lower than the land around it (3DEP 10 m DEM). (3) Xavier's own marks. Label them
+  stream order and by the road being lower than the land around it (3DEP 10 m DEM). (3) the owner's own marks. Label them
   "possible low-water crossing". Many will be culverts.
 - **Mud is not measured anywhere.** It must be a model: rain (MRMS) × surface (spec 03) × clay/drainage (SSURGO) ×
-  drying time × thaw season, with Xavier's "muddy here" marks as ground truth. Expect false alarms; say "risk", not
+  drying time × thaw season, with the owner's "muddy here" marks as ground truth. Expect false alarms; say "risk", not
   "muddy".
 - **RWIS coverage holes:** IEM has no current ND or KS rows, and SD pavement temperatures are missing. **Workaround:** ND
   from `travelfiles.dot.nd.gov/geojson/ess/ess.json`, SD from the SD511 CDN geojson, KS station positions from KanDrive
   (readings unverified). So KS black-ice relies on the probability model.
 - **Undocumented 511 endpoints can change without notice** (ND travelfiles, SD Iteris CDN, MN 511x, IA/NE/KS GraphQL).
   Build each as a small adapter with a schema test against a saved sample. Show "source unavailable" rather than crash.
-  The official CARS XML needs a login that Xavier would have to request (§6).
+  The official CARS XML needs a login that the owner would have to request (§6).
 - **Synoptic** free access is limited to .edu users for coursework/research. A personal chase app is a stretch of those
   terms. Use IEM and the state feeds instead.
 - **MRMS GRIB2 is too heavy for the iPad on a hotspot** (CONUS files; GRIB2 decoding needs eccodes). **Workaround:** the
@@ -191,7 +191,7 @@ Notes:
 - **Live data in the app (`HazardsCore` adapters, cached with age shown, Data Saver aware):**
   - **Rain/mud:** MRMS QPE ImageServer `getSamples` for the road ahead (24/48/72 h), every 30 min, and `exportImage` PNG for
     the overlay. Mud score per segment = f(rain 24/48/72 h, `clay_pct`, `drain_cls`, surface class from spec 03, hours since
-    last ≥ 0.25″ rain, thaw flag Mar–Apr or ND load restrictions active) + boost from Xavier's marks. Keep the formula in
+    last ≥ 0.25″ rain, thaw flag Mar–Apr or ND load restrictions active) + boost from the owner's marks. Keep the formula in
     `HazardsCore` with unit tests. Confirm the ImageServer units against AWS GRIB2 once.
   - **Flood:** NWM `ana_inundation_extent` + `srf_18hr_rapid_onset_flooding` queried by bbox around you (FeatureServer
     `query` with `geometry=envelope`, `outFields=streamflow_cfs,update_time`, `maxAllowableOffset` for simplification);
@@ -214,7 +214,7 @@ Notes:
     gas stations with 24/7) and rest area (ND/SD/IA/NE/KS/MN rest-area feeds above).
   - **Stuck drivers:** 511 incidents/crashes with text match ("in the ditch", "slide-off", "vehicle off road", "jackknife")
     plus spec 04/05 local reports. Label "best effort".
-- **Skip:** Synoptic, MADIS, Road511, CARS XML (unless Xavier requests a login), State Farm as a layer, METRo.
+- **Skip:** Synoptic, MADIS, Road511, CARS XML (unless the owner requests a login), State Farm as a layer, METRo.
 - **Attribution card** in the layer legend: NOAA/NWS, USDA-NRCS, Iowa DOT (CC BY 4.0), NDDOT "provided as-is and
   without liability", OpenStreetMap (ODbL), IEM.
 
@@ -223,7 +223,7 @@ Notes:
 - **Spec 08 "WSSI ground blizzard":** use WSSI **Blowing Snow** (MapServer layers 23–27). Ground Blizzard was removed
   in 2025 (SCN 25-72) and is stale in GIS.
 - **Spec 08 low-water crossings:** there are no official lists in our six states. The layer is a **derived "possible
-  low-water crossing"** layer (OSM fords + road∩stream without bridge/culvert) plus Xavier's marks.
+  low-water crossing"** layer (OSM fords + road∩stream without bridge/culvert) plus the owner's marks.
 - **Spec 08 data flow:** soils and deer habitat are **baked into spec 03's road segments as attributes** in the hazards
   pipeline (needs read access to the roads pipeline output). The app computes mud and deer risk from these plus live
   MRMS samples, so it doesn't ship soil rasters.
@@ -237,7 +237,7 @@ Notes:
 - **Spec 17:** the NWS Aberdeen blowing-snow model code is readable in the page source. It can be ported directly, so
   there's no need to re-derive BH05 from the paper.
 
-## 6. Open questions for Xavier
+## 6. Open questions for the owner
 
 - Do you want to request the **official Castle Rock CARS XML feeds** (NE, MN, KS, IA) at
   https://www.castlerockits.com/xml-data-feeds? It's free as far as the page says, but needs a login. The app works
