@@ -3,6 +3,7 @@ import UIKit
 import CoreLocation
 import Combine
 import StormRadioCore
+import ChaseKit
 
 /// App-wide state: settings, the monitor loop, the feed and the speech queue.
 @MainActor
@@ -46,6 +47,8 @@ final class AppModel: ObservableObject {
     @Published var monitoring = false
     @Published var snoozedUntil: Date?
     @Published var selectedTab: Tab = .radio
+    /// The chosen section of each sectioned tab (Dashboard, Chase), by section id.
+    @Published var sectionSelection: [AppTab: String] = [:]
     @Published var openAnnouncementID: String?
     /// A new warning to flash at the top of the screen.
     @Published var flash: Announcement?
@@ -54,7 +57,13 @@ final class AppModel: ObservableObject {
     var chasersVisible = false
     var mapChasersVisible = false
 
-    enum Tab: Hashable { case radio, feed, chasers, products, map }
+    typealias Tab = AppTab
+
+    /// Switches to a tab, and to one of its sections (ids from the module registry, e.g. "chase.chasers").
+    func open(_ tab: AppTab, section: String? = nil) {
+        if let section { sectionSelection[tab] = section }
+        selectedTab = tab
+    }
 
     let speech = SpeechCenter()
     let location = LocationService()
@@ -332,7 +341,8 @@ final class AppModel: ObservableObject {
     }
 
     private func locationChanged(_ loc: CLLocation) {
-        if !monitoring && selectedTab == .products && afds.isEmpty && !productsLoading {
+        ChaseServices.shared.record(loc)
+        if !monitoring && selectedTab == .dashboard && afds.isEmpty && !productsLoading {
             Task { await refreshProducts() }
         }
         guard profile.location.mode == .gps || profile.location.fixedPoint == nil else { return }
@@ -440,7 +450,7 @@ final class AppModel: ObservableObject {
     func updateNWR() async -> String {
         do {
             var req = URLRequest(url: NWRCoverage.sourceURL)
-            req.setValue("StormRadio/1.0 (personal storm alert app)", forHTTPHeaderField: "User-Agent")
+            req.setValue("UltimateChase/1.0 (personal storm chasing app)", forHTTPHeaderField: "User-Agent")
             let (data, _) = try await URLSession.shared.data(for: req)
             let fresh = NWRCoverage.parseCCL(String(decoding: data, as: UTF8.self))
             guard fresh.transmitters.count > 500 else { return "The NWS list looked incomplete, so the old one was kept." }

@@ -2,7 +2,7 @@ import Foundation
 import StormRadioCore
 
 /// Files on disk. settings.json lives in Documents so it also shows up in the Files app
-/// (On My iPhone > Storm Radio), which is another way to move it between devices.
+/// (On My iPhone > Ultimate Chase), which is another way to move it between devices.
 enum Storage {
     static var documents: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
     static var support: URL {

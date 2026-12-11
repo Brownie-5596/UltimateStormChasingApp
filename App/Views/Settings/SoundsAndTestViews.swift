@@ -35,7 +35,7 @@ struct SoundsView: View {
             } header: {
                 Text("My sounds")
             } footer: {
-                Text("Add m4a, mp3, wav, caf or aiff files (a voice memo, a siren, a NOAA tone…). They also live in Files › On My iPhone › Storm Radio › Sounds, so you can drop files in there too. Pick them per warning type in Warnings & watches. Sound files aren't included in exported settings — add them on each device (same file name).")
+                Text("Add m4a, mp3, wav, caf or aiff files (a voice memo, a siren, a NOAA tone…). They also live in Files › On My iPhone › Ultimate Chase › Sounds, so you can drop files in there too. Pick them per warning type in Warnings & watches. Sound files aren't included in exported settings — add them on each device (same file name).")
             }
 
             Section {
@@ -272,10 +272,10 @@ struct UpdatesView: View {
             } header: {
                 Text("One-tap updates (recommended)")
             } footer: {
-                Text("SideStore and AltStore can install Storm Radio from a \"source\" and show an Update button whenever a new build is published — no downloading files. SideStore also re-signs on the phone itself, so no computer is needed after setup.")
+                Text("SideStore and AltStore can install Ultimate Chase from a \"source\" and show an Update button whenever a new build is published — no downloading files. SideStore also re-signs on the phone itself, so no computer is needed after setup.")
             }
             Section {
-                Link(destination: UpdateChecker.ipaURL) { Label("Download latest StormRadio.ipa", systemImage: "arrow.down.doc") }
+                Link(destination: UpdateChecker.ipaURL) { Label("Download latest UltimateChase.ipa", systemImage: "arrow.down.doc") }
                 Link(destination: UpdateChecker.releasePage) { Label("Open the release page", systemImage: "safari") }
             } header: {
                 Text("Sideloadly")

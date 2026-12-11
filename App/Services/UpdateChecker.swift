@@ -2,13 +2,13 @@ import Foundation
 import Combine
 import UIKit
 
-/// Checks the GitHub "latest" release (via its AltStore/SideStore source file) for a newer build.
+/// Checks this repo's "latest" GitHub release (via its AltStore/SideStore source file) for a newer build. Only `main` publishes there.
 @MainActor
 final class UpdateChecker: ObservableObject {
-    static let repo = "Brownie-5596/stormRadio"
+    static let repo = "Brownie-5596/UltimateStormChasingApp"
     static let releaseTag = "latest"
     static var releasePage: URL { URL(string: "https://github.com/\(repo)/releases/tag/\(releaseTag)")! }
-    static var ipaURL: URL { URL(string: "https://github.com/\(repo)/releases/download/\(releaseTag)/StormRadio.ipa")! }
+    static var ipaURL: URL { URL(string: "https://github.com/\(repo)/releases/download/\(releaseTag)/UltimateChase.ipa")! }
     static var sourceURL: URL { URL(string: "https://github.com/\(repo)/releases/download/\(releaseTag)/altstore-source.json")! }
 
     struct Latest: Equatable {

@@ -15,7 +15,7 @@ struct ReplayListView: View {
                     }
                 }
             } footer: {
-                Text("Downloads the real NWS warnings and statements from that night (Iowa Environmental Mesonet archive) and runs them through Storm Radio with your active profile, as if you were in that town. Use it to hear and fine-tune your wording, sounds and distances.")
+                Text("Downloads the real NWS warnings and statements from that night (Iowa Environmental Mesonet archive) and runs them through the radio with your active profile, as if you were in that town. Use it to hear and fine-tune your wording, sounds and distances.")
             }
         }
         .navigationTitle("Replay a real event")
@@ -51,7 +51,7 @@ struct ReplayView: View {
             } footer: {
                 Text("Times are spoken in the event's local time. Turn off \"Wait\" to see the whole night's messages quickly without hearing them.")
             }
-            Section("What Storm Radio said") {
+            Section("What the radio said") {
                 if log.isEmpty { Text("Nothing yet.").foregroundStyle(.secondary) }
                 ForEach(log) { a in
                     VStack(alignment: .leading, spacing: 4) {

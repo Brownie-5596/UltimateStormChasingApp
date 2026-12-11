@@ -1,0 +1,3734 @@
+{
+  "activeProfileID": "winter-chase",
+  "general": {
+    "afdPollSeconds": 300,
+    "alertPollSeconds": 30,
+    "chasers": {
+      "knownDefaults": [
+        "reed-timmer",
+        "brandon-copic",
+        "connor-croff",
+        "corey-gerken",
+        "vince-waelti",
+        "tornado-paigeyy",
+        "freddy-mckinney",
+        "john-mckinney",
+        "max-velocity",
+        "ryan-hall",
+        "stormrunner-media",
+        "live-storms-media",
+        "tornado-titans",
+        "severe-studios",
+        "aaron-jayjack",
+        "bryce-shelton"
+      ],
+      "list": [
+        {
+          "enabled": true,
+          "id": "reed-timmer",
+          "name": "Reed Timmer",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "",
+          "website": "",
+          "xHandle": "ReedTimmerAccu",
+          "youtubeChannelID": "UCV6hWxB0-u_IX7e-h4fEBAw",
+          "youtubeHandle": "ReedTimmerWx"
+        },
+        {
+          "enabled": true,
+          "id": "brandon-copic",
+          "name": "Brandon Copic",
+          "otherChannelIDs": [
+            "UCCYX1Dcxto436_bOkDiLdLg"
+          ],
+          "spotterNetworkName": "",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCPqLI_AohMn1jnFg8ocMyHA",
+          "youtubeHandle": "BrandonCopicWx"
+        },
+        {
+          "enabled": true,
+          "id": "connor-croff",
+          "name": "Connor Croff",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCb0U1g5r4kH_NDMGiGRhysA",
+          "youtubeHandle": "ConnorCroff"
+        },
+        {
+          "enabled": true,
+          "id": "corey-gerken",
+          "name": "Corey Gerken",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCx5ex9rJumpj-oKgVJrP4hA",
+          "youtubeHandle": "coreygerkenwx"
+        },
+        {
+          "enabled": true,
+          "id": "vince-waelti",
+          "name": "Vince Waelti",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCqSk-ojoH2rgAuYadPLJgJA",
+          "youtubeHandle": "StormChaserVince"
+        },
+        {
+          "enabled": true,
+          "id": "tornado-paigeyy",
+          "name": "Tornado Paigeyy",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCCzfjxXs0o9h1cOgnnmc2Zw",
+          "youtubeHandle": "tornadopaigeyy"
+        },
+        {
+          "enabled": true,
+          "id": "freddy-mckinney",
+          "name": "Freddy McKinney",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCZSDkxJS7PRw9V0_Sm6U7jg",
+          "youtubeHandle": "FreddyMcKinney"
+        },
+        {
+          "enabled": true,
+          "id": "john-mckinney",
+          "name": "John McKinney",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCWMRFAo3Cvd7W8yQpQwsOQA",
+          "youtubeHandle": "johnmckinneywx"
+        },
+        {
+          "enabled": true,
+          "id": "max-velocity",
+          "name": "Max Velocity",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "-",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCvBVK2ymNzPLRJrgip2GeQQ",
+          "youtubeHandle": "MaxVelocityWX"
+        },
+        {
+          "enabled": true,
+          "id": "ryan-hall",
+          "name": "Ryan Hall, Y'all",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "-",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCJHAT3Uvv-g3I8H3GhHWV7w",
+          "youtubeHandle": "RyanHallYall"
+        },
+        {
+          "enabled": true,
+          "id": "stormrunner-media",
+          "name": "StormRunner Media (Garrett Thompson)",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "Garrett Thompson",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCBmOfiL9LC3dT4Ps2veVCoQ",
+          "youtubeHandle": "stormrunnermedia"
+        },
+        {
+          "enabled": true,
+          "id": "live-storms-media",
+          "name": "Live Storms Media",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "-",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UC1nJElGcVcTpeZJVyxEbzJw",
+          "youtubeHandle": "LiveStormsMedia"
+        },
+        {
+          "enabled": true,
+          "id": "tornado-titans",
+          "name": "Tornado Titans",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "-",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCri9Wr8e5rjVNeIwIQVhWcA",
+          "youtubeHandle": "TornadoTitans"
+        },
+        {
+          "enabled": true,
+          "id": "severe-studios",
+          "name": "Severe Studios",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "-",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCBtR7ynKM9odz-PW_7uyzDw",
+          "youtubeHandle": "SevereStudios"
+        },
+        {
+          "enabled": true,
+          "id": "aaron-jayjack",
+          "name": "Aaron Jayjack",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UC8QZ-OIqfWKek1CpMvs2O3g",
+          "youtubeHandle": "AaronJayjack"
+        },
+        {
+          "enabled": true,
+          "id": "bryce-shelton",
+          "name": "Bryce Shelton",
+          "otherChannelIDs": [],
+          "spotterNetworkName": "",
+          "website": "",
+          "xHandle": "",
+          "youtubeChannelID": "UCx5mbcG1iid4mjGz2eskLKw",
+          "youtubeHandle": "BryceShelton"
+        }
+      ],
+      "liveAlerts": "off",
+      "refreshMinutes": 4,
+      "showSpotters": true,
+      "spotterRadiusMiles": 150,
+      "youtubeAPIKey": ""
+    },
+    "connectionWarningMinutes": 3,
+    "contactInfo": "",
+    "data": {
+      "autoFrames": true,
+      "officeFeedInBackground": false,
+      "saver": "cellular"
+    },
+    "keepAliveAudio": false,
+    "keepScreenOn": false,
+    "limitToNearbyStates": true,
+    "links": [],
+    "mpingAPIKey": "",
+    "officeFeed": {
+      "extraOffices": [],
+      "hiddenOffices": [],
+      "kinds": [
+        "warnings",
+        "statements",
+        "special",
+        "shortTerm",
+        "publicInfo",
+        "stormReports",
+        "outlook",
+        "discussion",
+        "watches",
+        "otherHazards"
+      ],
+      "pollSeconds": 180,
+      "radiusMiles": 100
+    },
+    "postNotifications": true,
+    "productPollSeconds": 120,
+    "pronunciations": [
+      {
+        "find": "Bowbells",
+        "id": "p1",
+        "matchCase": false,
+        "say": "bow bells"
+      }
+    ],
+    "reportPollSeconds": 60,
+    "scanner": {
+      "accounts": [
+        {
+          "id": "omaha-scanner",
+          "name": "Omaha Scanner (X)",
+          "states": [
+            "NE",
+            "IA"
+          ],
+          "url": "https://x.com/omaha_scanner"
+        }
+      ],
+      "activityThreshold": 0.02,
+      "backgroundVolume": 0.35,
+      "duckVolume": 0.15,
+      "favorites": [],
+      "lineup": [],
+      "nearbyMiles": 40,
+      "openInSafari": false,
+      "pauseDuringSpeech": true,
+      "priorityMode": "talkOver"
+    }
+  },
+  "profiles": [
+    {
+      "afd": {
+        "enabled": true,
+        "extraOffices": [],
+        "includeLocalOffice": true,
+        "mode": "speak",
+        "priority": 1,
+        "readSectionsOnDemand": [
+          "UPDATE",
+          "KEY MESSAGES",
+          "SYNOPSIS",
+          "NEAR TERM",
+          "SHORT TERM",
+          "DISCUSSION"
+        ],
+        "readSectionsOnIssue": [],
+        "tone": "ping"
+      },
+      "alertRules": {
+        "Blizzard Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 5,
+          "tone": "none"
+        },
+        "Civil Emergency Message": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Dust Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Dust Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Evacuation Immediate": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Extreme Cold Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Extreme Heat Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Extreme Wind Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 75,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 9,
+          "tone": "eas"
+        },
+        "Fire Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 10,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Flash Flood Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 15,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Flash Flood Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Flood Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Flood Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Flood Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "High Wind Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Hurricane Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 7,
+          "tone": "eas"
+        },
+        "Hurricane Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Ice Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Red Flag Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Severe Thunderstorm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 40,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 7,
+          "tone": "tripleBeep"
+        },
+        "Severe Thunderstorm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 15,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 5,
+          "tone": "chimeUp"
+        },
+        "Shelter In Place Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 5,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Snow Squall Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Special Weather Statement": {
+          "announceEnding": false,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 15,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "ping"
+        },
+        "Storm Surge Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 6,
+          "tone": "none"
+        },
+        "Storm Surge Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Tornado Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 75,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 10,
+          "tone": "eas"
+        },
+        "Tornado Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "chimeUp"
+        },
+        "Tropical Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 5,
+          "tone": "none"
+        },
+        "Tropical Storm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Wind Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Winter Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Winter Storm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Winter Weather Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        }
+      },
+      "hwo": {
+        "damageSurveyMode": "notifyOnly",
+        "enabled": true,
+        "mode": "notifyOnly",
+        "priority": 2,
+        "speakSpotterActivation": true,
+        "tone": "ping"
+      },
+      "id": "chase",
+      "interrupts": {
+        "considerableBoost": 0,
+        "destructiveBoost": 1,
+        "emergencyAlwaysTop": true,
+        "enabled": true,
+        "minimumGap": 2,
+        "minimumPriority": 7,
+        "observedTornadoBoost": 1,
+        "pdsBoost": 2,
+        "resumeInterrupted": true
+      },
+      "location": {
+        "areaMode": "radius",
+        "fixedName": "",
+        "mode": "gps",
+        "polygon": [],
+        "polygonName": "",
+        "radiusMiles": 60
+      },
+      "name": "Chase",
+      "otherAlertsRule": {
+        "announceEnding": false,
+        "announceUpdates": false,
+        "canInterrupt": false,
+        "enabled": false,
+        "maxDistanceMiles": 0,
+        "mode": "off",
+        "notify": false,
+        "priority": 1,
+        "tone": "none"
+      },
+      "path": {
+        "enabled": true,
+        "leadTimesMinutes": [
+          30,
+          15,
+          5
+        ],
+        "minimumRisk": 3,
+        "mode": "toneThenSpeak",
+        "onlyInsideWarning": false,
+        "pathHalfWidthMiles": 4,
+        "priority": 8,
+        "tone": "alarm"
+      },
+      "phrasing": {
+        "compass": "8",
+        "distanceMeasure": "nearestEdge",
+        "expiresClock": true,
+        "expiresRelative": true,
+        "hailStyle": "inchesAndObject",
+        "issuedAgoMaxMinutes": 180,
+        "issuedAgoMinMinutes": 3,
+        "maxCities": 5,
+        "maxCounties": 4,
+        "pdsStyle": "abbreviated",
+        "roundDistancesTo": 1,
+        "sayAMPM": false,
+        "sayThreatBasis": true,
+        "threatStyle": "traditional",
+        "use24Hour": false
+      },
+      "reports": {
+        "categories": {
+          "flashFlood": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "flood": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 2,
+            "tone": "blip"
+          },
+          "funnelCloud": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 6,
+            "tone": "doubleBeep"
+          },
+          "hail": {
+            "enabled": true,
+            "minMagnitude": 1,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "heavyRain": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "other": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "snow": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "tornado": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "toneThenSpeak",
+            "priority": 8,
+            "tone": "siren"
+          },
+          "wallCloud": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 5,
+            "tone": "doubleBeep"
+          },
+          "windDamage": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "windGust": {
+            "enabled": true,
+            "minMagnitude": 58,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          }
+        },
+        "delayedNoteMinutes": 10,
+        "enabled": true,
+        "maxAgeMinutes": 45,
+        "maxDistanceMiles": 30,
+        "sayRemarks": false,
+        "sayReporter": true,
+        "saySource": true,
+        "sources": {
+          "mping": false,
+          "nwsLSR": true,
+          "spotterNetwork": true
+        }
+      },
+      "spc": {
+        "mdEnabled": true,
+        "mdMaxDistanceMiles": 250,
+        "mdMode": "toneThenSpeak",
+        "mdNationwide": true,
+        "mdPriority": 4,
+        "mdReadSummary": false,
+        "mdTone": "chimeUp",
+        "outlookDays": [
+          1,
+          2,
+          3
+        ],
+        "outlookEnabled": true,
+        "outlookMinimumRisk": "MRGL",
+        "outlookMode": "speak",
+        "outlookPriority": 2,
+        "outlookReadSummary": false,
+        "outlookSayMyRisk": true,
+        "outlookTone": "chimeDown",
+        "watchEnabled": true,
+        "watchMode": "toneThenSpeak",
+        "watchPriority": 6,
+        "watchReadThreats": true,
+        "watchTone": "chimeUp"
+      },
+      "startupSummary": true,
+      "sunsetReminderMinutes": 0,
+      "template": {
+        "blocks": [
+          {
+            "enabled": true,
+            "kind": "tags"
+          },
+          {
+            "enabled": true,
+            "kind": "event"
+          },
+          {
+            "enabled": false,
+            "kind": "office"
+          },
+          {
+            "enabled": true,
+            "kind": "issuedAgo"
+          },
+          {
+            "enabled": true,
+            "kind": "distance"
+          },
+          {
+            "enabled": true,
+            "kind": "situation"
+          },
+          {
+            "enabled": true,
+            "kind": "threats"
+          },
+          {
+            "enabled": true,
+            "kind": "source"
+          },
+          {
+            "enabled": true,
+            "kind": "hazardText"
+          },
+          {
+            "enabled": false,
+            "kind": "storm"
+          },
+          {
+            "enabled": false,
+            "kind": "motion"
+          },
+          {
+            "enabled": true,
+            "kind": "path"
+          },
+          {
+            "enabled": true,
+            "kind": "expires"
+          },
+          {
+            "enabled": false,
+            "kind": "cities"
+          },
+          {
+            "enabled": false,
+            "kind": "counties"
+          },
+          {
+            "enabled": false,
+            "kind": "headline"
+          },
+          {
+            "enabled": false,
+            "kind": "instructions"
+          }
+        ],
+        "customFormat": "{tags} {event} {issuedAgo} {distance}. {situation}. {threats}. {source}. {path}. {expires}",
+        "useCustomFormat": false
+      },
+      "updates": {
+        "areaExpanded": true,
+        "areaReduced": false,
+        "areaReducedMinPercent": 30,
+        "cameIntoRange": true,
+        "cancelReason": true,
+        "cancellations": true,
+        "enteredWarning": true,
+        "enteredWarningDetails": true,
+        "expirations": true,
+        "extensions": true,
+        "fullMessageOnUpgrade": false,
+        "leftWarning": true,
+        "routineUpdates": false,
+        "threatChanges": true,
+        "wentOutOfRange": false
+      },
+      "voice": {
+        "customSoundMaxSeconds": 10,
+        "duckOtherAudio": true,
+        "expandJargon": true,
+        "gapSeconds": 0.6,
+        "interruptSpokenAudio": true,
+        "pitch": 1,
+        "rate": 0.5,
+        "secondaryVoiceIdentifier": "",
+        "sentencePauseSeconds": 0.25,
+        "slowFirstSentence": true,
+        "toneVolume": 0.7,
+        "useSystemSpokenContent": false,
+        "voiceIdentifier": "",
+        "volume": 1
+      }
+    },
+    {
+      "afd": {
+        "enabled": true,
+        "extraOffices": [],
+        "includeLocalOffice": true,
+        "mode": "speak",
+        "priority": 1,
+        "readSectionsOnDemand": [
+          "UPDATE",
+          "KEY MESSAGES",
+          "SYNOPSIS",
+          "NEAR TERM",
+          "SHORT TERM",
+          "DISCUSSION"
+        ],
+        "readSectionsOnIssue": [],
+        "tone": "ping"
+      },
+      "alertRules": {
+        "Blizzard Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 5,
+          "tone": "none"
+        },
+        "Civil Emergency Message": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Dust Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Dust Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Evacuation Immediate": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Extreme Cold Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Extreme Heat Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Extreme Wind Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 75,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 9,
+          "tone": "eas"
+        },
+        "Fire Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 10,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Flash Flood Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 15,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Flash Flood Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Flood Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Flood Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Flood Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "High Wind Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Hurricane Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 7,
+          "tone": "eas"
+        },
+        "Hurricane Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Ice Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Red Flag Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Severe Thunderstorm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 20,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 7,
+          "tone": "tripleBeep"
+        },
+        "Severe Thunderstorm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 15,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 5,
+          "tone": "chimeUp"
+        },
+        "Shelter In Place Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 5,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Snow Squall Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Special Weather Statement": {
+          "announceEnding": false,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 5,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "ping"
+        },
+        "Storm Surge Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 6,
+          "tone": "none"
+        },
+        "Storm Surge Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Tornado Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 40,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 9,
+          "tone": "eas"
+        },
+        "Tornado Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "chimeUp"
+        },
+        "Tropical Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 5,
+          "tone": "none"
+        },
+        "Tropical Storm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Wind Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Winter Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Winter Storm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Winter Weather Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        }
+      },
+      "hwo": {
+        "damageSurveyMode": "notifyOnly",
+        "enabled": true,
+        "mode": "notifyOnly",
+        "priority": 2,
+        "speakSpotterActivation": true,
+        "tone": "ping"
+      },
+      "id": "home",
+      "interrupts": {
+        "considerableBoost": 0,
+        "destructiveBoost": 1,
+        "emergencyAlwaysTop": true,
+        "enabled": true,
+        "minimumGap": 2,
+        "minimumPriority": 7,
+        "observedTornadoBoost": 1,
+        "pdsBoost": 2,
+        "resumeInterrupted": true
+      },
+      "location": {
+        "areaMode": "radius",
+        "fixedName": "",
+        "mode": "fixed",
+        "polygon": [],
+        "polygonName": "",
+        "radiusMiles": 40
+      },
+      "name": "Home",
+      "otherAlertsRule": {
+        "announceEnding": false,
+        "announceUpdates": false,
+        "canInterrupt": false,
+        "enabled": false,
+        "maxDistanceMiles": 0,
+        "mode": "off",
+        "notify": false,
+        "priority": 1,
+        "tone": "none"
+      },
+      "path": {
+        "enabled": true,
+        "leadTimesMinutes": [
+          30,
+          15,
+          5
+        ],
+        "minimumRisk": 3,
+        "mode": "toneThenSpeak",
+        "onlyInsideWarning": false,
+        "pathHalfWidthMiles": 4,
+        "priority": 8,
+        "tone": "alarm"
+      },
+      "phrasing": {
+        "compass": "8",
+        "distanceMeasure": "nearestEdge",
+        "expiresClock": true,
+        "expiresRelative": true,
+        "hailStyle": "inchesAndObject",
+        "issuedAgoMaxMinutes": 180,
+        "issuedAgoMinMinutes": 3,
+        "maxCities": 5,
+        "maxCounties": 4,
+        "pdsStyle": "abbreviated",
+        "roundDistancesTo": 1,
+        "sayAMPM": false,
+        "sayThreatBasis": true,
+        "threatStyle": "traditional",
+        "use24Hour": false
+      },
+      "reports": {
+        "categories": {
+          "flashFlood": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "flood": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 2,
+            "tone": "blip"
+          },
+          "funnelCloud": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 6,
+            "tone": "doubleBeep"
+          },
+          "hail": {
+            "enabled": true,
+            "minMagnitude": 1,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "heavyRain": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "other": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "snow": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "tornado": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "toneThenSpeak",
+            "priority": 8,
+            "tone": "siren"
+          },
+          "wallCloud": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 5,
+            "tone": "doubleBeep"
+          },
+          "windDamage": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "windGust": {
+            "enabled": true,
+            "minMagnitude": 58,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          }
+        },
+        "delayedNoteMinutes": 10,
+        "enabled": true,
+        "maxAgeMinutes": 45,
+        "maxDistanceMiles": 15,
+        "sayRemarks": false,
+        "sayReporter": true,
+        "saySource": true,
+        "sources": {
+          "mping": false,
+          "nwsLSR": true,
+          "spotterNetwork": true
+        }
+      },
+      "spc": {
+        "mdEnabled": true,
+        "mdMaxDistanceMiles": 150,
+        "mdMode": "toneThenSpeak",
+        "mdNationwide": false,
+        "mdPriority": 4,
+        "mdReadSummary": false,
+        "mdTone": "chimeUp",
+        "outlookDays": [
+          1,
+          2,
+          3
+        ],
+        "outlookEnabled": true,
+        "outlookMinimumRisk": "MRGL",
+        "outlookMode": "speak",
+        "outlookPriority": 2,
+        "outlookReadSummary": false,
+        "outlookSayMyRisk": true,
+        "outlookTone": "chimeDown",
+        "watchEnabled": true,
+        "watchMode": "toneThenSpeak",
+        "watchPriority": 6,
+        "watchReadThreats": true,
+        "watchTone": "chimeUp"
+      },
+      "startupSummary": true,
+      "sunsetReminderMinutes": 0,
+      "template": {
+        "blocks": [
+          {
+            "enabled": true,
+            "kind": "tags"
+          },
+          {
+            "enabled": true,
+            "kind": "event"
+          },
+          {
+            "enabled": false,
+            "kind": "office"
+          },
+          {
+            "enabled": true,
+            "kind": "issuedAgo"
+          },
+          {
+            "enabled": true,
+            "kind": "distance"
+          },
+          {
+            "enabled": true,
+            "kind": "situation"
+          },
+          {
+            "enabled": true,
+            "kind": "threats"
+          },
+          {
+            "enabled": true,
+            "kind": "source"
+          },
+          {
+            "enabled": true,
+            "kind": "hazardText"
+          },
+          {
+            "enabled": false,
+            "kind": "storm"
+          },
+          {
+            "enabled": false,
+            "kind": "motion"
+          },
+          {
+            "enabled": true,
+            "kind": "path"
+          },
+          {
+            "enabled": true,
+            "kind": "expires"
+          },
+          {
+            "enabled": false,
+            "kind": "cities"
+          },
+          {
+            "enabled": false,
+            "kind": "counties"
+          },
+          {
+            "enabled": false,
+            "kind": "headline"
+          },
+          {
+            "enabled": false,
+            "kind": "instructions"
+          }
+        ],
+        "customFormat": "{tags} {event} {issuedAgo} {distance}. {situation}. {threats}. {source}. {path}. {expires}",
+        "useCustomFormat": false
+      },
+      "updates": {
+        "areaExpanded": true,
+        "areaReduced": false,
+        "areaReducedMinPercent": 30,
+        "cameIntoRange": true,
+        "cancelReason": true,
+        "cancellations": true,
+        "enteredWarning": true,
+        "enteredWarningDetails": true,
+        "expirations": true,
+        "extensions": true,
+        "fullMessageOnUpgrade": false,
+        "leftWarning": true,
+        "routineUpdates": false,
+        "threatChanges": true,
+        "wentOutOfRange": false
+      },
+      "voice": {
+        "customSoundMaxSeconds": 10,
+        "duckOtherAudio": true,
+        "expandJargon": true,
+        "gapSeconds": 0.6,
+        "interruptSpokenAudio": true,
+        "pitch": 1,
+        "rate": 0.5,
+        "secondaryVoiceIdentifier": "",
+        "sentencePauseSeconds": 0.25,
+        "slowFirstSentence": true,
+        "toneVolume": 0.7,
+        "useSystemSpokenContent": false,
+        "voiceIdentifier": "",
+        "volume": 1
+      }
+    },
+    {
+      "afd": {
+        "enabled": false,
+        "extraOffices": [],
+        "includeLocalOffice": true,
+        "mode": "speak",
+        "priority": 1,
+        "readSectionsOnDemand": [
+          "UPDATE",
+          "KEY MESSAGES",
+          "SYNOPSIS",
+          "NEAR TERM",
+          "SHORT TERM",
+          "DISCUSSION"
+        ],
+        "readSectionsOnIssue": [],
+        "tone": "ping"
+      },
+      "alertRules": {
+        "Blizzard Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 5,
+          "tone": "blip"
+        },
+        "Civil Emergency Message": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Dust Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Dust Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "tone",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Evacuation Immediate": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Extreme Cold Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Extreme Heat Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Extreme Wind Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 75,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 9,
+          "tone": "eas"
+        },
+        "Fire Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 10,
+          "mode": "tone",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Flash Flood Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 15,
+          "mode": "tone",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Flash Flood Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 3,
+          "tone": "blip"
+        },
+        "Flood Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Flood Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 3,
+          "tone": "blip"
+        },
+        "Flood Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "High Wind Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 4,
+          "tone": "blip"
+        },
+        "Hurricane Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 7,
+          "tone": "eas"
+        },
+        "Hurricane Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 4,
+          "tone": "blip"
+        },
+        "Ice Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 4,
+          "tone": "blip"
+        },
+        "Red Flag Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Severe Thunderstorm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 40,
+          "mode": "tone",
+          "notify": true,
+          "priority": 7,
+          "tone": "tripleBeep"
+        },
+        "Severe Thunderstorm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 15,
+          "mode": "tone",
+          "notify": true,
+          "priority": 5,
+          "tone": "chimeUp"
+        },
+        "Shelter In Place Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 5,
+          "mode": "tone",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Snow Squall Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "tone",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Special Weather Statement": {
+          "announceEnding": false,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 15,
+          "mode": "tone",
+          "notify": true,
+          "priority": 3,
+          "tone": "ping"
+        },
+        "Storm Surge Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 6,
+          "tone": "blip"
+        },
+        "Storm Surge Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 3,
+          "tone": "blip"
+        },
+        "Tornado Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 75,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 9,
+          "tone": "eas"
+        },
+        "Tornado Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "tone",
+          "notify": true,
+          "priority": 6,
+          "tone": "chimeUp"
+        },
+        "Tropical Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 5,
+          "tone": "blip"
+        },
+        "Tropical Storm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 3,
+          "tone": "blip"
+        },
+        "Wind Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Winter Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "tone",
+          "notify": true,
+          "priority": 4,
+          "tone": "blip"
+        },
+        "Winter Storm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Winter Weather Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        }
+      },
+      "hwo": {
+        "damageSurveyMode": "notifyOnly",
+        "enabled": true,
+        "mode": "notifyOnly",
+        "priority": 2,
+        "speakSpotterActivation": false,
+        "tone": "ping"
+      },
+      "id": "quiet",
+      "interrupts": {
+        "considerableBoost": 0,
+        "destructiveBoost": 1,
+        "emergencyAlwaysTop": true,
+        "enabled": true,
+        "minimumGap": 2,
+        "minimumPriority": 7,
+        "observedTornadoBoost": 1,
+        "pdsBoost": 2,
+        "resumeInterrupted": true
+      },
+      "location": {
+        "areaMode": "radius",
+        "fixedName": "",
+        "mode": "gps",
+        "polygon": [],
+        "polygonName": "",
+        "radiusMiles": 60
+      },
+      "name": "Quiet (tones)",
+      "otherAlertsRule": {
+        "announceEnding": false,
+        "announceUpdates": false,
+        "canInterrupt": false,
+        "enabled": false,
+        "maxDistanceMiles": 0,
+        "mode": "off",
+        "notify": false,
+        "priority": 1,
+        "tone": "none"
+      },
+      "path": {
+        "enabled": true,
+        "leadTimesMinutes": [
+          30,
+          15,
+          5
+        ],
+        "minimumRisk": 4,
+        "mode": "toneThenSpeak",
+        "onlyInsideWarning": false,
+        "pathHalfWidthMiles": 4,
+        "priority": 8,
+        "tone": "alarm"
+      },
+      "phrasing": {
+        "compass": "8",
+        "distanceMeasure": "nearestEdge",
+        "expiresClock": true,
+        "expiresRelative": true,
+        "hailStyle": "inchesAndObject",
+        "issuedAgoMaxMinutes": 180,
+        "issuedAgoMinMinutes": 3,
+        "maxCities": 5,
+        "maxCounties": 4,
+        "pdsStyle": "abbreviated",
+        "roundDistancesTo": 1,
+        "sayAMPM": false,
+        "sayThreatBasis": true,
+        "threatStyle": "traditional",
+        "use24Hour": false
+      },
+      "reports": {
+        "categories": {
+          "flashFlood": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "flood": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 2,
+            "tone": "blip"
+          },
+          "funnelCloud": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 6,
+            "tone": "doubleBeep"
+          },
+          "hail": {
+            "enabled": true,
+            "minMagnitude": 1,
+            "mode": "tone",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "heavyRain": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "other": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "snow": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "tornado": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "toneThenSpeak",
+            "priority": 8,
+            "tone": "siren"
+          },
+          "wallCloud": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 5,
+            "tone": "doubleBeep"
+          },
+          "windDamage": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "tone",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "windGust": {
+            "enabled": true,
+            "minMagnitude": 58,
+            "mode": "tone",
+            "priority": 4,
+            "tone": "blip"
+          }
+        },
+        "delayedNoteMinutes": 10,
+        "enabled": true,
+        "maxAgeMinutes": 45,
+        "maxDistanceMiles": 30,
+        "sayRemarks": false,
+        "sayReporter": true,
+        "saySource": true,
+        "sources": {
+          "mping": false,
+          "nwsLSR": true,
+          "spotterNetwork": true
+        }
+      },
+      "spc": {
+        "mdEnabled": true,
+        "mdMaxDistanceMiles": 250,
+        "mdMode": "tone",
+        "mdNationwide": true,
+        "mdPriority": 4,
+        "mdReadSummary": false,
+        "mdTone": "chimeUp",
+        "outlookDays": [
+          1,
+          2,
+          3
+        ],
+        "outlookEnabled": false,
+        "outlookMinimumRisk": "MRGL",
+        "outlookMode": "speak",
+        "outlookPriority": 2,
+        "outlookReadSummary": false,
+        "outlookSayMyRisk": true,
+        "outlookTone": "chimeDown",
+        "watchEnabled": true,
+        "watchMode": "toneThenSpeak",
+        "watchPriority": 6,
+        "watchReadThreats": true,
+        "watchTone": "chimeUp"
+      },
+      "startupSummary": true,
+      "sunsetReminderMinutes": 0,
+      "template": {
+        "blocks": [
+          {
+            "enabled": true,
+            "kind": "tags"
+          },
+          {
+            "enabled": true,
+            "kind": "event"
+          },
+          {
+            "enabled": false,
+            "kind": "office"
+          },
+          {
+            "enabled": true,
+            "kind": "issuedAgo"
+          },
+          {
+            "enabled": true,
+            "kind": "distance"
+          },
+          {
+            "enabled": true,
+            "kind": "situation"
+          },
+          {
+            "enabled": true,
+            "kind": "threats"
+          },
+          {
+            "enabled": true,
+            "kind": "source"
+          },
+          {
+            "enabled": true,
+            "kind": "hazardText"
+          },
+          {
+            "enabled": false,
+            "kind": "storm"
+          },
+          {
+            "enabled": false,
+            "kind": "motion"
+          },
+          {
+            "enabled": true,
+            "kind": "path"
+          },
+          {
+            "enabled": true,
+            "kind": "expires"
+          },
+          {
+            "enabled": false,
+            "kind": "cities"
+          },
+          {
+            "enabled": false,
+            "kind": "counties"
+          },
+          {
+            "enabled": false,
+            "kind": "headline"
+          },
+          {
+            "enabled": false,
+            "kind": "instructions"
+          }
+        ],
+        "customFormat": "{tags} {event} {issuedAgo} {distance}. {situation}. {threats}. {source}. {path}. {expires}",
+        "useCustomFormat": false
+      },
+      "updates": {
+        "areaExpanded": true,
+        "areaReduced": false,
+        "areaReducedMinPercent": 30,
+        "cameIntoRange": true,
+        "cancelReason": true,
+        "cancellations": true,
+        "enteredWarning": true,
+        "enteredWarningDetails": true,
+        "expirations": true,
+        "extensions": true,
+        "fullMessageOnUpgrade": false,
+        "leftWarning": true,
+        "routineUpdates": false,
+        "threatChanges": true,
+        "wentOutOfRange": false
+      },
+      "voice": {
+        "customSoundMaxSeconds": 10,
+        "duckOtherAudio": true,
+        "expandJargon": true,
+        "gapSeconds": 0.6,
+        "interruptSpokenAudio": true,
+        "pitch": 1,
+        "rate": 0.5,
+        "secondaryVoiceIdentifier": "",
+        "sentencePauseSeconds": 0.25,
+        "slowFirstSentence": true,
+        "toneVolume": 0.7,
+        "useSystemSpokenContent": false,
+        "voiceIdentifier": "",
+        "volume": 1
+      }
+    },
+    {
+      "afd": {
+        "enabled": false,
+        "extraOffices": [],
+        "includeLocalOffice": true,
+        "mode": "speak",
+        "priority": 1,
+        "readSectionsOnDemand": [
+          "UPDATE",
+          "KEY MESSAGES",
+          "SYNOPSIS",
+          "NEAR TERM",
+          "SHORT TERM",
+          "DISCUSSION"
+        ],
+        "readSectionsOnIssue": [],
+        "tone": "ping"
+      },
+      "alertRules": {
+        "Blizzard Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 5,
+          "tone": "none"
+        },
+        "Civil Emergency Message": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Dust Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Dust Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Evacuation Immediate": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Extreme Cold Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Extreme Heat Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Extreme Wind Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 10,
+          "tone": "eas"
+        },
+        "Fire Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 10,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Flash Flood Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Flash Flood Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Flood Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Flood Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Flood Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "High Wind Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Hurricane Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 7,
+          "tone": "eas"
+        },
+        "Hurricane Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Ice Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Red Flag Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Severe Thunderstorm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 7,
+          "tone": "tripleBeep"
+        },
+        "Severe Thunderstorm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 15,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 5,
+          "tone": "chimeUp"
+        },
+        "Shelter In Place Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": false,
+          "maxDistanceMiles": 5,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Snow Squall Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Special Weather Statement": {
+          "announceEnding": false,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 15,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "ping"
+        },
+        "Storm Surge Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 6,
+          "tone": "none"
+        },
+        "Storm Surge Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Tornado Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 5,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 10,
+          "tone": "eas"
+        },
+        "Tornado Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "chimeUp"
+        },
+        "Tropical Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 5,
+          "tone": "none"
+        },
+        "Tropical Storm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Wind Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Winter Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Winter Storm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Winter Weather Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        }
+      },
+      "hwo": {
+        "damageSurveyMode": "notifyOnly",
+        "enabled": true,
+        "mode": "off",
+        "priority": 2,
+        "speakSpotterActivation": false,
+        "tone": "ping"
+      },
+      "id": "overnight",
+      "interrupts": {
+        "considerableBoost": 0,
+        "destructiveBoost": 1,
+        "emergencyAlwaysTop": true,
+        "enabled": true,
+        "minimumGap": 2,
+        "minimumPriority": 7,
+        "observedTornadoBoost": 1,
+        "pdsBoost": 2,
+        "resumeInterrupted": true
+      },
+      "location": {
+        "areaMode": "radius",
+        "fixedName": "",
+        "mode": "fixed",
+        "polygon": [],
+        "polygonName": "",
+        "radiusMiles": 25
+      },
+      "name": "Overnight (life-threatening only)",
+      "otherAlertsRule": {
+        "announceEnding": false,
+        "announceUpdates": false,
+        "canInterrupt": false,
+        "enabled": false,
+        "maxDistanceMiles": 0,
+        "mode": "off",
+        "notify": false,
+        "priority": 1,
+        "tone": "none"
+      },
+      "path": {
+        "enabled": true,
+        "leadTimesMinutes": [
+          30,
+          15,
+          5
+        ],
+        "minimumRisk": 4,
+        "mode": "toneThenSpeak",
+        "onlyInsideWarning": false,
+        "pathHalfWidthMiles": 4,
+        "priority": 8,
+        "tone": "alarm"
+      },
+      "phrasing": {
+        "compass": "8",
+        "distanceMeasure": "nearestEdge",
+        "expiresClock": true,
+        "expiresRelative": true,
+        "hailStyle": "inchesAndObject",
+        "issuedAgoMaxMinutes": 180,
+        "issuedAgoMinMinutes": 3,
+        "maxCities": 5,
+        "maxCounties": 4,
+        "pdsStyle": "abbreviated",
+        "roundDistancesTo": 1,
+        "sayAMPM": false,
+        "sayThreatBasis": true,
+        "threatStyle": "traditional",
+        "use24Hour": false
+      },
+      "reports": {
+        "categories": {
+          "flashFlood": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "flood": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 2,
+            "tone": "blip"
+          },
+          "funnelCloud": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 6,
+            "tone": "doubleBeep"
+          },
+          "hail": {
+            "enabled": true,
+            "minMagnitude": 1,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "heavyRain": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "other": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "snow": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "tornado": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "toneThenSpeak",
+            "priority": 8,
+            "tone": "siren"
+          },
+          "wallCloud": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 5,
+            "tone": "doubleBeep"
+          },
+          "windDamage": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "windGust": {
+            "enabled": true,
+            "minMagnitude": 58,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          }
+        },
+        "delayedNoteMinutes": 10,
+        "enabled": false,
+        "maxAgeMinutes": 45,
+        "maxDistanceMiles": 30,
+        "sayRemarks": false,
+        "sayReporter": true,
+        "saySource": true,
+        "sources": {
+          "mping": false,
+          "nwsLSR": true,
+          "spotterNetwork": true
+        }
+      },
+      "spc": {
+        "mdEnabled": false,
+        "mdMaxDistanceMiles": 250,
+        "mdMode": "toneThenSpeak",
+        "mdNationwide": true,
+        "mdPriority": 4,
+        "mdReadSummary": false,
+        "mdTone": "chimeUp",
+        "outlookDays": [
+          1,
+          2,
+          3
+        ],
+        "outlookEnabled": false,
+        "outlookMinimumRisk": "MRGL",
+        "outlookMode": "speak",
+        "outlookPriority": 2,
+        "outlookReadSummary": false,
+        "outlookSayMyRisk": true,
+        "outlookTone": "chimeDown",
+        "watchEnabled": false,
+        "watchMode": "toneThenSpeak",
+        "watchPriority": 6,
+        "watchReadThreats": true,
+        "watchTone": "chimeUp"
+      },
+      "startupSummary": false,
+      "sunsetReminderMinutes": 0,
+      "template": {
+        "blocks": [
+          {
+            "enabled": true,
+            "kind": "tags"
+          },
+          {
+            "enabled": true,
+            "kind": "event"
+          },
+          {
+            "enabled": false,
+            "kind": "office"
+          },
+          {
+            "enabled": true,
+            "kind": "issuedAgo"
+          },
+          {
+            "enabled": true,
+            "kind": "distance"
+          },
+          {
+            "enabled": true,
+            "kind": "situation"
+          },
+          {
+            "enabled": true,
+            "kind": "threats"
+          },
+          {
+            "enabled": true,
+            "kind": "source"
+          },
+          {
+            "enabled": true,
+            "kind": "hazardText"
+          },
+          {
+            "enabled": false,
+            "kind": "storm"
+          },
+          {
+            "enabled": false,
+            "kind": "motion"
+          },
+          {
+            "enabled": true,
+            "kind": "path"
+          },
+          {
+            "enabled": true,
+            "kind": "expires"
+          },
+          {
+            "enabled": false,
+            "kind": "cities"
+          },
+          {
+            "enabled": false,
+            "kind": "counties"
+          },
+          {
+            "enabled": false,
+            "kind": "headline"
+          },
+          {
+            "enabled": false,
+            "kind": "instructions"
+          }
+        ],
+        "customFormat": "{tags} {event} {issuedAgo} {distance}. {situation}. {threats}. {source}. {path}. {expires}",
+        "useCustomFormat": false
+      },
+      "updates": {
+        "areaExpanded": true,
+        "areaReduced": false,
+        "areaReducedMinPercent": 30,
+        "cameIntoRange": true,
+        "cancelReason": true,
+        "cancellations": false,
+        "enteredWarning": true,
+        "enteredWarningDetails": true,
+        "expirations": false,
+        "extensions": false,
+        "fullMessageOnUpgrade": false,
+        "leftWarning": false,
+        "routineUpdates": false,
+        "threatChanges": true,
+        "wentOutOfRange": false
+      },
+      "voice": {
+        "customSoundMaxSeconds": 10,
+        "duckOtherAudio": true,
+        "expandJargon": true,
+        "gapSeconds": 0.6,
+        "interruptSpokenAudio": true,
+        "pitch": 1,
+        "rate": 0.5,
+        "secondaryVoiceIdentifier": "",
+        "sentencePauseSeconds": 0.25,
+        "slowFirstSentence": true,
+        "toneVolume": 0.7,
+        "useSystemSpokenContent": false,
+        "voiceIdentifier": "",
+        "volume": 1
+      }
+    },
+    {
+      "afd": {
+        "enabled": true,
+        "extraOffices": [],
+        "includeLocalOffice": true,
+        "mode": "speak",
+        "priority": 1,
+        "readSectionsOnDemand": [
+          "UPDATE",
+          "KEY MESSAGES",
+          "SYNOPSIS",
+          "NEAR TERM",
+          "SHORT TERM",
+          "DISCUSSION"
+        ],
+        "readSectionsOnIssue": [],
+        "tone": "ping"
+      },
+      "alertRules": {
+        "Blizzard Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 9,
+          "tone": "none"
+        },
+        "Civil Emergency Message": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Dust Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Dust Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Evacuation Immediate": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Extreme Cold Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Extreme Heat Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Extreme Wind Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 75,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 9,
+          "tone": "eas"
+        },
+        "Fire Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 10,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Flash Flood Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 15,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Flash Flood Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Flood Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Flood Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Flood Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "High Wind Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Hurricane Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 7,
+          "tone": "eas"
+        },
+        "Hurricane Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Ice Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Red Flag Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Severe Thunderstorm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 40,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 7,
+          "tone": "tripleBeep"
+        },
+        "Severe Thunderstorm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 15,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 5,
+          "tone": "chimeUp"
+        },
+        "Shelter In Place Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 5,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 8,
+          "tone": "eas"
+        },
+        "Snow Squall Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "doubleBeep"
+        },
+        "Special Weather Statement": {
+          "announceEnding": false,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 15,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "ping"
+        },
+        "Storm Surge Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 6,
+          "tone": "none"
+        },
+        "Storm Surge Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Tornado Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": true,
+          "enabled": true,
+          "maxDistanceMiles": 75,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 9,
+          "tone": "eas"
+        },
+        "Tornado Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 25,
+          "mode": "toneThenSpeak",
+          "notify": true,
+          "priority": 6,
+          "tone": "chimeUp"
+        },
+        "Tropical Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 5,
+          "tone": "none"
+        },
+        "Tropical Storm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 3,
+          "tone": "none"
+        },
+        "Wind Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Winter Storm Warning": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": true,
+          "maxDistanceMiles": 0,
+          "mode": "speak",
+          "notify": true,
+          "priority": 4,
+          "tone": "none"
+        },
+        "Winter Storm Watch": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        },
+        "Winter Weather Advisory": {
+          "announceEnding": true,
+          "announceUpdates": true,
+          "canInterrupt": false,
+          "enabled": false,
+          "maxDistanceMiles": 0,
+          "mode": "notifyOnly",
+          "notify": true,
+          "priority": 2,
+          "tone": "none"
+        }
+      },
+      "hwo": {
+        "damageSurveyMode": "notifyOnly",
+        "enabled": true,
+        "mode": "notifyOnly",
+        "priority": 2,
+        "speakSpotterActivation": true,
+        "tone": "ping"
+      },
+      "id": "winter-chase",
+      "interrupts": {
+        "considerableBoost": 0,
+        "destructiveBoost": 1,
+        "emergencyAlwaysTop": true,
+        "enabled": true,
+        "minimumGap": 2,
+        "minimumPriority": 7,
+        "observedTornadoBoost": 1,
+        "pdsBoost": 2,
+        "resumeInterrupted": true
+      },
+      "location": {
+        "areaMode": "radius",
+        "fixedName": "",
+        "mode": "gps",
+        "polygon": [],
+        "polygonName": "",
+        "radiusMiles": 60
+      },
+      "name": "Winter chase",
+      "otherAlertsRule": {
+        "announceEnding": false,
+        "announceUpdates": false,
+        "canInterrupt": false,
+        "enabled": false,
+        "maxDistanceMiles": 0,
+        "mode": "off",
+        "notify": false,
+        "priority": 1,
+        "tone": "none"
+      },
+      "phrasing": {
+        "compass": "8",
+        "distanceMeasure": "nearestEdge",
+        "expiresClock": true,
+        "expiresRelative": true,
+        "hailStyle": "inchesAndObject",
+        "issuedAgoMaxMinutes": 180,
+        "issuedAgoMinMinutes": 3,
+        "maxCities": 5,
+        "maxCounties": 4,
+        "pdsStyle": "abbreviated",
+        "roundDistancesTo": 1,
+        "sayAMPM": false,
+        "sayThreatBasis": true,
+        "threatStyle": "traditional",
+        "use24Hour": false
+      },
+      "reports": {
+        "categories": {
+          "flashFlood": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "flood": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 2,
+            "tone": "blip"
+          },
+          "funnelCloud": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 6,
+            "tone": "doubleBeep"
+          },
+          "hail": {
+            "enabled": true,
+            "minMagnitude": 1,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "heavyRain": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "other": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "snow": {
+            "enabled": false,
+            "minMagnitude": 0,
+            "mode": "notifyOnly",
+            "priority": 1,
+            "tone": "blip"
+          },
+          "tornado": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "toneThenSpeak",
+            "priority": 8,
+            "tone": "siren"
+          },
+          "wallCloud": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 5,
+            "tone": "doubleBeep"
+          },
+          "windDamage": {
+            "enabled": true,
+            "minMagnitude": 0,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          },
+          "windGust": {
+            "enabled": true,
+            "minMagnitude": 58,
+            "mode": "speak",
+            "priority": 4,
+            "tone": "blip"
+          }
+        },
+        "delayedNoteMinutes": 10,
+        "enabled": true,
+        "maxAgeMinutes": 45,
+        "maxDistanceMiles": 30,
+        "sayRemarks": false,
+        "sayReporter": true,
+        "saySource": true,
+        "sources": {
+          "mping": false,
+          "nwsLSR": true,
+          "spotterNetwork": true
+        }
+      },
+      "spc": {
+        "mdEnabled": true,
+        "mdMaxDistanceMiles": 250,
+        "mdMode": "toneThenSpeak",
+        "mdNationwide": true,
+        "mdPriority": 4,
+        "mdReadSummary": false,
+        "mdTone": "chimeUp",
+        "outlookDays": [
+          1,
+          2,
+          3
+        ],
+        "outlookEnabled": true,
+        "outlookMinimumRisk": "MRGL",
+        "outlookMode": "speak",
+        "outlookPriority": 2,
+        "outlookReadSummary": false,
+        "outlookSayMyRisk": true,
+        "outlookTone": "chimeDown",
+        "watchEnabled": true,
+        "watchMode": "toneThenSpeak",
+        "watchPriority": 6,
+        "watchReadThreats": true,
+        "watchTone": "chimeUp"
+      },
+      "startupSummary": true,
+      "sunsetReminderMinutes": 0,
+      "template": {
+        "blocks": [
+          {
+            "enabled": true,
+            "kind": "tags"
+          },
+          {
+            "enabled": true,
+            "kind": "event"
+          },
+          {
+            "enabled": false,
+            "kind": "office"
+          },
+          {
+            "enabled": true,
+            "kind": "issuedAgo"
+          },
+          {
+            "enabled": true,
+            "kind": "distance"
+          },
+          {
+            "enabled": true,
+            "kind": "situation"
+          },
+          {
+            "enabled": true,
+            "kind": "threats"
+          },
+          {
+            "enabled": true,
+            "kind": "source"
+          },
+          {
+            "enabled": true,
+            "kind": "hazardText"
+          },
+          {
+            "enabled": false,
+            "kind": "storm"
+          },
+          {
+            "enabled": false,
+            "kind": "motion"
+          },
+          {
+            "enabled": true,
+            "kind": "path"
+          },
+          {
+            "enabled": true,
+            "kind": "expires"
+          },
+          {
+            "enabled": false,
+            "kind": "cities"
+          },
+          {
+            "enabled": false,
+            "kind": "counties"
+          },
+          {
+            "enabled": false,
+            "kind": "headline"
+          },
+          {
+            "enabled": false,
+            "kind": "instructions"
+          }
+        ],
+        "customFormat": "{tags} {event} {issuedAgo} {distance}. {situation}. {threats}. {source}. {path}. {expires}",
+        "useCustomFormat": false
+      },
+      "updates": {
+        "areaExpanded": true,
+        "areaReduced": false,
+        "areaReducedMinPercent": 30,
+        "cameIntoRange": true,
+        "cancelReason": true,
+        "cancellations": true,
+        "enteredWarning": true,
+        "enteredWarningDetails": true,
+        "expirations": true,
+        "extensions": true,
+        "fullMessageOnUpgrade": false,
+        "leftWarning": true,
+        "routineUpdates": false,
+        "threatChanges": true,
+        "wentOutOfRange": false
+      },
+      "voice": {
+        "customSoundMaxSeconds": 10,
+        "duckOtherAudio": true,
+        "expandJargon": true,
+        "gapSeconds": 0.6,
+        "interruptSpokenAudio": true,
+        "pitch": 1,
+        "rate": 0.5,
+        "secondaryVoiceIdentifier": "",
+        "sentencePauseSeconds": 0.25,
+        "slowFirstSentence": true,
+        "toneVolume": 0.7,
+        "useSystemSpokenContent": false,
+        "voiceIdentifier": "",
+        "volume": 1
+      }
+    }
+  ],
+  "schemaVersion": 1
+}

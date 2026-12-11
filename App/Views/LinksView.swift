@@ -18,7 +18,7 @@ struct LinksView: View {
         let ctx = model.linkContext
         List {
             if ctx.point == nil {
-                Text("Links for your NWS office and radar appear once Storm Radio knows where you are.")
+                Text("Links for your NWS office and radar appear once the app knows where you are.")
                     .font(.subheadline).foregroundStyle(.secondary)
             } else if let c = ctx.county {
                 Text("For \(c.displayName)\(ctx.office.map { " · NWS \($0)" } ?? "")\(ctx.radar.map { " · radar \($0)" } ?? "")")

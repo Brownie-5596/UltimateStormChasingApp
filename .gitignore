@@ -9,3 +9,17 @@ DerivedData/
 xcuserdata/
 *.ipa
 Payload/
+
+# Secrets and local config (never commit keys, logins, browser profiles)
+.env
+.env.*
+!.env.example
+config.yaml
+!config.example.yaml
+*.pem
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/

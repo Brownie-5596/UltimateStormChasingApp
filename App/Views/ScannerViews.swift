@@ -36,7 +36,7 @@ struct ScannerView: View {
                     Button { model.scanner.showBrowser() } label: { Label("Browse Broadcastify", systemImage: "safari") }
                     NavigationLink { ScannerSettingsView() } label: { Label("Scanner settings", systemImage: "gearshape") }
                 } footer: {
-                    Text("Live audio comes from Broadcastify (free, a short ad plays first). It keeps playing in the background and pauses while Storm Radio talks. Long-press a county for police & fire only, ham radio / Skywarn, or Safari.")
+                    Text("Live audio comes from Broadcastify (free, a short ad plays first). It keeps playing in the background and pauses while the radio talks. Long-press a county for police & fire only, ham radio / Skywarn, or Safari.")
                 }
             }
         }
@@ -246,7 +246,7 @@ struct ScannerNowPlaying: View {
                     } else {
                         Text(s.nowPlayingTitle ?? s.streamTitle ?? "Scanner").font(.subheadline.weight(.semibold)).lineLimit(2)
                         if s.channels.isEmpty && model.settings.general.scanner.pauseDuringSpeech {
-                            Text("Pauses while Storm Radio talks").font(.caption2).foregroundStyle(.secondary)
+                            Text("Pauses while the radio talks").font(.caption2).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -474,7 +474,7 @@ struct AddScannerFeedView: View {
                         }
                     }
                 } footer: {
-                    Text("A Broadcastify feed page (tap ☆ in the scanner browser to save one), any web page, or a direct audio stream link (.mp3, .m3u, .pls, .m3u8 — e.g. a Broadcastify Premium stream or a club's Icecast feed). Streams play inside Storm Radio and are turned down while it talks.")
+                    Text("A Broadcastify feed page (tap ☆ in the scanner browser to save one), any web page, or a direct audio stream link (.mp3, .m3u, .pls, .m3u8 — e.g. a Broadcastify Premium stream or a club's Icecast feed). Streams play inside the app and are turned down while it talks.")
                 }
             }
             .navigationTitle("Add a feed")
@@ -542,7 +542,7 @@ struct ScannerSettingsView: View {
             } header: {
                 Text("Broadcastify Premium")
             } footer: {
-                Text("With Premium, feeds play straight from Broadcastify's audio server: no web page, no ads, lock-screen friendly, and Storm Radio just turns them down while it talks. Tap a green ▶ feed in the scanner browser, or a saved feed. Your login stays in this device's Keychain (not in exported settings).")
+                Text("With Premium, feeds play straight from Broadcastify's audio server: no web page, no ads, lock-screen friendly, and the radio just turns them down while it talks. Tap a green ▶ feed in the scanner browser, or a saved feed. Your login stays in this device's Keychain (not in exported settings).")
             }
             .onAppear { username = model.scanner.premiumUsername }
 
@@ -569,14 +569,14 @@ struct ScannerSettingsView: View {
                 Text("With Premium you can play several feeds at once. Put the most important on top (or tap \"EMS first\"): when it has traffic, the ones below it are turned down.")
             }
             Section {
-                Toggle("Pause scanner while Storm Radio talks", isOn: $model.settings.general.scanner.pauseDuringSpeech)
+                Toggle("Pause scanner while the radio talks", isOn: $model.settings.general.scanner.pauseDuringSpeech)
                 Toggle("Open Broadcastify in Safari", isOn: $model.settings.general.scanner.openInSafari)
                 VStack(alignment: .leading) {
                     Text("Nearby counties: within \(Int(model.settings.general.scanner.nearbyMiles)) miles")
                     Slider(value: $model.settings.general.scanner.nearbyMiles, in: 10...150, step: 5)
                 }
             } footer: {
-                Text("Inside the app, Broadcastify keeps playing after you close the page or lock the phone, and pauses while Storm Radio speaks. In Safari it keeps playing too, and Storm Radio turns it down while it talks.")
+                Text("Inside the app, Broadcastify keeps playing after you close the page or lock the phone, and pauses while the radio speaks. In Safari it keeps playing too, and the radio turns it down while it talks.")
             }
             Section {
                 ForEach(model.settings.general.scanner.favorites) { f in
@@ -598,11 +598,11 @@ struct ScannerSettingsView: View {
                 LabeledContent("States learned", value: "\(known)")
                 Button("Forget county pages", role: .destructive) { confirmForget = true }
             } footer: {
-                Text("Broadcastify numbers its county pages its own way. Storm Radio learns them from each state's page the first time you open a county there, then goes straight to the county.")
+                Text("Broadcastify numbers its county pages its own way. The app learns them from each state's page the first time you open a county there, then goes straight to the county.")
             }
         }
         .navigationTitle("Scanners")
-        .confirmationDialog("Forget the county pages Storm Radio learned?", isPresented: $confirmForget, titleVisibility: .visible) {
+        .confirmationDialog("Forget the county pages the app learned?", isPresented: $confirmForget, titleVisibility: .visible) {
             Button("Forget", role: .destructive) { model.scanner.forgetCountyPages() }
         }
     }

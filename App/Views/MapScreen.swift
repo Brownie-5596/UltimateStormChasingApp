@@ -2,11 +2,6 @@ import SwiftUI
 import MapKit
 import StormRadioCore
 
-extension GeoPoint {
-    var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: lat, longitude: lon) }
-    init(_ c: CLLocationCoordinate2D) { self.init(lat: c.latitude, lon: c.longitude) }
-}
-
 /// Map of active alerts, storm reports, mesoscale discussions and your monitoring area.
 struct MapScreen: View {
     @EnvironmentObject var model: AppModel

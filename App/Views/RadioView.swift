@@ -16,7 +16,7 @@ struct RadioView: View {
                 VStack(spacing: 16) {
                     if model.updates.updateAvailable, let l = model.updates.latest {
                         NavigationLink { UpdatesView() } label: {
-                            Label("Storm Radio \(l.version) is available — tap to update", systemImage: "arrow.down.circle.fill")
+                            Label("Ultimate Chase \(l.version) is available — tap to update", systemImage: "arrow.down.circle.fill")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(10)
@@ -43,7 +43,7 @@ struct RadioView: View {
                     AlertTicker(items: inRange)
                 }
             }
-            .navigationTitle("Storm Radio")
+            .navigationTitle("Radio")
             .navigationDestination(for: RadioRoute.self) { r in
                 switch r {
                 case .scanners: ScannerView()
@@ -139,7 +139,7 @@ struct RadioView: View {
                 .foregroundStyle(.orange)
             }
             if model.location.authorization == .denied {
-                Text("Location access is off. Turn it on in iOS Settings > Storm Radio > Location.")
+                Text("Location access is off. Turn it on in iOS Settings > Ultimate Chase > Location.")
                     .font(.caption).foregroundStyle(.red)
             }
         }
@@ -206,8 +206,8 @@ struct RadioView: View {
         case .mixer: route.append(.mixer)
         case .radio: route.append(.radio)
         case .links: route.append(.links)
-        case .products: model.selectedTab = .products
-        case .chasers: model.selectedTab = .chasers
+        case .products: model.open(.dashboard, section: FoundationModule.Section.dashboardProducts)
+        case .chasers: model.open(.chase, section: FoundationModule.Section.chaseChasers)
         case .settings: model.settingsPresented = true
         }
     }

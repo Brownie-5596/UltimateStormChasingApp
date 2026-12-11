@@ -1,12 +1,12 @@
 import AppIntents
 import StormRadioCore
 
-// Hands-free control while driving: "Hey Siri, repeat the last alert in Storm Radio".
+// Hands-free control while driving: "Hey Siri, repeat the last alert in Ultimate Chase".
 // These also show up in the Shortcuts app and can be put on the Action Button or a Control Center button.
 
 struct RepeatLastIntent: AppIntent {
     static var title: LocalizedStringResource = "Repeat last alert"
-    static var description = IntentDescription("Storm Radio repeats the last thing it said.")
+    static var description = IntentDescription("The radio repeats the last thing it said.")
     static var openAppWhenRun = false
 
     @MainActor
@@ -18,7 +18,7 @@ struct RepeatLastIntent: AppIntent {
 
 struct StopTalkingIntent: AppIntent {
     static var title: LocalizedStringResource = "Stop talking"
-    static var description = IntentDescription("Storm Radio stops what it's saying and clears the queue.")
+    static var description = IntentDescription("The radio stops what it's saying and clears the queue.")
     static var openAppWhenRun = false
 
     @MainActor
@@ -30,7 +30,7 @@ struct StopTalkingIntent: AppIntent {
 
 struct NearbyAlertsIntent: AppIntent {
     static var title: LocalizedStringResource = "Read nearby alerts"
-    static var description = IntentDescription("Storm Radio reads the alerts in your area (and starts monitoring if it's off).")
+    static var description = IntentDescription("The radio reads the alerts in your area (and starts monitoring if it's off).")
     static var openAppWhenRun = false
 
     @MainActor
@@ -43,7 +43,7 @@ struct NearbyAlertsIntent: AppIntent {
 
 struct StartMonitoringIntent: AppIntent {
     static var title: LocalizedStringResource = "Start monitoring"
-    static var description = IntentDescription("Turns Storm Radio on.")
+    static var description = IntentDescription("Turns the radio on.")
     static var openAppWhenRun = false
 
     @MainActor
@@ -55,7 +55,7 @@ struct StartMonitoringIntent: AppIntent {
 
 struct StopMonitoringIntent: AppIntent {
     static var title: LocalizedStringResource = "Stop monitoring"
-    static var description = IntentDescription("Turns Storm Radio off.")
+    static var description = IntentDescription("Turns the radio off.")
     static var openAppWhenRun = false
 
     @MainActor
@@ -67,7 +67,7 @@ struct StopMonitoringIntent: AppIntent {
 
 struct ReadOutlookIntent: AppIntent {
     static var title: LocalizedStringResource = "Read the day 1 outlook"
-    static var description = IntentDescription("Storm Radio reads today's SPC convective outlook for where you are.")
+    static var description = IntentDescription("The radio reads today's SPC convective outlook for where you are.")
     static var openAppWhenRun = false
 
     @MainActor
@@ -79,7 +79,7 @@ struct ReadOutlookIntent: AppIntent {
 
 struct StopScannerIntent: AppIntent {
     static var title: LocalizedStringResource = "Stop the scanner"
-    static var description = IntentDescription("Stops scanner audio playing in Storm Radio.")
+    static var description = IntentDescription("Stops scanner audio playing in the app.")
     static var openAppWhenRun = false
 
     @MainActor

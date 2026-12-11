@@ -14,6 +14,8 @@ struct FeedView: View {
     enum FeedSection: String, CaseIterable {
         case radio = "Radio"
         case nws = "NWS offices"
+        /// Local reports (spec 04 registers the "feed.local" section; until then a placeholder).
+        case local = "Local"
     }
 
     private var items: [Announcement] {
@@ -26,10 +28,14 @@ struct FeedView: View {
     var body: some View {
         NavigationStack(path: $path) {
             Group {
-                if section == .radio { radioList } else { OfficeFeedList(search: search) }
+                switch section {
+                case .radio: radioList
+                case .nws: OfficeFeedList(search: search)
+                case .local: ModuleSectionHost(sectionID: FoundationModule.Section.feedLocal, embedded: true)
+                }
             }
             .searchable(text: $search)
-            .navigationTitle(section == .radio ? "Feed" : "NWS offices")
+            .navigationTitle(section == .radio ? "Feed" : section == .nws ? "NWS offices" : "Local")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: String.self) { id in
                 if let a = model.feed.first(where: { $0.id == id }) { AnnouncementDetailView(a: a) } else { Text("Removed") }
@@ -41,13 +47,15 @@ struct FeedView: View {
                         ForEach(FeedSection.allCases, id: \.self) { s in Text(s.rawValue).tag(s) }
                     }
                     .pickerStyle(.segmented)
-                    .frame(width: 230)
+                    .frame(maxWidth: 300)
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    if section == .radio { filterMenu } else { officeFilterMenu }
+                    if section == .radio { filterMenu } else if section == .nws { officeFilterMenu }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    if section == .radio {
+                    if section == .local {
+                        EmptyView()
+                    } else if section == .radio {
                         Button(role: .destructive) { confirmClear = true } label: { Image(systemName: "trash") }
                     } else if model.officeFeedLoading {
                         ProgressView()

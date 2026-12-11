@@ -382,7 +382,7 @@ struct ChaserDetailView: View {
     }
 }
 
-/// Watch a stream inside Storm Radio (YouTube's mobile page), or hand it to the YouTube app.
+/// Watch a stream inside the app (YouTube's mobile page), or hand it to the YouTube app.
 struct ChaserWatchView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -444,14 +444,14 @@ struct ChaserSettingsView: View {
                     2. Create a project (any name).
                     3. APIs & Services › Library › "YouTube Data API v3" › Enable.
                     4. APIs & Services › Credentials › Create credentials › API key. Copy it here.
-                    Storm Radio uses about 1 of the 10,000 free daily units per refresh.
+                    The app uses about 1 of the 10,000 free daily units per refresh.
                     """)
                     .font(.caption)
                 }
             } header: {
                 Text("YouTube")
             } footer: {
-                Text("Without a key Storm Radio reads each channel's public feed and guesses \"live\" from titles like \"🔴 LIVE…\". With a key it knows exactly who's live or scheduled, and how many are watching.")
+                Text("Without a key the app reads each channel's public feed and guesses \"live\" from titles like \"🔴 LIVE…\". With a key it knows exactly who's live or scheduled, and how many are watching.")
             }
             Section {
                 ModePicker(title: "When someone goes live", mode: $model.settings.general.chasers.liveAlerts)

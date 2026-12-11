@@ -10,7 +10,7 @@ struct CustomSound: Identifiable, Hashable {
     var name: String { (fileName as NSString).deletingPathExtension }
 }
 
-/// Custom sounds live in Files > On My iPhone > Storm Radio > Sounds, so you can also drop files in there directly.
+/// Custom sounds live in Files > On My iPhone > Ultimate Chase > Sounds, so you can also drop files in there directly.
 @MainActor
 final class SoundLibrary: ObservableObject {
     @Published private(set) var sounds: [CustomSound] = []

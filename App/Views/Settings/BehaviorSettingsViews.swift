@@ -334,7 +334,7 @@ struct VoiceSettingsView: View {
             } header: {
                 Text("Voice")
             } footer: {
-                Text("For the most natural sound, download a Premium or Enhanced voice: iOS Settings › Accessibility › Spoken Content › Voices › English (try Ava, Zoe, Evan or Nathan). Storm Radio uses the best one you have automatically. Siri's own voices can't be used by other apps.")
+                Text("For the most natural sound, download a Premium or Enhanced voice: iOS Settings › Accessibility › Spoken Content › Voices › English (try Ava, Zoe, Evan or Nathan). The radio uses the best one you have automatically. Siri's own voices can't be used by other apps.")
             }
 
             Section {
@@ -454,7 +454,7 @@ struct VoicePickerView: View {
                 case .unsupported:
                     Text("Personal Voice isn't available on this device.").font(.callout)
                 default:
-                    Button("Allow Storm Radio to use my Personal Voice") {
+                    Button("Allow the app to use my Personal Voice") {
                         AVSpeechSynthesizer.requestPersonalVoiceAuthorization { status in
                             DispatchQueue.main.async {
                                 personalStatus = status
@@ -467,7 +467,7 @@ struct VoicePickerView: View {
             } header: {
                 Text("Personal Voice")
             } footer: {
-                Text("If you've made a Personal Voice (iOS Settings › Accessibility › Personal Voice), Storm Radio can speak with it.")
+                Text("If you've made a Personal Voice (iOS Settings › Accessibility › Personal Voice), the radio can speak with it.")
             }
         }
         .navigationTitle(title)

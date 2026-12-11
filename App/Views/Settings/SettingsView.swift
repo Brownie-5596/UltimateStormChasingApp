@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 import StormRadioCore
+import ChaseKit
 
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
@@ -30,6 +31,8 @@ struct SettingsView: View {
                     NavigationLink { TestAlertsView() } label: { Label("Test alerts", systemImage: "play.rectangle") }
                     NavigationLink { ReplayListView() } label: { Label("Replay a real past event", systemImage: "clock.arrow.circlepath") }
                 }
+
+                ChaseSettingsSection()
 
                 Section("App") {
                     NavigationLink { UpdatesView() } label: {
@@ -205,33 +208,39 @@ struct JSONFile: FileDocument {
 
 struct ImportExportView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var services: ChaseServices
     @State private var showExporter = false
     @State private var showImporter = false
     @State private var importMode = ImportMode.replace
     @State private var message: String?
-    @State private var pending: AppSettings?
-    @State private var pasted: AppSettings?
+    @State private var pending: ImportedSettings?
+    @State private var pasted: ImportedSettings?
 
     enum ImportMode { case replace, addProfiles }
+
+    /// Radio + chase settings in one file. Its "radio" part is a Storm Radio settings file.
+    private var bundleData: Data? { try? ChaseSettingsIO.encodeBundle(radio: model.settings, chase: services.chase) }
 
     var body: some View {
         Form {
             Section {
-                if let data = try? SettingsIO.encode(model.settings),
-                   let url = Storage.exportFile(data, name: "StormRadio-settings.json") {
+                if let data = bundleData, let url = Storage.exportFile(data, name: "UltimateChase-settings.json") {
                     ShareLink(item: url) { Label("Share settings file (AirDrop, Messages, Files…)", systemImage: "square.and.arrow.up") }
                 }
                 Button { showExporter = true } label: { Label("Save settings to Files / iCloud Drive", systemImage: "folder") }
                 Button {
-                    if let data = try? SettingsIO.encode(model.settings) {
+                    if let data = bundleData {
                         UIPasteboard.general.string = String(decoding: data, as: UTF8.self)
                         message = "Settings copied to the clipboard."
                     }
                 } label: { Label("Copy settings to clipboard", systemImage: "doc.on.doc") }
+                if let data = try? SettingsIO.encode(model.settings), let url = Storage.exportFile(data, name: "StormRadio-settings.json") {
+                    ShareLink(item: url) { Label("Share radio settings only (Storm Radio format)", systemImage: "dot.radiowaves.left.and.right") }
+                }
             } header: {
                 Text("Export")
             } footer: {
-                Text("The file has every profile and setting. AirDrop it between your iPhone and iPad, or edit it in the Storm Radio settings editor web page and import it back (or copy there and use Import from clipboard here).")
+                Text("The file has every profile and setting, radio and chasing. AirDrop it between your iPhone and iPad. \"Radio settings only\" makes a file Storm Radio and its settings editor web page can open.")
             }
 
             Section {
@@ -241,7 +250,7 @@ struct ImportExportView: View {
             } header: {
                 Text("Import")
             } footer: {
-                Text("Settings missing from an older file are filled in with defaults. Your settings are also saved as settings.json in Files > On My iPhone > Storm Radio.")
+                Text("Works with Ultimate Chase files and Storm Radio settings exports (profiles and rules come across; a Storm Radio file leaves your chasing settings alone). Settings missing from an older file are filled in with defaults. Your settings are also saved as settings.json and chase-settings.json in Files > On My iPad > Ultimate Chase.")
             }
 
             if let m = message {
@@ -249,12 +258,14 @@ struct ImportExportView: View {
             }
 
             Section {
-                Button("Reset everything to defaults", role: .destructive) { pending = .defaults }
+                Button("Reset everything to defaults", role: .destructive) {
+                    pending = ImportedSettings(kind: .bundle, radio: AppSettings.defaults, chase: ChaseSettings.defaults)
+                }
             }
         }
         .navigationTitle("Import / export")
-        .fileExporter(isPresented: $showExporter, document: JSONFile(data: (try? SettingsIO.encode(model.settings)) ?? Data()),
-                      contentType: .json, defaultFilename: "StormRadio-settings") { result in
+        .fileExporter(isPresented: $showExporter, document: JSONFile(data: bundleData ?? Data()),
+                      contentType: .json, defaultFilename: "UltimateChase-settings") { result in
             if case .failure(let e) = result { message = "Export failed: \(e.localizedDescription)" } else { message = "Saved." }
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json, .plainText, .data]) { result in
@@ -265,23 +276,45 @@ struct ImportExportView: View {
         }
         .confirmationDialog("Use the copied settings?", isPresented: Binding(get: { pasted != nil }, set: { if !$0 { pasted = nil } }), titleVisibility: .visible) {
             Button("Replace all settings", role: .destructive) {
-                if let p = pasted { model.replaceSettings(p); message = "Settings replaced (\(p.profiles.count) profiles)." }
+                if let p = pasted { apply(p) }
                 pasted = nil
             }
-            Button("Add / update profiles only") {
-                if let p = pasted {
-                    model.replaceSettings(SettingsIO.mergeProfiles(from: p, into: model.settings))
-                    message = "Added/updated \(p.profiles.count) profile(s)."
+            if pasted?.radio != nil {
+                Button("Add / update profiles only") {
+                    if let p = pasted { addProfiles(p) }
+                    pasted = nil
                 }
-                pasted = nil
             }
         }
         .confirmationDialog("Replace all settings?", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible) {
             Button("Replace", role: .destructive) {
-                if let p = pending { model.replaceSettings(p); message = "Settings replaced (\(p.profiles.count) profiles)." }
+                if let p = pending { apply(p) }
                 pending = nil
             }
         }
+    }
+
+    private func apply(_ imported: ImportedSettings) {
+        var parts: [String] = []
+        if let radio = imported.radio {
+            model.replaceSettings(radio)
+            parts.append("\(radio.profiles.count) radio profiles")
+        }
+        if let chase = imported.chase {
+            services.chase = chase
+            parts.append("chasing settings")
+        }
+        let from = imported.kind == .stormRadio ? " from a Storm Radio file" : ""
+        message = "Settings replaced\(from): \(parts.joined(separator: " and "))."
+    }
+
+    private func addProfiles(_ imported: ImportedSettings) {
+        guard let radio = imported.radio else {
+            message = "That file has no radio profiles."
+            return
+        }
+        model.replaceSettings(SettingsIO.mergeProfiles(from: radio, into: model.settings))
+        message = "Added/updated \(radio.profiles.count) profile(s)."
     }
 
     private func pasteFromClipboard() {
@@ -290,7 +323,7 @@ struct ImportExportView: View {
             return
         }
         do {
-            pasted = try SettingsIO.decode(Data(text.utf8))
+            pasted = try ChaseSettingsIO.importAny(Data(text.utf8))
         } catch {
             message = error.localizedDescription
         }
@@ -301,13 +334,12 @@ struct ImportExportView: View {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
             let data = try Data(contentsOf: url)
-            let imported = try SettingsIO.decode(data)
+            let imported = try ChaseSettingsIO.importAny(data)
             switch importMode {
             case .replace:
                 pending = imported
             case .addProfiles:
-                model.replaceSettings(SettingsIO.mergeProfiles(from: imported, into: model.settings))
-                message = "Added/updated \(imported.profiles.count) profile(s)."
+                addProfiles(imported)
             }
         } catch {
             message = error.localizedDescription
@@ -370,7 +402,7 @@ struct DataSettingsView: View {
             } header: {
                 Text("Background")
             } footer: {
-                Text("While monitoring, location updates keep Storm Radio running in the background. If iOS still suspends it (e.g. with a fixed location), turn on silent audio. The no-data warning tells you when lost signal means you could miss a warning.")
+                Text("While monitoring, location updates keep the app running in the background. If iOS still suspends it (e.g. with a fixed location), turn on silent audio. The no-data warning tells you when lost signal means you could miss a warning.")
             }
             Section("Location permission") {
                 LabeledContent("Status", value: model.location.authorizationText)
@@ -418,7 +450,7 @@ struct AboutView: View {
     var body: some View {
         List {
             Section("How it works") {
-                Text("Storm Radio checks the National Weather Service, SPC, NWS storm reports (via Iowa Environmental Mesonet), SpotterNetwork and mPING, then reads only what matters to you, based on the active profile.")
+                Text("The radio checks the National Weather Service, SPC, NWS storm reports (via Iowa Environmental Mesonet), SpotterNetwork and mPING, then reads only what matters to you, based on the active profile.")
                 Text("Warnings are tracked across updates, so you hear when one is upgraded, gets new hail or wind info, a tornado is observed, it's extended, part of it is cancelled, or it expires.")
                 Text("Distances are measured to the nearest edge of the warning (change that in Wording). \"In path\" alerts use the storm motion in the NWS warning.")
             }
