@@ -183,12 +183,30 @@ struct SeasonMapView: View {
         let opacity: Double
     }
 
+    /// Routes by chase id. Saved summary routes are used as is; only chases without one read the track files, once,
+    /// off the main thread.
+    @State private var loaded: [String: [GeoPoint]] = [:]
+
+    private var loadKey: String { chases.map { "\($0.id):\($0.summary?.route.count ?? 0)" }.joined(separator: ",") }
+
     private var routes: [(ChaseRecord, [GeoPoint])] {
         chases.map { c in
             if let r = c.summary?.route, r.count >= 2 { return (c, r) }
-            let pts = ChaseServices.shared.track.points(from: c.start, to: c.effectiveEnd())
-            return (c, Season.thinRoute(pts, everyMiles: 0.5))
+            return (c, loaded[c.id] ?? [])
         }
+    }
+
+    private func loadMissing() async {
+        let track = ChaseServices.shared.track
+        let missing = chases.filter { ($0.summary?.route.count ?? 0) < 2 && loaded[$0.id] == nil }
+            .map { (id: $0.id, start: $0.start, end: $0.effectiveEnd()) }
+        guard !missing.isEmpty else { return }
+        let found = await Task.detached(priority: .userInitiated) { () -> [String: [GeoPoint]] in
+            var out: [String: [GeoPoint]] = [:]
+            for m in missing { out[m.id] = Season.thinRoute(track.points(from: m.start, to: m.end), everyMiles: 0.5) }
+            return out
+        }.value
+        loaded.merge(found) { _, new in new }
     }
 
     var body: some View {
@@ -236,6 +254,8 @@ struct SeasonMapView: View {
         .overlay {
             if lines.isEmpty { Text("No routes this season yet").padding(8).background(.thinMaterial, in: Capsule()) }
         }
+        .id(lines.count)
+        .task(id: loadKey) { await loadMissing() }
     }
 
     private func legend(_ c: Color, _ s: String) -> some View {
