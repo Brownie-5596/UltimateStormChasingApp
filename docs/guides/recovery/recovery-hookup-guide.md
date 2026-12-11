@@ -6,7 +6,8 @@ gear:
 - **kinetic recovery rope:** AXSIPEIX, 7/8" × 30 ft. Its label says 31,700 lb minimum breaking strength, 10,566 lb
   working load limit and 35% stretch. It came with **two soft shackles**.
 - **tow strap:** loop ends, no hooks
-- **receiver shackle mount with a metal D-shackle** in the Titan's hitch
+- **receiver shackle mount with a metal D-shackle** (45,000 lb breaking strength), pinned into the Titan's
+  receiver; no ball mount
 - **factory front tow hooks** on the Titan
 - **sand and a shovel**
 - **two traction boards:** X-BULL recovery tracks, 3rd gen
@@ -84,6 +85,9 @@ truck is the safer option. Go ahead only if they want your help.
   - Use a **quality steel 5/8" hitch pin** with its clip.
   - Pull **straight in line with the receiver**, not at an angle. Factor 55, for example, warns never to exceed the
     factory receiver's pull rating and never to side-load the shackle (source 4).
+  - Yours is rated 45,000 lb to break, well above the rope's 31,700 lb. That's the right way round: if anything
+    fails, it should be the rope, not a steel part that can fly. The weakest links are still the stuck vehicle's
+    tow point and your receiver (which has only a trailer rating), so keep every pull gentle.
   - A metal D-shackle is the right choice here: hard shackles suit steel recovery points with sharp edges, where a soft
     shackle could be cut (source 6).
   - **Screw the D-shackle's pin all the way in and snug it** before every pull. Keep the threads clean, tighten it until it can't
@@ -294,14 +298,13 @@ the last try before a tow truck.
 ## Needs Xavier's check
 
 Already answered (December 2026): the Titan has factory front tow hooks; the rope is an AXSIPEIX 7/8" × 30 ft
-(31,700 lb) with two soft shackles; the strap has no hooks; the receiver mount uses a metal D-shackle; the boards are
-X-BULL 3rd gen.
+(31,700 lb) with two soft shackles; the strap has no hooks; the receiver mount is a block pinned into the
+receiver (no ball mount) with a D-shackle rated 45,000 lb to break; the boards are X-BULL 3rd gen.
 
 Still open:
 - ⚠️ The Titan's GVWR, from the door-jamb sticker. Third-party listings say roughly 7,000–7,200 lb.
-- ⚠️ The **ratings stamped on the D-shackle** (look for "WLL" and a number, often in tons) and on the receiver shackle
-  block. Is the hitch pin a 5/8" steel pin with a clip? Is the mount a solid block that slides into the receiver? It
-  shouldn't be a shackle hung on a ball mount or a safety-chain loop.
+- ⚠️ The receiver shackle block's own rating, if it's stamped on it, and that the hitch pin is a 5/8" steel pin with
+  its clip.
 - ⚠️ Any instruction card that came with the AXSIPEIX rope: its sizing rule and speed limit.
 - ⚠️ The X-BULL cold limit (−4 °F, secondhand), and any cold-weather guidance for the soft shackles.
 - ⚠️ Gear to add: a recovery damper (or a dedicated heavy blanket), and leashes for the traction boards.
