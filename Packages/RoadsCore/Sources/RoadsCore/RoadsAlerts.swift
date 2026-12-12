@@ -54,6 +54,40 @@ public final class RoadsAheadStore: @unchecked Sendable {
     }
 
     public static func isAheadFile(_ name: String) -> Bool { name.hasPrefix("roads-") && name.hasSuffix("-ahead.json") }
+    public static func isSurfaceFile(_ name: String) -> Bool { name.hasPrefix("roads-") && name.hasSuffix("-surface.json") }
+
+    // MARK: Unpaved-roads lookups (surface detection)
+
+    private var surfaces: [String: SurfaceIndex] = [:]
+
+    public var surfaceStates: [String] { lock.lock(); defer { lock.unlock() }; return surfaces.keys.sorted() }
+
+    /// Replaces the unpaved-roads lookups with the files in `urls` (`roads-<st>-surface.json`).
+    @discardableResult
+    public func loadSurfaces(_ urls: [URL]) -> [String: String] {
+        var fresh: [String: SurfaceIndex] = [:]
+        var problems: [String: String] = [:]
+        for url in urls {
+            do {
+                let idx = try SurfaceIndex(contentsOf: url)
+                fresh[idx.state.isEmpty ? Self.state(fromName: url.lastPathComponent) : idx.state.uppercased()] = idx
+            } catch {
+                problems[url.lastPathComponent] = "\(error)"
+            }
+        }
+        lock.lock()
+        surfaces = fresh
+        lock.unlock()
+        return problems
+    }
+
+    /// The lookup covering a point (nil: no file for where you are, so the iPad can't compare).
+    public func surfaceIndex(at p: GeoPoint) -> SurfaceIndex? {
+        lock.lock()
+        let all = Array(surfaces.values)
+        lock.unlock()
+        return all.first { $0.covers(p) }
+    }
 
     /// Everything ahead from every loaded state, as driving alerts, for the alert kinds in `kinds`.
     public func alerts(_ ctx: AheadContext, kinds: Set<RoadAlertKind>, layerID: String) -> [DrivingAlert] {

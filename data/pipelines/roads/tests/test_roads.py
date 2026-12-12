@@ -269,3 +269,18 @@ def test_ahead_round_trip(tmp_path):
     stop = back[2]
     assert stop[:2] == (47.9, -97.1) and stop[3] == 0 and stop[6] == "County Road 5"
     assert back[0][3] == -1
+
+
+def test_surface_lookup_keeps_unpaved_and_rural_unknown(tmp_path):
+    from types import SimpleNamespace as E
+    from pipelines.roads import surface
+    straight = [(-97.0 + i * 0.001, 47.5) for i in range(30)]        # a straight section road: 2 points after simplify
+    edges = [E(cls="gravel", hw="unclassified", coords=straight),
+             E(cls="paved", hw="primary", coords=[(-97.0, 47.6), (-96.9, 47.6)]),
+             E(cls="unknown", hw="residential", coords=[(-97.0, 47.7), (-96.99, 47.7)]),
+             E(cls="unknown", hw="track", coords=[(-97.0, 47.8), (-96.99, 47.81)])]
+    d = surface.write(tmp_path / "s.json", edges, "ND", "2026-12-12")
+    assert d["count"] == 2 and d["n"] == [2, 2]
+    back = surface.decode(json.loads((tmp_path / "s.json").read_text()))
+    assert [c for c, _ in back] == ["gravel", "unknown"]
+    assert back[0][1][0] == (-97.0, 47.5) and abs(back[0][1][1][0] - straight[-1][0]) < 1e-6

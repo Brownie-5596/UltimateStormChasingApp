@@ -361,3 +361,50 @@ final class LayerTests: XCTestCase {
         XCTAssertNotNil(RailroadsLayer(store: RoadsAheadStore()).card(for: crossing))
     }
 }
+
+final class SurfaceIndexTests: XCTestCase {
+    /// One gravel section road along 47.5 N from 97.0 W to 96.9 W, one unknown road along 47.6 N.
+    static func sample() -> Data {
+        let pts: [(Double, Double)] = [(47.5, -97.0), (47.5, -96.9), (47.6, -97.0), (47.6, -96.9)]
+        var lat: [Int] = [], lon: [Int] = [], prev = (0, 0)
+        for p in pts {
+            let a = Int((p.0 * 1e5).rounded()), b = Int((p.1 * 1e5).rounded())
+            lat.append(a - prev.0); lon.append(b - prev.1); prev = (a, b)
+        }
+        let obj: [String: Any] = ["format": "ultimate-chase-roads-surface", "version": 1, "state": "ND", "dataVersion": "2026-12-01",
+                                  "classes": ["paved", "gravel", "dirt", "trail", "minmaint", "unknown"],
+                                  "cls": [1, 5], "n": [2, 2], "lat": lat, "lon": lon]
+        return try! JSONSerialization.data(withJSONObject: obj)
+    }
+
+    func testNearest() throws {
+        let idx = try SurfaceIndex(data: Self.sample())
+        XCTAssertEqual(idx.lineCount, 2)
+        XCTAssertEqual(idx.nearest(GeoPoint(lat: 47.5002, lon: -96.95))?.cls, .gravel)   // ~22 m off
+        XCTAssertNil(idx.nearest(GeoPoint(lat: 47.501, lon: -96.95)))                     // ~110 m off
+        XCTAssertEqual(idx.nearest(GeoPoint(lat: 47.6, lon: -96.95))?.cls, .unknown)
+        XCTAssertTrue(idx.covers(GeoPoint(lat: 47.55, lon: -96.95)))
+        XCTAssertFalse(idx.covers(GeoPoint(lat: 45, lon: -96.95)))
+    }
+
+    func stretch(_ guess: RoadClass, lat: Double) -> SurfaceStretcher.Stretch {
+        let pts = (0..<10).map { GeoPoint(lat: lat, lon: -96.99 + Double($0) * 0.002) }
+        return SurfaceStretcher.Stretch(guess: guess, points: pts, miles: 0.9, start: Date(), end: Date())
+    }
+
+    func testSuggestions() throws {
+        let idx = try SurfaceIndex(data: Self.sample())
+        let lookup: (GeoPoint) -> RoadClass? = { idx.nearest($0)?.cls }
+        // Rough on the gravel road: the map agrees.
+        XCTAssertNil(SurfaceSuggester.suggestion(for: stretch(.gravel, lat: 47.5), state: "ND", mapClass: lookup))
+        // Smooth on the gravel road: suggest paved.
+        let paved = SurfaceSuggester.suggestion(for: stretch(.paved, lat: 47.5), state: "ND", mapClass: lookup)
+        XCTAssertEqual(paved?.kind, .paved)
+        XCTAssertEqual(paved?.mapClass, .gravel)
+        XCTAssertEqual(paved?.isSuggestion, true)
+        // Rough where the map has no unpaved road: suggest gravel.
+        XCTAssertEqual(SurfaceSuggester.suggestion(for: stretch(.gravel, lat: 47.55), state: "ND", mapClass: lookup)?.kind, .gravel)
+        // Smooth on a paved road: nothing.
+        XCTAssertNil(SurfaceSuggester.suggestion(for: stretch(.paved, lat: 47.55), state: "ND", mapClass: lookup))
+    }
+}

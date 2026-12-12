@@ -3,7 +3,8 @@
 Put exported files in data/pipelines/roads/corrections/ (any name ending in .geojson). Each feature is a point
 where the owner long-pressed or tapped a road, with properties:
   {"kind": "paved|gravel|dirt|minmaint|trail|wet|closed|open", "way": <OSM way id or null>, "state": "ND",
-   "note": "…", "created": "2026-06-01T…Z"}
+   "note": "…", "created": "2026-06-01T…Z", "source": "you|sensor"}
+A "sensor" surface (felt by the iPad and accepted by you) never overrides high-confidence DOT or OSM data.
 """
 from __future__ import annotations
 
@@ -61,6 +62,9 @@ def apply(net: Network, flat: Flat, corrections: list[dict]) -> int:
         i = min(cands, key=lambda k: geoms[k].distance(p))
         e = net.edges[i]
         kind = c["kind"]
+        if c.get("source") == "sensor" and kind in CLASS_KINDS and e.conf == C.HIGH and e.src != "Your correction":
+            # A surface the iPad felt (and you accepted) doesn't beat state DOT or detailed OSM data.
+            continue
         if kind in CLASS_KINDS:
             e.cls, e.conf, e.src, e.why = CLASS_KINDS[kind], C.HIGH, "Your correction", c.get("note") or "marked by you"
         elif kind == "wet":

@@ -78,6 +78,12 @@ public enum DrivenRoads {
         return 4
     }
 
+    /// The start and end of a "yyyy-MM-dd" UTC day (to read that day's track points).
+    public static func dayRange(_ day: String) -> (start: Date, end: Date)? {
+        guard let d = dayFormatter.date(from: day) else { return nil }
+        return (d, d.addingTimeInterval(86_400 - 0.001))
+    }
+
     public static let ageTitles = ["Today", "This week", "This month", "This year", "Older"]
     public static let ageColors = ["#FF2D55", "#FF9500", "#FFCC00", "#30B0C7", "#8E8E93"]
 

@@ -23,6 +23,8 @@ packages:
   #   path: Packages/LocalCore
   ChaseLogCore:
     path: Packages/ChaseLogCore
+  RoadsCore:
+    path: Packages/RoadsCore
 targets:
   UltimateChase:
     type: application
@@ -48,6 +50,8 @@ targets:
       #   product: LocalCore
       - package: ChaseLogCore
         product: ChaseLogCore
+      - package: RoadsCore
+        product: RoadsCore
     info:
       path: App/Info.plist
       properties:

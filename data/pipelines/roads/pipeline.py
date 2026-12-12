@@ -6,6 +6,7 @@ Outputs (release `layers-roads`):
   roads-<st>.pmtiles        vector tiles, layers: roads, changes, junctions, deadends, gates, railroads,
                             crossings, bridges, rivers, river_crossings
   roads-<st>-ahead.json     the driving-alert index (see ahead.py)
+  roads-<st>-surface.json   the unpaved-roads lookup for surface detection (see surface.py)
 
 Options (`--set key=value`): osm=<path to a .osm.pbf> (skip the Geofabrik download), dot=0 (skip state DOT
 layers), rail=0, bridges=0.
@@ -19,7 +20,7 @@ from collections import Counter
 from factory import arcgis, http, tiles
 from factory.pipeline import BuildContext, GeoJSONLines, Output, line, point
 
-from . import ahead, bridges, classify as C, conflate, corrections, osm, rail, rivers, sources
+from . import ahead, bridges, classify as C, conflate, corrections, osm, rail, rivers, sources, surface
 from .geo import Flat
 from .network import Edge, Network
 
@@ -147,6 +148,11 @@ def build(ctx: BuildContext) -> list[Output]:
     log.info("Ahead index: %d records (%.1f MB) %s", d["count"], out_ahead.stat().st_size / 1e6,
              dict(Counter(r.kind for r in records)))
 
+    # 9. The unpaved-roads lookup for surface detection.
+    out_surface = ctx.out / f"roads-{st.key}-surface.json"
+    sd = surface.write(out_surface, net.edges, st.code, ctx.data_version)
+    log.info("Surface lookup: %d lines (%.1f MB)", sd["count"], out_surface.stat().st_size / 1e6)
+
     stats = {
         "edges": len(net.edges),
         "miles_by_class": {k: round(v / 1609.344) for k, v in _miles(net.edges).items()},
@@ -164,6 +170,8 @@ def build(ctx: BuildContext) -> list[Output]:
                layers=layer_names),
         Output(out_ahead, f"{st.name} driving alerts", "json", notes="Driving-alert index (stop signs, pavement "
                "ends, dead ends, crossings) read by the app; not a map file."),
+        Output(out_surface, f"{st.name} unpaved roads lookup", "json", notes="Roads not known to be paved, for the "
+               "app's surface detection; not a map file."),
     ]
 
 
