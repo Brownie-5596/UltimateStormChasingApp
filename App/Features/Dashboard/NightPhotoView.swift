@@ -46,6 +46,8 @@ struct NightPhotoView: View {
                     try? await Task.sleep(nanoseconds: 120_000_000_000)
                 }
             }
+            .onAppear { AppModel.shared.location.want("dashboard.night", precise: false) }
+            .onDisappear { AppModel.shared.location.unwant("dashboard.night") }
         }
     }
 }

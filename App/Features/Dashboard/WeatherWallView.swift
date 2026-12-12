@@ -76,6 +76,9 @@ struct WeatherWallView: View {
                 guard settings.preset == nil, store.region == nil else { return }
                 Task { await store.refresh(needed) }
             }
+            // Keeps a live position while the wall is on screen (coarse; stops when you leave).
+            .onAppear { model.location.want("dashboard.wall", precise: false) }
+            .onDisappear { model.location.unwant("dashboard.wall") }
         }
     }
 
