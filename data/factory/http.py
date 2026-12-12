@@ -6,9 +6,17 @@ import logging
 import time
 from pathlib import Path
 
+import os
+
 import requests
+import urllib3.util.connection
 
 log = logging.getLogger("factory")
+
+# GitHub's runners have no IPv6 route, and some servers (Geofabrik) sometimes fail there with "Network is unreachable"
+# instead of falling back to IPv4. Use IPv4 only unless DATA_FACTORY_IPV6=1.
+if os.environ.get("DATA_FACTORY_IPV6") != "1":
+    urllib3.util.connection.HAS_IPV6 = False
 
 USER_AGENT = "UltimateChase-data-factory/1 (personal storm-chasing map layers)"
 _session = requests.Session()
