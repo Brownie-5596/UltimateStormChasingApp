@@ -189,4 +189,38 @@ Write them per `docs/TEST_STEPS.md`, starting with the setup the owner does hims
 GPS, adding the Esri key if he wants it). Cover each item above.
 
 ## Status
-Not started.
+Done (branch `feat/20-wave1-fixes`). All nine items are in; the test steps are in the pull request.
+
+1. Section buttons and the Feed switch sit below the iPadOS 18 floating tab bar (iPad, regular width only; iPhone and
+   Split View narrow widths are unchanged because the tab bar is at the bottom there).
+2. One tapped card (no alerts under the finger) floats over the map, only as tall as its text, with an X, closing when
+   you tap empty map, and a main **Open** button. Same card on Local's Replay.
+3. Local reports, My marks and Today's chase route are map layers. Feed › Local › **Map** and **Show on map** switch to
+   the Map tab with the layer on, zoomed to the reports. Local's Apple Maps screen is gone. Screens still on Apple
+   Maps (MapKit), for spec 10: Local › Replay, Chase log list map and chase detail map, and the old radio screens
+   (the old map screen, Products' small maps, the chaser page, the NWS office feed's maps and the listening-area
+   picker in Settings › Location & area).
+4. Four alert layers (Warnings, Watches, Advisories, Statements and other), every NWS alert type, NWS hazard-map colors,
+   legends, a **Whole U.S.** switch, outlines from bundled NWS zone and county shapes (2.3 MB, simplified to about
+   1 km), refreshed every minute while the Map is open, "Alerts as of 1:52 PM" when older than 3 minutes. Decision: the
+   map downloads its own copy (the radio's download is filtered to its profile and its states, so it can't be reused
+   for "every alert"); the radio's checks are untouched.
+5. Retries after 5 and 15 seconds on a server error or no answer; separate spoken messages for "the N W S alert server
+   isn't answering, your internet is working" and "no internet connection", naming Ultimate Chase. While the NWS fails,
+   warnings come from the Iowa Environmental Mesonet (storm-based warnings only: watches and advisories already known
+   are kept, new ones wait for the NWS), marked **Backup source**, shown in Settings › **Source status**. The
+   connection-lost wording in the radio's existing test changed from "Storm Radio has not…" to "Ultimate Chase hasn't…".
+6. Nearest station: `/points` → `observationStations` → latest, falling back to the nearest airport report from
+   aviationweather.gov; plain error messages with the error number; uses your live position; shows the station name
+   and distance. Temperature and Wind are big boxes with the unit shown once, and they fill in after **Nearest station**.
+7. Live position (GPS or Wi-Fi) for the map, Local distances, nearest station, the chase log and track; the fixed point
+   is only the radio's listening area. One-line position status on the Map (bottom-left) and Chase › My chase, with
+   help for Precise Location being off. Background location only while monitoring or with an open chase.
+8. Thirteen original icons (`uc.*`, SVG sources and generator in `Packages/MapCore/tools/icons`), used in the mark
+   buttons and list, map report pins and legends, Feed rows, Local pins and the report formatter.
+9. NAIP from zoom 17, asked for only once the map stops moving (finger gestures only, so following you while driving
+   doesn't flicker), "Loading sharper photos…" note, Esri line in Layers › Imagery, footnote in Offline maps.
+   Measured from a cloud server (one iPad screen of NAIP pictures, 6 at a time, pinching from zoom 15 to 17.5):
+   central Nebraska 23.4 s → 21.0 s, central South Dakota 44.4 s → 19.7 s, central Iowa 27.1 s → 26.6 s to a sharp
+   screen. Half the pictures are asked for, but each NAIP picture is drawn on request and stays slow (about 2 s each);
+   Esri World Imagery is the fast option.
