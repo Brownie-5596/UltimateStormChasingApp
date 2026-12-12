@@ -119,16 +119,16 @@ struct DashboardSettingsView: View {
         }
         .navigationTitle("Dashboard")
         .sheet(isPresented: $addingPlace) {
-            PlaceEditor(title: "New place") { s.wrappedValue.presets.append($0) }
+            DashPlaceEditor(title: "New place") { s.wrappedValue.presets.append($0) }
         }
         .sheet(isPresented: $addingTarget) {
-            PlaceEditor(title: "New backup target") { s.wrappedValue.targets.append($0) }
+            DashPlaceEditor(title: "New backup target") { s.wrappedValue.targets.append($0) }
         }
         .sheet(isPresented: $addingAurora) {
-            LinkEditor(title: "New aurora tool") { s.wrappedValue.auroraLinks.append($0) }
+            DashLinkEditor(title: "New aurora tool") { s.wrappedValue.auroraLinks.append($0) }
         }
         .sheet(isPresented: $addingModel) {
-            LinkEditor(title: "New model site") { s.wrappedValue.modelLinks.append($0) }
+            DashLinkEditor(title: "New model site") { s.wrappedValue.modelLinks.append($0) }
         }
     }
 }
@@ -156,7 +156,7 @@ private struct LinkSettingsRow: View {
 }
 
 /// Name + position (typed, or "use my location").
-struct PlaceEditor: View {
+struct DashPlaceEditor: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var store = DashboardStore.shared
     let title: String
@@ -205,7 +205,7 @@ struct PlaceEditor: View {
     }
 }
 
-struct LinkEditor: View {
+struct DashLinkEditor: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
     let onSave: (DashboardLink) -> Void

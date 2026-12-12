@@ -153,7 +153,7 @@ enum WindBarb {
 /// A hodograph: the wind profile's (u, v) points colored by height, with Bunkers storm motions.
 struct HodographView: View {
     let profile: WindProfile
-    var motion: StormMotion?
+    var motion: DashboardCore.StormMotion?
     /// A second profile drawn faintly (e.g. the model under the radar's).
     var compare: WindProfile? = nil
 
