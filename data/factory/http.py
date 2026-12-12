@@ -44,28 +44,35 @@ def get_json(url: str, params: dict | None = None, **kw) -> object:
         raise RuntimeError(f"Not JSON from {url}: {r.text[:200]}") from e
 
 
-def download(url: str, dest: Path, *, tries: int = 5, max_age_hours: float | None = None) -> Path:
-    """Streams a big file to `dest` (kept and reused when younger than `max_age_hours`)."""
+def download(url: str | list[str], dest: Path, *, tries: int = 5, max_age_hours: float | None = None) -> Path:
+    """Streams a big file to `dest` (kept and reused when younger than `max_age_hours`).
+
+    `url` may be a list of mirrors: each is tried in turn, and the whole list again after a pause
+    (backoff 15, 30, 60… s), because a runner sometimes can't reach one server for a minute or two."""
+    urls = [url] if isinstance(url, str) else list(url)
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists() and max_age_hours is not None and (time.time() - dest.stat().st_mtime) < max_age_hours * 3600:
         log.info("Using cached %s", dest.name)
         return dest
     tmp = dest.with_suffix(dest.suffix + ".part")
-    delay = 5.0
+    delay = 15.0
+    errors: list[str] = []
     for attempt in range(1, tries + 1):
-        try:
-            with _session.get(url, stream=True, timeout=300) as r:
-                r.raise_for_status()
-                with open(tmp, "wb") as f:
-                    for chunk in r.iter_content(1 << 20):
-                        f.write(chunk)
-            tmp.replace(dest)
-            log.info("Downloaded %s (%.1f MB)", dest.name, dest.stat().st_size / 1e6)
-            return dest
-        except requests.RequestException as e:
-            if attempt == tries:
-                raise RuntimeError(f"Download failed: {url}: {e}") from e
-            log.warning("Download %s failed (%s), retry in %.0f s", url, e, delay)
+        for u in urls:
+            try:
+                with _session.get(u, stream=True, timeout=300) as r:
+                    r.raise_for_status()
+                    with open(tmp, "wb") as f:
+                        for chunk in r.iter_content(1 << 20):
+                            f.write(chunk)
+                tmp.replace(dest)
+                log.info("Downloaded %s from %s (%.1f MB)", dest.name, u, dest.stat().st_size / 1e6)
+                return dest
+            except requests.RequestException as e:
+                errors.append(f"{u}: {e}")
+                log.warning("Download %s failed (%s)", u, e)
+        if attempt < tries:
+            log.warning("Retrying in %.0f s (%d/%d)", delay, attempt, tries - 1)
             time.sleep(delay)
             delay *= 2
-    raise AssertionError("unreachable")
+    raise RuntimeError("Download failed: " + " | ".join(errors[-len(urls):]))

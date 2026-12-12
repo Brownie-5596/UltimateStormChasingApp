@@ -42,7 +42,7 @@ def build(ctx: BuildContext) -> list[Output]:
         from pathlib import Path
         pbf = Path(pbf)
     else:
-        pbf = http.download(st.geofabrik_url, ctx.cache(f"{st.key}-latest.osm.pbf"), max_age_hours=20)
+        pbf = http.download(st.geofabrik_url, ctx.cache(f"{st.key}-latest.osm.pbf"), tries=6, max_age_hours=20)
     small = osm.shrink(pbf, ctx.tmp("roads.osm.pbf"))
     data = osm.read(small)
     net = Network.from_ways(data.roads)
