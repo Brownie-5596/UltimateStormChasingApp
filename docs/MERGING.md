@@ -40,7 +40,8 @@ If `main` moved while you were waiting, go back to "Before merging" step 1.
 - If it fails, **undo your merge right away**: on a new branch `revert/<your-branch>`, run
   `git revert -m 1 <merge sha>`, push, open a pull request, and merge it (it's allowed even while `main` is red).
   Then comment on your original pull request with what broke, and fix it on your branch.
-- Add a short comment on your pull request: merged, build result, and the iPad test steps.
+- Add a short comment on your pull request: merged, build result, and the iPad test steps (written the way
+  `docs/TEST_STEPS.md` says).
 
 ## When not to merge
 Leave the pull request open for the Integration session (spec 99), with a comment saying why, if: the build won't go
