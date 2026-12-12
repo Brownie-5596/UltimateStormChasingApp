@@ -35,4 +35,33 @@ the iPad. Storm Radio's Products screen is already here as a section (moved by s
 Panels load and cache for a GPS region, modes and big-text mode work, the night section's calculators work.
 
 ## Status
-_Not started._
+**Built** (branch `feat/11-dashboard`). Logic in `Packages/DashboardCore` (tested on Linux), screens in
+`App/Features/Dashboard`.
+
+Done:
+- **Weather wall** section (replaces the "Panels" placeholder; Products is untouched and still first). 16 panels:
+  surface obs (IEM: airports + road sensors, with a 12-hour chart for the nearest airport), storm motion / hodograph
+  (nearest radar's VWP, falling back to the model sounding), soundings (nearest observed RAOB and an HRRR sounding at
+  your spot, skew-T with SB/ML/MU parcels, CAPE/CIN, LCL/LFC/EL, shear, SRH, STP, SCP), SPC mesoanalysis (picked
+  parameter over topo/counties/highways), ProbSevere storms near you, LightningCast, satellite (visible by day,
+  infrared at night, loop), HRRR meteogram, SPC day 1 outlook, WPC surface map, WSSI (winter), Warn-on-Forecast
+  viewers, model sites, backup targets ranked by drive time, initiation timing (from the engine feed), UND wall link.
+- Follows GPS (live fix, last track point, then the radio's location) or a picked place / backup target.
+- Modes Auto, Planning, On the road, Winter, Night (Auto picks by sun, month and time of day); panels can be hidden.
+- Big text: the shared glance mode, plus a big-number board (wind, temp/dew, storm motion, shear, CAPE, nearest
+  storm, sunset, lightning countdown).
+- Every download is cached in the Offline store ("dashboard") and shown with its age; Data Saver doubles refresh
+  waits and holds pictures until tapped.
+- **Night & photo** section: lightning safety countdown (manual, with flash-to-bang timer and a spoken all-clear),
+  sprite finder (ProbSevere storm complexes 100–300 mi, aim direction and elevation, satellite clear-sky check),
+  Milky Way and moon planner, structure light planner, post-storm sky hints, aurora links.
+
+Not done / later:
+- Nebraska Mesonet and NDAWN stations in the surface panel (IEM currents only cover airports and road sensors).
+- HRRR / RRFS map images (simulated reflectivity, UH tracks) as tiles: the panel opens model sites instead.
+- Backup-target drive times are straight-line × a road factor until spec 10's routing is available.
+
+Decisions (from the research): model soundings are drawn in the app from Open-Meteo's free HRRR pressure-level data
+(no SounderPy images); the radar wind profile is parsed in Swift from the NWS VWP product; WoFS is a link to the
+viewers (no public image API); the lightning countdown is manual first (no free lightning feed with real strikes);
+ProbSevere storm motion comes from its own motion vectors.

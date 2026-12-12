@@ -10,5 +10,6 @@ enum AppModules {
         RoadsModule(),
         LocalModule(),
         ChaseLogModule(),
+        DashboardModule(),
     ]
 }

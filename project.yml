@@ -25,6 +25,8 @@ packages:
     path: Packages/ChaseLogCore
   RoadsCore:
     path: Packages/RoadsCore
+  DashboardCore:
+    path: Packages/DashboardCore
 targets:
   UltimateChase:
     type: application
@@ -52,6 +54,8 @@ targets:
         product: ChaseLogCore
       - package: RoadsCore
         product: RoadsCore
+      - package: DashboardCore
+        product: DashboardCore
     info:
       path: App/Info.plist
       properties:
