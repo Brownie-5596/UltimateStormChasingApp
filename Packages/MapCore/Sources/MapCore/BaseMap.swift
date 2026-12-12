@@ -79,6 +79,8 @@ public enum MapResources {
     }
 
     public static var countiesURL: URL? { root?.appendingPathComponent("data/counties.geojson") }
+    /// NWS zone and county outlines for drawing alerts (`NWSOutlines`).
+    public static var nwsOutlinesURL: URL? { root?.appendingPathComponent("data/nws-outlines.json") }
 }
 
 /// The fonts bundled for labels. Use these names in `text-font`.

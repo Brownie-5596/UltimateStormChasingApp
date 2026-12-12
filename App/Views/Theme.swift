@@ -1,5 +1,6 @@
 import SwiftUI
 import StormRadioCore
+import MapCore
 
 /// Colors and icons for alert types, report types and feed categories.
 enum Theme {
@@ -48,6 +49,10 @@ enum Theme {
         }
     }
 
+    /// The app's own report icons ("uc.…"; draw with `Image(icon:)`). `icon(forReport:)` stays SF Symbols only, for
+    /// MapKit markers.
+    static func reportIcon(_ c: ReportCategory) -> String { MapColors.reportIcon(c) }
+
     static func icon(for a: Announcement) -> String {
         switch a.category {
         case .warning:
@@ -59,7 +64,7 @@ enum Theme {
         case .location: return "location.circle"
         case .path: return "arrow.right.to.line.compact"
         case .report:
-            if let k = a.kind, let c = ReportCategory(rawValue: k) { return icon(forReport: c) }
+            if let k = a.kind, let c = ReportCategory(rawValue: k) { return reportIcon(c) }
             return "person.wave.2"
         case .md: return "doc.text.magnifyingglass"
         case .watch: return "eye.trianglebadge.exclamationmark"

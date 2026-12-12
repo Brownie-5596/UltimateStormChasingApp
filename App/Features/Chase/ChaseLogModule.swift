@@ -28,5 +28,7 @@ struct ChaseLogModule: AppModule {
 
     func start(services: ChaseServices) {
         ChaseLog.shared.start()
+        // "My marks" and "Today's chase route" on the main Map (spec 20).
+        ChaseMapFeeder.shared.start()
     }
 }

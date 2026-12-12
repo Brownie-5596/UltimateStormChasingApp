@@ -11,7 +11,7 @@ struct MapCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: card.systemImage)
+                IconImage(card.systemImage)
                     .font(.title3)
                     .foregroundStyle(.white)
                     .frame(width: 40, height: 40)
@@ -41,12 +41,22 @@ struct MapCardView: View {
             if !card.actions.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        ForEach(card.actions) { action in
-                            Button { onAction(action) } label: {
-                                Label(action.title, systemImage: action.systemImage)
-                                    .frame(minHeight: 32)
+                        ForEach(Array(card.actions.enumerated()), id: \.element.id) { i, action in
+                            if i == 0 {
+                                // The main button (Open, Details…) stands out.
+                                Button { onAction(action) } label: {
+                                    Label(action.title, systemImage: action.systemImage)
+                                        .font(.headline)
+                                        .frame(minHeight: 36)
+                                }
+                                .buttonStyle(.borderedProminent)
+                            } else {
+                                Button { onAction(action) } label: {
+                                    Label(action.title, systemImage: action.systemImage)
+                                        .frame(minHeight: 36)
+                                }
+                                .buttonStyle(.bordered)
                             }
-                            .buttonStyle(.bordered)
                         }
                     }
                 }
@@ -66,10 +76,13 @@ struct MapTapSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                if !result.alerts.isEmpty {
+                if result.hasAlerts {
                     Section("Alerts here") {
                         ForEach(result.alerts) { info in
                             NavigationLink { AlertDetailView(info: info) } label: { AlertRow(info: info) }
+                        }
+                        ForEach(result.mapAlerts) { a in
+                            NavigationLink { MapAlertDetailView(alert: a) } label: { MapAlertRow(alert: a) }
                         }
                     }
                 }
@@ -98,8 +111,8 @@ struct MapTapSheet: View {
     }
 
     private var title: String {
-        if result.alerts.isEmpty, result.cards.count == 1 { return result.cards[0].title }
-        if result.alerts.isEmpty, result.cards.isEmpty { return result.county?.displayName ?? "Here" }
+        if !result.hasAlerts, result.cards.count == 1 { return result.cards[0].title }
+        if !result.hasAlerts, result.cards.isEmpty { return result.county?.displayName ?? "Here" }
         return "Here"
     }
 
@@ -156,6 +169,47 @@ struct MapRouteView: View {
             } else {
                 ContentUnavailableView("Not available", systemImage: "questionmark.circle")
             }
+        }
+    }
+}
+
+/// A single card floating over the map, only as tall as its text: X to close (or tap empty map), the main button
+/// first. Scanners for the tapped county are one tap away.
+struct MapFloatingCard: View {
+    let result: MapTapResult
+    var onAction: (MapDetailCard.Action, MapDetailCard) -> Void
+    var onScanners: () -> Void
+    var onClose: () -> Void
+
+    var body: some View {
+        if let card = result.cards.first {
+            VStack(alignment: .leading, spacing: 8) {
+                MapCardView(card: card) { onAction($0, card) }
+                    .padding(.trailing, 36)
+                if let c = result.county {
+                    Button(action: onScanners) {
+                        Label("Scanners in \(c.displayName)", systemImage: "antenna.radiowaves.left.and.right")
+                            .font(.subheadline)
+                    }
+                    .buttonStyle(.borderless)
+                }
+            }
+            .padding(14)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 520, alignment: .leading)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(alignment: .topTrailing) {
+                Button(action: onClose) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title)
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 48, height: 48)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close")
+            }
+            .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
         }
     }
 }

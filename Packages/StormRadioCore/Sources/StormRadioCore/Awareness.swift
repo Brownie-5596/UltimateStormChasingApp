@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Notices when alerts stop arriving (no cell signal, NWS outage) so silence isn't mistaken for "all clear".
 public struct ConnectionWatch: Sendable {
@@ -8,16 +11,17 @@ public struct ConnectionWatch: Sendable {
     public init() {}
 
     /// Call after each alert download attempt. Returns an announcement when no alert data has arrived for `minutes`
-    /// (once), and once more when it is back.
-    public mutating func check(lastSuccess: Date?, startedAt: Date, now: Date, minutes: Int) -> Announcement? {
+    /// (once), and once more when it is back. `problem` says why (server down or no internet); `onBackup` says the
+    /// backup source is supplying warnings meanwhile.
+    public mutating func check(lastSuccess: Date?, startedAt: Date, now: Date, minutes: Int,
+                               problem: AlertDownloadProblem? = nil, onBackup: Bool = false) -> Announcement? {
         guard minutes > 0 else { lostSince = nil; return nil }
         let reference = max(lastSuccess ?? startedAt, startedAt)
         if now.timeIntervalSince(reference) >= Double(minutes) * 60 {
             guard lostSince == nil else { return nil }
             lostSince = now
-            let text = "Storm Radio has not been able to download alerts for \(minutes) minute\(minutes == 1 ? "" : "s"). "
-                + "You may not hear new warnings until the connection comes back."
-            return Announcement(date: now, category: .system, title: "No connection to the N W S", spokenText: text, detailText: text,
+            let (title, text) = Self.lostMessage(minutes: minutes, problem: problem, onBackup: onBackup)
+            return Announcement(date: now, category: .system, title: title, spokenText: text, detailText: text,
                                 mode: .toneThenSpeak, tone: .doubleBeep, priority: 7, canInterrupt: false, notify: true, kind: "connection")
         }
         guard let since = lostSince else { return nil }
@@ -26,6 +30,83 @@ public struct ConnectionWatch: Sendable {
         let text = "Connection restored after about \(down) minute\(down == 1 ? "" : "s"). Alerts are up to date."
         return Announcement(date: now, category: .system, title: "Connection restored", spokenText: text, detailText: text,
                             mode: .speak, priority: 4, notify: false, kind: "connection")
+    }
+
+    /// The title and spoken text when alerts stop arriving.
+    public static func lostMessage(minutes: Int, problem: AlertDownloadProblem?, onBackup: Bool) -> (String, String) {
+        let span = "\(minutes) minute\(minutes == 1 ? "" : "s")"
+        let backup = "Warnings are coming from the backup source, the Iowa Environmental Mesonet, until it's back."
+        let missing = "You may not hear new warnings until it's back."
+        switch problem {
+        case .noInternet:
+            return ("No internet connection",
+                    "No internet connection. Ultimate Chase hasn't been able to download alerts for \(span). "
+                    + "You may not hear new warnings until the connection comes back.")
+        case .serverError, .serverNotAnswering:
+            return ("The N W S alert server isn't answering",
+                    "The N W S alert server isn't answering. Your internet is working. Ultimate Chase hasn't had new "
+                    + "alerts from it for \(span). " + (onBackup ? backup : missing))
+        case .other, nil:
+            return ("No connection to the N W S",
+                    "Ultimate Chase hasn't been able to download alerts for \(span). "
+                    + (onBackup ? backup : "You may not hear new warnings until the connection comes back."))
+        }
+    }
+}
+
+/// Why an alert download failed, in the terms the spoken message and the retry use.
+public enum AlertDownloadProblem: Equatable, Sendable {
+    /// The server answered with an error (5xx: it's having trouble; 4xx: it refused).
+    case serverError(Int)
+    /// The server didn't answer in time, or the connection to it dropped, while the internet works.
+    case serverNotAnswering
+    /// No internet connection at all.
+    case noInternet
+    case other(String)
+
+    public init(_ error: Error) {
+        if let h = error as? HTTPError { self = .serverError(h.status); return }
+        let ns = error as NSError
+        if ns.domain == NSURLErrorDomain {
+            switch ns.code {
+            case NSURLErrorNotConnectedToInternet, NSURLErrorDataNotAllowed, NSURLErrorInternationalRoamingOff,
+                 NSURLErrorCallIsActive, NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed:
+                self = .noInternet
+            case NSURLErrorTimedOut, NSURLErrorNetworkConnectionLost, NSURLErrorCannotConnectToHost,
+                 NSURLErrorBadServerResponse:
+                self = .serverNotAnswering
+            default:
+                self = .other(error.localizedDescription)
+            }
+            return
+        }
+        self = .other(error.localizedDescription)
+    }
+
+    /// Plain words for screens: "The N W S server answered with error 503."
+    public var text: String {
+        switch self {
+        case .serverError(let code): return "The N W S alert server answered with error \(code). Your internet is working."
+        case .serverNotAnswering: return "The N W S alert server isn't answering. Your internet is working."
+        case .noInternet: return "No internet connection."
+        case .other(let s): return s
+        }
+    }
+}
+
+/// How soon to try the NWS alerts again after a failure: sooner than the normal interval after a server error
+/// (5 seconds, then 15), then back to normal.
+public enum AlertRetry {
+    public static let delays: [TimeInterval] = [5, 15]
+
+    /// Seconds until the next quick retry, or nil to wait the normal interval. `failuresInARow` counts this one.
+    public static func delay(after problem: AlertDownloadProblem?, failuresInARow: Int) -> TimeInterval? {
+        guard let problem, failuresInARow >= 1, failuresInARow <= delays.count else { return nil }
+        switch problem {
+        case .serverError(let code) where code >= 500: return delays[failuresInARow - 1]
+        case .serverNotAnswering: return delays[failuresInARow - 1]
+        default: return nil
+        }
     }
 }
 
