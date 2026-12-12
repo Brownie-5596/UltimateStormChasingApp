@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import StormRadioCore
 
 /// The notification center: everything the radio announced (or would have), newest first.
@@ -34,6 +35,15 @@ struct FeedView: View {
                 case .local: ModuleSectionHost(sectionID: FoundationModule.Section.feedLocal, embedded: true)
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if switchBelowBar {
+                    sectionPicker
+                        .padding(.horizontal)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity)
+                        .background(.bar)
+                }
+            }
             .searchable(text: $search)
             .navigationTitle(section == .radio ? "Feed" : section == .nws ? "NWS offices" : "Local")
             .navigationBarTitleDisplayMode(.inline)
@@ -43,11 +53,8 @@ struct FeedView: View {
             .navigationDestination(for: OfficeProductRoute.self) { r in OfficeProductDetailView(id: r.id) }
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Picker("Feed", selection: $section) {
-                        ForEach(FeedSection.allCases, id: \.self) { s in Text(s.rawValue).tag(s) }
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 300)
+                    // On the iPad the floating tab bar uses the middle of this row: the switch goes below it there.
+                    if !switchBelowBar { sectionPicker }
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     if section == .radio { filterMenu } else if section == .nws { officeFilterMenu }
@@ -81,6 +88,22 @@ struct FeedView: View {
                 model.openAnnouncementID = nil
             }
         }
+    }
+
+    @Environment(\.horizontalSizeClass) private var hSize
+
+    /// iPadOS 18 and later put the tab bar in the middle of the navigation bar's row (where the switch was).
+    private var switchBelowBar: Bool {
+        if #available(iOS 18, *) { return UIDevice.current.userInterfaceIdiom == .pad && hSize == .regular }
+        return false
+    }
+
+    private var sectionPicker: some View {
+        Picker("Feed", selection: $section) {
+            ForEach(FeedSection.allCases, id: \.self) { s in Text(s.rawValue).tag(s) }
+        }
+        .pickerStyle(.segmented)
+        .frame(maxWidth: switchBelowBar ? 420 : 300)
     }
 
     private var filterMenu: some View {
@@ -143,7 +166,7 @@ struct FeedRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: Theme.icon(for: a))
+            IconImage(Theme.icon(for: a))
                 .foregroundStyle(Theme.color(for: a))
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 3) {
@@ -173,7 +196,7 @@ struct AnnouncementDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Image(systemName: Theme.icon(for: a)).foregroundStyle(Theme.color(for: a)).font(.title2)
+                    IconImage(Theme.icon(for: a)).foregroundStyle(Theme.color(for: a)).font(.title2)
                     Text(a.title).font(.title3.bold())
                 }
                 Text("\(a.date.formatted(date: .abbreviated, time: .standard)) · \(a.category.label) · priority \(a.priority)")
@@ -223,6 +246,7 @@ struct AlertDetailView: View {
                     Pill(text: info.inRange ? "In range" : "Out of range", color: info.inRange ? .green : .secondary)
                     Pill(text: "Risk \(info.risk) – \(RiskIndex.label(info.risk))", color: Theme.riskColor(info.risk))
                     if info.inside { Pill(text: "You're inside", color: .red) }
+                    if info.alert.backupSource != nil { Pill(text: "Backup source", color: .orange) }
                 }
                 if let p = info.path, let eta = p.etaMinutes {
                     Label("In the storm's path — arrival in about \(Int(eta)) min", systemImage: "arrow.right.to.line.compact")

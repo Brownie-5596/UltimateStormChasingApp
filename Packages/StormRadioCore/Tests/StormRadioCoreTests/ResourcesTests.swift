@@ -171,7 +171,7 @@ final class ResourcesTests: XCTestCase {
         // Three minutes without data: one warning, not repeated.
         let lost = w.check(lastSuccess: start.addingTimeInterval(30), startedAt: start, now: start.addingTimeInterval(220), minutes: 3)
         XCTAssertEqual(lost?.title, "No connection to the N W S")
-        XCTAssertEqual(lost?.spokenText, "Storm Radio has not been able to download alerts for 3 minutes. You may not hear new warnings until the connection comes back.")
+        XCTAssertEqual(lost?.spokenText, "Ultimate Chase hasn't been able to download alerts for 3 minutes. You may not hear new warnings until the connection comes back.")
         XCTAssertNil(w.check(lastSuccess: start.addingTimeInterval(30), startedAt: start, now: start.addingTimeInterval(400), minutes: 3))
         // Back: one "restored".
         let back = w.check(lastSuccess: start.addingTimeInterval(580), startedAt: start, now: start.addingTimeInterval(590), minutes: 3)

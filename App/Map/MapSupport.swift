@@ -46,8 +46,8 @@ enum MapImageRenderer {
                 path.stroke()
             }
             let pointSize = i.background == nil ? side * 0.85 : side * 0.5
-            let config = UIImage.SymbolConfiguration(pointSize: pointSize, weight: .bold)
-            guard let symbol = UIImage(systemName: i.systemName, withConfiguration: config)?
+            // The app's own icons ("uc.funnel") or an SF Symbol.
+            guard let symbol = ChaseIcons.uiImage(i.systemName, pointSize: ChaseIcons.isCustom(i.systemName) ? pointSize * 1.1 : pointSize)?
                 .withTintColor(UIColor(mapHex: i.color), renderingMode: .alwaysOriginal) else { return }
             let s = symbol.size
             symbol.draw(in: CGRect(x: (side - s.width) / 2, y: (side - s.height) / 2, width: s.width, height: s.height))

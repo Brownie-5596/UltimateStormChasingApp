@@ -284,3 +284,121 @@ public enum StateNeighbors {
         return out
     }
 }
+
+// MARK: - Backup alerts (Iowa Environmental Mesonet)
+
+extension WeatherClient {
+    /// The Iowa Environmental Mesonet's list of current storm-based warnings (tornado, severe thunderstorm, flash
+    /// flood, snow squall, flood, special marine...). Used only while api.weather.gov isn't answering.
+    public static let iemWarningsURL = URL(string: "https://mesonet.agron.iastate.edu/geojson/sbw.geojson")!
+
+    /// Current warnings from the backup source, as alerts (marked with `backupSource`).
+    public func backupWarnings(now: Date = Date()) async throws -> [WeatherAlert] {
+        try IEMWarningsParser.parse(try await getPlain(Self.iemWarningsURL), now: now)
+    }
+}
+
+/// Turns the Iowa Environmental Mesonet's current-warnings GeoJSON into alerts the radio can track like NWS ones:
+/// the same VTEC event keys, polygons, hail/wind/tornado/damage tags. There is no full text.
+public enum IEMWarningsParser {
+    public static let sourceName = "Iowa Environmental Mesonet"
+
+    struct Collection: Decodable { var features: [Feature] }
+    struct Feature: Decodable {
+        var properties: Props
+        var geometry: GeoJSONGeometry?
+    }
+    struct Props: Decodable {
+        var status: String?
+        var phenomena: String?
+        var significance: String?
+        var ps: String?
+        var wfo: String?
+        var eventid: Int?
+        var polygon_begin: String?
+        var polygon_end: String?
+        var expire: String?
+        var issue: String?
+        var product_id: String?
+        var href: String?
+        var windtag: Double?
+        var hailtag: Double?
+        var tornadotag: String?
+        var damagetag: String?
+        var waterspouttag: String?
+        var is_emergency: Bool?
+        var is_pds: Bool?
+        var windthreat: String?
+        var hailthreat: String?
+        var floodtag_damage: String?
+        var squalltag: String?
+    }
+
+    public static func parse(_ data: Data, now: Date = Date()) throws -> [WeatherAlert] {
+        let col = try JSONDecoder().decode(Collection.self, from: data)
+        return col.features.compactMap { convert($0, now: now) }
+    }
+
+    static func convert(_ f: Feature, now: Date) -> WeatherAlert? {
+        let p = f.properties
+        guard let ph = p.phenomena, let sig = p.significance, let wfo = p.wfo, let num = p.eventid,
+              let shape = f.geometry?.shape else { return nil }
+        let action = VTECAction(rawValue: (p.status ?? "CON").uppercased()) ?? .con
+        if action == .can || action == .exp || action == .upg { return nil }
+        let end = WxDate.iso(p.polygon_end) ?? WxDate.iso(p.expire)
+        if let end, end <= now { return nil }
+        let office = NWSOffices.office(wfo)?.icao ?? (wfo.count == 3 ? "K" + wfo : wfo)
+        let begin = WxDate.iso(p.issue)
+        let vtec = VTEC(productClass: "O", action: action, office: office, phenomena: ph, significance: sig,
+                        eventNumber: num, begin: begin, end: end)
+        let event = p.ps?.isEmpty == false ? p.ps! : "\(ph).\(sig)"
+        var a = WeatherAlert(id: "iem:\(vtec.eventKey):\(p.product_id ?? "")", event: event)
+        a.messageType = action == .new ? "Alert" : "Update"
+        a.sent = WxDate.iso(p.polygon_begin) ?? begin
+        a.effective = a.sent
+        a.onset = begin
+        a.expires = end
+        a.ends = end
+        a.vtec = [vtec]
+        a.geometry = shape
+        a.backupSource = sourceName
+        let city = NWSOffices.office(wfo)?.city
+        a.senderName = city.map { "NWS \($0)" } ?? "NWS \(wfo)"
+        a.severity = sig == "W" ? "Severe" : "Moderate"
+        a.certainty = "Observed"
+        a.urgency = "Immediate"
+
+        // Counties whose middle is inside the polygon (the backup has no county list).
+        let counties = CountyDirectory.all.filter { Geo.contains(shape, $0.point) }
+        let inside = counties.isEmpty
+            ? Geo.centroid(shape).flatMap { CountyDirectory.nearest(to: $0) }.map { [$0] } ?? []
+            : counties
+        a.ugc = inside.map { "\($0.state)C\($0.fips.suffix(3))" }
+        a.sameCodes = inside.map { "0\($0.fips)" }
+        a.areaDesc = inside.map { "\($0.name), \($0.state)" }.joined(separator: "; ")
+
+        // Impact-based warning tags.
+        if let w = p.windtag, w > 0 { a.maxWindMPH = Int(w.rounded()) }
+        if let h = p.hailtag, h > 0 { a.maxHailInches = h }
+        a.windBasis = ThreatBasis(tag: p.windthreat)
+        a.hailBasis = ThreatBasis(tag: p.hailthreat)
+        a.tornadoDetection = ThreatBasis(tag: p.tornadotag)
+        a.waterspoutDetection = ThreatBasis(tag: p.waterspouttag)
+        let damage = DamageTag(tag: p.damagetag)
+        switch ph {
+        case "TO": a.tornadoDamage = damage
+        case "SV": a.thunderstormDamage = damage
+        default: break
+        }
+        a.flashFloodDamage = DamageTag(tag: p.floodtag_damage)
+        var headline: [String] = []
+        if p.is_emergency == true {
+            headline.append(ph == "FF" ? "FLASH FLOOD EMERGENCY" : "TORNADO EMERGENCY")
+        }
+        if p.is_pds == true { headline.append("PARTICULARLY DANGEROUS SITUATION") }
+        a.nwsHeadline = headline.isEmpty ? nil : headline.joined(separator: "... ")
+        a.description = "This is a backup copy from the \(sourceName), because the N W S alert server isn't answering. "
+            + "The full text isn't available until it comes back."
+        return a
+    }
+}

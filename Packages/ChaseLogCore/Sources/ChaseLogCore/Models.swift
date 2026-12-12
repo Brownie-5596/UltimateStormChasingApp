@@ -39,21 +39,24 @@ public enum MarkLabels {
     public struct Label: Hashable, Sendable, Identifiable {
         public var id: String { name }
         public let name: String
+        /// The app's own icon ("uc.funnel", drawn in App/Map/ChaseIcons.xcassets) or an SF Symbol.
         public let systemImage: String
     }
 
     public static let all: [Label] = [
-        Label(name: "tornado", systemImage: "tornado"),
-        Label(name: "funnel", systemImage: "hurricane"),
-        Label(name: "wall cloud", systemImage: "cloud.fill"),
-        Label(name: "structure", systemImage: "cloud.bolt"),
-        Label(name: "lightning", systemImage: "bolt.fill"),
-        Label(name: "hail", systemImage: "cloud.hail.fill"),
-        Label(name: "damage", systemImage: "house.and.flag"),
-        Label(name: "flooding", systemImage: "water.waves"),
-        Label(name: "sprite", systemImage: "sparkles"),
-        Label(name: "ground blizzard", systemImage: "wind.snow"),
-        Label(name: "snow band", systemImage: "cloud.snow.fill"),
+        Label(name: "tornado", systemImage: "uc.tornado"),
+        Label(name: "funnel", systemImage: "uc.funnel"),
+        Label(name: "wall cloud", systemImage: "uc.wallcloud"),
+        Label(name: "rotating wall cloud", systemImage: "uc.wallcloud.rotating"),
+        Label(name: "shelf cloud", systemImage: "uc.shelfcloud"),
+        Label(name: "structure", systemImage: "uc.structure"),
+        Label(name: "lightning", systemImage: "uc.lightning"),
+        Label(name: "hail", systemImage: "uc.hail"),
+        Label(name: "damage", systemImage: "uc.winddamage"),
+        Label(name: "flooding", systemImage: "uc.flooding"),
+        Label(name: "sprite", systemImage: "uc.sprite"),
+        Label(name: "ground blizzard", systemImage: "uc.groundblizzard"),
+        Label(name: "snow band", systemImage: "uc.snow"),
         Label(name: "funny", systemImage: "face.smiling"),
     ]
 

@@ -268,6 +268,7 @@ struct AlertRow: View {
                 Text(info.title).font(.subheadline.weight(.semibold))
                 HStack(spacing: 6) {
                     if info.risk > 0 { Pill(text: "Risk \(info.risk)", color: Theme.riskColor(info.risk)) }
+                    if info.alert.backupSource != nil { Pill(text: "Backup source", color: .orange) }
                     if let p = info.path, let eta = p.etaMinutes { Pill(text: "In path ~\(Int(eta)) min", color: .red) }
                     if let end = info.alert.endTime { Text("until \(end.formatted(date: .omitted, time: .shortened))").font(.caption).foregroundStyle(.secondary) }
                 }

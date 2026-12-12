@@ -21,6 +21,10 @@ struct MapDownloadsView: View {
             statesSection
             ForEach(downloads.packages) { p in packageSection(p) }
             imagerySection
+            Section {
+            } footer: {
+                Text("The app never downloads imagery for the world: it keeps what you've looked at (up to 400 MB) plus the areas you save, so limiting the region wouldn't save space.")
+            }
         }
         .navigationTitle("Offline maps")
         .refreshable { await downloads.refreshAll() }

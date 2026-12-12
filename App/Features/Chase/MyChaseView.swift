@@ -26,6 +26,8 @@ struct MyChaseView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     MarkButton(glance: glance)
+                    PositionStatusView()
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     if let m = log.lastMark, Date().timeIntervalSince(m.time) < 120 {
                         LastMarkCard(mark: m, askLabel: settings.askLabelAfterMark) { editingMark = m }
                     }
@@ -41,6 +43,9 @@ struct MyChaseView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(KeyMarkShortcuts())
+            // Your position while this screen is open (asks for permission the first time), monitoring or not.
+            .onAppear { model.location.want("chase") }
+            .onDisappear { model.location.unwant("chase") }
             .navigationTitle("My chase")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -75,7 +80,8 @@ struct MyChaseView: View {
             ChaseCard(title: c.title, systemImage: "flag.checkered") {
                 Text("Started \(c.start.chaseLogClock)\(c.autoStarted ? " (automatically)" : "")").foregroundStyle(.secondary)
                 if !model.monitoring {
-                    Label("Monitoring is off, so the GPS track isn't recording.", systemImage: "exclamationmark.triangle.fill")
+                    Label("Monitoring is off: the track still records during this chase, but the radio isn't listening for warnings.",
+                          systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                     Button("Turn monitoring on") { model.startMonitoring() }.buttonStyle(.bordered)
                 }
@@ -294,7 +300,7 @@ struct LastMarkCard: View {
                                 m.label = m.label == l.name ? nil : l.name
                                 log.update(m)
                             } label: {
-                                Label(l.name.capitalized, systemImage: l.systemImage).padding(.horizontal, 6).frame(minHeight: 40)
+                                IconLabel(l.name.capitalized, icon: l.systemImage).padding(.horizontal, 6).frame(minHeight: 40)
                             }
                             .buttonStyle(.bordered)
                             .tint(mark.label == l.name ? .accentColor : .secondary)
@@ -318,7 +324,7 @@ struct MarkRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: MarkLabels.systemImage(for: mark.label)).frame(width: 28).foregroundStyle(.red)
+            IconImage(MarkLabels.systemImage(for: mark.label)).frame(width: 28).foregroundStyle(.red)
             VStack(alignment: .leading, spacing: 2) {
                 Text(mark.label?.capitalized ?? "Mark").font(.headline)
                 Text("\(mark.time.formatted(date: .abbreviated, time: .standard)) · \(mark.source.title)")
@@ -358,7 +364,7 @@ struct MarkEditSheet: View {
                             Button {
                                 mark.label = mark.label == l.name ? nil : l.name
                             } label: {
-                                Label(l.name.capitalized, systemImage: l.systemImage).frame(maxWidth: .infinity, minHeight: 40)
+                                IconLabel(l.name.capitalized, icon: l.systemImage).frame(maxWidth: .infinity, minHeight: 40)
                             }
                             .buttonStyle(.bordered)
                             .tint(mark.label == l.name ? .accentColor : .secondary)

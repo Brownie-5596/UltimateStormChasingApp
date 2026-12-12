@@ -68,10 +68,9 @@ struct WinterView: View {
                 BigButton(title: "I'm back inside", systemImage: "car.fill", tint: .green) { log.stopOutside() }
             } else {
                 HStack(alignment: .top, spacing: 16) {
-                    VStack(alignment: .leading) {
-                        NumberField(title: "Temperature", value: $tempF, unit: "°F", digits: 0)
-                        NumberField(title: "Wind", value: $windMph, unit: "mph", digits: 0)
-                    }
+                    NumberField(title: "Temperature", value: $tempF, unit: "°F", digits: 0, big: true)
+                    NumberField(title: "Wind", value: $windMph, unit: "mph", digits: 0, big: true)
+                    Spacer(minLength: 0)
                     if let wc = windChill {
                         let risk = FrostbiteRisk(windChillF: wc)
                         VStack(alignment: .trailing) {
@@ -99,6 +98,7 @@ struct WinterView: View {
                         }
                     } label: {
                         Label(log.observationLoading ? "Getting…" : "Nearest station", systemImage: "antenna.radiowaves.left.and.right")
+                            .frame(minHeight: 36)
                     }
                     .disabled(log.observationLoading)
                     if let k = log.openChase?.kestrel.last, k.tempF != nil {
@@ -110,8 +110,8 @@ struct WinterView: View {
                 }
                 .buttonStyle(.bordered)
                 if let o = log.observation {
-                    Text("\(o.stationID)\(o.time.map { " at \($0.chaseLogClock)" } ?? ""): \(o.tempF.map { "\(Int($0.rounded()))°F" } ?? "no temperature"), wind \(o.windMph.map { "\(Int($0.rounded()))" } ?? "calm")\(o.gustMph.map { " gusting \(Int($0.rounded()))" } ?? "") mph")
-                        .font(.caption).foregroundStyle(.secondary)
+                    Text(StationText.summary(o, from: AppModel.shared.youPoint))
+                        .font(.callout).foregroundStyle(.secondary)
                 } else if let e = log.observationError {
                     Text(e).font(.caption).foregroundStyle(.orange)
                 }

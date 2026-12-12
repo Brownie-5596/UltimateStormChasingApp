@@ -28,19 +28,22 @@ public enum ObservationKind: String, Codable, CaseIterable, Hashable, Identifiab
         }
     }
 
+    /// The app's own icon ("uc.…", App/Map/ChaseIcons.xcassets) or an SF Symbol.
     public var systemImage: String {
         switch self {
-        case .tornado: return "tornado"
-        case .funnelCloud, .wallCloud: return "cloud"
-        case .hail: return "cloud.hail"
-        case .windDamage, .windGust: return "wind"
-        case .flooding: return "water.waves"
+        case .tornado: return "uc.tornado"
+        case .funnelCloud: return "uc.funnel"
+        case .wallCloud: return "uc.wallcloud.rotating"
+        case .hail: return "uc.hail"
+        case .windDamage: return "uc.winddamage"
+        case .windGust: return "wind"
+        case .flooding: return "uc.flooding"
         case .downedLines: return "bolt.trianglebadge.exclamationmark"
         case .treesDown: return "tree"
         case .vehicleInDitch: return "car.side.rear.and.collision.and.car.side.front"
         case .roadBlocked: return "xmark.octagon"
-        case .heavySnow: return "cloud.snow"
-        case .blizzard: return "wind.snow"
+        case .heavySnow: return "uc.snow"
+        case .blizzard: return "uc.groundblizzard"
         case .freezingRain: return "cloud.sleet"
         case .other: return "exclamationmark.bubble"
         }

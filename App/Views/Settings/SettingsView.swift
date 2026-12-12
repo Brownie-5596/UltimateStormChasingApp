@@ -418,6 +418,17 @@ struct SourceStatusView: View {
 
     var body: some View {
         List {
+            if !model.sourceStatus.isEmpty {
+                Section {
+                    LabeledContent("Warnings come from", value: model.alertSource == .backup
+                                   ? "Backup: Iowa Environmental Mesonet" : "N W S (api.weather.gov)")
+                    if let p = model.alertProblem { Text(p.text).font(.callout).foregroundStyle(.orange) }
+                } header: {
+                    Text("Alerts source")
+                } footer: {
+                    Text("When the N W S alert server isn't answering, warnings come from the Iowa Environmental Mesonet's copy until it's back. Watches and advisories already known stay; new ones wait for the N W S.")
+                }
+            }
             if model.sourceStatus.isEmpty { Text("Start monitoring to see source status.").foregroundStyle(.secondary) }
             ForEach(model.sourceStatus.keys.sorted(), id: \.self) { k in
                 let s = model.sourceStatus[k]!
