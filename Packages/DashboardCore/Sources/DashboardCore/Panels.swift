@@ -148,8 +148,8 @@ public enum PanelSources {
         URL(string: "https://www.spc.noaa.gov/exper/mesoanalysis/s\(sector)/\(name)/\(name).gif")!
     }
 
-    public static let outlookDay1 = URL(string: "https://www.spc.noaa.gov/products/outlook/day1otlk.gif")!
-    public static let outlookDay2 = URL(string: "https://www.spc.noaa.gov/products/outlook/day2otlk.gif")!
+    public static let outlookDay1 = URL(string: "https://www.spc.noaa.gov/products/outlook/day1otlk.png")!
+    public static let outlookDay2 = URL(string: "https://www.spc.noaa.gov/products/outlook/day2otlk.png")!
     public static let wpcSurface = URL(string: "https://www.wpc.ncep.noaa.gov/sfc/namussfcwbg.gif")!
 
     // MARK: RealEarth (CIMSS): satellite and LightningCast, any box
