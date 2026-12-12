@@ -52,4 +52,11 @@ Write them per `docs/TEST_STEPS.md`: look up a vehicle with each kind of verdict
 recovery log.
 
 ## Status
-Not started.
+Done (December 2026).
+- 152 rows (65 existing, 87 new), each with a verdict, what the manual says (with the page) and a kinetic rope line.
+  151 rows were read in an owner's manual; the Ram 2500 / 3500 2010-2018 manual couldn't be found ("not checked").
+- Verdict rule used: fixed hooks count as "Use the frame hooks" only when the manual allows them for a stuck vehicle
+  (or calls them recovery or emergency rescue hooks). Hooks the manual describes only for road towing (Toyota trucks,
+  Subaru Ascent and 2026 Outback) are "The manual doesn't say".
+- The lookup shows the verdict in large colored text at the top of each result; the recovery log shows the verdict
+  line under the vehicle fields (one line per year range when the years differ).
