@@ -56,7 +56,7 @@ struct ReplayView: View {
                 ForEach(log) { a in
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Image(systemName: Theme.icon(for: a)).foregroundStyle(Theme.color(for: a))
+                            IconImage(Theme.icon(for: a)).foregroundStyle(Theme.color(for: a))
                             Text(a.title).font(.subheadline.weight(.semibold))
                             Spacer()
                             Button { model.speech.speakNow(a) } label: { Image(systemName: "speaker.wave.2") }.buttonStyle(.borderless)

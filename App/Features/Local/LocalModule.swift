@@ -27,5 +27,7 @@ struct LocalModule: AppModule {
 
     func start(services: ChaseServices) {
         LocalStore.shared.loadRecentHistory()
+        // The "Local reports" layer on the main Map (spec 20).
+        LocalMapFeeder.shared.start()
     }
 }

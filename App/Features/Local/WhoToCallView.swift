@@ -20,7 +20,7 @@ struct WhoToCallView: View {
     private var county: County? { pickedCounty ?? model.yourCounty }
 
     var body: some View {
-        let card = WhoToCall.card(countyFIPS: county?.fips, at: pickedCounty == nil ? model.currentReferencePoint : pickedCounty?.point,
+        let card = WhoToCall.card(countyFIPS: county?.fips, at: pickedCounty == nil ? model.youPoint : pickedCounty?.point,
                                   overrides: settings.whoToCall)
         List {
             Section {

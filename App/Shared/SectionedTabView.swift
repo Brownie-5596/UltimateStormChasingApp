@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import ChaseKit
 
 /// A tab made of module sections (Dashboard, Chase): a row of big section buttons on top, the chosen section below.
@@ -29,6 +30,39 @@ struct SectionedTabView: View {
                 .id(selection.wrappedValue)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .modifier(FloatingTabBarClearance(active: sections.count > 1))
+    }
+}
+
+/// On the iPad (iPadOS 18 and later) the tab bar floats at the top of the screen, in the row a navigation bar would
+/// use, and the screen's safe area doesn't include it. The section buttons have no navigation bar of their own, so
+/// this moves them (and everything under them) down below the tab bar. On the iPhone and in narrow Split View the tab
+/// bar is at the bottom and nothing moves. If iOS already keeps the content clear of the tab bar, nothing moves either.
+struct FloatingTabBarClearance: ViewModifier {
+    var active = true
+    @Environment(\.horizontalSizeClass) private var hSize
+    /// Height of the floating tab bar's row.
+    static let rowHeight: CGFloat = 52
+
+    func body(content: Content) -> some View {
+        GeometryReader { geo in
+            content
+                .padding(.top, extra(topInset: geo.safeAreaInsets.top))
+                .background(alignment: .top) {
+                    Rectangle().fill(.bar)
+                        .frame(height: extra(topInset: geo.safeAreaInsets.top))
+                        .ignoresSafeArea(edges: .top)
+                }
+        }
+    }
+
+    private func extra(topInset: CGFloat) -> CGFloat {
+        guard active, #available(iOS 18, *), UIDevice.current.userInterfaceIdiom == .pad, hSize == .regular else { return 0 }
+        let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).first { $0.isKeyWindow }?.safeAreaInsets.top ?? topInset
+        // Already below the tab bar (the safe area includes it): leave it.
+        if topInset > window + Self.rowHeight / 2 { return 0 }
+        return Self.rowHeight
     }
 }
 

@@ -12,6 +12,7 @@ let package = Package(
     dependencies: [
         .package(path: "../ChaseKit"),
         .package(path: "../StormRadioCore"),
+        .package(path: "../MapCore"),
     ],
     targets: [
         .target(
@@ -19,6 +20,7 @@ let package = Package(
             dependencies: [
                 .product(name: "ChaseKit", package: "ChaseKit"),
                 .product(name: "StormRadioCore", package: "StormRadioCore"),
+                .product(name: "MapCore", package: "MapCore"),
             ],
             resources: [.process("Resources")]
         ),

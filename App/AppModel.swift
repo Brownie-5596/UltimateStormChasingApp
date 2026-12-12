@@ -44,6 +44,12 @@ final class AppModel: ObservableObject {
     @Published private(set) var sourceStatus: [String: SourceStatus] = [:]
     @Published private(set) var pointInfo: PointInfo?
     @Published private(set) var lastAlertPoll: Date?
+    /// Where the radio's alerts come from right now (the NWS, or the backup while it isn't answering).
+    @Published private(set) var alertSource: StormMonitor.AlertSource = .nws
+    /// Why the last NWS alert download failed (nil when it worked).
+    @Published private(set) var alertProblem: AlertDownloadProblem?
+    private var alertFailures = 0
+    private var alertRetryAt: Date?
     @Published var monitoring = false
     @Published var snoozedUntil: Date?
     @Published var selectedTab: Tab = .radio
@@ -230,14 +236,21 @@ final class AppModel: ObservableObject {
             deliver(await monitor.updateLocation(p, now: now))
             didWork = true
         }
-        if due("alerts", every: g.alertPollSeconds, now: now) {
+        if due("alerts", every: g.alertPollSeconds, now: now) || alertRetryAt.map({ now >= $0 }) == true {
             lastPoll["alerts"] = now
             deliver(await monitor.pollAlerts(now: now))
             lastAlertPoll = Date()
             didWork = true
+            // After a server error, try again sooner (5 s, then 15 s), then at the normal interval.
+            let problem = await monitor.alertProblem
+            alertFailures = problem == nil ? 0 : alertFailures + 1
+            alertRetryAt = AlertRetry.delay(after: problem, failuresInARow: alertFailures).map { Date().addingTimeInterval($0) }
+            alertProblem = problem
+            alertSource = await monitor.alertSource
             // Silence shouldn't be mistaken for "all clear": say so when alerts stop arriving.
             let lastSuccess = await monitor.status["NWS alerts"]?.lastSuccess
-            if let a = connection.check(lastSuccess: lastSuccess, startedAt: monitorStart, now: Date(), minutes: g.connectionWarningMinutes) {
+            if let a = connection.check(lastSuccess: lastSuccess, startedAt: monitorStart, now: Date(), minutes: g.connectionWarningMinutes,
+                                        problem: problem, onBackup: alertSource == .backup) {
                 deliver([a])
             }
         }
@@ -555,6 +568,16 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Where you really are: the iPad's live position (GPS receiver, GPS or Wi-Fi estimate), whenever iOS has one,
+    /// whatever the radio profile listens from (spec 20).
+    var livePoint: GeoPoint? {
+        location.location.map { GeoPoint(lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }
+    }
+
+    /// "Where I am" for distances, the map and the chase log: your live position, else the radio's reference point.
+    var youPoint: GeoPoint? { livePoint ?? currentReferencePoint }
+
+    /// The radio's listening point: a fixed point when the profile has one, else GPS.
     var currentReferencePoint: GeoPoint? {
         let loc = profile.location
         let gps = location.location.map { GeoPoint(lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }

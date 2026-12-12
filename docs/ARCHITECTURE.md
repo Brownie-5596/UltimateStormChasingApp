@@ -266,7 +266,18 @@ and helpers; `App/Map` has the map view, layer menu, cards, driving alerts and t
 - **Cards:** `card(for:)` gets the tapped feature's properties (from your GeoJSON or vector tiles), the tap point and
   the style layer it was found in. Card buttons: `.openURL`, `.speak(text)` (TTS-friendly, no URLs), `.directions(point)`
   and `.route("prefix:id")`. The engine knows `alert:<id>`, `chaser:<id>` and `scanners:<county FIPS>`; add your own
-  with `MapLayerCenter.shared.registerRoute(prefix: "roads") { id in AnyView(…) }`.
+  with `MapLayerCenter.shared.registerRoute(prefix: "roads") { id in AnyView(…) }`. A tap that finds one card and no
+  alerts shows it floating over the map (only as tall as its text, X to close, tap empty map to close); the first
+  action is drawn as the main button, so put "Open"/"Details" first.
+- **Icons for reports and marks** (spec 20): the app's own icons are named `uc.*` (`uc.tornado`, `uc.funnel`,
+  `uc.wallcloud`, `uc.wallcloud.rotating`, `uc.shelfcloud`, `uc.hail`, `uc.winddamage`, `uc.flooding`, `uc.snow`,
+  `uc.groundblizzard`, `uc.sprite`, `uc.structure`, `uc.lightning`) and work anywhere an SF Symbol name does: in
+  `MapImage(systemName:)`, legends and cards. In SwiftUI use `IconImage(name)` / `IconLabel(title, icon:)` (App/Map/
+  ChaseIcons.swift) instead of `Image(systemName:)`. Sources: `Packages/MapCore/tools/icons/make_icons.py`.
+- **"You"** (spec 20): `MapYou.shared.point` (MapCore) is your live position (GPS or Wi-Fi), else the radio's point;
+  `MapYou.shared.distanceText(to:)` gives "4 mi SW of you" for cards. In the app, `AppModel.youPoint`.
+- **Showing something on the Map from another tab:** `MapLayerCenter.shared.show(layer:)` turns a layer on and
+  `MapLayerCenter.shared.focus(points)` zooms to them the next time the Map shows; then switch to the Map tab.
 - **Driving alerts:** called with each location fix while moving 5 mph or faster, only for visible layers. Keep it fast
   (index your features once). `AheadContext` has position, heading, speed and the look-ahead distance from
   Settings › Map. Helpers: `AheadOfMe.points` (point features in a corridor ahead), `AheadOfMe.firstCrossing` (where
@@ -304,7 +315,7 @@ and helpers; `App/Map` has the map view, layer menu, cards, driving alerts and t
 
 ### Imagery and the base map
 - Imagery sources are a list in `MapCore/Imagery.swift` (`ImageryCatalog`): USGS Imagery Only (default, with the
-  sharper NAIP layer above zoom 16), USGS Topo, and Esri World Imagery once a key is saved (Keychain account
+  sharper NAIP layer from zoom 17, asked for only once the map stops moving), USGS Topo, and Esri World Imagery once a key is saved (Keychain account
   `map.key.esri`, never exported). Adding a keyed source (MapTiler, Mapbox) is one entry with `keyAccount` and a
   `{key}` placeholder in the tile URL.
 - The base map is OpenFreeMap (OpenMapTiles schema; styles Streets, Light, Dark, Dark blue) with glyphs and sprites
@@ -315,7 +326,20 @@ and helpers; `App/Map` has the map view, layer menu, cards, driving alerts and t
 ### Map settings
 `MapSettings` (module id `map`, in ChaseSettings): imagery, base mode and style, night, opacity, hillshade, layers per
 profile (`layersByProfile`), follow mode, alert/scanner tap options, driving alerts and look-ahead miles, download
-states. Read it with `services.chase.module(MapSettings.self)`.
+states, `alertsWholeUS`.
+
+### NWS alerts on the map (spec 20)
+Four layers, one switch each: `map.warnings`, `map.watches`, `map.advisories`, `map.statements` (`NWSAlertsLayer`,
+MapCore). They show every active NWS alert, whatever the radio profile speaks. `MapAlertsCenter` (App/Map) downloads
+them about once a minute only while the Map is on screen, for the chase states and neighbors plus where the map looks
+(`MapAlertCoverage`), or the whole U.S.; Data Saver leaves out the extra area. Alerts without a polygon are drawn from
+the NWS zone and county outlines bundled with MapCore (`NWSOutlines`, `MapResources/data/nws-outlines.json`, rebuilt
+with `Packages/MapCore/tools/nws-outlines/make_nws_outlines.py`). Colors are the NWS hazard map's (`NWSHazardColors`).
+
+### Backup alerts (spec 20)
+When api.weather.gov fails, the radio retries after 5 and 15 seconds (`AlertRetry`), and while it keeps failing (and
+the internet works) warnings come from the Iowa Environmental Mesonet's current warnings (`IEMWarningsParser`,
+`StormMonitor.alertSource == .backup`), marked "Backup source" on screen. Watches and advisories already known are kept. Read it with `services.chase.module(MapSettings.self)`.
 
 ## Folder ownership
 

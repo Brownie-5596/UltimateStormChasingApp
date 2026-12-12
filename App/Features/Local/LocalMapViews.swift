@@ -1,13 +1,71 @@
 import SwiftUI
 import MapKit
+import Combine
+import MapCore
 import StormRadioCore
 import ChaseKit
 import LocalCore
 
-// Spec 01's map engine isn't merged yet, so Local draws its own MapKit maps here. The "local.reports" layer is declared
-// in LocalInfo.manifest, and LocalMapLayer.geoJSON gives the map engine its data when it lands.
+// Local reports draw on the main Map (spec 20): the "local.reports" layer (LocalReportsLayer in LocalCore), fed here
+// from the same groups and filters as the Feed › Local list. Replay keeps its own MapKit screen for now (spec 10 moves it).
 
-/// A group with a place, for map content (which can't hold `if` statements).
+/// Feeds the main Map's "Local reports" layer and opens the Map from Feed › Local.
+@MainActor
+final class LocalMapFeeder {
+    static let shared = LocalMapFeeder()
+    private var cancellables = Set<AnyCancellable>()
+
+    func start() {
+        guard cancellables.isEmpty else { return }
+        let center = MapLayerCenter.shared
+        center.register(LocalReportsLayer())
+        center.registerRoute(prefix: LocalReportsLayer.routePrefix) { id in
+            AnyView(LocalClusterDetailView(clusterID: id)
+                .environmentObject(AppModel.shared)
+                .environmentObject(ChaseServices.shared))
+        }
+        let store = LocalStore.shared
+        let changes: [AnyPublisher<Void, Never>] = [
+            store.$clusters.map { _ in () }.eraseToAnyPublisher(),
+            ChaseServices.shared.$chase.map { _ in () }.eraseToAnyPublisher(),
+            AppModel.shared.$activeAlerts.map { _ in () }.eraseToAnyPublisher(),
+            AppModel.shared.location.$location.map { _ in () }.eraseToAnyPublisher(),
+        ]
+        Publishers.MergeMany(changes)
+            .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
+            .sink { [weak self] in self?.push() }
+            .store(in: &cancellables)
+        push()
+    }
+
+    /// What Feed › Local shows (same filters), as map pins.
+    private var visible: [LocalCluster] {
+        LocalStore.shared.visible(settings: ChaseServices.shared.chase.module(LocalSettings.self), model: AppModel.shared)
+            .filter { $0.point != nil }
+    }
+
+    func push() {
+        MapLayerCenter.shared.setGeoJSON(LocalMapLayer.builder(visible), source: LocalReportsLayer.source)
+    }
+
+    /// Feed › Local › Map: switches to the Map tab, turns the layer on and zooms to the reports (or to one report).
+    func showOnMap(clusterID: String? = nil) {
+        let center = MapLayerCenter.shared
+        center.show(layer: LocalInfo.mapLayer)
+        push()
+        let list = visible
+        let points: [GeoPoint]
+        if let id = clusterID, let p = list.first(where: { $0.id == id })?.point ?? LocalStore.shared.clusters.first(where: { $0.id == id })?.point {
+            points = [p]
+        } else {
+            points = list.compactMap(\.point)
+        }
+        center.focus(points, singleZoom: 11)
+        AppModel.shared.selectedTab = .map
+    }
+}
+
+/// A group with a place, for map content (which can't hold `if` statements). Used by Replay.
 struct LocalPinItem: Identifiable {
     var cluster: LocalCluster
     var coordinate: CLLocationCoordinate2D
@@ -18,7 +76,7 @@ struct LocalPinItem: Identifiable {
     }
 }
 
-/// A pin for one group.
+/// A pin for one group (Replay's map).
 struct LocalPin: View {
     let cluster: LocalCluster
     var selected = false
@@ -27,7 +85,10 @@ struct LocalPin: View {
         let color = LocalStyle.color(cluster.urgency.level)
         ZStack {
             Circle().fill(color).frame(width: selected ? 40 : 30, height: selected ? 40 : 30)
-            Image(systemName: LocalStyle.icon(cluster)).font(.system(size: selected ? 18 : 14, weight: .bold)).foregroundStyle(.white)
+            IconImage(LocalStyle.icon(cluster))
+                .font(.system(size: selected ? 18 : 14, weight: .bold))
+                .frame(width: selected ? 22 : 17, height: selected ? 22 : 17)
+                .foregroundStyle(.white)
             if cluster.reports.count > 1 {
                 Text("\(cluster.reports.count)")
                     .font(.caption2.bold())
@@ -40,55 +101,40 @@ struct LocalPin: View {
     }
 }
 
-/// The local reports on a map (what the Feed › Local list shows, with its filters).
-struct LocalMapView: View {
-    @EnvironmentObject var model: AppModel
-    @EnvironmentObject var services: ChaseServices
-    @ObservedObject private var store = LocalStore.shared
-    var focus: String?
-    @State private var selected: String?
-    @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
+/// The card for a tapped report on a map: only as tall as its text, an X to close, **Open** for the full report and
+/// **Open the original post**.
+struct LocalReportCard: View {
+    let cluster: LocalCluster
+    let you: GeoPoint?
+    var onClose: () -> Void
 
     var body: some View {
-        let clusters = store.visible(settings: services.chase.module(LocalSettings.self), model: model).filter { $0.point != nil }
-        Map(position: $position, selection: $selected) {
-            UserAnnotation()
-            ForEach(LocalPinItem.items(clusters)) { item in
-                Annotation(item.cluster.place?.label ?? item.cluster.primary.source, coordinate: item.coordinate) {
-                    LocalPin(cluster: item.cluster, selected: selected == item.id)
-                }
-                .tag(item.id)
-            }
-        }
-        .mapControls {
-            MapUserLocationButton()
-            MapCompass()
-            MapScaleView()
-        }
-        .safeAreaInset(edge: .bottom) {
-            if let id = selected, let c = clusters.first(where: { $0.id == id }) {
-                NavigationLink { LocalClusterDetailView(clusterID: c.id) } label: {
-                    LocalClusterRow(cluster: c, you: model.currentReferencePoint)
-                        .padding()
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-                        .padding()
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 8) {
+                LocalClusterRow(cluster: cluster, you: you)
+                Button(action: onClose) {
+                    Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-            } else if clusters.isEmpty {
-                Text("No local reports with a place yet")
-                    .padding()
-                    .background(.regularMaterial, in: Capsule())
-                    .padding()
+                .accessibilityLabel("Close")
+            }
+            HStack(spacing: 10) {
+                NavigationLink { LocalClusterDetailView(clusterID: cluster.id) } label: {
+                    Label("Open", systemImage: "doc.text").frame(minHeight: 36)
+                }
+                .buttonStyle(.borderedProminent)
+                if let url = cluster.primary.link {
+                    Link(destination: url) { Label("Open the original post", systemImage: "arrow.up.forward.square").frame(minHeight: 36) }
+                        .buttonStyle(.bordered)
+                }
             }
         }
-        .navigationTitle("Local reports map")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            if let focus, let p = clusters.first(where: { $0.id == focus })?.point {
-                selected = focus
-                position = .region(MKCoordinateRegion(center: p.coordinate, latitudinalMeters: 30_000, longitudinalMeters: 30_000))
-            }
-        }
+        .padding()
+        .fixedSize(horizontal: false, vertical: true)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .frame(maxWidth: 640)
+        .padding()
     }
 }
 
@@ -156,15 +202,7 @@ struct LocalReplayView: View {
         .mapControls { MapCompass(); MapScaleView() }
         .safeAreaInset(edge: .bottom) {
             if let id = selected, let c = visible.first(where: { $0.id == id }) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(c.firstAt.formatted(date: .omitted, time: .shortened)) · \(c.sources.joined(separator: ", "))")
-                        .font(.caption.bold())
-                    Text(c.primary.text).font(.callout).lineLimit(4)
-                }
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-                .padding()
+                LocalReportCard(cluster: c, you: nil) { selected = nil }
             }
         }
     }

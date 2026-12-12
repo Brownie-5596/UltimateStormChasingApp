@@ -404,7 +404,7 @@ struct ChaseMapView: View {
         }
         out += chase.reports.map { r in
             Pin(id: "r" + r.id, coordinate: .init(latitude: r.lat, longitude: r.lon), title: r.typeText,
-                systemImage: r.category.lowercased().contains("tor") ? "tornado" : (r.category.lowercased().contains("hail") ? "cloud.hail" : "exclamationmark.triangle"),
+                systemImage: r.category.lowercased().contains("tor") ? "uc.tornado" : (r.category.lowercased().contains("hail") ? "uc.hail" : "exclamationmark.triangle"),
                 color: .gray)
         }
         return out
@@ -441,7 +441,7 @@ struct ChaseMapView: View {
                 .stroke(.blue, lineWidth: 4)
             ForEach(pins) { p in
                 Annotation(p.title, coordinate: p.coordinate) {
-                    Image(systemName: p.systemImage)
+                    IconImage(p.systemImage)
                         .font(.caption.bold())
                         .foregroundStyle(.white)
                         .padding(6)

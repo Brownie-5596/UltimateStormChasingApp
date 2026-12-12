@@ -74,26 +74,67 @@ struct NumberField: View {
     @Binding var value: Double?
     var unit: String = ""
     var digits: Int = 2
+    /// A big box (title above, large digits): for fields you fill in with cold hands.
+    var big = false
     @State private var text = ""
     @FocusState private var focused: Bool
 
     var body: some View {
+        Group {
+            if big { bigBody } else { rowBody }
+        }
+        .onAppear { text = format(value) }
+        .onChange(of: value) { _, v in
+            // Filled in from elsewhere (nearest station, last Kestrel): show it.
+            if !focused, v != parse(text) { text = format(v) }
+        }
+    }
+
+    private var rowBody: some View {
         HStack {
             Text(title)
             Spacer()
-            TextField(unit.isEmpty ? "—" : unit, text: $text)
-                .keyboardType(.numbersAndPunctuation)
+            field
                 .multilineTextAlignment(.trailing)
-                .focused($focused)
                 .frame(maxWidth: 140)
-                .onChange(of: text) { _, t in
-                    let cleaned = t.replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: "$", with: "").trimmingCharacters(in: .whitespaces)
-                    if cleaned.isEmpty { value = nil } else if let v = Double(cleaned) { value = v }
-                }
             if !unit.isEmpty { Text(unit).foregroundStyle(.secondary) }
         }
-        .onAppear { text = value.map { Fmt.number($0, digits: digits) } ?? "" }
     }
+
+    private var bigBody: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                field
+                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                if !unit.isEmpty { Text(unit).font(.title3).foregroundStyle(.secondary) }
+            }
+        }
+        .padding(12)
+        .frame(minWidth: 150, minHeight: 84, alignment: .leading)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .stroke(focused ? Color.accentColor : Color.clear, lineWidth: 2))
+        .contentShape(Rectangle())
+        .onTapGesture { focused = true }
+    }
+
+    private var field: some View {
+        // The unit is shown once, next to the box, never also as the placeholder.
+        TextField("—", text: $text)
+            .keyboardType(.numbersAndPunctuation)
+            .focused($focused)
+            .onChange(of: text) { _, t in
+                let cleaned = t.replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: "$", with: "").trimmingCharacters(in: .whitespaces)
+                if cleaned.isEmpty { value = nil } else if let v = Double(cleaned) { value = v }
+            }
+    }
+
+    private func parse(_ t: String) -> Double? {
+        Double(t.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces))
+    }
+
+    private func format(_ v: Double?) -> String { v.map { Fmt.number($0, digits: digits) } ?? "" }
 }
 
 /// Picks photos from the library and hands back their data.

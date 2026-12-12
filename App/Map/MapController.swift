@@ -11,14 +11,17 @@ import MapCore
 struct MapTapResult: Identifiable {
     let id = UUID()
     var point: GeoPoint
-    /// Alerts whose polygon contains the tap (like the old map).
+    /// Alerts the radio is tracking that cover the tap (shown with the radio's details).
     var alerts: [ActiveAlertInfo]
+    /// Other NWS alerts on the map that cover the tap.
+    var mapAlerts: [WeatherAlert] = []
     /// Cards from the layers under the finger.
     var cards: [MapDetailCard]
     /// The county for "tap for scanners".
     var county: County?
 
-    var isEmpty: Bool { alerts.isEmpty && cards.isEmpty && county == nil }
+    var isEmpty: Bool { alerts.isEmpty && mapAlerts.isEmpty && cards.isEmpty && county == nil }
+    var hasAlerts: Bool { !alerts.isEmpty || !mapAlerts.isEmpty }
 }
 
 /// Drives the MapLibre map view: builds the style from Map settings and the registered layers, feeds live data in,
@@ -37,6 +40,9 @@ final class MapController: NSObject, ObservableObject {
     @Published var chaserSheet: String?
     /// "Tornado Warning: 8 miles northwest of you…" after the storm button.
     @Published var relativeText: String?
+    /// The sharper NAIP photos are loading (shown as a small note).
+    @Published private(set) var loadingSharper = false
+    private var sharperTask: Task<Void, Never>?
 
     private(set) weak var mapView: MLNMapView?
     private var composed: ComposedStyle?
@@ -89,7 +95,7 @@ final class MapController: NSObject, ObservableObject {
         v.showsUserLocation = true
         v.showsUserHeadingIndicator = true
         v.prefetchesTiles = !model.savingData
-        if let ref = model.currentReferencePoint {
+        if let ref = model.youPoint {
             v.setCenter(ref.coordinate, zoomLevel: 8, animated: false)
         } else {
             // The middle of the chase states until we know where you are.
@@ -104,9 +110,12 @@ final class MapController: NSObject, ObservableObject {
 
         mapView = v
         followMode = settings.followMode
+        // Opened to show something (Feed › Local › Map): don't jump to your position.
+        if center.focusRequest != nil { followMode = .off }
         subscribe()
         rebuildStyle(force: true)
         applyFollow()
+        if let r = center.focusRequest { applyFocus(r) }
         return v
     }
 
@@ -140,6 +149,11 @@ final class MapController: NSObject, ObservableObject {
             .store(in: &cancellables)
         center.liveChanged
             .sink { [weak self] id in self?.push(id) }
+            .store(in: &cancellables)
+        center.$focusRequest
+            .compactMap { $0 }
+            .receive(on: RunLoop.main)
+            .sink { [weak self] r in self?.applyFocus(r) }
             .store(in: &cancellables)
         NotificationCenter.default.publisher(for: MapKeys.changed)
             .receive(on: RunLoop.main)
@@ -285,10 +299,62 @@ final class MapController: NSObject, ObservableObject {
         }
     }
 
+    // MARK: Sharper imagery
+
+    /// The NAIP layer is asked for only once the map stops moving: hidden during a pinch or pan, so it doesn't
+    /// request pictures for every zoom level passed on the way. The stretched zoom 16 tiles stay underneath.
+    fileprivate func gestureStarted() {
+        sharperTask?.cancel()
+        guard let layer = mapView?.style?.layer(withIdentifier: MapStyleComposer.sharperImageryLayerID), layer.isVisible else { return }
+        layer.isVisible = false
+    }
+
+    private func showSharperSoon() {
+        sharperTask?.cancel()
+        sharperTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard !Task.isCancelled, let self, let v = self.mapView,
+                  let layer = v.style?.layer(withIdentifier: MapStyleComposer.sharperImageryLayerID) else { return }
+            if !layer.isVisible {
+                layer.isVisible = true
+                if v.zoomLevel >= Double(layer.minimumZoomLevel) { self.loadingSharper = true }
+            }
+        }
+    }
+
+    fileprivate func becameIdle() {
+        loadingSharper = false
+    }
+
     fileprivate func regionChanged() {
+        showSharperSoon()
         guard let v = mapView else { return }
         direction = v.direction
         zoomLevel = v.zoomLevel
+        let b = v.visibleCoordinateBounds
+        MapAlertsCenter.shared.setVisibleBox(south: b.sw.latitude, west: b.sw.longitude, north: b.ne.latitude, east: b.ne.longitude)
+    }
+
+    /// Shows the requested points (one: centered at its zoom; several: all on screen) and stops following you.
+    private func applyFocus(_ r: MapLayerCenter.FocusRequest) {
+        guard let v = mapView, let first = r.points.first else { return }
+        center.focusRequest = nil
+        if followMode != .off { setFollow(.off, save: false) }
+        if r.points.count == 1 {
+            v.setCenter(first.coordinate, zoomLevel: r.singleZoom, animated: true)
+            return
+        }
+        var south = first.lat, north = first.lat, west = first.lon, east = first.lon
+        for p in r.points {
+            south = min(south, p.lat); north = max(north, p.lat)
+            west = min(west, p.lon); east = max(east, p.lon)
+        }
+        // Not closer than a town's width when the points are close together.
+        let padLat = max(0, 0.15 - (north - south)) / 2, padLon = max(0, 0.2 - (east - west)) / 2
+        let bounds = MLNCoordinateBounds(sw: CLLocationCoordinate2D(latitude: south - padLat, longitude: west - padLon),
+                                         ne: CLLocationCoordinate2D(latitude: north + padLat, longitude: east + padLon))
+        v.setVisibleCoordinateBounds(bounds, edgePadding: UIEdgeInsets(top: 90, left: 60, bottom: 90, right: 110), animated: true,
+                                     completionHandler: nil)
     }
 
     /// The box on screen (for saving imagery of it).
@@ -309,7 +375,7 @@ final class MapController: NSObject, ObservableObject {
         relativeText = StormRelative.describe(target)
         hideRelativeSoon()
         var pts = shape.polygons.flatMap(\.outer)
-        if let me = model.currentReferencePoint { pts.append(me) }
+        if let me = model.youPoint { pts.append(me) }
         guard let v = mapView, let first = pts.first else { return }
         var south = first.lat, north = first.lat, west = first.lon, east = first.lon
         for p in pts {
@@ -344,7 +410,8 @@ final class MapController: NSObject, ObservableObject {
 
         var cards: [MapDetailCard] = []
         var followed: String?
-        for layer in center.layers where visibility[layer.info.id] == true && layer.info.id != MapEngineInfo.warnings {
+        let alertLayerIDs = Set(NWSAlertCategory.allCases.map(\.layerID))
+        for layer in center.layers where visibility[layer.info.id] == true && !alertLayerIDs.contains(layer.info.id) {
             for styleLayerID in composed?.styleLayers[layer.info.id] ?? [] {
                 for f in v.visibleFeatures(in: rect, styleLayerIdentifiers: [styleLayerID]) {
                     let feature = MapFeature(properties: f.attributes.mapValues(Self.jsonValue),
@@ -361,13 +428,20 @@ final class MapController: NSObject, ObservableObject {
             }
         }
 
+        // Alerts under the finger on the switched-on alert layers; the radio's own details where it tracks them.
+        let shown = Set(NWSAlertCategory.allCases.filter { visibility[$0.layerID] == true })
+        var mapAlerts = MapAlertsCenter.shared.alerts(at: p, visible: shown)
         var alerts: [ActiveAlertInfo] = []
-        if visibility[MapEngineInfo.warnings] == true {
-            alerts = model.activeAlerts.filter { $0.alert.geometry.map { Geo.contains($0, p) } ?? false }
+        for info in model.activeAlerts where shown.contains(NWSAlertCategory.of(event: info.alert.event)) {
+            let covers = mapAlerts.contains { $0.eventKey == info.alert.eventKey }
+                || (info.alert.geometry.map { Geo.contains($0, p) } ?? false)
+            if covers { alerts.append(info) }
         }
+        let radioKeys = Set(alerts.map(\.alert.eventKey))
+        mapAlerts.removeAll { radioKeys.contains($0.eventKey) }
 
         // A followed chaser on their own opens their page, like the old map.
-        if let followed, alerts.isEmpty, cards.count == 1 {
+        if let followed, alerts.isEmpty, mapAlerts.isEmpty, cards.count == 1 {
             chaserSheet = followed
             return
         }
@@ -380,7 +454,12 @@ final class MapController: NSObject, ObservableObject {
                 county = CountyDirectory.nearest(to: p)
             }
         }
-        let result = MapTapResult(point: p, alerts: alerts, cards: cards, county: county)
+        let result = MapTapResult(point: p, alerts: alerts, mapAlerts: mapAlerts, cards: cards, county: county)
+        // A tap on empty map closes the card that's open.
+        if tapResult != nil, !result.hasAlerts, result.cards.isEmpty {
+            tapResult = nil
+            return
+        }
         guard !result.isEmpty else { return }
         tapResult = result
         // Outside the bundled county file, the closest county center can be wrong near a border: ask the NWS.
@@ -428,5 +507,16 @@ extension MapController: MLNMapViewDelegate {
 
     nonisolated func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) {
         MainActor.assumeIsolated { self.regionChanged() }
+    }
+
+    nonisolated func mapView(_ mapView: MLNMapView, regionWillChangeWith reason: MLNCameraChangeReason, animated: Bool) {
+        // Only your fingers: following you while driving moves the map all the time.
+        let gestures: MLNCameraChangeReason = [.gesturePan, .gesturePinch, .gestureZoomIn, .gestureZoomOut, .gestureOneFingerZoom]
+        guard !reason.intersection(gestures).isEmpty else { return }
+        MainActor.assumeIsolated { self.gestureStarted() }
+    }
+
+    nonisolated func mapViewDidBecomeIdle(_ mapView: MLNMapView) {
+        MainActor.assumeIsolated { self.becameIdle() }
     }
 }

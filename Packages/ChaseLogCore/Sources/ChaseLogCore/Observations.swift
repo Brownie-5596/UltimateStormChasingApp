@@ -1,4 +1,5 @@
 import Foundation
+import StormRadioCore
 
 /// The latest observation from the nearest NWS station (api.weather.gov), for the wind chill timer and to fill in
 /// pressure on a Kestrel reading.
@@ -117,5 +118,127 @@ public enum ObservationParser {
         if let d = f.date(from: s) { return d }
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return f.date(from: s)
+    }
+}
+
+// MARK: - Nearest station (spec 20)
+
+extension ObservationParser {
+    struct PointsResponse: Decodable {
+        struct Props: Decodable { var observationStations: String? }
+        var properties: Props
+    }
+
+    /// The `observationStations` link from `/points/{lat},{lon}` (a list of stations, nearest first).
+    public static func observationStationsURL(_ data: Data) throws -> URL {
+        let r = try JSONDecoder().decode(PointsResponse.self, from: data)
+        guard let s = r.properties.observationStations, let url = URL(string: s) else { throw ObservationError.noStations }
+        return url
+    }
+}
+
+/// Why the nearest observation couldn't be had, in plain words.
+public enum ObservationError: LocalizedError, Equatable {
+    /// The server answered with an error number.
+    case http(Int)
+    case noStations
+    case noData
+    case offline
+
+    public var errorDescription: String? {
+        switch self {
+        case .http(let code): return "The weather service didn't answer (error \(code)). Try again in a minute."
+        case .noStations: return "The weather service didn't list any stations near you. Try again in a minute."
+        case .noData: return "The stations near you haven't reported lately. Try again in a few minutes."
+        case .offline: return "No internet connection. Try again once you have signal."
+        }
+    }
+}
+
+/// The nearest airport weather report (METAR) from the Aviation Weather Center's data API, when the NWS doesn't
+/// answer: `https://aviationweather.gov/api/data/metar?bbox=...&format=json`.
+public enum MetarParser {
+    struct Metar: Decodable {
+        var icaoId: String?
+        var obsTime: Double?
+        var temp: Double?
+        var dewp: Double?
+        var wdir: LooseNumber?
+        var wspd: Double?
+        var wgst: Double?
+        var altim: Double?
+        var lat: Double?
+        var lon: Double?
+        var name: String?
+    }
+
+    /// A number that may come as text ("VRB" for variable wind).
+    struct LooseNumber: Decodable {
+        var value: Double?
+        init(from decoder: Decoder) throws {
+            let c = try decoder.singleValueContainer()
+            value = (try? c.decode(Double.self)) ?? (try? c.decode(String.self)).flatMap(Double.init)
+        }
+    }
+
+    /// The search box around a point (about 60 miles each way).
+    public static func url(near p: GeoPoint, degrees: Double = 1) -> URL {
+        let box = String(format: "%.2f,%.2f,%.2f,%.2f", p.lat - degrees, p.lon - degrees * 1.4, p.lat + degrees, p.lon + degrees * 1.4)
+        return URL(string: "https://aviationweather.gov/api/data/metar?bbox=\(box)&format=json")!
+    }
+
+    /// The closest report with a temperature.
+    public static func nearest(_ data: Data, to p: GeoPoint) throws -> StationObservation {
+        let list = try JSONDecoder().decode([Metar].self, from: data)
+        let best = list.filter { $0.temp != nil && $0.lat != nil && $0.lon != nil && $0.icaoId != nil }
+            .min { Geo.distanceMiles(GeoPoint(lat: $0.lat!, lon: $0.lon!), p) < Geo.distanceMiles(GeoPoint(lat: $1.lat!, lon: $1.lon!), p) }
+        guard let m = best else { throw ObservationError.noData }
+        var o = StationObservation(stationID: m.icaoId!, stationName: m.name.map(cleanName))
+        o.time = m.obsTime.map { Date(timeIntervalSince1970: $0) }
+        o.tempF = m.temp.map(WeatherMath.cToF)
+        o.dewpointF = m.dewp.map(WeatherMath.cToF)
+        o.windMph = m.wspd.map { $0 * 1.150779 }
+        o.gustMph = m.wgst.map { $0 * 1.150779 }
+        o.windFromDegrees = m.wdir?.value
+        o.pressureInHg = m.altim.map { $0 * 0.0295300 }
+        o.lat = m.lat
+        o.lon = m.lon
+        if let t = o.tempF, let v = o.windMph { o.windChillF = WeatherMath.windChillF(tempF: t, windMph: v) }
+        return o
+    }
+
+    /// "Crookston Muni, MN, US" → "Crookston Muni, MN".
+    static func cleanName(_ s: String) -> String {
+        s.hasSuffix(", US") ? String(s.dropLast(4)) : s
+    }
+}
+
+/// How a station's report reads on screen.
+public enum StationText {
+    /// "Grand Forks Intl (KGFK), 4 mi NW of you, at 2:53 PM: 12°F, wind 18 gusting 27 mph."
+    public static func summary(_ o: StationObservation, from you: GeoPoint?, timeZone: TimeZone = .current) -> String {
+        var head = o.stationName.map { "\($0) (\(o.stationID))" } ?? o.stationID
+        if let lat = o.lat, let lon = o.lon, let you {
+            let station = GeoPoint(lat: lat, lon: lon)
+            let miles = Geo.distanceMiles(you, station)
+            if miles < 1 {
+                head += ", less than a mile away"
+            } else {
+                head += ", \(Int(miles.rounded())) mi \(Compass.abbreviation(for: Geo.bearing(from: you, to: station))) of you"
+            }
+        }
+        if let t = o.time {
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.timeZone = timeZone
+            f.dateFormat = "h:mm a"
+            head += ", at \(f.string(from: t))"
+        }
+        let temp = o.tempF.map { "\(Int($0.rounded()))°F" } ?? "no temperature"
+        var wind = "wind calm"
+        if let w = o.windMph, w >= 1 {
+            wind = "wind \(Int(w.rounded()))" + (o.gustMph.map { " gusting \(Int($0.rounded()))" } ?? "") + " mph"
+        }
+        return "\(head): \(temp), \(wind)."
     }
 }
