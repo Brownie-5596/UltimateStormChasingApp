@@ -1,0 +1,168 @@
+name: Data layers (offline map files)
+
+# The data factory (data/, spec 03): builds each pipeline's per-state PMTiles files and publishes them, with a
+# manifest.json, to the GitHub release `layers-<pipeline>` that the app's download manager reads.
+#
+# - Run it by hand: Actions › "Data layers (offline map files)" › Run workflow (pick the pipeline and states).
+# - Monthly (on main): every pipeline, default states.
+# - On a push that changes data/: tests, then builds the pipelines whose folder changed (all of them when the shared
+#   framework changed). A push publishes only on main, or when the commit message contains [publish data].
+#   Put [skip data] in the commit message to skip the build.
+on:
+  workflow_dispatch:
+    inputs:
+      pipeline:
+        description: "Pipeline (a folder in data/pipelines), or all"
+        default: "roads"
+      states:
+        description: "States, comma separated (ND,SD,NE,MN,IA,KS), or all"
+        default: "ND,NE"
+      publish:
+        description: "Publish to the release"
+        type: boolean
+        default: true
+  schedule:
+    - cron: "17 7 3 * *"
+  push:
+    paths: ["data/**", ".github/workflows/data-layers.yml"]
+
+permissions:
+  contents: write
+
+env:
+  DEFAULT_STATES: "ND,NE"
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      builds: ${{ steps.plan.outputs.builds }}
+      pipelines: ${{ steps.plan.outputs.pipelines }}
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          IN_PIPELINE: ${{ inputs.pipeline }}
+          IN_STATES: ${{ inputs.states }}
+          IN_PUBLISH: ${{ inputs.publish }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          REF: ${{ github.ref }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          all_pipes = sorted(p.name for p in Path("data/pipelines").iterdir() if (p / "pipeline.py").exists())
+          all_states = ["ND", "SD", "NE", "MN", "IA", "KS"]
+          event = os.environ["EVENT"]
+          states = os.environ.get("DEFAULT_STATES", "ND,NE").split(",")
+          publish = False
+          if event == "workflow_dispatch":
+              p = os.environ["IN_PIPELINE"].strip()
+              pipes = all_pipes if p == "all" else [p]
+              s = os.environ["IN_STATES"].strip()
+              states = all_states if s.lower() == "all" else [x.strip().upper() for x in s.split(",") if x.strip()]
+              publish = os.environ["IN_PUBLISH"] == "true"
+          elif event == "schedule":
+              pipes, publish = all_pipes, True
+          else:
+              msg = os.environ.get("MESSAGE", "")
+              before = os.environ.get("BEFORE", "")
+              try:
+                  changed = subprocess.run(["git", "diff", "--name-only", before, "HEAD"], check=True,
+                                           capture_output=True, text=True).stdout.split()
+              except Exception:
+                  changed = ["data/factory/"]
+              pipes = sorted({c.split("/")[2] for c in changed if c.startswith("data/pipelines/") and c.count("/") >= 3})
+              if any(c.startswith(("data/factory/", "data/build.py", "data/requirements.txt", ".github/workflows/data-layers.yml")) for c in changed):
+                  pipes = all_pipes
+              pipes = [p for p in pipes if p in all_pipes]
+              if "[skip data]" in msg:
+                  pipes = []
+              publish = os.environ["REF"] == "refs/heads/main" or "[publish data]" in msg
+          builds = [{"pipeline": p, "state": s} for p in pipes for s in states]
+          out = os.environ["GITHUB_OUTPUT"]
+          with open(out, "a") as f:
+              f.write(f"builds={json.dumps(builds)}\n")
+              f.write(f"pipelines={json.dumps(pipes)}\n")
+              f.write(f"publish={'true' if publish and builds else 'false'}\n")
+          print("Builds:", builds, "publish:", publish)
+          PY
+
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r data/requirements.txt
+      - name: Data factory tests
+        working-directory: data
+        run: python -m pytest -q
+
+  build:
+    needs: [plan, test]
+    if: needs.plan.outputs.builds != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.builds) }}
+    name: build ${{ matrix.pipeline }} ${{ matrix.state }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tippecanoe and osmium-tool
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tippecanoe osmium-tool
+          tippecanoe --version
+      - run: pip install -r data/requirements.txt
+      - name: Build
+        run: python data/build.py build "${{ matrix.pipeline }}" --state "${{ matrix.state }}" --out out --work work
+      - name: Stats
+        run: cat out/*/*-stats.txt || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-${{ matrix.pipeline }}-${{ matrix.state }}
+          path: out/
+          retention-days: 7
+
+  publish:
+    needs: [plan, build]
+    if: always() && needs.plan.outputs.publish == 'true' && needs.build.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: data-layers-publish
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        pipeline: ${{ fromJSON(needs.plan.outputs.pipelines) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r data/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: data-${{ matrix.pipeline }}-*
+          path: out
+          merge-multiple: true
+      - name: Manifest (keeps states that weren't rebuilt)
+        run: python data/build.py manifest "${{ matrix.pipeline }}" --dir "out/${{ matrix.pipeline }}" --merge-published
+      - name: Upload to the release layers-${{ matrix.pipeline }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat "out/${{ matrix.pipeline }}/manifest.json"
+          python data/build.py publish "${{ matrix.pipeline }}" --dir "out/${{ matrix.pipeline }}"

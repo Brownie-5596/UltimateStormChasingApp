@@ -45,4 +45,30 @@ Each alert on/off, distance, and quiet while a warning is being read.
 - Corrections and driven roads work offline.
 
 ## Status
-_Not started._
+**Built (first version), ND and NE published.** Release `layers-roads` holds, per state, `roads-<st>.pmtiles`
+(z5–14), `roads-<st>-ahead.json` (the driving-alert index) and `roads-<st>-surface.json` (the unpaved-roads lookup for
+surface detection), plus `manifest.json`. Run the "Data layers (offline map files)" workflow with more states to add
+SD, MN, IA, KS (their DOT surface layers are already wired in `data/pipelines/roads/sources.py`).
+
+Done: data factory (`data/factory/`, `data/build.py`, the workflow), road surface with source and confidence and
+transitions, speed limits (posted or "state default" for ND and NE), dead ends, gates, seasonal and minimum-maintenance
+roads, FRA crossings (gates / lights / signs, busy lines, the railroad's emergency number) and lines, NBI bridges,
+big rivers with nearest crossings each way, mapped and probable stop signs, T intersections and uncontrolled
+intersections, roads I've driven, road fixes (exported as GeoJSON for `data/pipelines/roads/corrections/`), surface
+detection, and the driving alerts with per-alert on/off and distance (Settings › Roads & driving alerts).
+
+Decisions changed or added:
+- **Fixes start from a road's card ("Fix this road")**, not a long-press: the map engine (spec 01) has no long-press
+  hook for modules yet. Adding one there would be a small change for a later session.
+- **Rivers come from OpenStreetMap** (`waterway=river`, long named rivers) instead of NHDPlus: much smaller download,
+  and good enough to find crossings.
+- **Stop signs**: mapped ones are few in the countryside, so the pipeline also marks "probable" stops (a minor road
+  meeting a bigger or paved road) and labels them that way. Town grids are left out.
+- **Busy railroad**: 20 trains a day or more (changeable in settings).
+- **Surface detection** compares what the iPad feels with the downloaded unpaved-roads lookup and only keeps the
+  differences, as suggestions you keep or throw away. A kept sensor fix never overrides state DOT or detailed OSM data
+  when the pipeline folds it in.
+- **No routing graph yet**: spec 10 (escape routes) will add one when it needs it.
+
+Not done: NE has no statewide DOT surface layer (OpenStreetMap only); speed defaults are only filled in for ND and NE.
+

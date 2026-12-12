@@ -23,6 +23,8 @@ packages:
   #   path: Packages/LocalCore
   ChaseLogCore:
     path: Packages/ChaseLogCore
+  RoadsCore:
+    path: Packages/RoadsCore
   DashboardCore:
     path: Packages/DashboardCore
 targets:
@@ -50,6 +52,8 @@ targets:
       #   product: LocalCore
       - package: ChaseLogCore
         product: ChaseLogCore
+      - package: RoadsCore
+        product: RoadsCore
       - package: DashboardCore
         product: DashboardCore
     info:
