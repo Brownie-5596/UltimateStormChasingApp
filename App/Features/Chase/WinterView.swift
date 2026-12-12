@@ -290,6 +290,7 @@ struct RecoveryEditView: View {
                 TextField("Model", text: bind(\.vehicle.model, ""))
                 TextField("Year", text: bind(\.vehicle.year, "")).keyboardType(.numberPad)
                 TextField("Color", text: bind(\.vehicle.color, ""))
+                TowEyeVerdictLine(make: x.vehicle.make, model: x.vehicle.model, year: x.vehicle.year)
                 if !x.vehicle.make.isEmpty {
                     NavigationLink("Where's the tow eye?") {
                         TowEyeSearchView(initial: "\(x.vehicle.make) \(x.vehicle.model)".trimmingCharacters(in: .whitespaces))
@@ -440,6 +441,35 @@ struct GearEditView: View {
 
 // MARK: - Tow eye lookup
 
+/// The tow-eye table, read once from the guides bundled with the app.
+enum TowEyeTable {
+    static let entries: [TowEyeEntry] = {
+        guard let url = GuidesView.guidesRoot?.appendingPathComponent("recovery/tow-eye-lookup.csv"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        return TowEyeLookup.parse(text)
+    }()
+}
+
+extension TowEyeVerdict {
+    var color: Color {
+        switch tone {
+        case .go: return .green
+        case .stop: return .red
+        case .caution: return .orange
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .pullOK: return "checkmark.circle.fill"
+        case .frameHooks: return "checkmark.shield.fill"
+        case .towOnly: return "xmark.octagon.fill"
+        case .noPoint: return "phone.circle.fill"
+        case .notStated: return "questionmark.circle.fill"
+        }
+    }
+}
+
 struct TowEyeSearchView: View {
     var initial = ""
     @State private var query = ""
@@ -459,7 +489,20 @@ struct TowEyeSearchView: View {
             ForEach(results) { e in
                 VStack(alignment: .leading, spacing: 6) {
                     Text(e.title).font(.headline)
-                    if e.noAttachPoint {
+                    Label(e.verdict.title, systemImage: e.verdict.systemImage)
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(e.verdict.color)
+                    Text(e.verdict.advice).font(.callout.weight(.semibold))
+                    if !e.manualSays.isEmpty {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("What the manual says").font(.caption).foregroundStyle(.secondary)
+                            Text(e.manualSays)
+                            manualLink(e)
+                        }
+                    }
+                    Label(e.kineticRope, systemImage: "lasso")
+                        .font(.callout)
+                    if e.noAttachPoint && e.verdict != .noPoint {
                         Label("No front tow eye. Don't pull from the bumper.", systemImage: "exclamationmark.octagon.fill")
                             .foregroundStyle(.red)
                     }
@@ -473,7 +516,7 @@ struct TowEyeSearchView: View {
                         row("Thread", e.thread)
                     }
                     row("Notes", e.notes)
-                    Text(e.confidenceText + (e.source.isEmpty ? "" : " · \(e.source)")).font(.caption).foregroundStyle(.secondary)
+                    Text(e.confidenceText).font(.caption).foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 4)
             }
@@ -488,11 +531,21 @@ struct TowEyeSearchView: View {
         .searchable(text: $query, prompt: "Make and model, like Ford F-150")
         .navigationTitle("Tow-eye lookup")
         .onAppear {
-            if entries.isEmpty, let url = GuidesView.guidesRoot?.appendingPathComponent("recovery/tow-eye-lookup.csv"),
-               let text = try? String(contentsOf: url, encoding: .utf8) {
-                entries = TowEyeLookup.parse(text)
-            }
+            if entries.isEmpty { entries = TowEyeTable.entries }
             if query.isEmpty { query = initial }
+        }
+    }
+
+    @ViewBuilder private func manualLink(_ e: TowEyeEntry) -> some View {
+        let page = e.manualPage.isEmpty ? "" : " (\(e.manualPage))"
+        if let url = e.sourceURL {
+            Link(destination: url) {
+                Label((e.confidence.lowercased() == "manual" ? "Open the owner's manual" : "Open the source") + page,
+                      systemImage: "book")
+            }
+            .font(.callout)
+        } else if !page.isEmpty {
+            Text("Owner's manual" + page).font(.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -503,5 +556,33 @@ struct TowEyeSearchView: View {
                 Text(value)
             }
         }
+    }
+}
+
+/// The recovery log's verdict line for the vehicle typed in (spec 21): one line, or one per year range when they differ.
+struct TowEyeVerdictLine: View {
+    var make: String
+    var model: String
+    var year: String
+
+    var body: some View {
+        let found = TowEyeLookup.rows(make: make, model: model, year: year, in: TowEyeTable.entries)
+        let verdicts = Set(found.map(\.verdict))
+        if verdicts.count == 1, let e = found.first {
+            line(e.verdict, found.count == 1 ? e.verdictLine : e.verdict.title)
+        } else if !found.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Depends on the model year or version:").font(.caption).foregroundStyle(.secondary)
+                ForEach(found.prefix(4)) { e in
+                    line(e.verdict, "\(e.model) (\(e.years)): \(e.verdict.title)")
+                }
+            }
+        }
+    }
+
+    private func line(_ v: TowEyeVerdict, _ text: String) -> some View {
+        Label(text, systemImage: v.systemImage)
+            .font(.headline)
+            .foregroundStyle(v.color)
     }
 }
