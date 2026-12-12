@@ -5,8 +5,9 @@ follows these rules. The owner reads them on the iPad while tapping through the 
 where something is.
 
 ## Rules
-1. **Start from something he can see.** Every step begins at the tab bar at the bottom (**Radio**, **Feed**, **Map**,
-   **Dashboard**, **Chase**) or at the gear button that opens Settings (top-left corner of the Radio tab).
+1. **Start from something he can see.** Every step begins at the tab bar (**Radio**, **Feed**, **Map**,
+   **Dashboard**, **Chase**; top center of the screen on the iPad, bottom on the iPhone) or at the gear button that
+   opens Settings (top-left corner of the Radio tab).
 2. **Write every tap, in order, with the exact text on the button** in bold, separated by ›. Use the label exactly as
    it appears in the code (check the code before writing it; never write a path you haven't confirmed).
 3. **Say where it is on the screen** whenever it isn't obvious: "the switch at the top", "the row of big buttons at the
@@ -22,7 +23,7 @@ where something is.
 Bad: "Who to call › Edit: add your spotter call-in lines and star your power utility."
 
 Good:
-1. Tap **Feed** (bottom) › **Local** (switch at the top) › **Who to call** (green button in the row at the top).
+1. Tap **Feed** (tab bar, top center) › **Local** (switch at the top) › **Who to call** (green button in the row at the top).
 2. Scroll to the bottom › tap **Edit numbers**.
 3. Under **NWS spotter lines**, type the office (for example `FGF`) and the spotter line › tap **Add**.
 4. Tap **Back** to return to Who to call. Press and hold your power company's row › tap

@@ -122,6 +122,34 @@ yourself by following docs/MERGING.md.
 
 ---
 
+## Fixes from Wave 1 testing (run these before Wave 2's K; I and J can run alongside)
+
+### T. Wave 1 fixes (Opus, effort high)
+```
+Read CLAUDE.md, docs/STORM_RADIO_NOTES.md, docs/PLAN.md, docs/ARCHITECTURE.md (especially "Map layers") and
+docs/specs/20-wave1-fixes.md, then fix all nine items in spec 20, in order: the Chase/Dashboard section buttons under
+the tab bar, the full-screen report card, local reports + marks + route on the main Map (removing Local's Apple Maps
+screen), every NWS alert type on the map, alerts that survive api.weather.gov errors (retry, clearer message, IEM
+backup), nearest station, your position without GPS, new report and mark icons (original designs, preview image in the
+pull request), and faster close-up imagery. Only edit the folders spec 20 lists; list every shared file you touch.
+Keep every radio test green. Work on branch feat/20-wave1-fixes, get the iOS build green in Actions, and open a pull
+request. Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull
+request yourself by following docs/MERGING.md.
+```
+
+### U. Tow-eye: can you pull them out with it? (Opus, effort medium)
+```
+Read CLAUDE.md, docs/specs/21-tow-eye-manuals.md, docs/guides/recovery/tow-eye-lookup.md and
+docs/guides/recovery/recovery-hookup-guide.md, then do spec 21: give every vehicle in the tow-eye table a clear
+verdict on whether its tow eye can be used to pull it out when stuck, what its owner's manual says (in your own words,
+with the page), and a kinetic-rope line; add the missing common vehicles; and show the verdict in the lookup and in
+the recovery log. Owner's manuals only, never guess. Only edit the files spec 21 lists. Work on branch
+feat/21-tow-eye-manuals, get the iOS build green in Actions, and open a pull request. Write the iPad test steps the way
+docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request yourself by following docs/MERGING.md.
+```
+
+---
+
 ## Wave 2 (after the Map engine is merged)
 
 ### I. Map roads + data factory
