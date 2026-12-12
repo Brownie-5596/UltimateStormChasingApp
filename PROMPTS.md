@@ -78,7 +78,8 @@ keep everything the old map showed, add the imagery switcher (USGS Imagery defau
 I enter in Settings), the vector base map, the layer system other map modules will use, and the offline download
 manager. Only edit App/Map/ and Packages/MapCore/ plus the one seam in the tab bar. Add a "Map layers" section to
 docs/ARCHITECTURE.md. Work on branch feat/01-map-engine, get the iOS build green in Actions, and open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ### F. Feed › Local
@@ -89,7 +90,8 @@ merging, muting, replay, map layer), the who-to-call card and the report formatt
 (spec 05) isn't merged yet, stub its feed using the format in docs/specs/05-background-engine.md. Only edit
 App/Features/Local/ and Packages/LocalCore/ (list any shared file you had to touch). Work on branch
 feat/04-local-reports, get the iOS build green in Actions, and open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ### G. Background engine
@@ -101,7 +103,8 @@ alerts and RSS; a published JSON feed for the app (document the format in engine
 through ntfy. No secrets in the repo: config goes in a git-ignored file with an example committed. Write
 engine/README.md as plain step-by-step setup for me. Only edit engine/. Work on branch feat/05-engine and open a
 pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ### H. Chase tab
@@ -113,7 +116,8 @@ wind chill and recovery timers, recovery log with rope pull counter and tow-eye 
 logging, the guides reader and achievements. Keep Storm Radio's Chasers section working. Only edit
 App/Features/Chase/ and Packages/ChaseLogCore/. Work on branch feat/06-chase-tab, get the iOS build green in Actions,
 and open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ---
@@ -129,7 +133,8 @@ with transitions, speed limits, dead ends/gates/minimum maintenance, railroad cr
 stop sign and uncontrolled intersection alerts, my driven roads, my corrections, optional surface detection, and the
 driving alerts. Start with ND and NE. Only edit data/, App/Features/MapRoads/ and Packages/RoadsCore/. Work on branch
 feat/03-map-roads, run the pipeline so a real release exists, get the iOS build green, and open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ### J. Dashboard
@@ -140,7 +145,8 @@ following my GPS or a picked region), modes, big-text mode, and the night & phot
 Milky Way, post-storm sky, structure light, lightning safety countdown). Keep the existing Products section working.
 Only edit App/Features/Dashboard/ and Packages/DashboardCore/. Work on branch feat/11-dashboard, get the iOS build
 green in Actions, and open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ### K. Radio additions
@@ -151,7 +157,8 @@ first storm, close lightning, the shared driving-alerts category, fatigue remind
 same settings controls as existing types, plus storm-track ETAs, quiet hours, a widget, Live Activities and
 "ahead and to your left" directions. Keep every existing radio behavior and test unchanged; list every change you
 make in Packages/StormRadioCore. Work on branch feat/12-radio-additions, get the iOS build green, and open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ---
@@ -166,7 +173,8 @@ black ice (bridges first), 511 for ND/SD/NE/MN/IA/KS with cameras, best-effort s
 blizzard, whiteout escape, and the driving alerts. Use the data/ pipeline framework for any built layers. Only edit
 App/Features/MapHazards/, Packages/HazardsCore/ and data/pipelines/hazards/. Work on branch feat/08-map-hazards, get
 the iOS build green, and open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ### M. Map places, viewpoints, chaseability
@@ -177,7 +185,8 @@ clearance for my truck, bridges/overpasses, pull-off spots, the viewpoint finder
 chaseability map. Heavy processing can run on my PC or Google Cloud with the same script. Only edit
 App/Features/MapPlaces/, Packages/PlacesCore/ and data/pipelines/places/. Work on branch feat/09-map-places and open a
 pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ### N. Map tools
@@ -187,7 +196,8 @@ Read CLAUDE.md, docs/PLAN.md, docs/ARCHITECTURE.md, docs/specs/10-map-tools.md a
 chaser traffic density with nearby livestreams, and the cell signal layer with dead zones ahead. Routing must work
 offline. Only edit App/Features/MapTools/ and Packages/MapToolsCore/. Work on branch feat/10-map-tools, get the iOS
 build green, and open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ---
@@ -201,7 +211,8 @@ exists), then build spec 13 in tools/media/wrapped/ and tools/media/hud/ for my 
 Brownie-5596/stormChaseRadarOutput to reuse its approach, but don't change it. If the chase export format from
 spec 06 isn't merged yet, define a sample export file and build against it. Work on branch feat/13-wrapped-hud and
 open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ### P. Storm initiation detector (proof of concept)
@@ -211,7 +222,8 @@ Read docs/RULES.md (or CLAUDE.md), docs/specs/14-initiation-detector.md and docs
 from AWS open data, GLM, LightningCast as the benchmark). Pick 10–20 past case days in ND/NE/SD, run the verification,
 and write the results report with charts. Work on branch feat/14-initiation-detector and open a pull request with
 the findings summarized in plain language.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ### Q. Initiation timing
@@ -220,7 +232,8 @@ Read docs/RULES.md (or CLAUDE.md), docs/specs/15-initiation-timing.md and docs/r
 (if it exists), then build spec 15 in research/initiation-timing/: compare when HRRR, RRFS, NAM 3 km and free
 ensembles start storms over a target box, with the run-to-run trend, as a chart and a small JSON. Work on branch
 feat/15-initiation-timing and open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ### R. Damage finder (proof of concept)
@@ -230,7 +243,8 @@ exists), then build the spec 16 proof of concept in research/damage-finder/: rot
 report clusters, satellite change detection and the hail ground-truth finder, producing a ranked "go check" list and a
 map file. Test it on 3+ past Plains events and compare with the NWS surveys. Work on branch feat/16-damage-finder and
 open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ### S. Snow driftability + drift map
@@ -239,7 +253,8 @@ Read docs/RULES.md (or CLAUDE.md), docs/specs/17-drift-map.md and docs/research/
 build spec 17 in research/drift-map/: the driftability grid, per-road drift risk from snowpack, wind, WSSI and open
 upwind fetch, and the ground blizzard feed item. Verify on a few past Red River Valley ground blizzards. Work on
 branch feat/17-drift-map and open a pull request.
-When the build and tests pass, merge your pull request yourself by following docs/MERGING.md (it replaces the old "don't merge your own pull request" line in CLAUDE.md).
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
 ```
 
 ---

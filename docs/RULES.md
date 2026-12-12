@@ -79,5 +79,6 @@ docs/                      PLAN, ARCHITECTURE, RULES, specs/, research/, guides/
 - What's done, what isn't, and why.
 - "Shared files touched" list.
 - Anything the owner must do by hand (keys, logins, settings), in plain steps.
-- How to test it on the iPad, step by step.
+- How to test it on the iPad, step by step, written the way `docs/TEST_STEPS.md` says (exact taps from the tab bar,
+  exact button names, where they are on screen).
 - Update the "Status" section at the bottom of your spec, and any decision you changed.

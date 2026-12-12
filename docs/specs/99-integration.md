@@ -19,7 +19,8 @@ they left open and checks the whole app.
 4. Save the last good commit on `main` as the restore point branch `restore/wave-<N>-good`
    (`git push origin <sha>:refs/heads/restore/wave-<N>-good`; cloud sessions can't push tags).
 5. Open a GitHub issue titled "Wave <N> is ready to test" with a plain-language summary of what's new and an
-   **iPad test checklist** (what to tap, what should happen). The owner reports problems there.
+   **iPad test checklist** written the way `docs/TEST_STEPS.md` says: every step starts at the tab bar, lists each
+   tap with the exact button name and where it is on screen, and says what should happen. Check each path in the code. The owner reports problems there.
 6. Update each merged spec's Status and `docs/PLAN.md` if anything changed.
 
 ## Status
