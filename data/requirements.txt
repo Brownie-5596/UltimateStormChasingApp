@@ -1,0 +1,7 @@
+# The data factory (Python 3.11+). Also needs the command-line tools tippecanoe (2.x) and osmium-tool:
+#   Ubuntu 24.04: sudo apt-get install tippecanoe osmium-tool
+osmium>=4.0
+shapely>=2.0
+numpy>=1.26
+requests>=2.31
+pytest>=8

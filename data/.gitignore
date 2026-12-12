@@ -1,0 +1,7 @@
+# Build output and download caches (published to GitHub releases, never committed).
+out/
+work/
+__pycache__/
+.pytest_cache/
+*.pmtiles
+*.osm.pbf
