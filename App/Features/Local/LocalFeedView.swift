@@ -41,7 +41,7 @@ struct LocalFeedView: View {
                         NavigationLink {
                             LocalClusterDetailView(clusterID: c.id)
                         } label: {
-                            LocalClusterRow(cluster: c, you: model.currentReferencePoint, glance: glance)
+                            LocalClusterRow(cluster: c, you: model.youPoint, glance: glance)
                         }
                         .swipeActions(edge: .trailing) {
                             Button {
@@ -144,7 +144,8 @@ struct LocalActionBar: View {
             HStack(spacing: 10) {
                 bigButton("Who to call", "phone.fill", .green) { showWhoToCall = true }
                 bigButton("Make a report", "square.and.pencil", .blue) { showFormatter = true }
-                NavigationLink { LocalMapView() } label: { chip("Map", "map", .teal) }
+                // The main Map, with the Local reports layer on and zoomed to the reports.
+                bigButton("Map", "map", .teal) { LocalMapFeeder.shared.showOnMap() }
                 NavigationLink { LocalReplayView() } label: { chip("Replay", "clock.arrow.circlepath", .purple) }
                 NavigationLink { LocalSettingsView() } label: { chip("Settings", "gearshape", .gray) }
             }
@@ -176,14 +177,8 @@ enum LocalStyle {
         }
     }
 
-    static func icon(_ c: LocalCluster) -> String {
-        if let cat = c.reports.lazy.compactMap(\.category).first { return Theme.icon(forReport: cat) }
-        switch c.urgency.level {
-        case .critical: return "exclamationmark.triangle.fill"
-        case .notable: return "exclamationmark.circle"
-        default: return c.primary.sourceKind.systemImage
-        }
-    }
+    /// Same icon as the map pin (the app's report icons, `Image(icon:)`).
+    static func icon(_ c: LocalCluster) -> String { LocalMapLayer.icon(c) }
 
     /// "12 mi SW" from you.
     static func distance(_ p: GeoPoint?, from you: GeoPoint?) -> String? {
@@ -203,11 +198,12 @@ struct LocalClusterRow: View {
     var body: some View {
         let r = cluster.primary
         let color = LocalStyle.color(cluster.urgency.level)
+        // The colored bar is an overlay, so it is exactly as tall as the text (a bare shape in the HStack would
+        // stretch to fill whatever height it's offered, like the whole map).
         HStack(alignment: .top, spacing: 12) {
-            RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 6)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
-                    Image(systemName: LocalStyle.icon(cluster)).foregroundStyle(color)
+                    IconImage(LocalStyle.icon(cluster)).foregroundStyle(color)
                     if cluster.urgency.level >= .notable { Pill(text: cluster.urgency.level.label, color: color) }
                     Text(cluster.sources.count > 1 ? "\(r.source) +\(cluster.sources.count - 1)" : r.source)
                         .font(.subheadline.weight(.semibold))
@@ -231,6 +227,8 @@ struct LocalClusterRow: View {
                 .foregroundStyle(.secondary)
             }
         }
+        .padding(.leading, 18)
+        .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 6) }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
     }
@@ -258,18 +256,18 @@ struct LocalClusterDetailView: View {
                     }
                     if let place = c.place {
                         LabeledContent("Place", value: place.label.isEmpty ? "Unknown" : place.label)
-                        if let d = LocalStyle.distance(c.point, from: model.currentReferencePoint) {
+                        if let d = LocalStyle.distance(c.point, from: model.youPoint) {
                             LabeledContent("From you", value: d)
                         }
                     }
                     LabeledContent("First reported", value: c.firstAt.formatted(date: .omitted, time: .shortened) + " (\(c.firstAt.ago))")
                     if c.point != nil {
-                        NavigationLink { LocalMapView(focus: c.id) } label: { Label("Show on map", systemImage: "map") }
+                        Button { LocalMapFeeder.shared.showOnMap(clusterID: c.id) } label: { Label("Show on map", systemImage: "map") }
                     }
                     Button {
                         let policy = LocalSpeechPolicy(settings: settings.speech)
                         model.speech.speakNow(Announcement(date: Date(), category: .report, title: policy.title(c),
-                                                           spokenText: policy.spokenText(c, you: model.currentReferencePoint),
+                                                           spokenText: policy.spokenText(c, you: model.youPoint),
                                                            notify: false))
                     } label: { Label("Read aloud", systemImage: "speaker.wave.2") }
                 }

@@ -20,7 +20,8 @@ struct MapEngineModule: AppModule {
 
     func start(services: ChaseServices) {
         let center = MapLayerCenter.shared
-        let layers: [any MapLayerModule] = [WarningsLayer(), MDLayer(), ReportsLayer(), ChasersLayer(), AreaLayer(),
+        // NWS alerts (every type) are registered by MapAlertsCenter.
+        let layers: [any MapLayerModule] = [MDLayer(), ReportsLayer(), ChasersLayer(), AreaLayer(),
                                             CountyLinesLayer(), DownloadTestLayer()]
         for layer in layers { center.register(layer) }
         // Read the bundled county shapes once, off the main thread (taps and driving alerts use them).
@@ -28,6 +29,7 @@ struct MapEngineModule: AppModule {
         // Keep more of what was looked at for offline use (MapLibre's default is 50 MB).
         MLNOfflineStorage.shared.setMaximumAmbientCacheSize(400 * 1024 * 1024) { _ in }
         MapBuiltInFeeder.shared.start()
+        MapAlertsCenter.shared.start()
         ImageryPackCenter.shared.start()
         DrivingAlertMonitor.shared.start()
     }
@@ -75,10 +77,7 @@ final class MapBuiltInFeeder {
 
     func refreshWeather() {
         let model = AppModel.shared
-        let s = ChaseServices.shared.chase.module(MapSettings.self)
         let center = MapLayerCenter.shared
-        center.setGeoJSON(WarningsLayer.geoJSON(model.activeAlerts.map(MapAlert.init), showOutOfRange: s.showOutOfRangeAlerts),
-                          source: WarningsLayer.source)
         center.setGeoJSON(MDLayer.geoJSON(model.mds), source: MDLayer.source)
         center.setGeoJSON(ReportsLayer.geoJSON(model.reports), source: ReportsLayer.source)
     }
@@ -87,7 +86,8 @@ final class MapBuiltInFeeder {
         let model = AppModel.shared
         let center = MapLayerCenter.shared
         let ref = model.currentReferencePoint
-        center.setGeoJSON(ChasersLayer.geoJSON(followed: model.chaserStates, spotters: model.spotters, reference: ref,
+        MapYou.shared.point = model.youPoint
+        center.setGeoJSON(ChasersLayer.geoJSON(followed: model.chaserStates, spotters: model.spotters, reference: model.youPoint ?? ref,
                                                settings: model.settings.general.chasers),
                           source: ChasersLayer.source)
         center.setGeoJSON(AreaLayer.geoJSON(location: model.profile.location, reference: ref), source: AreaLayer.source)

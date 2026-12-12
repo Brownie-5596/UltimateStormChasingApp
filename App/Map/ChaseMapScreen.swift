@@ -11,8 +11,15 @@ struct ChaseMapScreen: View {
     @StateObject private var map = MapController()
     @ObservedObject private var driving = DrivingAlertMonitor.shared
     @ObservedObject private var downloads = LayerDownloadCenter.shared
+    @ObservedObject private var mapAlerts = MapAlertsCenter.shared
+    @Environment(\.openURL) private var openURL
     @State private var showLayers = false
     @State private var showDownloads = false
+    /// A card button's screen, from the floating card.
+    @State private var cardRoute: MapRoute?
+
+    /// One card and no alerts: it floats over the map instead of a sheet.
+    private func floats(_ r: MapTapResult) -> Bool { !r.hasAlerts && r.cards.count == 1 }
 
     private var glance: Bool { services.chase.display.glanceMode }
     private var buttonSize: CGFloat { glance ? 64 : 52 }
@@ -28,7 +35,25 @@ struct ChaseMapScreen: View {
             VStack(spacing: 8) {
                 topBanners
                 Spacer()
+                if let r = map.tapResult, floats(r) {
+                    MapFloatingCard(result: r,
+                                    onAction: { action, card in
+                                        MapActions.perform(action, card: card, openURL: openURL) { cardRoute = MapRoute($0) }
+                                    },
+                                    onScanners: { map.tapResult?.cards = [] },
+                                    onClose: { map.tapResult = nil })
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.trailing, buttonSize + 12)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
                 if let alert = driving.current { drivingBanner(alert) }
+                HStack {
+                    PositionStatusView(compact: true)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(.regularMaterial, in: Capsule())
+                    Spacer()
+                }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
@@ -39,11 +64,31 @@ struct ChaseMapScreen: View {
             .padding(.trailing, 10)
             .padding(.top, 10)
         }
-        .sheet(item: $map.tapResult) { result in
+        .animation(.easeOut(duration: 0.2), value: map.tapResult?.id)
+        .sheet(item: Binding(get: { map.tapResult.flatMap { floats($0) ? nil : $0 } },
+                             set: { if $0 == nil, let r = map.tapResult, !floats(r) { map.tapResult = nil } })) { result in
             MapTapSheet(result: result)
                 .environmentObject(model)
                 .environmentObject(services)
-                .presentationDetents(result.alerts.isEmpty && result.cards.count <= 1 ? [.height(260), .medium, .large] : [.medium, .large])
+                .presentationDetents(!result.hasAlerts && result.cards.isEmpty ? [.height(300), .medium, .large] : [.medium, .large])
+        }
+        .sheet(item: $cardRoute) { r in
+            NavigationStack {
+                MapRouteView(route: r.route)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { Button("Done") { cardRoute = nil } }
+                    }
+            }
+            .environmentObject(model)
+            .environmentObject(services)
+        }
+        .onAppear {
+            MapAlertsCenter.shared.mapAppeared()
+            model.location.want("map")
+        }
+        .onDisappear {
+            MapAlertsCenter.shared.mapDisappeared()
+            model.location.unwant("map")
         }
         .sheet(item: Binding(get: { map.chaserSheet.map(MapRoute.init) }, set: { map.chaserSheet = $0?.route })) { ref in
             NavigationStack { ChaserDetailView(chaserID: ref.route) }
@@ -120,6 +165,14 @@ struct ChaseMapScreen: View {
             }
             if let text = map.relativeText {
                 banner(systemImage: "scope", text: text, color: .red) { map.relativeText = nil }
+            }
+            TimelineView(.periodic(from: .now, by: 30)) { ctx in
+                if let text = mapAlerts.staleText(now: ctx.date) {
+                    banner(systemImage: "clock.badge.exclamationmark", text: text, color: .orange)
+                }
+            }
+            if map.loadingSharper {
+                banner(systemImage: "photo", text: "Loading sharper photos…", color: .secondary)
             }
             if let err = map.loadError {
                 banner(systemImage: "exclamationmark.triangle", text: "The map didn't load: \(err)", color: .yellow)

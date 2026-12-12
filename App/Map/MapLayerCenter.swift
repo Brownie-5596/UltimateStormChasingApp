@@ -64,6 +64,34 @@ final class MapLayerCenter: ObservableObject {
         return routes[String(route[..<colon])]?(String(route[route.index(after: colon)...]))
     }
 
+    // MARK: Showing places on the Map
+
+    /// A request to show some points on the Map (spec 20: Feed › Local › Map). Kept until the map applies it, so it
+    /// works even when the Map tab hasn't been opened yet. Switching to the Map tab is the caller's job.
+    struct FocusRequest: Equatable {
+        var id = UUID()
+        var points: [GeoPoint]
+        /// Zoom for a single point.
+        var singleZoom: Double
+    }
+
+    @Published var focusRequest: FocusRequest?
+
+    func focus(_ points: [GeoPoint], singleZoom: Double = 11) {
+        guard !points.isEmpty else { return }
+        focusRequest = FocusRequest(points: points, singleZoom: singleZoom)
+    }
+
+    /// Turns a layer on for the current radio profile (the layer menu's switch).
+    func show(layer id: String) {
+        let services = ChaseServices.shared
+        var s = services.chase.module(MapSettings.self)
+        let profile = AppModel.shared.settings.activeProfileID
+        guard let info = layers.first(where: { $0.info.id == id })?.info, !s.isVisible(info, profile: profile) else { return }
+        s.setVisible(true, layer: id, profile: profile)
+        services.chase.setModule(s)
+    }
+
     // MARK: Presets
 
     /// Which presets each layer joins (from the drawing modules).

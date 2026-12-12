@@ -118,6 +118,9 @@ public struct WeatherAlert: Codable, Identifiable, Hashable, Sendable {
     public var geometry: GeoShape?
     /// True when `geometry` was filled in from zone/county outlines rather than a warning polygon.
     public var geometryFromZones: Bool = false
+    /// Set when the alert came from a backup source (the Iowa Environmental Mesonet) because api.weather.gov wasn't
+    /// answering: the full text isn't available and the app marks it on screen.
+    public var backupSource: String? = nil
 
     // Impact-based warning details
     public var maxHailInches: Double?

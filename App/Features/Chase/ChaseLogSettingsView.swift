@@ -82,7 +82,7 @@ struct ChaseLogSettingsView: View {
 
     private func addHome(_ s: Binding<ChaseLogSettings>) {
         let name = newHomeName.trimmingCharacters(in: .whitespaces)
-        guard let p = log.currentPoint(maxAge: 3600) ?? model.currentReferencePoint.map({ TrackPoint(time: Date(), lat: $0.lat, lon: $0.lon) }) else {
+        guard let p = log.currentPoint(maxAge: 3600) ?? model.youPoint.map({ TrackPoint(time: Date(), lat: $0.lat, lon: $0.lon) }) else {
             model.location.requestOnce()
             return
         }

@@ -7,7 +7,13 @@ public enum MapEngineInfo {
     public static let moduleID = "map"
 
     // Layer ids (group Weather unless noted).
+    /// NWS warnings on the map, every type (spec 20). Kept as "map.warnings" so the old switch's setting carries over.
     public static let warnings = "map.warnings"
+    public static let watches = "map.watches"
+    public static let advisories = "map.advisories"
+    public static let statements = "map.statements"
+    /// The NWS alert switches besides Warnings.
+    public static let alertLayers: Set<String> = [watches, advisories, statements]
     public static let mds = "map.mds"
     public static let reports = "map.reports"
     public static let chasers = "map.chasers"
@@ -21,8 +27,14 @@ public enum MapEngineInfo {
     public static let updateJob = "map.check-updates"
 
     public static let layers: [MapLayerInfo] = [
-        MapLayerInfo(id: warnings, title: "Warnings and alerts", group: .weather, systemImage: "exclamationmark.triangle",
+        MapLayerInfo(id: warnings, title: "Warnings", group: .weather, systemImage: "exclamationmark.triangle.fill",
                      defaultVisible: true, order: 0),
+        MapLayerInfo(id: watches, title: "Watches", group: .weather, systemImage: "exclamationmark.triangle",
+                     defaultVisible: true, order: 1),
+        MapLayerInfo(id: advisories, title: "Advisories", group: .weather, systemImage: "exclamationmark.circle",
+                     defaultVisible: true, order: 2),
+        MapLayerInfo(id: statements, title: "Statements and other", group: .weather, systemImage: "text.bubble",
+                     defaultVisible: true, order: 3),
         MapLayerInfo(id: mds, title: "Mesoscale discussions", group: .weather, systemImage: "doc.text.magnifyingglass",
                      defaultVisible: true, order: 10),
         MapLayerInfo(id: reports, title: "Storm reports", group: .weather, systemImage: "exclamationmark.bubble",

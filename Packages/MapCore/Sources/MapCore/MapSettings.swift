@@ -66,13 +66,15 @@ public struct MapSettings: ModuleSettings {
     public var aheadMiles: Double
     /// States picked in the download manager.
     public var downloadStates: [String]
+    /// NWS alerts on the map for the whole country (off: the chase states, their neighbors and where the map looks).
+    public var alertsWholeUS: Bool
 
     public init(imageryID: String = ImageryCatalog.usgsID, baseMode: BaseMode = .hybrid, baseStyle: BaseMapStyle = .liberty,
                 night: Bool = false, imageryOpacity: Double = 1, sharperImagery: Bool = true, hillshade: Bool = false,
                 hillshadeSource: String = HillshadeSource.awsTerrain.id, layersByProfile: [String: [String: Bool]] = [:],
                 lastPreset: String = "", followMode: MapFollowMode = .follow, showOutOfRangeAlerts: Bool = true,
                 tapForScanners: Bool = true, drivingAlerts: Bool = true, speakDrivingAlerts: Bool = true, aheadMiles: Double = 1.5,
-                downloadStates: [String] = ["ND", "NE"]) {
+                downloadStates: [String] = ["ND", "NE"], alertsWholeUS: Bool = false) {
         self.imageryID = imageryID
         self.baseMode = baseMode
         self.baseStyle = baseStyle
@@ -90,6 +92,7 @@ public struct MapSettings: ModuleSettings {
         self.speakDrivingAlerts = speakDrivingAlerts
         self.aheadMiles = aheadMiles
         self.downloadStates = downloadStates
+        self.alertsWholeUS = alertsWholeUS
     }
 
     /// Is a layer on for this profile?

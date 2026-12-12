@@ -57,7 +57,7 @@ final class LocalStore: ObservableObject {
         let settings = services.chase.module(LocalSettings.self)
         let src = settings.sources
         let now = Date()
-        let you = model.currentReferencePoint
+        let you = model.youPoint
         let saving = model.savingData
         var incoming: [LocalReport] = []
 
@@ -187,7 +187,7 @@ final class LocalStore: ObservableObject {
         for info in model.activeAlerts where info.inRange && info.alert.event.localizedCaseInsensitiveContains("warning") {
             for c in CountyDirectory.counties(for: info.alert) { warned.insert(c.fips) }
         }
-        return LocalFilterContext(you: model.currentReferencePoint, yourCountyFIPS: model.yourCounty?.fips,
+        return LocalFilterContext(you: model.youPoint, yourCountyFIPS: model.yourCounty?.fips,
                                   warnedCountyFIPS: warned, now: Date())
     }
 
@@ -208,7 +208,7 @@ final class LocalStore: ObservableObject {
     /// and nothing is read while the radio is snoozed.
     private func speakNew(settings: LocalSettings, model: AppModel, now: Date) {
         let policy = LocalSpeechPolicy(settings: settings.speech)
-        let you = model.currentReferencePoint
+        let you = model.youPoint
         let candidates = visible(settings: settings, model: model).filter {
             policy.shouldSpeak($0, alreadySpoken: spoken, you: you, now: now)
         }

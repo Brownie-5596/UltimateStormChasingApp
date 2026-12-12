@@ -70,7 +70,7 @@ struct MapLayerMenu: View {
         } header: {
             Text("Presets")
         } footer: {
-            Text("Chase: warnings, reports, chasers over imagery. Winter: road map with county lines. Night photo: dark map with hillshade.")
+            Text("Chase: alerts, reports, chasers over imagery. Winter: road map with county lines. Night photo: dark map with hillshade.")
         }
     }
 
@@ -129,9 +129,9 @@ struct MapLayerMenu: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(current.attribution)
                 if !current.offlineAllowed { Text("Online only: \(current.name) can't be saved for offline use.") }
-                if !MapKeys.has(ImageryCatalog.esriKeyAccount) {
-                    Text("Add an Esri key in Settings › Map to use Esri World Imagery.")
-                }
+                Text(MapKeys.has(ImageryCatalog.esriKeyAccount)
+                     ? "Esri World Imagery is the fastest way to get sharp photos close up."
+                     : "Esri World Imagery is the fastest way to get sharp photos close up: add a free Esri key in Settings › Map.")
             }
         }
     }
@@ -172,7 +172,16 @@ struct MapLayerMenu: View {
 
     @ViewBuilder
     private var weatherOptions: some View {
-        Toggle("Alerts outside my distances", isOn: settings.showOutOfRangeAlerts)
+        Toggle(isOn: settings.alertsWholeUS) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Whole U.S.")
+                Text(s.alertsWholeUS
+                     ? "N W S alerts for the whole country (more data)."
+                     : "N W S alerts for ND, SD, NE, MN, IA, KS and their neighbors, plus wherever the map is looking.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .onChange(of: s.alertsWholeUS) { _, _ in Task { await MapAlertsCenter.shared.refresh() } }
         Toggle("Tap the map for scanners", isOn: settings.tapForScanners)
     }
 }
@@ -211,7 +220,7 @@ struct MapLegendView: View {
         case .dot:
             Circle().fill(color).frame(width: 10, height: 10)
         case .icon:
-            Image(systemName: item.systemName ?? "circle.fill").foregroundStyle(color)
+            IconImage(item.systemName ?? "circle.fill").foregroundStyle(color)
         }
     }
 }

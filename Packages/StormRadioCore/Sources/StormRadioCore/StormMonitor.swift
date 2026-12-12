@@ -334,13 +334,81 @@ public actor StormMonitor {
         do {
             alerts = try await client.activeAlerts(states: alertStates())
             markOK("NWS alerts", count: alerts.count)
+            alertProblem = nil
+            alertSource = .nws
         } catch {
             markError("NWS alerts", error)
-            return []
+            let problem = AlertDownloadProblem(error)
+            alertProblem = problem
+            // While api.weather.gov fails (and the internet works), warnings come from the backup source.
+            guard problem != .noInternet, let backup = await pollBackupAlerts(now: now) else { return [] }
+            alerts = backup
         }
         alerts = alerts.filter { let r = profile.rule(for: $0.event); return r.enabled && r.mode != .off }
         await attachZoneGeometry(&alerts)
         return process(alerts: alerts, now: now)
+    }
+
+    /// Where alerts are coming from right now.
+    public enum AlertSource: String, Sendable {
+        case nws
+        /// The Iowa Environmental Mesonet's current warnings (api.weather.gov isn't answering).
+        case backup
+    }
+
+    /// Where the alerts in use came from (Settings › Source status).
+    public private(set) var alertSource: AlertSource = .nws
+    /// Why the last NWS alert download failed (nil when it worked).
+    public private(set) var alertProblem: AlertDownloadProblem?
+    var lastBackupPoll: Date?
+    var lastBackupAlerts: [WeatherAlert]?
+
+    /// The status name of the backup source.
+    public static let backupStatusName = "Backup alerts (Iowa Environmental Mesonet)"
+
+    /// The backup source's warnings, plus every other alert the radio was tracking (watches, advisories... the
+    /// backup doesn't carry them, and they shouldn't be called "ended"). Downloaded at most once per normal alert
+    /// interval, so the quick retries after a server error don't hit it. Nil when there's nothing to use.
+    func pollBackupAlerts(now: Date) async -> [WeatherAlert]? {
+        var warnings = lastBackupAlerts
+        let every = Double(max(30, settings.general.alertPollSeconds)) - 1
+        if lastBackupPoll.map({ now.timeIntervalSince($0) >= every }) ?? true {
+            lastBackupPoll = now
+            do {
+                let list = try await client.backupWarnings(now: now)
+                let states = alertStates().map(Set.init)
+                warnings = list.filter { a in
+                    guard let states else { return true }
+                    let alertStates = Set(CountyDirectory.counties(for: a).map(\.state))
+                    return alertStates.isEmpty || !alertStates.isDisjoint(with: states)
+                }
+                lastBackupAlerts = warnings
+                markOK(Self.backupStatusName, count: warnings?.count ?? 0)
+            } catch {
+                markError(Self.backupStatusName, error)
+                lastBackupAlerts = nil
+                alertSource = .nws
+                return nil
+            }
+        }
+        guard let warnings else { return nil }
+        alertSource = .backup
+        return Self.mergeBackup(warnings, tracked: tracker.initialized ? tracker.activeEvents.map(\.current) : [], now: now)
+    }
+
+    /// Storm-based warnings the backup source lists (so one missing from it has really ended).
+    static let backupCovers: Set<String> = ["TO.W", "SV.W", "FF.W", "SQ.W", "EW.W", "MA.W", "DS.W"]
+
+    /// Backup warnings, plus tracked alerts the backup doesn't cover and that haven't run out.
+    static func mergeBackup(_ backup: [WeatherAlert], tracked: [WeatherAlert], now: Date) -> [WeatherAlert] {
+        let keys = Set(backup.map(\.eventKey))
+        var out = backup
+        for a in tracked where !keys.contains(a.eventKey) {
+            if let v = a.primaryVTEC, backupCovers.contains("\(v.phenomena).\(v.significance)") { continue }
+            if let end = a.endTime, end <= now { continue }
+            out.append(a)
+        }
+        return out
     }
 
     /// Processing step separated from networking (used by tests and the simulator).

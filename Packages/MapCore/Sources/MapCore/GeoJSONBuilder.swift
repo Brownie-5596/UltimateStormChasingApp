@@ -88,15 +88,18 @@ public enum MapColors {
         }
     }
 
+    /// The icon for a report type: the app's own icons ("uc.…", App/Map/ChaseIcons.xcassets) or an SF Symbol.
     public static func reportIcon(_ c: ReportCategory) -> String {
         switch c {
-        case .tornado: return "tornado"
-        case .funnelCloud, .wallCloud: return "cloud"
-        case .hail: return "cloud.hail"
-        case .windGust, .windDamage: return "wind"
-        case .flashFlood, .flood: return "water.waves"
+        case .tornado: return "uc.tornado"
+        case .funnelCloud: return "uc.funnel"
+        case .wallCloud: return "uc.wallcloud"
+        case .hail: return "uc.hail"
+        case .windGust: return "wind"
+        case .windDamage: return "uc.winddamage"
+        case .flashFlood, .flood: return "uc.flooding"
         case .heavyRain: return "cloud.heavyrain"
-        case .snow: return "snowflake"
+        case .snow: return "uc.snow"
         case .other: return "exclamationmark.bubble"
         }
     }

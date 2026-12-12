@@ -71,6 +71,15 @@ final class ChaseLog: ObservableObject {
             .removeDuplicates()
             .sink { [weak self] s in self?.markSources.configure(s) }
             .store(in: &cancellables)
+        // An open chase keeps location (and the chase track) running, in the background too, monitoring or not.
+        $chases
+            .map { list in list.contains { $0.isOpen } }
+            .removeDuplicates()
+            .sink { open in
+                if open { AppModel.shared.location.want("open-chase", precise: true, background: true) }
+                else { AppModel.shared.location.unwant("open-chase") }
+            }
+            .store(in: &cancellables)
         // Resume an "I'm outside" timer after a relaunch.
         if let since = state.outsideSince, let wc = state.outsideWindChillF {
             scheduleOutside(since: since, windChillF: wc, windMph: state.outsideWindMph ?? 0, notify: false)
@@ -460,8 +469,9 @@ final class ChaseLog: ObservableObject {
 
     func fetchObservation() async {
         guard !observationLoading else { return }
-        guard let p = currentPoint(maxAge: 3600)?.point ?? AppModel.shared.currentReferencePoint else {
-            observationError = "No location yet. Turn on monitoring or wait for GPS."
+        // Where you are now (GPS or Wi-Fi), else the chase track's last point.
+        guard let p = AppModel.shared.livePoint ?? currentPoint(maxAge: 3600)?.point ?? AppModel.shared.youPoint else {
+            observationError = "No position yet. Allow location for the app, or wait a few seconds."
             AppModel.shared.location.requestOnce()
             return
         }
@@ -471,7 +481,8 @@ final class ChaseLog: ObservableObject {
             observation = try await ObservationFetcher.nearest(to: p)
             observationError = nil
         } catch {
-            observationError = "Couldn't get the nearest observation: \(error.localizedDescription)"
+            observationError = (error as? ObservationError)?.localizedDescription
+                ?? "Couldn't get the nearest station: \(error.localizedDescription)"
         }
     }
 
@@ -499,12 +510,27 @@ final class ChaseLog: ObservableObject {
     }
 }
 
-/// Gets the nearest station's latest observation from api.weather.gov.
+/// Gets the nearest station's latest observation: api.weather.gov (`/points` → its `observationStations` list →
+/// `/stations/{id}/observations/latest`), and if that fails the nearest airport report from aviationweather.gov.
 enum ObservationFetcher {
     static func nearest(to p: GeoPoint) async throws -> StationObservation {
-        let stationsURL = URL(string: String(format: "https://api.weather.gov/points/%.4f,%.4f/stations", p.lat, p.lon))!
+        do {
+            return try await fromNWS(p)
+        } catch {
+            // The backup: the nearest METAR. If it fails too, say what went wrong with the NWS.
+            if let o = try? MetarParser.nearest(try await get(MetarParser.url(near: p), accept: "application/json"), to: p) {
+                return o
+            }
+            throw error
+        }
+    }
+
+    private static func fromNWS(_ p: GeoPoint) async throws -> StationObservation {
+        let pointsURL = URL(string: String(format: "https://api.weather.gov/points/%.4f,%.4f", p.lat, p.lon))!
+        let stationsURL = try ObservationParser.observationStationsURL(try await get(pointsURL))
         let stations = try ObservationParser.stations(try await get(stationsURL))
-        var lastError: Error = URLError(.resourceUnavailable)
+        guard !stations.isEmpty else { throw ObservationError.noStations }
+        var lastError: Error = ObservationError.noData
         for s in stations.prefix(3) {
             do {
                 let url = URL(string: "https://api.weather.gov/stations/\(s.id)/observations/latest")!
@@ -517,12 +543,18 @@ enum ObservationFetcher {
         throw lastError
     }
 
-    private static func get(_ url: URL) async throws -> Data {
+    private static func get(_ url: URL, accept: String = "application/geo+json") async throws -> Data {
         var req = URLRequest(url: url, timeoutInterval: 15)
         req.setValue("UltimateChase/1.0 (personal storm chasing app)", forHTTPHeaderField: "User-Agent")
-        req.setValue("application/geo+json", forHTTPHeaderField: "Accept")
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        if let h = resp as? HTTPURLResponse, h.statusCode >= 400 { throw URLError(.badServerResponse) }
-        return data
+        req.setValue(accept, forHTTPHeaderField: "Accept")
+        do {
+            let (data, resp) = try await URLSession.shared.data(for: req)
+            if let h = resp as? HTTPURLResponse, h.statusCode >= 400 { throw ObservationError.http(h.statusCode) }
+            return data
+        } catch let e as URLError where e.code == .notConnectedToInternet || e.code == .dataNotAllowed {
+            throw ObservationError.offline
+        } catch let e as URLError where e.code == .timedOut {
+            throw ObservationError.http(504)
+        }
     }
 }

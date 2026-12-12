@@ -31,7 +31,7 @@ struct ReportFormatterView: View {
     private var settings: LocalSettings { services.chase.module(LocalSettings.self) }
 
     private var observation: Observation {
-        Observation(kind: kind, time: time, observer: model.currentReferencePoint,
+        Observation(kind: kind, time: time, observer: model.youPoint,
                     distanceMiles: atMyLocation ? 0 : distance, directionFromYou: atMyLocation ? nil : direction,
                     hailInches: kind.usesHailSize ? hail : nil, windMph: kind.usesWind ? wind : nil, windMeasured: windMeasured,
                     snowInchesPerHour: kind.usesSnow ? snowRate : nil, visibilityMiles: kind.usesVisibility ? visibility : nil,
@@ -46,7 +46,7 @@ struct ReportFormatterView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
                     ForEach(ObservationKind.allCases) { k in
                         Button { kind = k } label: {
-                            Label(k.label, systemImage: k.systemImage)
+                            IconLabel(k.label, icon: k.systemImage)
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity, minHeight: 48)
                                 .background((kind == k ? Color.accentColor : Color.secondary).opacity(kind == k ? 0.25 : 0.1),
@@ -101,7 +101,7 @@ struct ReportFormatterView: View {
             }
             Section {
                 Text(out.locationLine).font(.headline)
-                if model.currentReferencePoint == nil {
+                if model.youPoint == nil {
                     Text("Waiting for GPS: the location will fill in when it arrives.").foregroundStyle(.orange)
                 }
             } header: {
@@ -179,7 +179,7 @@ struct ReportFormatterView: View {
     /// Call buttons for the NWS office and sheriff where you are.
     @ViewBuilder
     private var callButtons: some View {
-        let card = WhoToCall.card(countyFIPS: model.yourCounty?.fips, at: model.currentReferencePoint, overrides: settings.whoToCall,
+        let card = WhoToCall.card(countyFIPS: model.yourCounty?.fips, at: model.youPoint, overrides: settings.whoToCall,
                                   hospitalCount: 0)
         let targets = (card.entries(.nwsSpotter) + card.entries(.nwsOffice).prefix(1) + card.entries(.sheriff)).filter { $0.dialURL != nil }
         ForEach(targets) { e in

@@ -18,7 +18,7 @@ public struct ImagerySource: Identifiable, Hashable, Sendable {
     public var keyAccount: String?
     /// The provider allows saving its tiles for offline use (offline packs). Esri does not.
     public var offlineAllowed: Bool
-    /// A sharper source drawn on top from `sharper.minzoom` up (USGS → NAIP above zoom 16).
+    /// A sharper source drawn on top from `sharper.minzoom` up (USGS → NAIP from zoom 17).
     public var sharper: SharperImagery?
 
     public init(id: String, name: String, detail: String, tiles: [String], tileSize: Int = 256, minzoom: Int = 0, maxzoom: Int,
@@ -67,7 +67,10 @@ public enum ImageryCatalog {
     public static let esriKeyAccount = "map.key.esri"
 
     /// USGS The National Map "Imagery Only": cached tiles to zoom 16, public domain, no key.
-    /// Above zoom 16 the USGS NAIP image service draws on top (0.3–0.6 m pixels; slow the first time).
+    /// From zoom 17 the USGS NAIP image service draws on top (0.3–0.6 m pixels; slow the first time). Not from 16:
+    /// at 16 the cached USGS tiles are already as sharp as NAIP looks, and every NAIP picture is drawn on request,
+    /// so starting a level later means far fewer slow requests (spec 20). The app also asks for them only once the
+    /// map stops moving; the stretched zoom 16 tiles stay underneath while they load.
     public static let usgs = ImagerySource(
         id: usgsID, name: "USGS Imagery",
         detail: "Free aerial photos (NAIP). Sharper NAIP photos load on top when zoomed in close.",
@@ -78,7 +81,7 @@ public enum ImageryCatalog {
         sharper: SharperImagery(
             name: "USGS NAIP",
             tiles: ["https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=512,512&format=jpg&f=image"],
-            tileSize: 512, minzoom: 16, maxzoom: 19,
+            tileSize: 512, minzoom: 17, maxzoom: 19,
             attribution: "USGS NAIP Imagery"))
 
     /// Esri World Imagery through an ArcGIS Location Platform key (free tier: 2 million tiles a month).
