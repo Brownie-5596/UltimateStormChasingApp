@@ -408,3 +408,43 @@ final class SurfaceIndexTests: XCTestCase {
         XCTAssertNil(SurfaceSuggester.suggestion(for: stretch(.paved, lat: 47.55), state: "ND", mapClass: lookup))
     }
 }
+
+/// Reads real release files when ROADS_RELEASE_DIR points at a folder of them (skipped otherwise, e.g. in CI).
+final class RealReleaseTests: XCTestCase {
+    func testRealFilesLoad() throws {
+        guard let dir = ProcessInfo.processInfo.environment["ROADS_RELEASE_DIR"] else { throw XCTSkip("ROADS_RELEASE_DIR not set") }
+        let base = URL(fileURLWithPath: dir)
+        let store = RoadsAheadStore()
+        let t0 = Date()
+        let problems = store.load(["nd", "ne"].map { base.appendingPathComponent("roads-\($0)-ahead.json") })
+        XCTAssertEqual(problems, [:])
+        XCTAssertEqual(store.loadSurfaces(["nd", "ne"].map { base.appendingPathComponent("roads-\($0)-surface.json") }), [:])
+        print("Loaded in \(Date().timeIntervalSince(t0)) s")
+        XCTAssertEqual(store.states, ["ND", "NE"])
+        // Driving north on I-29 north of Grand Forks.
+        var titles: [String: Int] = [:]
+        let t1 = Date()
+        for i in 0..<1000 {
+            let ctx = AheadContext(position: GeoPoint(lat: 47.95 + Double(i) * 0.0005, lon: -97.13), heading: 0, speedMPH: 60)
+            for a in store.alerts(ctx, kinds: Set(RoadAlertKind.allCases), layerID: "x") {
+                titles[a.spoken, default: 0] += 1
+            }
+        }
+        print("1000 lookups in \(Date().timeIntervalSince(t1)) s: \(titles)")
+        // Driving north toward real probable stops from 0.6 mi south: each one is found.
+        let nd = try XCTUnwrap(store.index("ND"))
+        let stops = nd.items(minLat: 46.5, maxLat: 48.5, minLon: -100, maxLon: -97.5)
+            .filter { $0.kind == .stopAssumed && $0.bearing.map { $0 < 2 || $0 > 358 } == true }.prefix(50)
+        XCTAssertGreaterThan(stops.count, 10)
+        var found = 0
+        for s in stops {
+            let start = GeoPoint(lat: s.point.lat - 0.6 / 69.05, lon: s.point.lon)
+            let hits = nd.ahead(AheadContext(position: start, heading: 0, speedMPH: 55), miles: 0.75)
+            if hits.contains(where: { $0.item.key == s.key }) { found += 1 }
+        }
+        print("found \(found) of \(stops.count) stops")
+        XCTAssertEqual(found, stops.count)
+        XCTAssertNotNil(store.surfaceIndex(at: GeoPoint(lat: 47.5, lon: -98)))
+        XCTAssertNotNil(store.surfaceIndex(at: GeoPoint(lat: 41.3, lon: -96)))
+    }
+}

@@ -198,7 +198,14 @@ public final class AheadIndex: @unchecked Sendable {
         let pad = 0.01
         let box = items(minLat: min(c.position.lat, far.lat) - pad, maxLat: max(c.position.lat, far.lat) + pad,
                         minLon: min(c.position.lon, far.lon) - pad * 1.5, maxLon: max(c.position.lon, far.lon) + pad * 1.5)
-        return AheadOfMe.points(box.filter { $0.applies(heading: ctx.heading, tolerance: tolerance) }, ctx: c,
-                                corridorMiles: corridorMiles) { $0.point }
+        let hits = AheadOfMe.points(box.filter { $0.applies(heading: ctx.heading, tolerance: tolerance) }, ctx: c,
+                                    corridorMiles: corridorMiles ?? 0.08) { $0.point }
+        guard corridorMiles == nil else { return hits }
+        // On the road you're on, not a frontage road or the next section line: about 40 m to the side nearby,
+        // widening a little with distance for gentle curves and GPS heading wobble.
+        return hits.filter { abs($0.offsetMiles) <= Self.sideMiles(at: $0.miles) }
     }
+
+    /// How far to the side something may be and still count as on your road, `miles` ahead.
+    public static func sideMiles(at miles: Double) -> Double { 0.025 + 0.03 * miles }
 }
