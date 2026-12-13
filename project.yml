@@ -27,12 +27,16 @@ packages:
     path: Packages/RoadsCore
   DashboardCore:
     path: Packages/DashboardCore
+  RadioPlusCore:
+    path: Packages/RadioPlusCore
 targets:
   UltimateChase:
     type: application
     platform: iOS
     sources:
       - path: App
+      # Spec 12: the Live Activity's attributes and the shared-folder helper, also compiled into the widget.
+      - path: Widgets/Shared
       - path: docs/guides
         type: folder
         buildPhase: resources
@@ -56,6 +60,11 @@ targets:
         product: RoadsCore
       - package: DashboardCore
         product: DashboardCore
+      - package: RadioPlusCore
+        product: RadioPlusCore
+      - package: RadioPlusCore
+        product: RadioPlusShared
+      - target: UltimateChaseWidgets
     info:
       path: App/Info.plist
       properties:
@@ -67,6 +76,7 @@ targets:
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UIBackgroundModes: [audio, location, fetch]
+        NSSupportsLiveActivities: true
         NSLocationWhenInUseUsageDescription: Ultimate Chase uses your location to announce warnings, storm reports and storms headed your way, and to save your chase track.
         NSLocationAlwaysAndWhenInUseUsageDescription: Ultimate Chase keeps tracking your location in the background so it can tell you when you drive into a warning or a storm is headed your way.
         NSAppTransportSecurity:
@@ -95,5 +105,40 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+
+  # Spec 12: home screen / lock screen widget and the radio's Live Activity.
+  UltimateChaseWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+    dependencies:
+      - package: RadioPlusCore
+        product: RadioPlusShared
+      - package: StormRadioCore
+        product: StormRadioCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Ultimate Chase
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        NSWidgetWantsLocation: true
+        NSLocationWhenInUseUsageDescription: The widget shows the warnings at your location.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ultimatestormchasing.app.widgets
+        PRODUCT_NAME: UltimateChaseWidgets
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ""

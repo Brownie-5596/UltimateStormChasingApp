@@ -78,6 +78,8 @@ struct ProfileSettingsLinks: View {
         NavigationLink { UpdatesSettingsView(updates: $profile.updates) } label: { Label("Updates, cancels & entering warnings", systemImage: "arrow.triangle.2.circlepath") }
         NavigationLink { PathSettingsView(path: $profile.path) } label: { Label("Storm path alerts", systemImage: "arrow.right.to.line.compact") }
         NavigationLink { ReportsSettingsView(reports: $profile.reports) } label: { Label("Storm reports", systemImage: "person.wave.2") }
+        // Spec 12 hook: the new announcement types (storm tracks, ground blizzard, lightning, driving alerts...).
+        NavigationLink { RadioPlusProfileView(profile: $profile) } label: { Label("New announcements (tracks, lightning, driving...)", systemImage: "dot.radiowaves.left.and.right") }
         NavigationLink { SPCSettingsView(spc: $profile.spc) } label: { Label("SPC: MDs, watches, outlooks", systemImage: "doc.text.magnifyingglass") }
         NavigationLink { AFDSettingsView(afd: $profile.afd, hwo: $profile.hwo) } label: { Label("Forecast discussions & outlook", systemImage: "text.book.closed") }
         NavigationLink { VoiceSettingsView(voice: $profile.voice) } label: { Label("Voice & sounds", systemImage: "speaker.wave.2") }

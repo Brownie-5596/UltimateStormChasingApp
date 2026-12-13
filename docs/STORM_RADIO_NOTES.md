@@ -78,6 +78,13 @@ AFDs and storm reports aloud, filtered by a per-profile configuration. See READM
 - `project.yml` — XcodeGen; `.xcodeproj` is generated and git-ignored.
 - `tools/settings-editor.src.html` → `tools/settings-editor.html` via `tools/build_settings_editor.py <defaults.json>` (embeds defaults).
 
+### Spec 12 hooks (Radio additions)
+Small, marked "Spec 12 hook" in the code: new `AnnouncementCategory` cases (appended), `ToneID.road`,
+`PhraseBlockKind.relativeDirection` (off by default in `MessageTemplate.standard`), `AlertContext.heading` and
+`StormMonitor.setHeading(_:)`, `RelativeDirection.swift`; in the app `SpeechCenter.willEnqueue`,
+`AppModel.deliverFromModule(_:)` / `setDrivingHeading(_:)`, and icons/colors in `Theme`. Everything else for spec 12 is
+in `App/Features/RadioPlus/`, `Packages/RadioPlusCore/` and `Widgets/` (see docs/ARCHITECTURE.md).
+
 ## Build & test
 - Linux: Swift toolchain may need installing (swift.org tarball, Ubuntu 24.04). Then `cd Packages/StormRadioCore && swift test`.
 - Live check: `swift run stormradio-cli simulate --lat 35.22 --lon -97.44 [--radius 150]`.

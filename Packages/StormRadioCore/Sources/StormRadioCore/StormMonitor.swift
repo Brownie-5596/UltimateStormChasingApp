@@ -223,8 +223,13 @@ public actor StormMonitor {
     var phraser: AlertPhraser { AlertPhraser(options: profile.phrasing, template: profile.template) }
 
     func context(_ a: WeatherAlert, now: Date, verb: AlertVerb, path: PathResult? = nil) -> AlertContext {
-        AlertContext(reference: referencePoint, now: now, timeZone: timeZone, zoneMatch: zoneMatch(a), path: path, verb: verb)
+        AlertContext(reference: referencePoint, now: now, timeZone: timeZone, zoneMatch: zoneMatch(a), path: path, verb: verb,
+                     heading: usingGPS ? heading : nil)
     }
+
+    /// Spec 12 hook: the way you're driving (degrees true, nil when stopped), for "ahead and to your left".
+    public private(set) var heading: Double?
+    public func setHeading(_ h: Double?) { heading = h }
 
     func pathResult(_ a: WeatherAlert, now: Date) -> PathResult? {
         guard let m = a.motion, let ref = referencePoint else { return nil }
