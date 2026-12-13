@@ -37,7 +37,7 @@ final class RadioPlusCenter: ObservableObject {
     private var cells: [RadarCell] = []
     private var cellsAt: Date?
     private var flashes: [LightningFlash] = []
-    private var surfaceObs: [SurfaceOb] = []
+    private var surfaceObs: [RadioPlusCore.SurfaceOb] = []
     private var seenPings: [String] = UserDefaults.standard.stringArray(forKey: "radioplus.seenPings") ?? []
     private var headingAt: Date?
     private var wasQuiet = false
@@ -271,7 +271,7 @@ final class RadioPlusCenter: ObservableObject {
         guard due("snow", minutes: s.blowingSnow.pollMinutes, saving: saving, now: now) else { return }
         lastRun["snow"] = now
         let miles = a.rule.maxDistanceMiles > 0 ? a.rule.maxDistanceMiles : 30
-        var obs: [SurfaceOb] = []
+        var obs: [RadioPlusCore.SurfaceOb] = []
         var failed = 0
         for net in IEMCurrents.networks(near: you, miles: miles, roadStations: s.blowingSnow.includeRoadStations) {
             if let d = try? await fetcher.get(IEMCurrents.url(network: net), headers: Self.headers), let o = try? IEMCurrents.parse(d) {
