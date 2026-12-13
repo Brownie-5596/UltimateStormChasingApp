@@ -22,6 +22,7 @@ they left open and checks the whole app.
    **iPad test checklist** written the way `docs/TEST_STEPS.md` says: every step starts at the tab bar, lists each
    tap with the exact button name and where it is on screen, and says what should happen. Check each path in the code. The owner reports problems there.
 6. Update each merged spec's Status and `docs/PLAN.md` if anything changed.
+7. Update the "Where things stand" table at the top of `PROMPTS.md`: mark this wave's prompts done and say what's next.
 
 ## Status
 _Run after each wave._
