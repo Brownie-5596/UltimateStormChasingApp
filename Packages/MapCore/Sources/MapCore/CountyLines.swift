@@ -18,8 +18,9 @@ public struct CountyShape: Sendable {
     public var displayName: String { "\(name), \(state)" }
 }
 
-/// County boundaries for the chase states and their neighbors, from the bundled GeoJSON. Answers "which county is
-/// this point in" with no signal (the old map asked the NWS every time).
+/// County boundaries for all 50 states, DC and Puerto Rico, from the bundled `counties.json` (built by
+/// tools/borders/make_borders.py; a GeoJSON FeatureCollection with fips/name/state properties also works). Answers
+/// "which county is this point in" with no signal (the old map asked the NWS every time).
 public final class CountyIndex: @unchecked Sendable {
     public static let shared = CountyIndex(url: MapResources.countiesURL)
 
@@ -89,6 +90,40 @@ public final class CountyIndex: @unchecked Sendable {
         return g
     }
 
+    /// The compact format: {"format": "us-counties", "scale": 10000, "counties": [{"fips", "name", "state",
+    /// "polygons": [[outer ring, holes…], …]}]}, each ring the first point then changes from the point before, as
+    /// integers (degrees × scale, longitude first).
+    static func parseCompact(_ data: Data) -> [CountyShape]? {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              obj["format"] as? String == "us-counties", let list = obj["counties"] as? [[String: Any]] else { return nil }
+        let scale = (obj["scale"] as? NSNumber)?.doubleValue ?? 10_000
+        func ring(_ any: Any) -> [GeoPoint] {
+            guard let flat = any as? [NSNumber], flat.count >= 8 else { return [] }
+            var pts: [GeoPoint] = []
+            pts.reserveCapacity(flat.count / 2)
+            var x = 0, y = 0
+            for i in stride(from: 0, to: flat.count - 1, by: 2) {
+                x += flat[i].intValue; y += flat[i + 1].intValue
+                pts.append(GeoPoint(lat: Double(y) / scale, lon: Double(x) / scale))
+            }
+            return pts
+        }
+        return list.compactMap { c in
+            guard let fips = c["fips"] as? String, let name = c["name"] as? String, let state = c["state"] as? String,
+                  let polys = c["polygons"] as? [[Any]] else { return nil }
+            let polygons: [GeoPolygon] = polys.compactMap { rings in
+                guard let first = rings.first else { return nil }
+                let outer = ring(first)
+                guard !outer.isEmpty else { return nil }
+                return GeoPolygon(outer: outer, holes: rings.dropFirst().map(ring).filter { !$0.isEmpty })
+            }
+            let shape = GeoShape(polygons: polygons)
+            guard !polygons.isEmpty, let b = Geo.bounds(shape.allPoints) else { return nil }
+            return CountyShape(fips: fips, name: name, state: state, shape: shape,
+                               minLat: b.minLat, minLon: b.minLon, maxLat: b.maxLat, maxLon: b.maxLon)
+        }
+    }
+
     private struct FeatureCollection: Decodable {
         struct Feature: Decodable {
             struct Props: Decodable { var fips: String; var name: String; var state: String }
@@ -99,6 +134,7 @@ public final class CountyIndex: @unchecked Sendable {
     }
 
     static func parse(_ data: Data) -> [CountyShape] {
+        if let compact = parseCompact(data) { return compact }
         guard let fc = try? JSONDecoder().decode(FeatureCollection.self, from: data) else { return [] }
         return fc.features.compactMap { f in
             guard let shape = f.geometry.shape, let b = Geo.bounds(shape.allPoints) else { return nil }
@@ -108,41 +144,42 @@ public final class CountyIndex: @unchecked Sendable {
     }
 }
 
-/// The sample layer that proves the layer protocol (spec 01): county lines from a bundled GeoJSON, a detail card
-/// when you tap a county, and an ahead-of-me alert when a county line is coming up.
+/// County lines for every state (spec 23; the sample layer of spec 01): lines from the bundled border tiles drawn
+/// with the County lines look from Layers › Borders, county names when zoomed in, a detail card when you tap inside
+/// a county, and an ahead-of-me alert when a county line is coming up.
 public final class CountyLinesLayer: MapLayerModule {
     public let index: CountyIndex
     public init(index: CountyIndex = .shared) { self.index = index }
 
+    /// Taps find the county you tapped inside from this zoom on (zoomed out, a tap is too rough to mean one county).
+    public static let tapMinZoom = 5.0
+
     public var info: MapLayerInfo { MapEngineInfo.layer(MapEngineInfo.counties) }
     public var presets: Set<String> { [MapPreset.winterID] }
-    public var legend: [MapLegendItem] { [MapLegendItem("County line", color: "#9A9AA0", swatch: .line)] }
 
-    public func sources(in env: MapEnvironment) -> [MapSource] {
-        guard let url = MapResources.countiesURL else { return [] }
-        return [.geoJSON("map.counties", url: url), .geoJSON("map.counties.labels", data: index.labelGeoJSON())]
-    }
+    public func sources(in env: MapEnvironment) -> [MapSource] { BorderTiles.sources(layerID: info.id) }
 
     public func styleLayers(in env: MapEnvironment) -> [MapStyleLayer] {
-        let color = env.pick(onImagery: "#FFFFFF", onMap: "#6E6E73")
-        return [
-            // Nearly invisible fill so a tap inside a county finds it.
-            MapStyleLayer(id: "map.counties.fill", kind: .fill, source: "map.counties", minzoom: 5,
-                          paint: ["fill-color": "#000000", "fill-opacity": 0.01]),
-            MapStyleLayer(id: "map.counties.line", kind: .line, source: "map.counties", minzoom: 5,
-                          paint: ["line-color": color, "line-opacity": 0.7,
-                                  "line-width": ["interpolate", ["linear"], ["zoom"], 6, .num(0.6 * env.scale), 11, .num(1.6 * env.scale)]]),
-            MapStyleLayer(id: "map.counties.label", kind: .symbol, source: "map.counties.labels", minzoom: 8,
+        let c = env.borders.counties.colors(in: env)
+        let labelMin = max(8, env.borders.countyMinZoom)
+        return BorderTiles.lineLayers(.counties, env: env) + [
+            MapStyleLayer(id: "map.counties.label", kind: .symbol, source: info.id, sourceLayer: "county_labels", minzoom: labelMin,
                           layout: ["text-field": ["get", "name"], "text-font": MapFonts.italic, "text-size": .num(11 * env.scale),
                                    "text-transform": "uppercase", "text-letter-spacing": 0.1],
-                          paint: ["text-color": color, "text-opacity": 0.85,
-                                  "text-halo-color": .string(env.overImagery ? "rgba(0,0,0,0.7)" : "rgba(255,255,255,0.8)"), "text-halo-width": 1]),
+                          paint: ["text-color": .string(c.line), "text-opacity": 0.85,
+                                  "text-halo-color": .string(c.casing), "text-halo-width": 1]),
         ]
     }
 
     public func card(for feature: MapFeature) -> MapDetailCard? {
         guard let fips = feature.string("fips") ?? feature.featureID, let c = index.county(fips: fips) ?? index.county(at: feature.tap) else { return nil }
         return Self.card(for: c)
+    }
+
+    /// The county you tapped inside (there's no fill to tap: the lines come from tiles, the outlines from the index).
+    public func cards(at point: GeoPoint, zoom: Double) -> [MapDetailCard] {
+        guard zoom >= Self.tapMinZoom, let c = index.county(at: point) else { return [] }
+        return [Self.card(for: c)]
     }
 
     public static func card(for c: CountyShape) -> MapDetailCard {
@@ -175,9 +212,15 @@ public final class CountyLinesLayer: MapLayerModule {
 /// State names for speech ("North Dakota", not "N D").
 public enum StateNames {
     static let names: [String: String] = [
-        "ND": "North Dakota", "SD": "South Dakota", "NE": "Nebraska", "MN": "Minnesota", "IA": "Iowa", "KS": "Kansas",
-        "MT": "Montana", "WY": "Wyoming", "CO": "Colorado", "MO": "Missouri", "WI": "Wisconsin", "OK": "Oklahoma",
-        "IL": "Illinois", "TX": "Texas", "NM": "New Mexico", "AR": "Arkansas",
+        "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
+        "CT": "Connecticut", "DE": "Delaware", "DC": "the District of Columbia", "FL": "Florida", "GA": "Georgia",
+        "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky",
+        "LA": "Louisiana", "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota",
+        "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada", "NH": "New Hampshire",
+        "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina", "ND": "North Dakota",
+        "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania", "PR": "Puerto Rico", "RI": "Rhode Island",
+        "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont",
+        "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming",
     ]
 
     public static func spoken(_ abbreviation: String) -> String {

@@ -22,8 +22,9 @@ struct MapLayerMenu: View {
                 presetSection
                 baseSection
                 if s.baseMode.showsImagery { imagerySection }
+                bordersSection
                 ForEach(MapLayerGroup.allCases, id: \.self) { group in
-                    let infos = services.registry.mapLayers(in: group)
+                    let infos = services.registry.mapLayers(in: group).filter { !MapEngineInfo.borderLayers.contains($0.id) }
                     if !infos.isEmpty {
                         Section {
                             ForEach(infos) { info in layerRow(info) }
@@ -136,6 +137,35 @@ struct MapLayerMenu: View {
         }
     }
 
+    // MARK: Borders
+
+    private var bordersSection: some View {
+        Section {
+            ForEach(MapEngineInfo.borderLayers, id: \.self) { id in
+                let info = MapEngineInfo.layer(id)
+                layerRow(info)
+                if let kind = BorderKind.of(layerID: id) {
+                    NavigationLink {
+                        BorderStyleView(kind: kind)
+                    } label: {
+                        HStack(spacing: 12) {
+                            LinePreview(style: s.borders.style(kind)).frame(width: 90, height: 28)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(info.title) look")
+                                Text(s.borders.style(kind).summary).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .padding(.leading, 36)
+                }
+            }
+        } header: {
+            Text("Borders")
+        } footer: {
+            Text("Every state, drawn over imagery and roads and under alerts. With State lines on, the street map's own dotted state lines are hidden.")
+        }
+    }
+
     // MARK: Layers
 
     private func visible(_ info: MapLayerInfo) -> Binding<Bool> {
@@ -182,6 +212,15 @@ struct MapLayerMenu: View {
             }
         }
         .onChange(of: s.alertsWholeUS) { _, _ in Task { await MapAlertsCenter.shared.refresh() } }
+        NavigationLink {
+            AlertLookView()
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Alert look")
+                Text("Fill \(Int((s.alertLook.fillOpacity * 100).rounded()))%, outline \(String(format: "%.1f", s.alertLook.outlineWidth)) pt")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
         Toggle("Tap the map for scanners", isOn: settings.tapForScanners)
     }
 }
@@ -222,5 +261,93 @@ struct MapLegendView: View {
         case .icon:
             IconImage(item.systemName ?? "circle.fill").foregroundStyle(color)
         }
+    }
+}
+
+/// Layers › Borders › "<kind> look": the switch and every line control for one kind of border.
+struct BorderStyleView: View {
+    let kind: BorderKind
+    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var services: ChaseServices
+
+    private var s: MapSettings { services.chase.module(MapSettings.self) }
+    private var info: MapLayerInfo { MapEngineInfo.layer(kind.layerID) }
+    private var profileID: String { model.settings.activeProfileID }
+
+    private var style: Binding<MapLineStyle> {
+        Binding(get: { services.chase.module(MapSettings.self).borders.style(kind) },
+                set: { new in
+                    var m = services.chase.module(MapSettings.self)
+                    m.borders.setStyle(new, for: kind)
+                    services.chase.setModule(m)
+                })
+    }
+
+    private var visible: Binding<Bool> {
+        Binding(get: { services.chase.module(MapSettings.self).isVisible(info, profile: profileID) },
+                set: { on in
+                    var m = services.chase.module(MapSettings.self)
+                    m.setVisible(on, layer: info.id, profile: profileID)
+                    services.chase.setModule(m)
+                })
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle(isOn: visible) { Label("Show \(info.title.lowercased())", systemImage: info.systemImage) }
+            } footer: {
+                Text("Saved for the \(model.profile.name) profile.")
+            }
+            Section {
+                LineStyleEditor(style: style)
+            } header: {
+                Text("Look")
+            } footer: {
+                Text("On the light street map, light lines are drawn dark with a light outline so they show.")
+            }
+            if kind == .counties {
+                Section {
+                    Picker("Show county lines from", selection: services.binding(MapSettings.self).borders.countyMinZoom) {
+                        ForEach(BorderSettings.countyZoomChoices, id: \.self) { z in
+                            Text(BorderSettings.zoomName(z)).tag(z)
+                        }
+                    }
+                } footer: {
+                    Text("Zoom 4 shows several states on the screen, zoom 8 about one county. County names show from zoom 8.")
+                }
+            }
+            Section {
+                Button("Back to the default look") { style.wrappedValue = BorderSettings.defaultStyle(kind) }
+            }
+        }
+        .navigationTitle(info.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Layers › Weather › Alert look: fill opacity and outline thickness of the N W S alert layers.
+struct AlertLookView: View {
+    @EnvironmentObject var services: ChaseServices
+
+    private var look: Binding<MapAlertLook> { services.binding(MapSettings.self).alertLook }
+
+    var body: some View {
+        Form {
+            Section {
+                OpacitySlider(title: "Fill opacity", opacity: look.fillOpacity, range: MapAlertLook.fillRange)
+                ThicknessSlider(title: "Outline thickness", width: look.outlineWidth, range: MapAlertLook.widthRange,
+                                color: NWSHazardColors.color("Tornado Warning"))
+            } header: {
+                Text("Warnings")
+            } footer: {
+                Text("Watches, advisories and statements change with these and stay a bit lighter than warnings. Turn the fill down when a statewide advisory covers the whole screen.")
+            }
+            Section {
+                Button("Back to the default look") { look.wrappedValue = MapAlertLook() }
+            }
+        }
+        .navigationTitle("Alert look")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

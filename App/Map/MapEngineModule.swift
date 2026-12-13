@@ -22,7 +22,8 @@ struct MapEngineModule: AppModule {
         let center = MapLayerCenter.shared
         // NWS alerts (every type) are registered by MapAlertsCenter.
         let layers: [any MapLayerModule] = [MDLayer(), ReportsLayer(), ChasersLayer(), AreaLayer(),
-                                            CountyLinesLayer(), DownloadTestLayer()]
+                                            CountyLinesLayer(), BorderLayer(.states), BorderLayer(.country), BorderLayer(.cwa),
+                                            DownloadTestLayer()]
         for layer in layers { center.register(layer) }
         // Read the bundled county shapes once, off the main thread (taps and driving alerts use them).
         DispatchQueue.global(qos: .utility).async { _ = CountyIndex.shared.counties }

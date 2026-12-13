@@ -49,6 +49,8 @@ final class MapController: NSObject, ObservableObject {
     private var structureKey: StyleKey?
     private var appliedVisibility: [String: Bool] = [:]
     private var appliedOpacity: Double = -1
+    /// The border and alert look the map shows (changes are applied to the drawn layers live, without a reload).
+    private var appliedLook: LookKey?
     private var images: [String: MapImage] = [:]
     /// Icons drawn for the current style, for MapLibre's "missing image" callback (only touched on the main thread).
     nonisolated(unsafe) private var renderedImages: [String: UIImage] = [:]
@@ -68,6 +70,12 @@ final class MapController: NSObject, ObservableObject {
         var revision: Int
         var glance: Bool
         var files: [String: [OfflineLayerFile]]
+    }
+
+    /// Settings that change only how layers look (paint and zoom range), applied live.
+    private struct LookKey: Equatable {
+        var borders: BorderSettings
+        var alertLook: MapAlertLook
     }
 
     static let emptyCollection = Data(#"{"type":"FeatureCollection","features":[]}"#.utf8)
@@ -195,17 +203,33 @@ final class MapController: NSObject, ObservableObject {
         keyOptions.imageryOpacity = 1
         let newKey = StyleKey(options: keyOptions, revision: center.revision, glance: glance, files: files)
         let visibility = currentVisibility()
+        let look = LookKey(borders: s.borders, alertLook: s.alertLook)
+        let env = MapEnvironment(overImagery: s.baseMode.showsImagery, night: s.night, glance: glance, files: files,
+                                 darkMap: options.resolvedStyle.isDark, borders: s.borders, alertLook: s.alertLook)
+        let layers = center.layers.map { ComposerLayer($0, visible: visibility[$0.info.id] ?? false) }
 
-        if !force, newKey == structureKey, composed != nil {
-            if styleReady {
-                applyVisibility(visibility)
-                applyOpacity(s.imageryOpacity)
+        if !force, newKey == structureKey, let old = composed {
+            if look == appliedLook {
+                if styleReady {
+                    applyVisibility(visibility)
+                    applyOpacity(s.imageryOpacity)
+                }
+                return
             }
-            return
+            // Only the look changed (a slider in Layers › Borders): restyle the drawn layers in place.
+            if styleReady {
+                let result = MapStyleComposer.compose(options: options, layers: layers, env: env)
+                if applyLook(from: old, to: result) {
+                    composed = result
+                    appliedLook = look
+                    applyVisibility(visibility)
+                    applyOpacity(s.imageryOpacity)
+                    return
+                }
+            }
         }
         structureKey = newKey
-        let env = MapEnvironment(overImagery: s.baseMode.showsImagery, night: s.night, glance: glance, files: files)
-        let layers = center.layers.map { ComposerLayer($0, visible: visibility[$0.info.id] ?? false) }
+        appliedLook = look
         let result = MapStyleComposer.compose(options: options, layers: layers, env: env)
         composed = result
         styleProblems = result.problems
@@ -225,8 +249,52 @@ final class MapController: NSObject, ObservableObject {
             for layerID in composed.styleLayers[id] ?? [] {
                 style.layer(withIdentifier: layerID)?.isVisible = on
             }
+            // The base map's own lines this layer replaces (its dotted state lines) show only while it's off.
+            for baseID in composed.baseHiddenBy[id] ?? [] {
+                style.layer(withIdentifier: baseID)?.isVisible = !on
+            }
         }
         appliedVisibility = visibility
+    }
+
+    /// Restyles the drawn layers from `old` to `new` without reloading the map, when only paint properties and zoom
+    /// ranges differ. False (nothing usable done; the caller reloads the whole style) for anything else.
+    private func applyLook(from old: ComposedStyle, to new: ComposedStyle) -> Bool {
+        guard let style = mapView?.style, old.style["sources"] == new.style["sources"],
+              let before = old.style["layers"]?.arrayValue, let after = new.style["layers"]?.arrayValue,
+              before.count == after.count else { return false }
+        func structure(_ l: JSONValue) -> JSONValue {
+            var copy = l
+            copy["paint"] = nil
+            copy["minzoom"] = nil
+            copy["maxzoom"] = nil
+            var layout = l["layout"]?.objectValue ?? [:]
+            layout["visibility"] = nil
+            copy["layout"] = .object(layout)
+            return copy
+        }
+        var changes: [(MLNStyleLayer, JSONValue, JSONValue)] = []
+        for (a, b) in zip(before, after) where a != b {
+            guard structure(a) == structure(b), let id = b["id"]?.stringValue,
+                  let layer = style.layer(withIdentifier: id) else { return false }
+            changes.append((layer, a, b))
+        }
+        // Check every property can be set before changing anything.
+        for (layer, a, b) in changes {
+            let keys = Set((a["paint"]?.objectValue ?? [:]).keys).union((b["paint"]?.objectValue ?? [:]).keys)
+            for key in keys where a["paint"]?[key] != b["paint"]?[key] {
+                guard MapPaint.canSet(key, on: layer) else { return false }
+            }
+        }
+        for (layer, a, b) in changes {
+            let keys = Set((a["paint"]?.objectValue ?? [:]).keys).union((b["paint"]?.objectValue ?? [:]).keys)
+            for key in keys where a["paint"]?[key] != b["paint"]?[key] {
+                MapPaint.set(key, b["paint"]?[key], on: layer)
+            }
+            if a["minzoom"] != b["minzoom"] { layer.minimumZoomLevel = Float(b["minzoom"]?.doubleValue ?? 0) }
+            if a["maxzoom"] != b["maxzoom"] { layer.maximumZoomLevel = Float(b["maxzoom"]?.doubleValue ?? 24) }
+        }
+        return true
     }
 
     private func applyOpacity(_ opacity: Double) {
@@ -426,6 +494,11 @@ final class MapController: NSObject, ObservableObject {
                     cards.append(card)
                 }
             }
+            // Cards the layer finds from the tap point itself (the county you tapped inside).
+            for var card in layer.cards(at: p, zoom: v.zoomLevel) where !cards.contains(where: { $0.id == card.id }) {
+                card.layerID = layer.info.id
+                cards.append(card)
+            }
         }
 
         // Alerts under the finger on the switched-on alert layers; the radio's own details where it tracks them.
@@ -518,5 +591,65 @@ extension MapController: MLNMapViewDelegate {
 
     nonisolated func mapViewDidBecomeIdle(_ mapView: MLNMapView) {
         MainActor.assumeIsolated { self.becameIdle() }
+    }
+}
+
+/// Sets one paint property of a drawn layer from its style JSON value (live restyling, spec 23).
+@MainActor
+enum MapPaint {
+    /// The layer's property name for a style-spec paint name ("line-width" → lineWidth).
+    static func propertyName(_ key: String) -> String {
+        switch key {
+        case "line-dasharray": return "lineDashPattern"
+        default:
+            let parts = key.split(separator: "-")
+            return parts.enumerated().map { i, p in i == 0 ? String(p) : p.prefix(1).uppercased() + p.dropFirst() }.joined()
+        }
+    }
+
+    static func canSet(_ key: String, on layer: MLNStyleLayer) -> Bool {
+        layer.responds(to: NSSelectorFromString(propertyName(key)))
+            && layer.responds(to: NSSelectorFromString("set" + propertyName(key).prefix(1).uppercased() + propertyName(key).dropFirst() + ":"))
+    }
+
+    /// nil puts the property back to its default (a dashed line becomes solid).
+    static func set(_ key: String, _ value: JSONValue?, on layer: MLNStyleLayer) {
+        let name = propertyName(key)
+        guard canSet(key, on: layer) else { return }
+        guard let value else {
+            layer.setValue(nil, forKey: name)
+            return
+        }
+        layer.setValue(expression(key, value), forKey: name)
+    }
+
+    static func expression(_ key: String, _ value: JSONValue) -> NSExpression {
+        switch value {
+        case .string(let s) where key.hasSuffix("-color"):
+            return NSExpression(forConstantValue: UIColor(mapHex: s))
+        case .int(let i):
+            return NSExpression(forConstantValue: NSNumber(value: i))
+        case .number(let d):
+            return NSExpression(forConstantValue: NSNumber(value: d))
+        case .bool(let b):
+            return NSExpression(forConstantValue: NSNumber(value: b))
+        case .array(let a) where a.allSatisfy({ $0.doubleValue != nil && $0.stringValue == nil }):
+            // A plain list of numbers (a dash pattern).
+            return NSExpression(forConstantValue: a.compactMap { $0.doubleValue }.map { NSNumber(value: $0) })
+        default:
+            return NSExpression(mlnJSONObject: foundation(value))
+        }
+    }
+
+    static func foundation(_ v: JSONValue) -> Any {
+        switch v {
+        case .string(let s): return s
+        case .int(let i): return NSNumber(value: i)
+        case .number(let d): return NSNumber(value: d)
+        case .bool(let b): return NSNumber(value: b)
+        case .array(let a): return a.map { foundation($0) }
+        case .object(let o): return o.mapValues { foundation($0) }
+        case .null: return NSNull()
+        }
     }
 }

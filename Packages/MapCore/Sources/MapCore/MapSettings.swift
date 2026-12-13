@@ -68,13 +68,18 @@ public struct MapSettings: ModuleSettings {
     public var downloadStates: [String]
     /// NWS alerts on the map for the whole country (off: the chase states, their neighbors and where the map looks).
     public var alertsWholeUS: Bool
+    /// How state, county, country and NWS office lines look (spec 23).
+    public var borders: BorderSettings
+    /// Fill opacity and outline thickness of the NWS alert layers (spec 23).
+    public var alertLook: MapAlertLook
 
     public init(imageryID: String = ImageryCatalog.usgsID, baseMode: BaseMode = .hybrid, baseStyle: BaseMapStyle = .liberty,
                 night: Bool = false, imageryOpacity: Double = 1, sharperImagery: Bool = true, hillshade: Bool = false,
                 hillshadeSource: String = HillshadeSource.awsTerrain.id, layersByProfile: [String: [String: Bool]] = [:],
                 lastPreset: String = "", followMode: MapFollowMode = .follow, showOutOfRangeAlerts: Bool = true,
                 tapForScanners: Bool = true, drivingAlerts: Bool = true, speakDrivingAlerts: Bool = true, aheadMiles: Double = 1.5,
-                downloadStates: [String] = ["ND", "NE"], alertsWholeUS: Bool = false) {
+                downloadStates: [String] = ["ND", "NE"], alertsWholeUS: Bool = false,
+                borders: BorderSettings = BorderSettings(), alertLook: MapAlertLook = MapAlertLook()) {
         self.imageryID = imageryID
         self.baseMode = baseMode
         self.baseStyle = baseStyle
@@ -93,6 +98,8 @@ public struct MapSettings: ModuleSettings {
         self.aheadMiles = aheadMiles
         self.downloadStates = downloadStates
         self.alertsWholeUS = alertsWholeUS
+        self.borders = borders
+        self.alertLook = alertLook
     }
 
     /// Is a layer on for this profile?
@@ -106,7 +113,8 @@ public struct MapSettings: ModuleSettings {
         layersByProfile[profile] = p
     }
 
-    /// Applies a preset: its look, and exactly its layers on (everything else off) for this profile.
+    /// Applies a preset: its look, and exactly its layers on (everything else off) for this profile. Borders (state,
+    /// county, country and office lines) are a look you choose, so a preset can turn them on but never off.
     public mutating func apply(_ preset: MapPreset, layers: [MapLayerInfo], members: [String: Set<String>], profile: String) {
         if let m = preset.baseMode { baseMode = m }
         if let s = preset.baseStyle { baseStyle = s }
@@ -114,7 +122,8 @@ public struct MapSettings: ModuleSettings {
         if let h = preset.hillshade { hillshade = h }
         var p: [String: Bool] = [:]
         for l in layers {
-            p[l.id] = preset.layers.contains(l.id) || (members[l.id]?.contains(preset.id) ?? false)
+            let member = preset.layers.contains(l.id) || (members[l.id]?.contains(preset.id) ?? false)
+            p[l.id] = MapEngineInfo.borderLayers.contains(l.id) ? (member || isVisible(l, profile: profile)) : member
         }
         layersByProfile[profile] = p
         lastPreset = preset.id

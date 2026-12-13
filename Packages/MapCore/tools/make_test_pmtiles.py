@@ -28,7 +28,7 @@ from pmtiles.writer import Writer
 from shapely.geometry import box, shape
 
 HERE = Path(__file__).resolve().parent
-COUNTIES = HERE.parent / "Sources" / "MapCore" / "MapResources" / "data" / "counties.geojson"
+COUNTIES = HERE.parent / "Sources" / "MapCore" / "MapResources" / "data" / "counties.json"
 STATE_NAMES = {"ND": "North Dakota", "SD": "South Dakota", "NE": "Nebraska", "MN": "Minnesota", "IA": "Iowa", "KS": "Kansas"}
 R = 6378137.0
 EXTENT = 4096
@@ -61,6 +61,26 @@ def tile_range(z: int, w: float, s: float, e: float, n: float):
         return int((1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2 * (1 << z))
 
     return range(tx(w), tx(e) + 1), range(ty(n), ty(s) + 1)
+
+
+def load_counties(path: Path) -> list:
+    """GeoJSON features from MapCore's compact counties.json (see tools/borders/make_borders.py)."""
+    doc = json.loads(path.read_text())
+    scale = doc["scale"]
+
+    def ring(flat: list[int]) -> list[list[float]]:
+        x = y = 0
+        out = []
+        for i in range(0, len(flat) - 1, 2):
+            x += flat[i]
+            y += flat[i + 1]
+            out.append([x / scale, y / scale])
+        return out
+
+    return [{"type": "Feature",
+             "properties": {"fips": c["fips"], "name": c["name"], "state": c["state"]},
+             "geometry": {"type": "MultiPolygon", "coordinates": [[ring(r) for r in poly] for poly in c["polygons"]]}}
+            for c in doc["counties"]]
 
 
 def build_state(state: str, features: list, out: Path, minzoom: int, maxzoom: int) -> dict:
@@ -149,7 +169,7 @@ def main() -> None:
     ap.add_argument("--maxzoom", type=int, default=10)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    features = json.loads(COUNTIES.read_text())["features"]
+    features = load_counties(COUNTIES)
     files = [build_state(st.upper(), features, args.out, args.minzoom, args.maxzoom) for st in args.states]
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     manifest = {

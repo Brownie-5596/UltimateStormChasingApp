@@ -20,6 +20,12 @@ public enum MapEngineInfo {
     public static let area = "map.area"
     /// County lines from the bundled Census file (group Places): the sample layer that proves the layer protocol.
     public static let counties = "map.counties"
+    /// State lines, country lines and NWS office areas (spec 23), shown with county lines in Layers › Borders.
+    public static let states = "map.states"
+    public static let country = "map.country"
+    public static let cwa = "map.cwa"
+    /// The Borders section of Layers, in order. Presets never turn these off.
+    public static let borderLayers: [String] = [states, counties, country, cwa]
     /// Draws the downloaded test PMTiles file (group Tools): proves the download manager.
     public static let downloadTest = "map.download-test"
 
@@ -44,7 +50,13 @@ public enum MapEngineInfo {
         MapLayerInfo(id: area, title: "My monitoring area", group: .weather, systemImage: "scope",
                      defaultVisible: true, order: 40),
         MapLayerInfo(id: counties, title: "County lines", group: .places, systemImage: "square.dashed",
-                     defaultVisible: false, order: 0),
+                     defaultVisible: false, offline: true, order: 0),
+        MapLayerInfo(id: cwa, title: "N W S office areas", group: .places, systemImage: "building.columns",
+                     defaultVisible: false, offline: true, order: 1),
+        MapLayerInfo(id: states, title: "State lines", group: .places, systemImage: "square.split.2x1",
+                     defaultVisible: true, offline: true, order: 2),
+        MapLayerInfo(id: country, title: "Country lines", group: .places, systemImage: "flag",
+                     defaultVisible: true, offline: true, order: 3),
         MapLayerInfo(id: downloadTest, title: "Download test (ND and NE counties)", group: .tools,
                      systemImage: "arrow.down.circle", defaultVisible: false, offline: true, order: 900),
     ]
