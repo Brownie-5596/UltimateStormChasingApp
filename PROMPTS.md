@@ -160,6 +160,17 @@ test steps the way docs/TEST_STEPS.md says. When everything passes, merge your p
 docs/MERGING.md.
 ```
 
+### W. State and county borders (Opus, effort medium)
+```
+Read CLAUDE.md, docs/ARCHITECTURE.md (especially "Map layers"), data/README.md and docs/specs/23-map-borders.md,
+then do spec 23: state and county lines for all 50 states that show at every zoom and stay visible over satellite
+imagery, a Borders section in Layers with on/off, thickness, opacity, color, dashed and outline controls (also used
+for the NWS alerts layer), and no doubled state lines from the base map. Only edit the folders spec 23 lists; list
+every shared file you touch. Work on branch feat/23-map-borders, get the iOS build green in Actions, and open a pull
+request. Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull
+request yourself by following docs/MERGING.md.
+```
+
 ---
 
 ## Wave 2 (after the Map engine is merged)
