@@ -3,6 +3,24 @@
 Each prompt below starts one Claude Code session (or one thread in a Claude Code Project). Copy the text in the box.
 The details live in `docs/specs/`, so the prompts stay short.
 
+## Where things stand (updated December 13)
+
+| Prompt | What | Model, effort | Status |
+|---|---|---|---|
+| A–D | Wave 0: foundation, research sweep, media tools, guides | | ✅ Done |
+| E–H | Wave 1: map engine, Feed › Local, background engine, Chase tab | | ✅ Done |
+| T | Fixes from Wave 1 testing | Opus, high | ✅ Done |
+| U | Tow-eye verdicts from owner's manuals | Opus, medium | ✅ Done |
+| I–K | Wave 2: map roads, dashboard, radio additions | | ✅ Done |
+| Integration | Wave 2 checklist and restore point | Opus, high | ⏳ Next |
+| V | Nebraska road surfaces from NDOT county maps | Opus, high | Not started (anytime) |
+| W | State and county borders | Opus, medium | Not started (anytime) |
+| L–N | Wave 3: map hazards; places, viewpoints, chaseability; map tools | Opus, high | Not started (after Wave 2 Integration) |
+| O | Chase Wrapped + HUD overlay | Opus, medium | Not started (anytime) |
+| P–S | PC and cloud projects: initiation detector and timing, damage finder, drift map | P, R, S: Opus, high. Q: Opus, medium | Not started (anytime) |
+
+New prompts are added here and in the sections below as soon as their spec is written.
+
 ---
 
 ## Step 0: set up (by hand, once)
@@ -66,7 +84,7 @@ open a pull request into main.
 
 ---
 
-## Wave 1 (after Foundation is merged; read the research files first if they're merged)
+## Wave 1 (done and merged)
 
 ### E. Map engine
 ```
@@ -122,7 +140,7 @@ yourself by following docs/MERGING.md.
 
 ---
 
-## Fixes from Wave 1 testing (run these before Wave 2's K; I and J can run alongside)
+## Fixes from Wave 1 testing (done and merged)
 
 ### T. Wave 1 fixes (Opus, effort high)
 ```
@@ -148,32 +166,9 @@ feat/21-tow-eye-manuals, get the iOS build green in Actions, and open a pull req
 docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request yourself by following docs/MERGING.md.
 ```
 
-### V. Nebraska road surfaces from NDOT county maps (Opus, effort high)
-```
-Read CLAUDE.md, docs/specs/03-map-roads.md, docs/research/03-map-roads.md, data/README.md and
-docs/specs/22-nebraska-county-maps.md, then do spec 22: read the Nebraska DOT county maps' road surface classes,
-line them up with real coordinates, and feed them into the roads pipeline as a new Nebraska source. Start with the
-three-county proof and stop if the maps are scanned pictures. Do the downloading in the Data layers workflow (cloud
-sessions can't reach dot.nebraska.gov). Only edit the folders spec 22 lists. Work on branch feat/22-ne-county-maps,
-get the workflow and any iOS build green, and open a pull request with the before and after numbers. Write the iPad
-test steps the way docs/TEST_STEPS.md says. When everything passes, merge your pull request yourself by following
-docs/MERGING.md.
-```
-
-### W. State and county borders (Opus, effort medium)
-```
-Read CLAUDE.md, docs/ARCHITECTURE.md (especially "Map layers"), data/README.md and docs/specs/23-map-borders.md,
-then do spec 23: state and county lines for all 50 states that show at every zoom and stay visible over satellite
-imagery, a Borders section in Layers with on/off, thickness, opacity, color, dashed and outline controls (also used
-for the NWS alerts layer), and no doubled state lines from the base map. Only edit the folders spec 23 lists; list
-every shared file you touch. Work on branch feat/23-map-borders, get the iOS build green in Actions, and open a pull
-request. Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull
-request yourself by following docs/MERGING.md.
-```
-
 ---
 
-## Wave 2 (after the Map engine is merged)
+## Wave 2 (done and merged)
 
 ### I. Map roads + data factory
 ```
@@ -215,7 +210,34 @@ yourself by following docs/MERGING.md.
 
 ---
 
-## Wave 3 (after Map roads is merged)
+## Extras (anytime; they don't wait for a wave)
+
+### V. Nebraska road surfaces from NDOT county maps (Opus, effort high)
+```
+Read CLAUDE.md, docs/specs/03-map-roads.md, docs/research/03-map-roads.md, data/README.md and
+docs/specs/22-nebraska-county-maps.md, then do spec 22: read the Nebraska DOT county maps' road surface classes,
+line them up with real coordinates, and feed them into the roads pipeline as a new Nebraska source. Start with the
+three-county proof and stop if the maps are scanned pictures. Do the downloading in the Data layers workflow (cloud
+sessions can't reach dot.nebraska.gov). Only edit the folders spec 22 lists. Work on branch feat/22-ne-county-maps,
+get the workflow and any iOS build green, and open a pull request with the before and after numbers. Write the iPad
+test steps the way docs/TEST_STEPS.md says. When everything passes, merge your pull request yourself by following
+docs/MERGING.md.
+```
+
+### W. State and county borders (Opus, effort medium)
+```
+Read CLAUDE.md, docs/ARCHITECTURE.md (especially "Map layers"), data/README.md and docs/specs/23-map-borders.md,
+then do spec 23: state and county lines for all 50 states that show at every zoom and stay visible over satellite
+imagery, a Borders section in Layers with on/off, thickness, opacity, color, dashed and outline controls (also used
+for the NWS alerts layer), and no doubled state lines from the base map. Only edit the folders spec 23 lists; list
+every shared file you touch. Work on branch feat/23-map-borders, get the iOS build green in Actions, and open a pull
+request. Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull
+request yourself by following docs/MERGING.md.
+```
+
+---
+
+## Wave 3 (next, after the Wave 2 Integration)
 
 ### L. Map hazards
 ```
