@@ -36,6 +36,9 @@ def build(ctx: BuildContext) -> list[Output]:
     st = ctx.state
     opt = ctx.options
     on = lambda k: str(opt.get(k, "1")).lower() not in ("0", "no", "false")  # noqa: E731
+    if st.code == "NE":  # TEMPORARY spec 22 proof run: no OpenStreetMap download
+        from . import ndot_proof
+        return ndot_proof.proof(ctx)
 
     # 1. OpenStreetMap: roads, rivers, stop signs, gates.
     pbf = opt.get("osm")
