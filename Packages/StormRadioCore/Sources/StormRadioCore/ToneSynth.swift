@@ -57,6 +57,8 @@ public enum ToneSynth {
             tone([1568, 3136], 0.45, amp: 0.45, decay: 7)
         case .blip:
             tone([660], 0.12, amp: 0.35)
+        case .road: // spec 12: driving alerts
+            tone([587.3, 1174.6], 0.16, amp: 0.3, decay: 5); silence(0.04); tone([784, 1568], 0.22, amp: 0.3, decay: 5)
         default:
             break
         }

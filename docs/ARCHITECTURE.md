@@ -341,6 +341,28 @@ When api.weather.gov fails, the radio retries after 5 and 15 seconds (`AlertRetr
 the internet works) warnings come from the Iowa Environmental Mesonet's current warnings (`IEMWarningsParser`,
 `StormMonitor.alertSource == .backup`), marked "Backup source" on screen. Watches and advisories already known are kept. Read it with `services.chase.module(MapSettings.self)`.
 
+### Radio additions (spec 12)
+New announcement types live in `AnnouncementCategory` (StormRadioCore): `.stormTrack`, `.blowingSnow`,
+`.stormInitiation` (first storm), `.lightning`, `.driving`, `.fatigue`, `.localReport`. Each has a per-profile
+`ProductRule` (on/off, sound, distance, priority, interrupt, notification) in `RadioPlusSettings.profileRules`
+(`Packages/RadioPlusCore`, module id `radioplus`); defaults come from `RadioPlusKind.defaultRule`.
+- **Sending one from your module:** build the `Announcement` with the new category and pass it to
+  `AppModel.shared.speech.enqueue(_:)` (as today). Before it's queued, `RadioPlusCenter.route` applies that type's rule
+  and quiet hours (the `SpeechCenter.willEnqueue` hook). Driving alerts: `category: .driving` (one shared low-priority
+  sound, never above priority 4, never interrupts). Fatigue: `.fatigue`. Urgent local reports: `.localReport`. The
+  existing senders (`DrivingAlertMonitor`, the chase log's fatigue check, Feed › Local) are recognized as they are
+  (`RadioPlusRetagger`), so they don't need to change.
+- **"Ahead and to your left":** `RelativeDirection.phrase(bearing:heading:)` (StormRadioCore). The heading comes from GPS
+  course while moving (`RadioPlusCenter.heading`); nil when stopped, so fall back to compass words. Warnings get it
+  through the `.relativeDirection` phrase block (off by default; Settings › Chasing › Radio additions turns it on).
+- **Quiet hours:** below the chosen priority, messages become silent feed entries (`QuietHours.apply`); a summary is
+  spoken when they end. `speakNow` (things you tap) is never held.
+- **Widget and Live Activity:** the `UltimateChaseWidgets` app extension (`Widgets/`, in `project.yml`). The app writes
+  `RadioSnapshot` (`RadioPlusShared`) to the App Group folder when the sideloader gave it one (`RadioSharedContainer`,
+  `SharedGroup`); otherwise the widget downloads alerts for its own location. The Live Activity
+  (`RadioActivityAttributes`, content `RadioLiveState`) is started and updated by `RadioLiveActivityController` while
+  the radio is on (local updates only, restarted before iOS's 8-hour limit).
+
 ## Folder ownership
 
 | Folder / file | Owner |
@@ -348,6 +370,7 @@ the internet works) warnings come from the Iowa Environmental Mesonet's current 
 | `App/ContentView.swift`, `App/Shared/`, `App/Modules/AppModules.swift`, `Packages/ChaseKit/`, `.github/workflows/`, `project.yml`, `docs/ARCHITECTURE.md` | spec 00 (others: smallest change + "Shared files touched") |
 | `App/Map/`, `Packages/MapCore/` | spec 01 |
 | `App/Features/<Module>/`, `Packages/<Module>Core/` | that module (see docs/PLAN.md) |
+| `Widgets/` (widget extension) | spec 12 |
 | `App/Views/`, `App/Services/`, `App/Intents/`, `App/AppModel.swift`, `Packages/StormRadioCore/` | the radio (Storm Radio); spec 12 adds small hooks; others avoid |
 
 Shared files a module normally touches: `App/Modules/AppModules.swift` (one line), `project.yml` (two entries).

@@ -127,14 +127,18 @@ public struct AlertContext {
     public var zoneMatch: Bool
     public var path: PathResult?
     public var verb: AlertVerb
+    /// Spec 12 hook: the way you're driving (degrees true), only while moving. Used by the "relative direction" block.
+    public var heading: Double?
 
-    public init(reference: GeoPoint?, now: Date, timeZone: TimeZone = .current, zoneMatch: Bool = false, path: PathResult? = nil, verb: AlertVerb = .issued) {
+    public init(reference: GeoPoint?, now: Date, timeZone: TimeZone = .current, zoneMatch: Bool = false, path: PathResult? = nil, verb: AlertVerb = .issued,
+                heading: Double? = nil) {
         self.reference = reference
         self.now = now
         self.timeZone = timeZone
         self.zoneMatch = zoneMatch
         self.path = path
         self.verb = verb
+        self.heading = heading
     }
 }
 
@@ -182,6 +186,12 @@ public struct AlertPhraser {
         guard let b = pos.bearing else { return Spoken.distance(pos.miles) + " away" }
         let dir = Compass.name(for: b, style: options.compass)
         return short ? "\(Spoken.distance(pos.miles)) \(dir)" : "\(Spoken.distance(pos.miles)) to the \(dir)"
+    }
+
+    /// Spec 12 hook: "ahead and to your left" relative to where you're driving (nil when stopped or inside the alert).
+    public func relativeFragment(_ a: WeatherAlert, _ ctx: AlertContext) -> String? {
+        guard let h = ctx.heading, let pos = position(a, ctx), !pos.inside, let b = pos.bearing else { return nil }
+        return RelativeDirection.of(bearing: b, heading: h).spoken
     }
 
     public func issuedAgoFragment(_ a: WeatherAlert, _ ctx: AlertContext) -> String? {
@@ -320,7 +330,7 @@ public struct AlertPhraser {
 
     // MARK: Compose
 
-    static let headerKinds: Set<PhraseBlockKind> = [.tags, .event, .office, .issuedAgo, .distance]
+    static let headerKinds: Set<PhraseBlockKind> = [.tags, .event, .office, .issuedAgo, .distance, .relativeDirection]
 
     /// The full spoken announcement for an alert.
     public func compose(_ a: WeatherAlert, _ ctx: AlertContext) -> String {
@@ -352,6 +362,7 @@ public struct AlertPhraser {
                     if ctx.verb == .inEffect { trailingAgo = "issued \(ago)" } else { words.append(ago) }
                 }
             case .distance: if let d = distanceFragment(a, ctx) { words.append(d) }
+            case .relativeDirection: if let r = relativeFragment(a, ctx), !words.isEmpty { words[words.count - 1] += ", \(r)" }
             default: break
             }
         }
@@ -425,6 +436,7 @@ public struct AlertPhraser {
             "path": pathFragment(ctx) ?? "",
             "headline": headlineFragment(a) ?? "",
             "instructions": instructionsFragment(a) ?? "",
+            "relativeDirection": relativeFragment(a, ctx) ?? "",
         ]
         if let end = a.endTime {
             v["expiresAt"] = Spoken.clock(end, use24Hour: options.use24Hour, sayAMPM: options.sayAMPM, timeZone: ctx.timeZone)

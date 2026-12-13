@@ -12,6 +12,14 @@ public enum AnnouncementCategory: String, Codable, CaseIterable, Sendable {
     case afd          // area forecast discussion
     case summary      // on-demand / startup summaries
     case system       // app status messages
+    // Spec 12 (Radio additions) hook: new announcement types. Appended so older feeds and settings still decode.
+    case stormTrack       // radar storm cell headed your way (radar estimate, not an NWS warning)
+    case blowingSnow      // ground blizzard / blowing snow near you or on your route
+    case stormInitiation  // first storm going up near your target
+    case lightning        // close lightning
+    case driving          // driving alerts from the map (railroad crossing, pavement ends, deer zone...)
+    case fatigue          // fatigue reminders from the chase log
+    case localReport      // urgent local reports (Feed › Local)
 
     public var label: String {
         switch self {
@@ -26,6 +34,13 @@ public enum AnnouncementCategory: String, Codable, CaseIterable, Sendable {
         case .afd: return "AFDs"
         case .summary: return "Summaries"
         case .system: return "System"
+        case .stormTrack: return "Storm tracks"
+        case .blowingSnow: return "Ground blizzard"
+        case .stormInitiation: return "First storm"
+        case .lightning: return "Close lightning"
+        case .driving: return "Driving alerts"
+        case .fatigue: return "Fatigue"
+        case .localReport: return "Local reports"
         }
     }
 }

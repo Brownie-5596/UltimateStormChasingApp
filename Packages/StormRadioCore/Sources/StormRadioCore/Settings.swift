@@ -43,9 +43,11 @@ public struct ToneID: RawRepresentable, Codable, Hashable, Sendable, CustomStrin
     public static let chimeDown = ToneID("chimeDown")
     public static let ping = ToneID("ping")
     public static let blip = ToneID("blip")
+    /// Spec 12 hook: soft two-note chime for driving alerts (railroad crossing, pavement ends...), never alarming.
+    public static let road = ToneID("road")
 
     /// The built-in tones, in menu order.
-    public static let builtIn: [ToneID] = [.none, .eas, .nwr1050, .siren, .alarm, .tripleBeep, .doubleBeep, .chimeUp, .chimeDown, .ping, .blip]
+    public static let builtIn: [ToneID] = [.none, .eas, .nwr1050, .siren, .alarm, .tripleBeep, .doubleBeep, .chimeUp, .chimeDown, .ping, .blip, .road]
     /// Same as `builtIn` (kept for older code).
     public static var allCases: [ToneID] { builtIn }
 
@@ -71,6 +73,7 @@ public struct ToneID: RawRepresentable, Codable, Hashable, Sendable, CustomStrin
         case .chimeDown: return "Chime down"
         case .ping: return "Ping"
         case .blip: return "Soft blip"
+        case .road: return "Road chime"
         default: return rawValue
         }
     }
@@ -142,6 +145,8 @@ public enum PhraseBlockKind: String, Codable, CaseIterable, Sendable {
     case path              // "You are in the path, arrival in about 15 minutes."
     case headline          // NWS headline text
     case instructions      // first sentence of the call to action
+    /// Spec 12 hook: "ahead and to your left" / "behind you", relative to where you're driving (only while moving).
+    case relativeDirection
 
     public var label: String {
         switch self {
@@ -162,6 +167,7 @@ public enum PhraseBlockKind: String, Codable, CaseIterable, Sendable {
         case .path: return "In-path arrival estimate"
         case .headline: return "NWS headline"
         case .instructions: return "Instructions (take cover...)"
+        case .relativeDirection: return "Direction from where you're driving (ahead and to your left)"
         }
     }
 
@@ -196,7 +202,7 @@ public struct MessageTemplate: Codable, Hashable, Sendable {
     public static let standard = MessageTemplate(
         blocks: [
             TemplateBlock(.tags), TemplateBlock(.event), TemplateBlock(.office, false), TemplateBlock(.issuedAgo),
-            TemplateBlock(.distance), TemplateBlock(.situation), TemplateBlock(.threats), TemplateBlock(.source), TemplateBlock(.hazardText),
+            TemplateBlock(.distance), TemplateBlock(.relativeDirection, false), TemplateBlock(.situation), TemplateBlock(.threats), TemplateBlock(.source), TemplateBlock(.hazardText),
             TemplateBlock(.storm, false), TemplateBlock(.motion, false), TemplateBlock(.path),
             TemplateBlock(.expires), TemplateBlock(.cities, false), TemplateBlock(.counties, false),
             TemplateBlock(.headline, false), TemplateBlock(.instructions, false),

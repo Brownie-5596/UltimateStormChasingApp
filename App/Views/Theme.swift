@@ -72,6 +72,14 @@ enum Theme {
         case .afd: return "text.book.closed"
         case .summary: return "list.bullet.rectangle"
         case .system: return "gear"
+        // Spec 12 hook: the new announcement types (Radio additions).
+        case .stormTrack: return "arrow.right.to.line.compact"
+        case .blowingSnow: return "wind.snow"
+        case .stormInitiation: return "cloud.bolt"
+        case .lightning: return "bolt.fill"
+        case .driving: return "car.fill"
+        case .fatigue: return "bed.double"
+        case .localReport: return "person.2.wave.2"
         }
     }
 
@@ -86,6 +94,13 @@ enum Theme {
         case .outlook: return .teal
         case .afd: return .gray
         case .summary, .system: return .secondary
+        // Spec 12 hook: the new announcement types (Radio additions).
+        case .stormTrack: return .red
+        case .blowingSnow: return .cyan
+        case .stormInitiation: return .orange
+        case .lightning: return .yellow
+        case .driving, .fatigue: return .secondary
+        case .localReport: return .purple
         default: return color(forEvent: a.kind ?? "")
         }
     }

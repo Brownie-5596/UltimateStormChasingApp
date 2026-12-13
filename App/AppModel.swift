@@ -388,6 +388,13 @@ final class AppModel: ObservableObject {
         Storage.save(feed: feed)
     }
 
+    /// Spec 12 hook: Radio additions sends its announcements through the same path as the radio's own (feed, banner,
+    /// speech, notifications, snooze).
+    func deliverFromModule(_ list: [Announcement]) { deliver(list) }
+
+    /// Spec 12 hook: your driving direction (nil when stopped or turned off), for "ahead and to your left".
+    func setDrivingHeading(_ heading: Double?) { Task { [monitor] in await monitor.setHeading(heading) } }
+
     /// Speak something on demand (and log it in the feed).
     func say(_ a: Announcement) {
         feed.insert(a, at: 0)

@@ -83,7 +83,17 @@ final class SpeechCenter: NSObject, ObservableObject {
     // MARK: Queue
 
     /// Adds an announcement. Silent / off modes are ignored here (they only go to the feed).
+    /// Spec 12 hook: Radio additions sees every queued announcement first (gives driving alerts, fatigue checks and
+    /// local reports their own type and settings, and applies quiet hours). Return nil to drop it. Not used for
+    /// `speakNow` (things you asked for).
+    var willEnqueue: (@MainActor (Announcement) -> Announcement?)?
+
     func enqueue(_ a: Announcement) {
+        var a = a
+        if let hook = willEnqueue {
+            guard let routed = hook(a) else { return }
+            a = routed
+        }
         guard a.mode != .off, a.mode != .notifyOnly else { return }
         if let cur = current, shouldInterrupt(cur, with: a) {
             interruptCurrent(requeue: interrupts.resumeInterrupted)
