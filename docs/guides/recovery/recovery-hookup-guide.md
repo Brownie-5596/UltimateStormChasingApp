@@ -102,7 +102,10 @@ truck is the safer option. Go ahead only if they want your help.
   unlimited, and keep pulls gentle.
 - **Front tow hooks (yours has them).** Nissan's instruction: use the hooks "only to free a vehicle stuck in sand,
   snow, mud, etc." Never pull them at an angle; pull "straight out from the front" (source 1). They're how someone
-  else gets *your* truck out if the Titan is the one stuck.
+  else gets *your* truck out if the Titan is the one stuck. The same page says ropes and canvas straps "are not
+  recommended" for towing or recovery: attach tow chains or cables only to the main frame members or the hooks
+  (source 1). Newer Nissan manuals (2016+ Titan, 2022+ Frontier) instead say to use a tow strap or another device made
+  for vehicle recovery (see the lookup).
   - They also let you face the stuck car and back away from it in reverse, if that's the only way to get a straight
     line. You'd see the car and its driver the whole time.
   - The receiver is still the better choice for most pulls: driving forward gives you more control.
@@ -118,6 +121,10 @@ Examples: Silverado, Sierra, F-150, Ram, Tundra, Titan, Tahoe, Suburban, Expedit
   them for towing on the road, never to use chains or metal-hook straps, and to use both front hooks where the truck
   has two (source 24). Put a soft shackle or the line's eye on the hook so it can't slide off, and check for sharp
   edges that could cut a soft shackle (sources 6, 12).
+- **Not every truck's hooks are for stuck recovery.** The 2023 and newer Jeep Wrangler (JL) and Gladiator manuals say
+  not to use the tow hooks to free a stuck vehicle (earlier manuals allowed off-road rescue). Toyota's Tacoma,
+  2014-2021 Tundra, 4Runner and Sequoia manuals describe their hooks only for emergency towing on the road. Check the
+  truck in [tow-eye-lookup.md](tow-eye-lookup.md) before you hook up.
 - **A rated shackle mount in *their* receiver** is also good. You only carry one mount, so this needs a second one.
   Don't move yours over to their truck mid-recovery: it's your only rated point on the Titan's back end.
 - **Never their hitch ball**, the bumper, the bumper step, or the safety-chain loops on their hitch (sources 3, 5).
@@ -148,8 +155,10 @@ listed, check the owner's manual (index: "towing" or "tow hook") or the jack kit
 **What car makers say tow eyes are for.** Several owner's manuals say **not to use the tow eye to pull a car out of
 a snowbank, ditch, mud or sand**. They also say to pull only straight ahead, never sideways or at a vertical angle,
 and never to jerk it. Mazda, Hyundai and GM (Equinox, Tahoe, Acadia) are examples. GM says to use the eye only to
-pull the vehicle onto a flatbed (sources 11, 12, 24). Subaru allows it in an emergency to free a
-stuck vehicle, without excessive sideways load. Honda allows very short pulls on straight, flat ground (source 13).
+pull the vehicle onto a flatbed (sources 11, 12, 24). Subaru's 2015-2018 manuals allow the tow hook to free a stuck
+vehicle, without excessive sideways load; later Subaru manuals only mention emergency towing. Honda allows very short
+pulls on straight, flat ground (source 13), and some Honda manuals' "if you get stuck" advice says front and rear tow
+hooks are provided for pulling the vehicle out (CR-V, Pilot, HR-V and Ridgeline; see the lookup for which years).
 So:
 - The tow eye is **the only acceptable point on most cars, and it is not a recovery point**. It's screwed into a
   bracket or bumper beam that was never designed for a hard yank.

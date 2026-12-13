@@ -51,6 +51,7 @@ Settings stays a sheet (gear on the Radio tab), as in Storm Radio.
 | 06 | Chase tab | `App/Features/Chase/`, `Packages/ChaseLogCore/` | 00 | 1 |
 | 20 | Fixes from Wave 1 testing (map hookups, all alerts on the map, icons, imagery speed…) | `App/Map/`, `Packages/MapCore/`, `App/Features/Local/`, `Packages/LocalCore/`, `App/Features/Chase/`, `Packages/ChaseLogCore/` | 01, 04, 06 | 1 fixes |
 | 21 | Tow-eye lookup: can you pull with it? (manual research) | `docs/guides/recovery/tow-eye-lookup.*`, `TowEye.swift`, the tow-eye lookup view | 06, 18 | 1 fixes |
+| 22 | Nebraska road surfaces from NDOT county maps | `data/pipelines/roads/` | 03 | anytime |
 | 03 | Map: roads, railroads, bridges + data factory | `data/` (framework), `data/pipelines/roads/`, `App/Features/MapRoads/`, `Packages/RoadsCore/` | 01 | 2 |
 | 11 | Dashboard tab + night & photo | `App/Features/Dashboard/`, `Packages/DashboardCore/` | 00 | 2 |
 | 12 | Radio additions (new pings, README ideas) | `App/Features/RadioPlus/`, small hooks in StormRadioCore | 00, 05 | 2 |
