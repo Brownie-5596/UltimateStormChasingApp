@@ -162,13 +162,28 @@ def proof(ctx: BuildContext) -> list[Output]:
     outdir.mkdir(parents=True, exist_ok=True)
     html = http.get(INDEX).text
     (outdir / "index.html").write_text(html)
-    p = _Links()
-    p.feed(html)
-    pdfs = [(urljoin(INDEX, h), t) for h, t in p.links if h and ".pdf" in h.lower()]
-    (outdir / "links.json").write_text(json.dumps(p.links, indent=0))
-    log.info("County map page: %d links, %d PDFs", len(p.links), len(pdfs))
-    for u, t in pdfs[:200]:
-        log.info("  %s  %s", t, u)
+    m = re.search(r"data-mapfiles-url='([^']+)'", html)
+    api = urljoin(INDEX, m.group(1)) if m else urljoin(INDEX, "/api/Media/GetFilteredMediaGrid?id=9195")
+    texts = [html]
+    for name, u in [("FilteredMap.js", urljoin(INDEX, "/scripts/NDOTScripts/FilteredMap.js")), ("api.txt", api)]:
+        try:
+            t = http.get(u, tries=2).text
+        except RuntimeError as e:
+            log.warning("GET %s failed: %s", u, e)
+            continue
+        (outdir / name).write_text(t)
+        log.info("%s: %d bytes, starts %r", u, len(t), t[:300])
+        texts.append(t)
+    found = set()
+    for t in texts:
+        for h in re.findall(r"""[\w/:.\-]*?/media/[A-Za-z0-9]+/[^"'\s<>]+?\.pdf""", t, re.I):
+            found.add(urljoin(INDEX, h.replace("\\/", "/")))
+    found.add("https://dot.nebraska.gov/media/cdkpc2fp/cntysarp.pdf")
+    pdfs = [(u, "") for u in sorted(found)]
+    (outdir / "pdfs.json").write_text(json.dumps(sorted(found), indent=0))
+    log.info("County map PDFs found: %d", len(pdfs))
+    for u, _ in pdfs[:200]:
+        log.info("  %s", u)
     for code in PROOF:
         hits = [u for u, _ in pdfs if f"cnty{code}" in u.lower()]
         if not hits:
