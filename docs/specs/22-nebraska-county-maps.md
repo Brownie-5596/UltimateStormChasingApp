@@ -47,4 +47,31 @@ Write them per `docs/TEST_STEPS.md`: download the new Nebraska roads file in the
 that were gray before and check their card says the surface and "NDOT county map".
 
 ## Status
-Not started.
+**Stopped after the proof (December 13, 2026): the county maps are pictures, not vector.** Following step 1, nothing
+was added to the roads pipeline, and Nebraska still relies on OpenStreetMap alone.
+
+What the proof found (run in the Data layers workflow on branch `feat/22-ne-county-maps`, which can reach
+dot.nebraska.gov most of the time; one of three runs couldn't connect at all):
+- **The list:** the county page loads its list from `https://dot.nebraska.gov/api/Media/GetFilteredMediaGrid?id=9195`
+  (JSON with `fileName` and `fileUrl`). It holds **108 sheets for the 93 counties**: big counties are split
+  (Cherry in four; Sheridan and Sioux in three; Brown, Custer, Dawes, Garden, Holt, Lincoln, Morrill and Rock in two).
+- **Sheets checked:** Sarpy (2023 sheet, corporate limits and state highways as of 2022), Custer North and South (2020 /
+  2021) and Hall (2019 / 2019). Each is one 36 × 24 or 40 × 24 inch page made with Acrobat Distiller from a Windows
+  print driver.
+- **The map itself is a picture.** Everything inside the map frame (roads, section numbers, road names, towns, rivers)
+  is about 200 image strips per sheet, at 300 dpi (Sarpy, Custer) or 150 dpi (Hall). Only the legend, the frame and
+  the margin text (about 300 words) are vector. A 4-inch square from the middle of Custer South holds just 3 vector
+  shapes, the gray background and two frame lines. There's no built-in geo-registration (not a GeoPDF).
+- **They aren't scans**, though: the pictures are clean and computer-drawn, with flat colors (gravel is a gray
+  double line, asphalt a black-and-white dashed line, state highways red-and-white).
+
+Why stop: reading road classes from these pictures means doing the raster work the spec ruled out, not reading
+paths. Each sheet would need lining up from its tick marks, then sampling the colors and dash patterns under every
+road, at 150 to 300 dpi where a road line is only 3 to 6 pixels wide.
+
+If this is picked up again, here's the cheapest way: don't trace the lines. Line each sheet up with the four corner
+ticks and the one-mile section grid. Then sample the picture along the OpenStreetMap roads the pipeline already has,
+and sort what's under them by color and dash pattern using the legend swatches (which are vector, so their exact
+colors can be read). That's a new, bigger piece of work, so it should be a spec of its own. NDOT's own GIS
+(https://ndotdata.nebraska.gov/) is worth checking first: if it publishes the county-road surface layer these maps
+are drawn from, that would be far better than either.
