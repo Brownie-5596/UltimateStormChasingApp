@@ -36,7 +36,7 @@ final class RadioLiveActivityController: ObservableObject {
         let content = ActivityContent(state: state, staleDate: Date().addingTimeInterval(20 * 60))
         if activity == nil {
             do {
-                activity = try Activity.request(attributes: RadioActivityAttributes(profileName: profileName), content: content, pushType: nil)
+                activity = try Activity<RadioActivityAttributes>.request(attributes: RadioActivityAttributes(profileName: profileName), content: content, pushType: nil)
                 startedAt = Date()
                 lastState = state
                 lastUpdate = Date()
