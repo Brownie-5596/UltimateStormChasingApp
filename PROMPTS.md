@@ -195,8 +195,9 @@ Read CLAUDE.md, docs/STORM_RADIO_NOTES.md, docs/PLAN.md, docs/specs/12-radio-add
 docs/research/12-radio-additions.md (if it exists), then build spec 12: new announcement types (ground blizzard,
 first storm, close lightning, the shared driving-alerts category, fatigue reminders, urgent local reports) with the
 same settings controls as existing types, plus storm-track ETAs, quiet hours, a widget, Live Activities and
-"ahead and to your left" directions. Keep every existing radio behavior and test unchanged; list every change you
-make in Packages/StormRadioCore. Work on branch feat/12-radio-additions, get the iOS build green, and open a pull request.
+"ahead and to your left" directions. Keep every existing radio behavior and test unchanged, including what spec 20
+added to the alert download (quick retries after server errors, the IEM backup source, the map's all-alerts layer);
+list every change you make in Packages/StormRadioCore. Work on branch feat/12-radio-additions, get the iOS build green, and open a pull request.
 Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
 yourself by following docs/MERGING.md.
 ```
