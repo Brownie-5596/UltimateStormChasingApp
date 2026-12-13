@@ -148,6 +148,18 @@ feat/21-tow-eye-manuals, get the iOS build green in Actions, and open a pull req
 docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request yourself by following docs/MERGING.md.
 ```
 
+### V. Nebraska road surfaces from NDOT county maps (Opus, effort high)
+```
+Read CLAUDE.md, docs/specs/03-map-roads.md, docs/research/03-map-roads.md, data/README.md and
+docs/specs/22-nebraska-county-maps.md, then do spec 22: read the Nebraska DOT county maps' road surface classes,
+line them up with real coordinates, and feed them into the roads pipeline as a new Nebraska source. Start with the
+three-county proof and stop if the maps are scanned pictures. Do the downloading in the Data layers workflow (cloud
+sessions can't reach dot.nebraska.gov). Only edit the folders spec 22 lists. Work on branch feat/22-ne-county-maps,
+get the workflow and any iOS build green, and open a pull request with the before and after numbers. Write the iPad
+test steps the way docs/TEST_STEPS.md says. When everything passes, merge your pull request yourself by following
+docs/MERGING.md.
+```
+
 ---
 
 ## Wave 2 (after the Map engine is merged)
