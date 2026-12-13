@@ -160,14 +160,18 @@ def probe_pdf(path, outdir, name) -> dict:
 def proof(ctx: BuildContext) -> list[Output]:
     outdir = ctx.out / "ndot-proof"
     outdir.mkdir(parents=True, exist_ok=True)
-    html = http.get(INDEX).text
+    try:
+        html = http.get(INDEX, tries=3, timeout=40).text
+    except RuntimeError as e:
+        log.warning("County map page unreachable: %s", e)
+        html = ""
     (outdir / "index.html").write_text(html)
     m = re.search(r"data-mapfiles-url='([^']+)'", html)
     api = urljoin(INDEX, m.group(1)) if m else urljoin(INDEX, "/api/Media/GetFilteredMediaGrid?id=9195")
     texts = [html]
     for name, u in [("FilteredMap.js", urljoin(INDEX, "/scripts/NDOTScripts/FilteredMap.js")), ("api.txt", api)]:
         try:
-            t = http.get(u, tries=2).text
+            t = http.get(u, tries=2, timeout=40).text
         except RuntimeError as e:
             log.warning("GET %s failed: %s", u, e)
             continue

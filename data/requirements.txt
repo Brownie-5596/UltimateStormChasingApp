@@ -5,4 +5,5 @@ shapely>=2.0
 numpy>=1.26
 requests>=2.31
 pytest>=8
-pymupdf>=1.24       # spec 22: reads the Nebraska DOT county map PDFs
+pyshp>=2.3          # spec 22: Census TIGER county road shapefiles
+pymupdf>=1.24,<2    # spec 22: reads the Nebraska DOT county map PDFs
