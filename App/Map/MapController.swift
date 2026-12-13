@@ -602,14 +602,24 @@ enum MapPaint {
         switch key {
         case "line-dasharray": return "lineDashPattern"
         default:
-            let parts = key.split(separator: "-")
-            return parts.enumerated().map { i, p in i == 0 ? String(p) : p.prefix(1).uppercased() + p.dropFirst() }.joined()
+            var out = ""
+            for (i, part) in key.split(separator: "-").enumerated() {
+                let word = String(part)
+                out += i == 0 ? word : capitalizedFirst(word)
+            }
+            return out
         }
     }
 
+    static func capitalizedFirst(_ s: String) -> String {
+        guard let first = s.first else { return s }
+        return String(first).uppercased() + String(s.dropFirst())
+    }
+
     static func canSet(_ key: String, on layer: MLNStyleLayer) -> Bool {
-        layer.responds(to: NSSelectorFromString(propertyName(key)))
-            && layer.responds(to: NSSelectorFromString("set" + propertyName(key).prefix(1).uppercased() + propertyName(key).dropFirst() + ":"))
+        let name = propertyName(key)
+        let setter = "set" + capitalizedFirst(name) + ":"
+        return layer.responds(to: NSSelectorFromString(name)) && layer.responds(to: NSSelectorFromString(setter))
     }
 
     /// nil puts the property back to its default (a dashed line becomes solid).
@@ -637,7 +647,7 @@ enum MapPaint {
             // A plain list of numbers (a dash pattern).
             return NSExpression(forConstantValue: a.compactMap { $0.doubleValue }.map { NSNumber(value: $0) })
         default:
-            return NSExpression(mlnJSONObject: foundation(value))
+            return NSExpression(mglJSONObject: foundation(value))
         }
     }
 
