@@ -285,7 +285,15 @@ and helpers; `App/Map` has the map view, layer menu, cards, driving alerts and t
   (it is not repeated for 15 minutes), a `priority` and `speak: false` for banner-only hints. Spoken hints never talk
   over warnings. The county-lines layer (`CountyLinesLayer` in MapCore) is a complete small example.
 - **Presets:** list preset ids in `presets` (`MapPreset.chaseID`, `.winterID`, `.nightID`); the preset button turns
-  exactly the member layers on.
+  exactly the member layers on (border layers are never turned off by a preset).
+- **Taps without a drawn feature** (spec 23): `cards(at:zoom:)` returns cards for a tap anywhere while the layer is on
+  (county lines answer with the county you tapped inside, from `CountyIndex`).
+- **Replacing the base map's lines** (spec 23): `replacesBase` (`.stateBoundary`, `.countryBoundary`) hides the base
+  map's own lines of that kind while your layer is on (`ComposedStyle.baseHiddenBy`).
+- **Line looks** (spec 23): `MapLineStyle` (MapCore: width, opacity, color, dashed, outline) makes a casing and a line
+  with `styleLayers(id:source:sourceLayer:env:)`; the app's `LineStyleEditor`, `ThicknessSlider`, `OpacitySlider`,
+  `LineColorChoice`, `DashChoice` and `LinePreview` (App/Map/MapStyleControls.swift) edit one. A settings change that
+  only changes paint properties or zoom ranges is applied to the drawn layers live, without reloading the map.
 
 ### Map files (PMTiles) on GitHub releases
 - One release per package in this repo, tag **`layers-<package>`** (e.g. `layers-roads`), marked pre-release. Assets:
@@ -326,7 +334,14 @@ and helpers; `App/Map` has the map view, layer menu, cards, driving alerts and t
 ### Map settings
 `MapSettings` (module id `map`, in ChaseSettings): imagery, base mode and style, night, opacity, hillshade, layers per
 profile (`layersByProfile`), follow mode, alert/scanner tap options, driving alerts and look-ahead miles, download
-states, `alertsWholeUS`.
+states, `alertsWholeUS`, `borders` (`BorderSettings`: a `MapLineStyle` each for states, counties, country, NWS office
+areas, and `countyMinZoom`) and `alertLook` (`MapAlertLook`: warnings' fill opacity and outline width).
+
+### Borders (spec 23)
+Layers `map.states`, `map.counties`, `map.country`, `map.cwa` (`BorderLayer`, `CountyLinesLayer`), shown together in
+Layers › Borders. Lines come from the bundled `MapResources/data/borders.pmtiles` (all 50 states, zooms 0–10) and
+county outlines from `MapResources/data/counties.json` (`CountyIndex`); both are rebuilt with
+`Packages/MapCore/tools/borders/make_borders.py`.
 
 ### NWS alerts on the map (spec 20)
 Four layers, one switch each: `map.warnings`, `map.watches`, `map.advisories`, `map.statements` (`NWSAlertsLayer`,

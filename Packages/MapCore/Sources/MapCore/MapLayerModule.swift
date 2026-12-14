@@ -27,6 +27,11 @@ public protocol MapLayerModule {
     /// Things on the road ahead worth saying ("railroad crossing in half a mile"). Called with every new location
     /// while driving, only when the layer is visible. Keep it quick (precompute an index of your features).
     func drivingAlerts(_ ahead: AheadContext) -> [DrivingAlert]
+    /// Cards for a tap anywhere on the map while this layer is on, found by the layer itself rather than by a drawn
+    /// feature under the finger (county lines: the county you tapped inside). `zoom` is the map's zoom.
+    func cards(at point: GeoPoint, zoom: Double) -> [MapDetailCard]
+    /// The base map's own lines this layer replaces: hidden while this layer is on (no doubled state lines).
+    var replacesBase: Set<BaseLayerKind> { get }
 }
 
 public extension MapLayerModule {
@@ -35,6 +40,8 @@ public extension MapLayerModule {
     var images: [MapImage] { [] }
     func card(for feature: MapFeature) -> MapDetailCard? { nil }
     func drivingAlerts(_ ahead: AheadContext) -> [DrivingAlert] { [] }
+    func cards(at point: GeoPoint, zoom: Double) -> [MapDetailCard] { [] }
+    var replacesBase: Set<BaseLayerKind> { [] }
 }
 
 // MARK: - Sources
@@ -315,13 +322,26 @@ public struct MapEnvironment: Sendable {
     public var glance: Bool
     /// Downloaded PMTiles files by module id.
     public var files: [String: [OfflineLayerFile]]
+    /// The street map drawn is a dark style (Dark, Dark blue, or night).
+    public var darkMap: Bool
+    /// How borders look (spec 23).
+    public var borders: BorderSettings
+    /// How the NWS alert layers look (spec 23).
+    public var alertLook: MapAlertLook
 
-    public init(overImagery: Bool = true, night: Bool = false, glance: Bool = false, files: [String: [OfflineLayerFile]] = [:]) {
+    public init(overImagery: Bool = true, night: Bool = false, glance: Bool = false, files: [String: [OfflineLayerFile]] = [:],
+                darkMap: Bool = false, borders: BorderSettings = BorderSettings(), alertLook: MapAlertLook = MapAlertLook()) {
         self.overImagery = overImagery
         self.night = night
         self.glance = glance
         self.files = files
+        self.darkMap = darkMap
+        self.borders = borders
+        self.alertLook = alertLook
     }
+
+    /// A light street map is under the layers (no imagery, not a dark style).
+    public var lightBackground: Bool { !overImagery && !darkMap && !night }
 
     /// The downloaded files for a module (one per state, usually).
     public func files(for module: String) -> [OfflineLayerFile] { files[module] ?? [] }

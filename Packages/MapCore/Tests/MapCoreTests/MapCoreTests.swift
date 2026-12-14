@@ -430,8 +430,12 @@ final class CountyLinesTests: XCTestCase {
         XCTAssertTrue(cass.name.contains("Cass"))
         let douglas = try XCTUnwrap(index.county(at: GeoPoint(lat: 41.26, lon: -96.0)))
         XCTAssertEqual(douglas.fips, "31055")
-        XCTAssertNil(index.county(at: GeoPoint(lat: 30, lon: -90)), "outside the bundled states")
         XCTAssertEqual(index.county(fips: "38035")?.state, "ND")
+        // Every state now (spec 23): Texas and Michigan had no county lines before.
+        XCTAssertGreaterThan(index.counties.count, 3100)
+        XCTAssertEqual(index.county(at: GeoPoint(lat: 32.78, lon: -96.80))?.fips, "48113", "Dallas County, TX")
+        XCTAssertEqual(index.county(at: GeoPoint(lat: 42.73, lon: -84.55))?.fips, "26065", "Ingham County, MI")
+        XCTAssertNil(index.county(at: GeoPoint(lat: 27, lon: -88)), "Gulf of Mexico")
     }
 
     func testCardAndLabels() throws {

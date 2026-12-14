@@ -66,6 +66,8 @@ public struct ComposedStyle: Sendable {
     public var images: [MapImage]
     /// Things that were skipped (bad ids, missing sources). Shown in Settings › Map.
     public var problems: [String]
+    /// Map layer id → the base map style layers it replaces (hidden while that layer is on, shown while it's off).
+    public var baseHiddenBy: [String: [String]] = [:]
 
     /// The style as JSON text for MapLibre.
     public var json: String { style.compactJSON }
@@ -163,6 +165,9 @@ public enum MapStyleComposer {
         usedIDs.formUnion((base.shapes + base.labels).compactMap { $0["id"]?.stringValue })
         var seq = 0
         var seenModules = Set<String>()
+        var baseHiddenBy: [String: [String]] = [:]
+        var hiddenBase = Set<String>()
+        let baseIDs = Set((base.shapes + base.labels).compactMap { $0["id"]?.stringValue })
         for entry in layers {
             let m = entry.module
             let lid = m.info.id
@@ -175,6 +180,11 @@ public enum MapStyleComposer {
                 if s.isLiveGeoJSON { live.append(s.id) }
             }
             images.append(contentsOf: m.images)
+            let replaced = m.replacesBase.sorted { $0.rawValue < $1.rawValue }.flatMap { base.kinds[$0] ?? [] }.filter { baseIDs.contains($0) }
+            if !replaced.isEmpty {
+                baseHiddenBy[lid] = replaced
+                if entry.visible { hiddenBase.formUnion(replaced) }
+            }
             let rank = groupRank(m.info.group)
             for layer in m.styleLayers(in: env) {
                 let id = layer.id
@@ -193,8 +203,17 @@ public enum MapStyleComposer {
             }
         }
         let order: ((Int, Int, Int, JSONValue), (Int, Int, Int, JSONValue)) -> Bool = { a, b in (a.0, a.1, a.2) < (b.0, b.1, b.2) }
-        let all: [JSONValue] = background + imagery + base.shapes + hill + shapes.sorted(by: order).map(\.3) + base.labels
-            + points.sorted(by: order).map(\.3)
+        // The base map's own lines that a switched-on layer replaces start hidden (the map shows and hides them live).
+        let hide: (JSONValue) -> JSONValue = { layer in
+            guard let id = layer["id"]?.stringValue, hiddenBase.contains(id) else { return layer }
+            var copy = layer
+            var layout = layer["layout"]?.objectValue ?? [:]
+            layout["visibility"] = "none"
+            copy["layout"] = .object(layout)
+            return copy
+        }
+        let all: [JSONValue] = background + imagery + base.shapes.map(hide) + hill + shapes.sorted(by: order).map(\.3)
+            + base.labels.map(hide) + points.sorted(by: order).map(\.3)
 
         let style: JSONValue = [
             "version": 8,
@@ -207,6 +226,6 @@ public enum MapStyleComposer {
         var uniqueImages: [MapImage] = []
         for i in images where !uniqueImages.contains(where: { $0.name == i.name }) { uniqueImages.append(i) }
         return ComposedStyle(style: style, styleLayers: byModule, liveSources: live, imageryLayers: imageryIDs,
-                             images: uniqueImages, problems: problems)
+                             images: uniqueImages, problems: problems, baseHiddenBy: baseHiddenBy)
     }
 }

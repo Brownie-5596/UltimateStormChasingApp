@@ -227,11 +227,12 @@ public struct NWSAlertsLayer: MapLayerModule {
         [
             MapStyleLayer(id: "\(source).fill", kind: .fill, source: source,
                           layout: ["fill-sort-key": ["get", "sort"]],
-                          paint: ["fill-color": ["get", "color"], "fill-opacity": .num(category.fillOpacity)]),
+                          paint: ["fill-color": ["get", "color"],
+                                  "fill-opacity": .num(min(1, category.fillOpacity * env.alertLook.fillFactor))]),
             MapStyleLayer(id: "\(source).line", kind: .line, source: source,
                           layout: ["line-sort-key": ["get", "sort"], "line-join": "round"],
                           paint: ["line-color": ["get", "color"],
-                                  "line-width": ["*", ["get", "width"], .num(env.scale)],
+                                  "line-width": ["*", ["get", "width"], .num(env.scale * env.alertLook.widthFactor)],
                                   "line-opacity": ["case", ["get", "fromZones"], 0.75, 1]]),
         ]
     }

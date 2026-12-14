@@ -46,7 +46,7 @@ struct MapSettingsView: View {
                 }
             }
             Section("Map data") {
-                Text("Base map: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors. Imagery: USGS The National Map (public domain). Terrain: AWS Terrain Tiles / Mapterhorn. County lines: U.S. Census Bureau.")
+                Text("Base map: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors. Imagery: USGS The National Map (public domain). Terrain: AWS Terrain Tiles / Mapterhorn. State and county lines: U.S. Census Bureau. N W S office areas: National Weather Service. Country lines: Natural Earth.")
                     .font(.caption)
             }
         }

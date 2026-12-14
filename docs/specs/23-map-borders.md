@@ -49,4 +49,21 @@ Write them per `docs/TEST_STEPS.md`: zoomed all the way out over the U.S., over 
 before), on satellite and on the street map, each slider and switch, and the base map's dotted state lines gone.
 
 ## Status
-Not started.
+Done (feat/23-map-borders).
+- **Data:** `Packages/MapCore/tools/borders/make_borders.py` builds `MapResources/data/borders.pmtiles` (4.5 MB:
+  state, county, NWS office and country lines plus county and office labels, zooms 0–10, full detail at 10) and
+  `counties.json` (5 MB, every county's outline for taps and "Entering Clay County", replacing the 12-state
+  `counties.geojson`). The app grows about 7.5 MB. Built with the script, not the data factory, because the files are
+  bundled in the app rather than downloaded (no `data/` changes).
+- **Lines without coastlines:** state and county lines are the edges two Census counties share, so coasts and lake
+  shores aren't drawn as borders. NWS office lines are county edges between counties of two offices (the NWS file's
+  own outlines don't line up with the Census lines); the few counties two offices split are drawn as one office's.
+  Country lines are Natural Earth's 1:10 million land borders (U.S.–Canada and U.S.–Mexico).
+- **Look:** `MapLineStyle` / `BorderSettings` / `MapAlertLook` in MapCore; controls in `App/Map/MapStyleControls.swift`.
+  On the light street map a light line is drawn dark with a light outline. Line ends are always round, so switching
+  solid and dashed (and every slider) restyles the map live without reloading it.
+- **No double lines:** the base map's state lines (and country lines, when Country lines is on) are hidden while the
+  layer is on, in every base style and in Imagery + labels.
+- **Taps:** there's no invisible county fill any more; county lines answer a tap with the county you tapped inside
+  (zoom 5 and closer), for every state.
+- **Presets** never turn border layers off (the Chase preset used to turn County lines off).
