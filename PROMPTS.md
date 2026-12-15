@@ -3,7 +3,7 @@
 Each prompt below starts one Claude Code session (or one thread in a Claude Code Project). Copy the text in the box.
 The details live in `docs/specs/`, so the prompts stay short.
 
-## Where things stand (updated December 14)
+## Where things stand (updated December 15)
 
 | Prompt | What | Model, effort | Status |
 |---|---|---|---|
@@ -12,10 +12,10 @@ The details live in `docs/specs/`, so the prompts stay short.
 | T | Fixes from Wave 1 testing | Opus, high | ✅ Done |
 | U | Tow-eye verdicts from owner's manuals | Opus, medium | ✅ Done |
 | I–K | Wave 2: map roads, dashboard, radio additions | | ✅ Done |
-| Integration | Wave 2 checklist and restore point | Opus, high | ⏳ Next |
+| Integration | Wave 2 checklist and restore point | Opus, high | ✅ Done: restore point `restore/wave-2-good`, issue "Wave 2 is ready to test" |
 | V | Nebraska road surfaces from NDOT county maps | Opus, high | ✅ Done: stopped after the proof (the maps are pictures, not lines) |
 | W | State and county borders | Opus, medium | ✅ Done |
-| L–N | Wave 3: map hazards; places, viewpoints, chaseability; map tools | Opus, high | Not started (after Wave 2 Integration) |
+| L–N | Wave 3: map hazards; places, viewpoints, chaseability; map tools | Opus, high | ⏳ Next, after you test Wave 2 on the iPad |
 | O | Chase Wrapped + HUD overlay | Opus, medium | Not started (anytime) |
 | P–S | PC and cloud projects: initiation detector and timing, damage finder, drift map | P, R, S: Opus, high. Q: Opus, medium | Not started (anytime) |
 

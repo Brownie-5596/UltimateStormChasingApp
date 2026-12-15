@@ -26,3 +26,19 @@ they left open and checks the whole app.
 
 ## Status
 _Run after each wave._
+
+**Wave 2 (December 15, 2026).**
+- Open pull requests: none. Every wave 2 session (specs 03, 11, 12), the wave 1 fixes (20, 21) and the anytime specs
+  (22, 23) merged their own pull requests.
+- `main` builds: the iOS build passed on fe0beb2 (the last commit that changed the app; later commits are docs only),
+  and the `latest` release was published from it. The `layers-roads` release has North Dakota and Nebraska.
+- Tests on Linux: every Swift package passes, plus the Python tests in `engine/`, `data/` and `tools/media/`.
+- Whole app, checked in the code: the scanner and the voice belong to the app, not to a tab, so switching tabs doesn't
+  stop them; the scanner holds the audio session while it plays; wave 2 added only spec 12's queue hook to the voice
+  and no new audio session calls. Every new module's settings go through the merge-onto-defaults path, and
+  Import / export settings still takes Storm Radio files. No secrets in the repo.
+- Privacy: `CLAUDE.md`'s pull request checklist was behind `docs/RULES.md` (the `docs/TEST_STEPS.md` rule); fixed. No
+  file, pull request, issue or comment has the owner's name. Two old commit messages from December 11 do; they can't
+  be changed without rewriting `main`'s history, which `docs/MERGING.md` forbids, so they were left and reported to
+  the owner.
+- Restore point: `restore/wave-2-good`. Test checklist: the issue "Wave 2 is ready to test".
