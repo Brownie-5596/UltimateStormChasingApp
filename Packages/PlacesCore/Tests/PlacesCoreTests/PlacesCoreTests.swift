@@ -324,6 +324,19 @@ final class LastGasTests: XCTestCase {
         XCTAssertEqual(a.spoken, "No gas ahead for 50 miles. The nearest by road is Station B in Twin Buttes, 1 mile behind you.")
     }
 
+    /// Two states whose roads end on the same spot, as ND and MN do at the Red River: the search must stop.
+    func testRoadsThatEndOnEachOther() {
+        for k in 1...300 {
+            let x = 7 + Double(k) * 0.0371, y = x + 3 + Double(k) * 0.0173
+            let west = Roads("ND", nodes: [pt(0), pt(x)], edges: [(0, 1, [])], ends: [1])
+            let east = Roads("MN", nodes: [pt(x), pt(y)], edges: [(0, 1, [])], ends: [0], stations: [("m", 0, 0.5)])
+            let g = FuelGraph([west.file, east.file])
+            XCTAssertEqual(g.openEnds, 0)
+            XCTAssertEqual(g.ahead(from: pt(1), heading: 90)?.stations.map(\.stationID), ["m"])
+            XCTAssertEqual(g.ahead(from: pt(1), heading: 270)?.stations, [])
+        }
+    }
+
     func testBrokenFilesAreRefused() throws {
         var f = highway().file
         f.b[0] = 99

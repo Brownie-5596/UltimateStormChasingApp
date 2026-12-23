@@ -80,10 +80,10 @@ final class DriveCheckTests: XCTestCase {
     func testAcrossStateLines() throws { try check(Self.across, "ACROSS STATE LINES", needs: ["nd", "sd", "ne", "mn", "ia", "ks"]) }
 
     struct Tally: CustomStringConvertible {
-        var drives = 0, messages = 0, wrong = 0, gaps = 0, warned = 0, sideRoad = 0, stateLine = 0, missed = 0
+        var drives = 0, messages = 0, wrong = 0, gaps = 0, warned = 0, sideRoad = 0, wayRound = 0, stateLine = 0, missed = 0
         var description: String {
             "\(drives) drives, \(messages) messages, \(wrong) wrong; \(gaps) gaps of 45+ miles on the route: \(warned) warned, "
-                + "\(sideRoad) quiet with gas ahead down another road, \(stateLine) quiet with a road out of the files ahead, \(missed) missed"
+                + "\(sideRoad) quiet with gas ahead down another road, \(wayRound) quiet with gas ahead only by a way round longer than turning back, \(stateLine) quiet with a road out of the files ahead, \(missed) missed"
         }
     }
 
@@ -189,7 +189,7 @@ final class DriveCheckTests: XCTestCase {
             if let side = map.sideGas(path[i], toward: path[i + 3], under: 40, usable: { id, miles in
                 store.item(id).map { LastGas.usable($0, mark: nil, miles: miles, speedMPH: 60, now: time(a.mile + 2)) } ?? false
             }) {
-                if side.hasPrefix("the files") { tally.stateLine += 1 } else { tally.sideRoad += 1 }
+                if side.hasPrefix("the files") { tally.stateLine += 1 } else if side.hasPrefix("way round") { tally.wayRound += 1 } else { tally.sideRoad += 1 }
                 print(String(format: "  quiet gap at mile %.0f, %.0f mi long: ", a.mile, b.mile - a.mile) + side)
             } else {
                 tally.missed += 1
@@ -248,14 +248,16 @@ private struct RoadMap {
         var home: [Int: Int] = [:]
         for (i, e) in edges.enumerated() { home[e.a] = state[i]; home[e.b] = state[i] }
         var cuts: [Int: [(Double, Int)]] = [:], joined = Set<Int>()
+        let box = edges.map { e in (e.shape.map(\.lat).min()!, e.shape.map(\.lat).max()!, e.shape.map(\.lon).min()!, e.shape.map(\.lon).max()!) }
         for n in ends {
             let p = node[n]
             var best = (0.06, -1, 0.0)
-            for (i, e) in edges.enumerated() where state[i] != home[n] {
+            for i in edges.indices where state[i] != home[n] && box[i].0 - 0.01 < p.lat && p.lat < box[i].1 + 0.01 && box[i].2 - 0.01 < p.lon && p.lon < box[i].3 + 0.01 {
+                let e = edges[i]
                 var run = 0.0
                 for (q, r) in zip(e.shape, e.shape.dropFirst()) {
                     let len = Geo.distanceMiles(q, r)
-                    if min(abs(q.lat - p.lat), abs(r.lat - p.lat)) < 0.4 || (q.lat - p.lat) * (r.lat - p.lat) < 0, Self.off(p, q, r) < best.0 {
+                    if Self.off(p, q, r) < best.0 {
                         best = (Self.off(p, q, r), i, run + min(len, Geo.distanceMiles(q, p)))
                     }
                     run += len
@@ -290,13 +292,17 @@ private struct RoadMap {
     /// Shortest ways from some nodes, never over `not`.
     private func ways(_ from: [Int: Double], not: Int? = nil, limit: Double = .infinity) -> (miles: [Int: Double], via: [Int: Int]) {
         var miles = from, via: [Int: Int] = [:], done = Set<Int>()
-        var open = from
-        while let (n, d) = open.min(by: { $0.value < $1.value }), d <= limit {
-            open[n] = nil
-            done.insert(n)
+        // Junctions by whole mile: cheap, and exact because each mile is sorted out before the next.
+        var open: [Int: [Int]] = [:], at_ = 0, top = 0
+        for (n, d) in from { open[Int(d), default: []].append(n); top = max(top, Int(d)) }
+        while at_ <= top, Double(at_) <= limit {
+            guard var list = open[at_], !list.isEmpty else { open[at_] = nil; at_ += 1; continue }
+            let k = list.indices.min { miles[list[$0]]! < miles[list[$1]]! }!, n = list.remove(at: k), d = miles[n]!
+            open[at_] = list
+            guard d <= limit, done.insert(n).inserted else { continue }
             for e in at[n] where e != not {
                 let o = edges[e].a == n ? edges[e].b : edges[e].a, x = d + edges[e].miles
-                if !done.contains(o), x < miles[o] ?? .infinity { miles[o] = x; open[o] = x; via[o] = e }
+                if !done.contains(o), x < miles[o] ?? .infinity { miles[o] = x; via[o] = e; open[Int(x), default: []].append(o); top = max(top, Int(x)) }
             }
         }
         return (miles, via)
@@ -345,7 +351,7 @@ private struct RoadMap {
     }
 
     /// Usable stations ahead, nearer than turning around for them, with their miles.
-    private func gasAhead(_ w: (edge: Int, front: [Int: Double], back: [Int: Double], along: Double, towardB: Bool), usable: (String, Double) -> Bool) -> [(Double, String)] {
+    private func gasAhead(_ w: (edge: Int, front: [Int: Double], back: [Int: Double], along: Double, towardB: Bool), slack: Double = 1, usable: (String, Double) -> Bool) -> [(Double, String)] {
         var out: [(Double, String)] = []
         for (k, list) in gas {
             for s in list {
@@ -358,7 +364,7 @@ private struct RoadMap {
                     x = abs(s.along - w.along) + s.off
                 } else {
                     x = via(w.front)
-                    guard x < via(w.back) else { continue }
+                    guard x < via(w.back) * slack else { continue }
                 }
                 if x < .infinity, usable(s.id, x) { out.append((x, s.id)) }
             }
@@ -384,6 +390,9 @@ private struct RoadMap {
         guard let w = bothWays(p, q, limit: limit + 10) else { return nil }
         if let g = gasAhead(w, usable: usable).first, g.0 < limit { return String(format: "%@ is %.0f mi ahead by another road", g.1, g.0) }
         if let d = ends.compactMap({ w.front[$0] }).min(), d < limit { return String(format: "the files end %.0f mi ahead", d) }
+        // The app also counts gas ahead when driving on is up to a quarter longer than turning around (`FuelGraph.detour`).
+        // Counted apart: on the route itself such a gap gets no warning.
+        if let g = gasAhead(w, slack: FuelGraph.detour, usable: usable).first, g.0 < limit { return String(format: "way round: %@ is %.0f mi ahead", g.1, g.0) }
         return nil
     }
 

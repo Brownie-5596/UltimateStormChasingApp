@@ -258,6 +258,9 @@ public final class FuelGraph: @unchecked Sendable {
         var reached = 0.0, cut = false            // the farthest point got to, and whether a road went on past `maxMiles`
         var dist: [Int: Double] = [:], found: [String: Double] = [:], end: [Int: Double] = [:]
         var heap = MinHeap()
+        // Each junction once: where two states' roads end on each other, rounding makes the way there and back a hair
+        // shorter than nothing, and the search would go round forever.
+        var done = Set<Int>()
         func offer(_ st: OnEdge, _ d: Double) {
             let total = d + st.off
             if total <= maxMiles, total < found[st.id] ?? .infinity { found[st.id] = total }
@@ -265,19 +268,19 @@ public final class FuelGraph: @unchecked Sendable {
         func push(_ n: Int, _ d: Double) {
             guard d <= maxMiles else { cut = true; reached = maxMiles; return }
             reached = max(reached, d)
-            if d < dist[n] ?? .infinity { dist[n] = d; heap.push(d, n) }
+            if !done.contains(n), d < dist[n] ?? .infinity { dist[n] = d; heap.push(d, n) }
         }
         for st in onEdge[s.edge] ?? [] where side == 0 || (st.along - s.along) * Double(side) >= 0 {
             offer(st, start + abs(st.along - s.along))
         }
         for x in seeds { push(x.node, x.miles) }
         while let (d, n) = heap.pop() {
-            guard d <= dist[n] ?? .infinity else { continue }
+            guard done.insert(n).inserted else { continue }
             if ends.contains(n) { end[n] = d }
             for st in stitches[n] ?? [] where st.edge != s.edge {
                 for x in onEdge[st.edge] ?? [] { offer(x, d + abs(x.along - st.along)) }
                 push(Int(ea[st.edge]), d + st.along)
-                push(Int(eb[st.edge]), d + em[st.edge] - st.along)
+                push(Int(eb[st.edge]), d + max(0, em[st.edge] - st.along))
             }
             for e32 in adj[n] {
                 let e = Int(e32)
