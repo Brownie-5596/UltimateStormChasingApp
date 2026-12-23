@@ -424,6 +424,18 @@ final class AheadOfMeTests: XCTestCase {
         XCTAssertEqual(gate.next([a], now: t + 700, mayTalk: true).say?.id, "a", "repeats after the quiet period")
     }
 
+    /// Main's banners keep their 6 seconds. Only estimates (priority 0) wait until the banner before them is gone.
+    func testOnlyEstimatesWaitLongerForABanner() {
+        let t0 = Date(timeIntervalSince1970: 1_797_989_700)
+        func alert(_ id: String, _ priority: Int) -> DrivingAlert { DrivingAlert(id: id, title: id, spoken: id, miles: 1, systemImage: "x", color: "#FFFFFF", priority: priority, speak: false, layerID: "l") }
+        for (first, next, wait) in [(3, 2, 6), (3, 1, 6), (2, 1, 6), (1, 1, 6), (3, 0, 15), (1, 0, 15), (0, 0, 6), (1, 3, 1)] {
+            var gate = DrivingAlertGate()
+            XCTAssertEqual(gate.next([alert("a", first)], now: t0, mayTalk: false).show?.id, "a")
+            let at = (1...20).first { gate.next([alert("a", first), alert("b", next)], now: t0.addingTimeInterval(Double($0)), mayTalk: false).show?.id == "b" }
+            XCTAssertEqual(at, wait, "\(next) after \(first)")
+        }
+    }
+
     func testGateWaitsForWarnings() {
         var gate = DrivingAlertGate()
         let t = Date(timeIntervalSince1970: 0)

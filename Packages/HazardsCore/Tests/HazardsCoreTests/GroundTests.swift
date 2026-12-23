@@ -456,10 +456,15 @@ final class GroundTests: XCTestCase {
         }
         func r(_ v: Float, _ now: Date) -> RainGrid { rain(0, v, v, v, at: now, around: iowa) }
         XCTAssertNil(try banner(r(0.1, june), june, air: 70), "dry")
-        XCTAssertEqual(try banner(r(0.8, june), june, air: 70), "Low-water crossings and soil for mud aren't downloaded for Iowa. Mud alerts also need the Roads download for where you are.")
+        XCTAssertEqual(try banner(r(0.8, june), june, air: 70), "Low-water crossings and soil for mud weren't checked for Iowa: not downloaded. Mud alerts also need the Roads download for where you are.")
         // Tonight: melted snow, no ground model.
         XCTAssertNil(try banner(r(0.8, december), december, air: 20))
         XCTAssertFalse(try banner(r(0.8, december), december, air: 33)?.contains("Iowa") ?? false)
+        // Three inches is too much to call snow without knowing. With no station near, even less isn't called snow.
+        XCTAssertTrue(try banner(r(3, december), december, air: 33)?.contains("checked for Iowa") ?? false)
+        let g = try store(obs: [])
+        g.rain = r(0.8, december)
+        XCTAssertTrue(g.problemText(you: iowa, layers: [HazardsInfo.water], now: december)?.contains("crossings weren't checked for Iowa") ?? false)
         XCTAssertNil(try banner(r(0.8, december), december, air: 40, share: 0), "known to be snow")
         XCTAssertNotNil(try banner(r(0.8, december), december, air: 40, share: 1))
         // One wet corner 50 miles away in Iowa counts, one across the border doesn't.

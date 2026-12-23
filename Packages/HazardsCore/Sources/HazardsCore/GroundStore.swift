@@ -188,23 +188,25 @@ public final class GroundStore: @unchecked Sendable {
         if !missing.isEmpty { out.append("Couldn't check \(Self.list(missing)): mud, flooding or hydroplaning may be missing here.") }
         // Files you haven't downloaded only matter once there could be mud or flooding. The settings page always lists them.
         if layers.contains(HazardsInfo.mud) || layers.contains(HazardsInfo.water), couldBeWet(you, now: now),
-           let t = missingFilesText(you, layers: layers.subtracting([HazardsInfo.deer]), now: now) { out.append(t) }
+           let t = missingFilesText(you, layers: layers.subtracting([HazardsInfo.deer]), banner: true, now: now) { out.append(t) }
         return out.isEmpty ? nil : out.joined(separator: " ")
     }
 
     static func list(_ a: [String]) -> String { a.count < 2 ? a.first ?? "" : a.dropLast().joined(separator: ", ") + " and " + a.last! }
 
     /// Enough rain for mud or a flooded ford in the last three days somewhere within 75 miles in the state you're in, or
-    /// within 25 miles in any state; or a flooding gauge or a stream forecast to flood within 25 miles. Snow doesn't count,
-    /// and in the cold neither does what may be snow.
+    /// within 25 miles in any state; or a flooding gauge or a stream forecast to flood within 25 miles. Known snow
+    /// doesn't count.
     public func couldBeWet(_ you: GeoPoint, now: Date) -> Bool {
         let near = CountyDirectory.within(miles: 75, of: you), mine = near.first?.county.state
         let spots = [(you, 25.0)] + near.filter { $0.county.state == mine }.map { ($0.county.point, 15) }
         if let r = rain, r.isUsable(now) {
+            let here = groundInfo(you, now: now)
             for (p, miles) in spots {
-                let g = groundInfo(p, now: now)
-                let cold = g.airF.map { $0 <= 35 } ?? GroundInfo.cold(now)
-                let share = g.rainShare ?? (cold ? 0 : 1)
+                // Counties without a report of their own go by what's known where you are.
+                let own = groundInfo(p, now: now), g = own.rainShare == nil && own.airF == nil ? here : own
+                // Rain or snow isn't known: near freezing most likely snow, so it takes three times as much. With no station anywhere near, rain.
+                let share = g.rainShare ?? (g.airF.map { $0 <= 35 } ?? false ? 0.34 : 1)
                 func most(_ hours: Int) -> Double { (r.box.cells(near: p, miles: miles).compactMap { r.cell($0, hours: hours) }.max() ?? 0) * share }
                 if most(24) >= 0.5 || most(72) >= 1 { return true }
             }
@@ -222,7 +224,7 @@ public final class GroundStore: @unchecked Sendable {
     }
 
     /// The states around you (within about 25 miles) without a download. For the settings page, whatever the weather.
-    public func missingFilesText(_ you: GeoPoint, layers: Set<String>, now: Date) -> String? {
+    public func missingFilesText(_ you: GeoPoint, layers: Set<String>, banner: Bool = false, now: Date) -> String? {
         let what = [(HazardsInfo.water, "low-water crossings"), (HazardsInfo.mud, "soil for mud"), (HazardsInfo.deer, "deer stretches")].filter { layers.contains($0.0) }.map(\.1)
         guard !what.isEmpty else { return nil }
         let have = Set(files.map(\.state))
@@ -230,7 +232,10 @@ public final class GroundStore: @unchecked Sendable {
         let near = counties.isEmpty ? CountyDirectory.within(miles: 60, of: you).prefix(1).map(\.county.state) : counties
         let missing = Set(near).subtracting(have).sorted()
         var out: [String] = []
-        if !missing.isEmpty { out.append(Spoken.capitalizeFirst("\(Self.list(what)) \(what == ["soil for mud"] ? "isn't" : "aren't") downloaded for \(Self.list(missing.map(StateNames.spoken))).")) }
+        if !missing.isEmpty {
+            let one = what == ["soil for mud"], states = Self.list(missing.map(StateNames.spoken))
+            out.append(Spoken.capitalizeFirst(banner ? "\(Self.list(what)) \(one ? "wasn't" : "weren't") checked for \(states): not downloaded." : "\(Self.list(what)) \(one ? "isn't" : "aren't") downloaded for \(states)."))
+        }
         if layers.contains(HazardsInfo.mud), surfaceIndex(near: you, now: now) == nil { out.append("Mud alerts also need the Roads download for where you are.") }
         return out.isEmpty ? nil : out.joined(separator: " ")
     }
@@ -316,16 +321,26 @@ public final class GroundStore: @unchecked Sendable {
         }
     }
 
-    /// Whether a crossing is on the road you're on, or on one your road runs into.
+    /// Whether a crossing is on the road you're on, or on one your road runs into. Checked against every mapped ford's real
+    /// road, and against roads that only point at one (docs/decisions/2A.md 2A-15).
     func isOnYourWay(_ c: LowCrossing, _ along: Double, _ ctx: AheadContext, _ onHighway: GroundFile.Highway?, _ index: SurfaceIndex?) -> Bool {
         if onHighway == .freeway { return false }
+        func within(seconds: Double, orMiles: Double) -> Bool { along <= max(orMiles, ctx.speedMPH / 3600 * seconds) }
+        // Close and right in front: roads often bend just before a ford, so its direction can't be matched. Not beside a
+        // paved highway you're on.
+        if within(seconds: 12, orMiles: 0.1), abs(AheadOfMe.alongAndOffset(c.point, ctx).offset) <= 0.02,
+           onHighway == nil || !files.contains(where: { $0.isPaved(near: c.point, miles: 0.08) }) { return true }
         if let b = c.bearing {
             let off = RoadIndex.angle(b, ctx.heading)
             if min(off, 180 - off) > 30 { return false }
         }
-        if c.surface == .paved { return true }
+        // Where the unpaved list can't confirm the road, only the next 40 seconds: farther out, most are on another road.
+        let soon = within(seconds: 40, orMiles: 0.25)
+        if c.surface == .paved { return soon }
         // On a paved highway, a ford on gravel or a trail is on another road.
         if onHighway != nil { return false }
+        // Roads whose surface nobody has mapped aren't in the unpaved list.
+        if c.surface == nil || c.surface == .unknown { return soon }
         guard let index else { return true }
         // The last stretch before it has to be unpaved road, all of it.
         return stride(from: max(0, along - 0.3), through: along, by: 0.1).allSatisfy { m in

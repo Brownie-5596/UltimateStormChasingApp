@@ -140,4 +140,38 @@ final class GroundReviewTests: XCTestCase {
         g.rising = .init([], at: june.addingTimeInterval(-2.9 * 3600))
         XCTAssertTrue(g.problemText(you: here, layers: [HazardsInfo.water], now: june)?.contains("flood data") ?? false, "nobody knows where that was for")
     }
+
+    /// The second review's drive: real roads to mapped fords in five states after 3 inches of rain, one position every 2
+    /// seconds. Roads without a mapped surface and bends just before the water went silent. Plus roads that only point at a ford.
+    func testDrivingAtRealFords() throws {
+        let o = try XCTUnwrap(JSONSerialization.jsonObject(with: fixture("ford-drives.json")) as? [String: Any])
+        func part(_ k: String) throws -> Data { try JSONSerialization.data(withJSONObject: XCTUnwrap(o[k])) }
+        let file = try GroundFile(data: part("hazards")), index = try SurfaceIndex(data: part("surface"))
+        var count: [String: (all: Int, warned: Int)] = [:], silent: [GeoPoint] = []
+        for d in try XCTUnwrap(o["drives"] as? [[String: Any]]) {
+            let ford = GeoPoint(lat: try XCTUnwrap(d["lat"] as? Double), lon: try XCTUnwrap(d["lon"] as? Double)), kind = try XCTUnwrap(d["kind"] as? String)
+            let g = GroundStore(settings: { .defaults }, obs: { [] }, surfaces: { _ in index }, routes: { _ in [] })
+            g.setFiles([file])
+            let box = GridBox(around: ford, lonDegrees: 1, latDegrees: 1, step: 0.05), n = box.cols * box.rows
+            g.rain = RainGrid(box: box, validAt: june, inches: [1: .init(repeating: 0.5, count: n), 24: .init(repeating: 3, count: n), 48: .init(repeating: 3, count: n), 72: .init(repeating: 3, count: n)])
+            g.setGauges([], at: june, area: .init(ford, miles: 120))
+            g.setRising([], at: june, area: .init(ford, miles: 45))
+            let key = try XCTUnwrap(file.crossings.min { Geo.distanceMiles($0.point, ford) < Geo.distanceMiles($1.point, ford) }).key
+            let pts = try XCTUnwrap(d["pts"] as? [[NSNumber]]).map { $0.map(\.doubleValue) }
+            let first = pts.firstIndex { p in
+                g.waterAlerts(AheadContext(position: GeoPoint(lat: p[0], lon: p[1]), heading: p[2], speedMPH: p[3]), now: june, layerID: "w").contains { $0.speak && $0.id.contains(key) }
+            }
+            // At least 8 seconds before the water.
+            let warned = kind == "approach" ? first.map { (pts.count - $0) * 2 >= 8 } ?? false : first != nil
+            count[kind, default: (0, 0)].all += 1
+            if warned { count[kind]!.warned += 1 } else if kind == "approach" { silent.append(ford) }
+        }
+        print("ford drives", count, "silent", silent)
+        let approach = try XCTUnwrap(count["approach"]), pass = try XCTUnwrap(count["pass"]), side = try XCTUnwrap(count["side"])
+        XCTAssertGreaterThan(approach.all, 70)
+        // One is a farm track with a hairpin right at the water.
+        XCTAssertLessThanOrEqual(silent.count, 1, "\(silent)")
+        XCTAssertLessThanOrEqual(Double(pass.warned) / Double(pass.all), 0.15, "roads that only point at a ford")
+        XCTAssertLessThanOrEqual(Double(side.warned) / Double(side.all), 0.5, "fords just off your road")
+    }
 }

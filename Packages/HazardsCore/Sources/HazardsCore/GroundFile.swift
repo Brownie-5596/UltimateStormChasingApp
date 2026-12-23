@@ -197,6 +197,12 @@ public final class GroundFile: @unchecked Sendable {
         return Highway(rawValue: best)
     }
 
+    /// Whether a paved highway passes within `miles` of a spot, whatever its direction.
+    func isPaved(near p: GeoPoint, miles: Double) -> Bool {
+        for dy in -1...1 { for dx in -1...1 { for i in pavedGrid[Self.key(p, dy, dx)] ?? [] where LineTools.distance(from: p, to: [[pavedPoints[Int(i)], pavedPoints[Int(i) + 1]]]) <= miles { return true } } }
+        return false
+    }
+
     /// The deer level of a highway within `miles` of a spot that runs about the way you're heading (0 = none).
     public func deer(at p: GeoPoint, heading: Double? = nil, miles: Double = 0.06) -> Int {
         var best = 0
