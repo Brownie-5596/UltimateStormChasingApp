@@ -1,0 +1,5 @@
+start,end,title,hours,miles,states,counties,tornadoes,largest_hail_in,warnings_inside,warning_minutes,fuel_usd,total_cost_usd,target,lessons
+2026-01-17T16:00:00Z,2026-01-18T00:10:00Z,SAMPLE: I-29 ground blizzard,8.17,240.1,ND SD,7,0,,1,378,0.00,0.00,Open country along I-29,
+2026-05-17T18:00:00Z,2026-05-18T03:20:00Z,SAMPLE: Cap bust,9.33,329.5,NE KS,10,0,,0,0,0.00,0.00,,
+2026-06-09T18:05:00Z,2026-06-10T03:40:00Z,SAMPLE: Pingree supercell,9.58,296.1,ND,4,1,1.75,3,133,60.54,60.54,Triple point near Jamestown,Stay ahead of the hook; the north road was mud.
+2026-07-03T19:00:00Z,2026-07-04T02:55:00Z,SAMPLE: Badlands hail,7.92,383.4,SD,11,0,2.75,1,53,74.80,74.80,Upslope east of the Black Hills,
