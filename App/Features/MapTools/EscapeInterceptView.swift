@@ -49,7 +49,7 @@ struct EscapeInterceptContent: View {
                 roadsCard
                 if tool == .intercept { fuelCard }
                 BigButton(title: tool == .escape ? "Find ways out" : "Find places ahead of it", systemImage: "arrow.triangle.turn.up.right.diamond.fill",
-                          tint: tool == .escape ? .red : .accentColor) { check() }
+                          tint: tool == .escape ? Color.red : Color.accentColor) { check() }
                     .disabled(storm == nil || model.youPoint == nil || working)
                 if model.youPoint == nil {
                     Text("Waiting for your position.").foregroundStyle(.secondary)
@@ -140,7 +140,7 @@ struct EscapeInterceptContent: View {
                 .buttonStyle(.plain)
                 TimelineView(.periodic(from: .now, by: 30)) { t in
                     Text(storm.motionText(now: t.date))
-                        .foregroundStyle(storm.age(now: t.date) > TrackedStorm.oldAfter || storm.motion == .unknown ? .orange : .secondary)
+                        .foregroundStyle(storm.age(now: t.date) > TrackedStorm.oldAfter || storm.motion == .unknown ? Color.orange : Color.secondary)
                 }
             } else {
                 Text("No warned or radar storms within 200 miles in the data this app has. That doesn't mean there aren't any.")
@@ -186,7 +186,7 @@ struct EscapeInterceptContent: View {
                 ForEach([("E", 0.05), ("¼", 0.25), ("½", 0.5), ("¾", 0.75), ("F", 1.0)], id: \.0) { name, part in
                     Button { gallons = tank * part; gallonsEstimated = false } label: { Text(name).frame(maxWidth: .infinity, minHeight: 44) }
                         .buttonStyle(.bordered)
-                        .tint(gallons.map { abs($0 - tank * part) < 0.01 } ?? false ? .accentColor : .secondary)
+                        .tint(gallons.map { abs($0 - tank * part) < 0.01 } ?? false ? Color.accentColor : Color.secondary)
                 }
             }
             Text(gallons.map { "About \(Int($0.rounded())) gallons" + (gallonsEstimated ? ", guessed from your last logged fill-up. Tap to correct it." : "") }
@@ -213,7 +213,7 @@ struct EscapeInterceptContent: View {
             if let checkedAt {
                 let old = t.date.timeIntervalSince(checkedAt)
                 Label("Checked \(RouteWords.ago(old))" + (old > 180 ? ". Check again: you and the storm have moved." : ""), systemImage: "clock")
-                    .foregroundStyle(old > 180 ? .orange : .secondary)
+                    .foregroundStyle(old > 180 ? Color.orange : Color.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
