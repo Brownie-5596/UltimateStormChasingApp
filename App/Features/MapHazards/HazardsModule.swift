@@ -229,7 +229,7 @@ final class HazardsCenter: ObservableObject {
         let model = AppModel.shared, winter = self.winter, http = self.http
         let mapOpen = model.selectedTab == .map, saving = model.savingData
         let states = wantedStates
-        winter.stuck = StuckReports.from(Array(LocalStore.shared.reports.values), now: Date())
+        winter.stuck = StuckReports.from(LocalReport.recentOnly(Array(LocalStore.shared.reports.values)), now: Date())
         guard driving || mapOpen || model.monitoring || force else { return }
 
         if isOn(HazardsInfo.ice) || isOn(HazardsInfo.whiteout) || force,

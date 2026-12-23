@@ -10,6 +10,7 @@ public enum LocalInfo {
     public static let mapLayer = "local.reports"
     public static let pollJob = "local.poll"
     public static let historyJob = "local.history-prune"
+    public static let positionJob = "local.engine-position"
 
     public static let manifest = ModuleManifest(
         id: moduleID, name: "Local reports",
@@ -21,6 +22,9 @@ public enum LocalInfo {
             // Small JSON downloads; Data Saver doubles the interval. Urgent items still arrive within a few minutes.
             BackgroundJob(id: pollJob, title: "Check local report sources", everySeconds: 90, dataUse: .light),
             BackgroundJob(id: historyJob, title: "Tidy old local report history", everySeconds: 6 * 3600, dataUse: .none,
+                          onlyWhileMonitoring: false),
+            // Under 1 KB each, and only while a chase is open.
+            BackgroundJob(id: positionJob, title: "Tell your PC roughly where you are", everySeconds: 300, dataUse: .none,
                           onlyWhileMonitoring: false),
         ])
 }
@@ -136,8 +140,8 @@ public struct LocalSpeechPolicy: Sendable {
     public init(settings: LocalSpeechSettings) { self.settings = settings }
 
     public func shouldSpeak(_ c: LocalCluster, alreadySpoken: Set<String>, you: GeoPoint?, now: Date) -> Bool {
-        guard settings.enabled, c.urgency.level >= settings.minUrgency, !alreadySpoken.contains(c.id) else { return false }
-        guard now.timeIntervalSince(c.lastAt) <= settings.maxAgeMinutes * 60 else { return false }
+        guard settings.enabled, !c.isOld, !c.isTimeUnknown, !c.isOnlyReopening, c.verdict != "false", c.urgency.level >= settings.minUrgency, !alreadySpoken.contains(c.speechKey) else { return false }
+        guard now.timeIntervalSince(c.shownAt) <= settings.maxAgeMinutes * 60 else { return false }
         if settings.maxMiles > 0 {
             guard let you, let p = c.point else { return false }
             return Geo.distanceMiles(you, p) <= settings.maxMiles
@@ -147,22 +151,49 @@ public struct LocalSpeechPolicy: Sendable {
 
     /// "Local report from Omaha Scanner, 12 miles southwest, near Bennington: people trapped in a rollover on
     /// Highway 36." Plain words for speech (no links, handles or emoji).
-    public func spokenText(_ c: LocalCluster, you: GeoPoint?) -> String {
+    public func spokenText(_ c: LocalCluster, you: GeoPoint?, now: Date = Date()) -> String {
         let r = c.primary
-        var s = c.sources.count > 1 ? "Local report from \(c.sources.count) sources" : "Local report from \(LocalText.speakable(r.source))"
-        if let you, let p = c.point {
+        // Only when you tap Read aloud: `shouldSpeak` never says yes to these.
+        if c.isOnlyReopening, let line = c.reopenLine(nil, now: now) {
+            return LocalText.speakable(line.replacingOccurrences(of: "Check 511", with: "Check 5 1 1")) + "."
+        }
+        var s = c.independentSources > 1 && c.disagreeing.isEmpty && c.sources.count > 1 ? "Local report from \(c.sources.count) sources" : "Local report from \(LocalText.speakable(r.source))"
+        if c.trust == .unconfirmed { s = c.independentSources > 1 ? s : "Not confirmed. " + s }
+        let rough = c.place?.precision?.isRough == true
+        if !rough, let you, let p = c.point {
             let d = Geo.distanceMiles(you, p)
             s += d < 1 ? ", at your location" : ", \(Spoken.distance(d)) \(Compass.name(for: Geo.bearing(from: you, to: p)))"
         }
-        if let name = c.place?.name, !name.isEmpty { s += ", near \(name)" }
+        if let name = c.place?.name, !name.isEmpty {
+            // Rough: only the area the source covers, so no distance and no claim that it's there.
+            if rough { s += ", exact place not given" } else { s += name.lowercased().hasPrefix("near ") ? ", \(name)" : ", near \(name)" }
+        }
+        if c.isTimeUnknown { s += ", time unknown" }
         var body = LocalText.speakable(r.text)
         if body.count > 280 { body = Spoken.firstSentence(body) }
         return s + ": " + body
     }
 
+    /// What the radio says about the weather itself, blowing snow and close lightning included. A local report never makes one of these wait.
+    public static let weatherService: Set<AnnouncementCategory> = [.warning, .update, .location, .path, .watch, .md, .stormTrack, .blowingSnow, .lightning]
+
+    /// Is one of them being read or waiting? Then a local report isn't put in the queue at all.
+    public static func mustWait(current: Announcement?, queue: [Announcement]) -> Bool {
+        ([current].compactMap { $0 } + queue).contains { weatherService.contains($0.category) }
+    }
+
+    /// A local report is being read and something from the weather service is waiting: cut the local report off.
+    public static func mustYield(current: Announcement?, queue: [Announcement]) -> Bool {
+        guard let c = current, c.category == .localReport || c.kind == speechKind else { return false }
+        return queue.contains { weatherService.contains($0.category) }
+    }
+
+    /// How the radio recognizes these (Radio additions gives them their own settings).
+    public static let speechKind = "Local report"
+
     /// Short title for the radio's feed ("Urgent local report: Omaha Scanner").
     public func title(_ c: LocalCluster) -> String {
-        "\(c.urgency.level.label) local report: \(c.sources.first ?? c.primary.source)"
+        "\(c.urgency.level.label) local report: \(c.primary.source)"
     }
 }
 
@@ -198,7 +229,7 @@ public enum LocalMapLayer {
 public enum LocalSamples {
     public static func feed(now: Date = Date()) -> RemoteFeed<LocalReport> {
         func ago(_ m: Double) -> Date { now.addingTimeInterval(-m * 60) }
-        let items = [
+        var items = [
             LocalReport(id: "sample-1", source: "Example: Grand Forks County Sheriff", sourceKind: .facebook, postedAt: ago(4),
                         text: "EXAMPLE: Semi rolled over on I-29 near mile marker 138, driver trapped. Emergency crews en route. Avoid the area.",
                         hasPhoto: true,
@@ -221,6 +252,12 @@ public enum LocalSamples {
                         place: LocalPlace(name: "Blair", county: "Washington", countyFIPS: "31177", state: "NE",
                                           lat: 41.54, lon: -96.13, precision: .town)),
         ]
+        items[0].trust = .official
+        items[1].trust = .known
+        items[2].trust = .official
+        items[3].trust = .known
+        items[3].road = LocalRoad(status: .blocked, route: "Blondo St")
+        items[3].damage = LocalDamage(kinds: ["trees", "lines"])
         return RemoteFeed(feed: "local-reports", generated: now, items: items)
     }
 }

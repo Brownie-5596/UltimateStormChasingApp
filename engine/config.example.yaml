@@ -18,7 +18,8 @@ chasing:
   watch_radius_miles: 150
 
 web:
-  # 127.0.0.1 = only this PC can open the page (safest). See README "Reading the feed over Tailscale".
+  # 127.0.0.1 = only this PC can open the page. Leave it: the iPad gets in through Tailscale, with the app key
+  # (README, "Reading the feed on the iPad").
   host: 127.0.0.1
   port: 8765
   open_browser: true
@@ -33,6 +34,15 @@ publish:
   min_seconds_between_ntfy: 60
   status_every_minutes: 60
 
+# The confirmed source lists in the sources folder (sheriffs, emergency management, DOTs, media).
+trusted_sources:
+  states: [ND, SD, NE, MN, IA, KS]
+  near_miles: 45            # follow the ones this close to you, in any direction…
+  ahead_miles: 100          # …and this far ahead, the way you're heading
+  storm_day: true           # follow official ones slowly from the evening before a storm day near home or you
+  home_radius_miles: 150
+  max_facebook_pages: 12    # at most this many listed Facebook pages are watched at once
+
 ntfy:
   daily_budget: 220       # ntfy.sh allows 250 messages a day from one internet address without an account
   reserve_for_pings: 40   # feed messages stop before using these, so pings always get through
@@ -41,11 +51,14 @@ pings:
   enabled: true
   # No pings between these times except priority 5 (life safety). Leave both empty for no quiet hours.
   quiet_hours: {start: "", end: "", let_through_priority: 5}
-  daily_limit: 60
+  daily_limit: 60         # the last 10 of these are kept for road closures and people in danger
   max_age_minutes: 60     # never ping about posts older than this
   types:
     local-urgent:  {on: true,  near_miles: 30}   # trapped, injuries, power lines down, tornado on the ground…
     local-damage:  {on: false, near_miles: 15}   # trees down, hail, flooding… (only with a position from the app)
+    trusted-urgent: {on: false, near_miles: 30}  # life safety found through the source lists
+    trusted-damage: {on: false, near_miles: 30}  # damage found through the source lists
+    road-closed:    {on: false, near_miles: 30}  # a road reported closed or blocked
     nws-winter:    {on: true}                    # blizzard / snow squall warnings, ground blizzard wording
     nws-warning:   {on: false}                   # warnings you're in or near (the app already announces these)
     first-storm:   {on: true}                    # from the storm initiation detector (spec 14)
@@ -82,6 +95,7 @@ browser:
 #   active_when: always | chasing | chasing_or_warnings
 #   area: {near: "Omaha, NE", counties: ["Douglas, NE", "Sarpy, NE"], states: [NE, IA], radius_miles: 60}
 #        where it reports from: helps place posts that only say "72nd and Dodge", and decides when to watch
+#   trust: official | known | unconfirmed   how far to trust it when it isn't on the source lists (default unconfirmed)
 #   include_keywords: [...] / exclude_keywords: [...]   keep only / drop posts with these words
 # ---------------------------------------------------------------------------------------------
 sources:
@@ -91,8 +105,14 @@ sources:
     name: NWS alerts
     states: [ND, SD, NE, MN, IA, KS]
 
+  # The source lists' RSS feeds and Bluesky accounts: free, no login. Only those near you, ahead of you, under a
+  # warning or in a storm day are read, each at most every 10 minutes (45 on a storm day before you leave).
+  - kind: trusted
+    name: Trusted sources
+    every_minutes: 1
+
   # X: one List on the watcher account with every account to watch. Make the List on x.com
-  # (Lists > New List), add Omaha Scanner etc., then paste its address here.
+  # (Lists > New List), add the accounts "X Accounts For My List.bat" shows, then paste its address here.
   - kind: x
     name: X watch list
     url: https://x.com/i/lists/PUT-YOUR-LIST-NUMBER-HERE
@@ -110,6 +130,7 @@ sources:
     daily_limit: 150
     active_when: chasing_or_warnings
     enabled: false          # set to true after logging in
+    trusted_pages: true     # also watch the source lists' Facebook pages near you (see trusted_sources above)
     pages:
       - name: Douglas County Sheriff (example)
         url: https://www.facebook.com/PUT-PAGE-NAME-HERE
@@ -137,11 +158,13 @@ sources:
     name: NWS Omaha storm reports (IEMBot)
     url: https://weather.im/iembot-rss/wfo/oaxchat.xml
     include_keywords: ["(LSR)", "(SPS)"]
+    trust: official         # the Weather Service's own words, passed on by Iowa State
     area: {near: "Omaha, NE", radius_miles: 120}
   - kind: rss
     name: NWS Grand Forks storm reports (IEMBot)
     url: https://weather.im/iembot-rss/wfo/fgfchat.xml
     include_keywords: ["(LSR)", "(SPS)"]
+    trust: official         # the Weather Service's own words, passed on by Iowa State
     area: {near: "Grand Forks, ND", radius_miles: 120}
 
   # Close lightning from the GOES-East lightning mapper, only while chasing. Downloads ~70–90 MB an hour on

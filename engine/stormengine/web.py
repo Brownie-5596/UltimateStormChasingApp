@@ -1,8 +1,10 @@
 """The engine's local web page (http://127.0.0.1:8765): status, what it found, pings, settings editor, and the
-feed files for the app (/feeds/<feed>.json).
+feed files for the app (/feeds/<feed>.json, or only what's new with ?since=<cursor>).
 
 Who can do what:
-- /feeds/… can be read by anyone who can reach the engine (the iPad app over Tailscale, for example).
+- By default the engine only listens on this PC (127.0.0.1). Tailscale's `serve` passes on requests from the owner's
+  own devices, and those need the app key as well.
+- /feeds/…, POST /api/position and POST /api/vote from anywhere else need ENGINE_APP_KEY from .env.
 - Everything else only from this PC, or with the ENGINE_WEB_PASSWORD from .env (user name "owner" or anything).
 - Buttons carry a secret form code so a web site open in another tab can't press them.
 - Other programs (spec 14's storm detector) send pings with POST /api/ping and the ENGINE_API_TOKEN.
@@ -13,18 +15,21 @@ import base64
 import html
 import json
 import logging
+import math
 import secrets
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from aiohttp import web
 
 from .config import CONFIG_FILE, ConfigError, load_config, parse_config_text
 from .position import Position
-from .util import parse_iso, utcnow
+from .publish import compact, envelope
+from .store import closures_first, last_pings
+from .util import parse_iso, read_json, utcnow, web_link
 
 log = logging.getLogger("engine.web")
-FEEDS = ("local-reports", "engine-status", "engine-pings", "lightning", "initiation-timing")
+FEEDS = ("local-reports", "engine-status", "engine-pings", "damage-events", "lightning", "initiation-timing")
 
 STYLE = """
 body{font-family:system-ui,Segoe UI,sans-serif;margin:0;background:#101418;color:#e8eef2;font-size:17px}
@@ -89,6 +94,7 @@ class WebApp:
         r.add_get("/api/status", self.api_status)
         r.add_post("/api/ping", self.api_ping)
         r.add_post("/api/position", self.api_position)
+        r.add_post("/api/vote", self.api_vote)
         r.add_post("/api/quit", self.api_quit)
         r.add_post("/do/{action}", self.do_action)
         self.runner: web.AppRunner | None = None
@@ -96,6 +102,13 @@ class WebApp:
     # ---- access ----
     def _is_local(self, request: web.Request) -> bool:
         if request.headers.get("X-Forwarded-For") or request.headers.get("Tailscale-User-Login"):
+            return False
+        # A web site can point its own name at this PC to get past the browser's rules; our own page never does.
+        try:
+            host = urlsplit(f"//{request.host or ''}").hostname
+        except ValueError:
+            return False
+        if host not in ("127.0.0.1", "localhost", "::1"):
             return False
         return request.remote in ("127.0.0.1", "::1", "localhost")
 
@@ -108,23 +121,46 @@ class WebApp:
             given = base64.b64decode(auth[6:]).decode().split(":", 1)[1]
         except (ValueError, IndexError):
             return False
-        return secrets.compare_digest(given, pw)
+        return secrets.compare_digest(given.encode(), pw.encode())
+
+    def _key_ok(self, request: web.Request, name: str = "ENGINE_APP_KEY") -> bool:
+        """The app's key, in the header only, so it never ends up in an address or a log."""
+        key = self.engine.cfg.secret(name)
+        given = request.headers.get("Authorization", "")
+        return len(key) >= 16 and given.startswith("Bearer ") and \
+            secrets.compare_digest(given[7:].strip().encode(), key.encode())
 
     def _token_ok(self, request: web.Request) -> bool:
         tok = self.engine.cfg.secret("ENGINE_API_TOKEN")
         given = request.headers.get("Authorization", "").removeprefix("Bearer ").strip() or \
             request.query.get("key", "")
-        return bool(tok) and secrets.compare_digest(given, tok)
+        return bool(tok) and secrets.compare_digest(given.encode(), tok.encode())
+
+    @staticmethod
+    def _foreign(request: web.Request) -> bool:
+        """Sent by a web page that isn't the engine's own. Browsers always say so on a POST; the app, the other tools
+        and `python -m stormengine ping` aren't browsers and send neither header."""
+        if request.headers.get("Sec-Fetch-Site", "none").lower() not in ("none", "same-origin"):
+            return True
+        origin = request.headers.get("Origin")
+        return origin is not None and urlsplit(origin).netloc.lower() != request.host.lower()
 
     @web.middleware
     async def guard(self, request: web.Request, handler):
         path = request.path
-        if path.startswith("/feeds/") and request.method == "GET":
+        if request.method not in ("GET", "HEAD") and self._foreign(request):
+            return web.json_response({"error": "other site", "reason": "Another web page may not send this."}, status=403)
+        for_app = path.startswith("/feeds/") and request.method == "GET" or path in ("/api/position", "/api/vote")
+        if for_app and self._key_ok(request):
+            self.engine.app_seen = utcnow()
             return await handler(request)
-        if path in ("/api/ping", "/api/position") and self._token_ok(request):
+        if (for_app or path == "/api/ping") and self._token_ok(request):
             return await handler(request)
-        if self._is_local(request) or self._password_ok(request):
+        wrong_key = for_app and request.headers.get("Authorization", "").startswith("Bearer ")
+        if not wrong_key and (self._is_local(request) or self._password_ok(request)):
             return await handler(request)
+        if for_app:   # no password box for the app: say what's missing
+            return web.json_response({"error": "app key", "reason": "The app key is missing or wrong."}, status=401)
         return web.Response(status=401, text="This page only opens on the engine's own PC (or with its password).",
                             headers={"WWW-Authenticate": 'Basic realm="storm engine"'})
 
@@ -151,7 +187,7 @@ content="width=device-width,initial-scale=1">{meta}<title>{esc(title)}</title><s
 
     async def page_home(self, request: web.Request) -> web.Response:
         eng = self.engine
-        st = eng.status()
+        st = {**eng.status(), **eng.whereabouts()}
         msg = request.query.get("msg")
         out = [f'<div class="msg">{esc(msg)}</div>' if msg else ""]
 
@@ -199,20 +235,23 @@ warning covers their area (unless set otherwise).</p>
                    f"<th></th></tr>{''.join(rows) or '<tr><td>No sources yet: add some in Settings.</td></tr>'}"
                    "</table></section>")
 
-        items = eng.store.recent()[:60]
+        items = closures_first(eng.store.recent(), 60)
         irows = []
         for it in items:
             place = esc(it.place.name) if it.place else "<span class='muted'>place unknown</span>"
-            link = f' <a href="{esc(it.url)}" target="_blank" rel="noopener">open</a>' if it.url else ""
+            link = f' <a href="{esc(it.url)}" target="_blank" rel="noopener">open</a>' if web_link(it.url) else ""
+            tag = {"official": "official", "known": "known"}.get(it.trust, "unconfirmed")
+            if it.old:
+                tag += f", OLD: {it.old_why}"
             media = (" 📷" if it.has_photo else "") + (" 🎥" if it.has_video else "")
             dup = f" <span class='muted'>(+{len(it.also_from)} more sources)</span>" if it.also_from else ""
-            irows.append(f"""<tr class="u{it.urgency}"><td class="muted">{esc(ago(it.posted_at.isoformat()))}
-{'≈' if it.time_approximate else ''}</td><td><b>{esc(it.source)}</b>{media}<br><span class="muted">{place}</span></td>
+            irows.append(f"""<tr class="u{it.urgency}"><td class="muted">{'time unknown' if it.time_unknown else esc(ago(it.posted_at.isoformat()))}
+{'≈' if it.time_approximate and not it.time_unknown else ''}</td><td><b>{esc(it.source)}</b>{media}<br><span class="muted">{esc(tag)} · {place}</span></td>
 <td>{esc(it.text[:400])}{link}{dup}<br><span class="muted">{esc(', '.join(it.keywords_matched))}</span></td></tr>""")
         out.append("<section><h2>What it found (last 24 hours)</h2><table>"
                    f"{''.join(irows) or '<tr><td>Nothing yet.</td></tr>'}</table></section>")
 
-        pings = list(reversed(eng.store.state["pings"]))[:25]
+        pings = list(reversed(last_pings(eng.store.state["pings"], 25)))
         prow = "".join(f"<tr><td class='muted'>{esc(ago(p.get('time')))}</td><td>{esc(p.get('type'))}</td>"
                        f"<td>{esc(p.get('title'))}</td><td>{'sent' if p.get('sent') else 'held: ' + esc(p.get('held'))}"
                        "</td></tr>" for p in pings)
@@ -223,10 +262,11 @@ warning covers their area (unless set otherwise).</p>
 
         server = eng.cfg.secret("NTFY_SERVER") or "https://ntfy.sh"
         out.append(f"""<section><h2>Phone and iPad setup</h2>
+<p>App key (type it in the app under Background engine): <code>{esc(eng.cfg.secret('ENGINE_APP_KEY') or 'not set: run setup')}</code></p>
+<p>{'The app last asked for news ' + esc(ago(eng.app_seen.isoformat())) + '.' if eng.app_seen else 'The app has not connected since the engine started.'}</p>
 <p>ntfy server: <code>{esc(server)}</code></p>
 <p>Pings topic (subscribe to this in the ntfy app on the iPhone): <code>{esc(eng.cfg.secret('NTFY_PING_TOPIC') or 'not set')}</code></p>
-<p>Feed topic (for the iPad app): <code>{esc(eng.cfg.secret('NTFY_FEED_TOPIC') or 'not set')}</code></p>
-<p>Position topic (the iPad app sends its position here): <code>{esc(eng.cfg.secret('NTFY_POSITION_TOPIC') or 'not set')}</code></p>
+<p>Backup topic (for the iPad app, when it can't reach this PC): <code>{esc(eng.cfg.secret('NTFY_FEED_TOPIC') or 'not set')}</code></p>
 <p class="muted">Keep these private: anyone who knows a topic name can read it. They live in the .env file.</p>
 </section>""")
         return self._layout("Storm chase engine", "".join(out), refresh=True)
@@ -269,12 +309,22 @@ topic names are not here; they're in the .env file next to it.</p>
         name = request.match_info["name"]
         if name not in FEEDS:
             raise web.HTTPNotFound()
-        path = self.engine.publisher.dir / f"{name}.json"
-        if self.engine._dirty or not path.exists():
+        log_ = self.engine.feedlog
+        if self.engine._dirty or name not in log_.generated and name != "initiation-timing":
             self.engine.write_feeds()
-        if not path.exists():   # initiation-timing is written by research/initiation-timing, not by the engine
-            raise web.HTTPNotFound()
-        return web.FileResponse(path, headers={"Cache-Control": "no-cache", "Content-Type": "application/json"})
+        out: dict[str, Any] = envelope(name, [])
+        if name == "initiation-timing":   # written by research/initiation-timing, not by the engine
+            data = read_json(self.engine.publisher.dir / f"{name}.json", None)
+            if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+                raise web.HTTPNotFound()
+            log_.update(name, data["items"])
+            out.update(data)
+        else:
+            out["generated"] = log_.generated.get(name) or out["generated"]
+        out.update(log_.since(name, request.query.get("since")))
+        resp = web.json_response(out, headers={"Cache-Control": "no-store"}, dumps=compact)
+        resp.enable_compression()
+        return resp
 
     async def api_status(self, request: web.Request) -> web.Response:
         return web.json_response(self.engine.status())
@@ -286,15 +336,25 @@ topic names are not here; they're in the .env file next to it.</p>
             d = await request.json()
         except (ValueError, json.JSONDecodeError):
             return web.json_response({"sent": False, "reason": "send JSON"}, status=400)
+        if not isinstance(d, dict):
+            return web.json_response({"sent": False, "reason": "send one JSON object"}, status=400)
+        try:
+            priority = min(5, max(1, int(d.get("priority") or 3)))
+            cooldown = float(d.get("cooldownMinutes") or 0)
+            lat, lon = (None if d.get(k) is None else float(d[k]) for k in ("lat", "lon"))
+            if not all(v is None or math.isfinite(v) for v in (cooldown, lat, lon)):
+                raise ValueError
+        except (TypeError, ValueError, OverflowError):
+            return web.json_response({"sent": False, "reason": "priority, cooldownMinutes, lat and lon are numbers"}, status=400)
         title = str(d.get("title") or "").strip()
         if not title:
             return web.json_response({"sent": False, "reason": "a title is needed"}, status=400)
         kind = str(d.get("type") or "module")
         r = await self.engine.pinger.send(
-            kind, title, str(d.get("message") or ""), priority=int(d.get("priority") or 3),
-            click=d.get("url"), tags=d.get("tags") if isinstance(d.get("tags"), list) else None,
-            key=f"api:{d['key']}" if d.get("key") else None, cooldown_minutes=float(d.get("cooldownMinutes") or 0),
-            lat=d.get("lat"), lon=d.get("lon"), force=kind == "test")
+            kind, title, str(d.get("message") or ""), priority=priority,
+            click=web_link(d.get("url")), tags=[str(t) for t in d["tags"]] if isinstance(d.get("tags"), list) else None,
+            key=f"api:{d['key']}" if d.get("key") else None, cooldown_minutes=max(0.0, cooldown),
+            lat=lat, lon=lon, force=kind == "test")
         return web.json_response({"sent": r.sent, "reason": r.reason})
 
     async def api_position(self, request: web.Request) -> web.Response:
@@ -304,8 +364,26 @@ topic names are not here; they're in the .env file next to it.</p>
                            bool(d.get("chasing", True)), "app")
         except (ValueError, KeyError, TypeError, json.JSONDecodeError):
             return web.json_response({"ok": False, "reason": "send {\"lat\":..,\"lon\":..}"}, status=400)
+        if not (-90 <= pos.lat <= 90 and -180 <= pos.lon <= 180):
+            return web.json_response({"ok": False, "reason": "not a position"}, status=400)
+        was = self.engine.positions.is_chasing()
         self.engine.positions.update(pos)
+        if self.engine.positions.is_chasing() and not was:
+            self.engine.note("Chasing mode on (position from the app).")
+            for s in self.engine.sources:
+                s.wake.set()
         return web.json_response({"ok": True})
+
+    async def api_vote(self, request: web.Request) -> web.Response:
+        """POST {"id": "<report id>", "verdict": "true" | "false" | ""} from the app's true / false buttons."""
+        try:
+            d = await request.json()
+            item_id, verdict = str(d["id"]), str(d.get("verdict") or "")
+        except (ValueError, KeyError, TypeError):
+            return web.json_response({"ok": False, "reason": "send {\"id\":..,\"verdict\":..}"}, status=400)
+        if verdict not in ("true", "false", ""):
+            return web.json_response({"ok": False, "reason": "verdict is true, false or empty"}, status=400)
+        return web.json_response({"ok": True, "known": self.engine.vote(item_id, verdict)})
 
     async def api_quit(self, request: web.Request) -> web.Response:
         if not self._token_ok(request):
@@ -345,6 +423,9 @@ topic names are not here; they're in the .env file next to it.</p>
     async def start(self) -> str:
         host = str(self.engine.cfg.get("web", "host", default="127.0.0.1"))
         port = int(self.engine.cfg.get("web", "port", default=8765))
+        if host not in ("127.0.0.1", "localhost", "::1"):
+            self.engine.note(f"Settings: web.host is {host}, so other devices on this network can reach the engine. "
+                             "They still need the app key. 127.0.0.1 with Tailscale is safer.")
         self.runner = web.AppRunner(self.app, access_log=None)
         await self.runner.setup()
         site = web.TCPSite(self.runner, host, port)

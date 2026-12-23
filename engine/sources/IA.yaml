@@ -1,0 +1,60 @@
+# Iowa (statewide and the Omaha side only): trusted sources for the engine (spec 26).
+# Every link was seen on the page in `confirmed` on the day in `checked`. Agencies, businesses, media and public
+# scanner accounts only, never private people. To add one: copy an entry, change it, set status: verified once you've
+# seen the link on the agency's own site (or status: unverified, which is kept here but never used).
+# Then run "Check Sources.bat".
+state: IA
+
+sources:
+  - {name: Iowa Department of Public Safety, type: patrol, platform: facebook, url: 'https://www.facebook.com/IowaDPS', status: verified, confirmed: 'https://dps.iowa.gov/divisions-iowa-department-public-safety/iowa-state-patrol', checked: '2026-12-23'}
+  - {name: Iowa Department of Public Safety, type: patrol, platform: x, url: 'https://x.com/iowadps', status: verified, confirmed: 'https://dps.iowa.gov/divisions-iowa-department-public-safety/iowa-state-patrol', checked: '2026-12-23'}
+  - {name: Iowa Homeland Security and Emergency Management, type: state, platform: facebook, url: 'https://www.facebook.com/IowaHSEM', status: verified, confirmed: 'https://homelandsecurity.iowa.gov/', checked: '2026-12-23'}
+  - {name: Iowa Homeland Security and Emergency Management, type: state, platform: x, url: 'https://x.com/IowaHSEM', status: verified, confirmed: 'https://homelandsecurity.iowa.gov/', checked: '2026-12-23'}
+  - name: Pottawattamie County, IA
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/PottCountyIA
+    counties: [Pottawattamie]
+    status: verified
+    confirmed: https://www.pottcounty-ia.gov/
+    checked: '2026-12-23'
+  - name: Pottawattamie County, IA
+    type: county
+    platform: x
+    url: https://x.com/PottCountyIA
+    counties: [Pottawattamie]
+    status: verified
+    confirmed: https://www.pottcounty-ia.gov/
+    checked: '2026-12-23'
+  - name: Pottawattamie County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/PottCoSheriff
+    counties: [Pottawattamie]
+    status: verified
+    confirmed: https://sheriff.pottcounty-ia.gov/
+    checked: '2026-12-23'
+  - name: Pottawattamie County Sheriff
+    type: sheriff
+    platform: x
+    url: https://x.com/pottcosheriff
+    counties: [Pottawattamie]
+    status: verified
+    confirmed: https://sheriff.pottcounty-ia.gov/
+    checked: '2026-12-23'
+  - name: Pottawattamie County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/PottCoEMA
+    counties: [Pottawattamie]
+    status: verified
+    confirmed: https://www.pottcounty-ia.gov/emergency_management/
+    checked: '2026-12-23'
+  - name: Pottawattamie County Emergency Management
+    type: emergency
+    platform: x
+    url: https://x.com/pottcoema
+    counties: [Pottawattamie]
+    status: verified
+    confirmed: https://www.pottcounty-ia.gov/emergency_management/
+    checked: '2026-12-23'

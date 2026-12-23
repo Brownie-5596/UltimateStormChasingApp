@@ -111,6 +111,10 @@ struct OfflineFilesView: View {
 
 struct RemoteFeedSettingsView: View {
     @EnvironmentObject var services: ChaseServices
+    @ObservedObject private var engine = EngineConnection.shared
+    @State private var key = KeychainStore.get(EngineKeys.appKey) ?? ""
+    @State private var topic = KeychainStore.get(EngineKeys.backupTopic) ?? ""
+    @State private var checking = false
 
     var body: some View {
         Form {
@@ -119,9 +123,50 @@ struct RemoteFeedSettingsView: View {
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                SecureField("App key", text: $key)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .onChange(of: key) { _, v in KeychainStore.set(v.trimmingCharacters(in: .whitespacesAndNewlines), for: EngineKeys.appKey) }
                 Stepper("Check every \(services.chase.remoteFeeds.pollSeconds / 60) min", value: $services.chase.remoteFeeds.pollSeconds, in: 60...1800, step: 60)
             } footer: {
-                Text("The helper on your PC (or a small cloud server) publishes local reports and other feeds here. Its setup guide gives you this address. Leave it empty if you don't run it.")
+                Text("The helper on your PC publishes local reports and other feeds here. Its setup guide gives you the address, and its page on the PC shows the app key. The key stays on this device. Leave both empty if you don't run it.")
+            }
+            Section {
+                Button {
+                    checking = true
+                    Task {
+                        await LocalStore.shared.refresh(services: services, model: AppModel.shared, force: true)
+                        checking = false
+                    }
+                } label: {
+                    HStack {
+                        Text("Check the connection")
+                        if checking { ProgressView() }
+                    }
+                }
+                .disabled(checking || !engine.isSetUp)
+                TimelineView(.periodic(from: .now, by: 10)) { t in Text(engine.line(now: t.date)) }
+                if let p = engine.problem { Text(p).font(.caption).foregroundStyle(.orange) }
+            }
+            Section {
+                Toggle("Tell the PC roughly where I am during a chase", isOn: $services.chase.remoteFeeds.sharePosition)
+                if let d = engine.positionSent { LabeledContent("Last sent", value: d.formatted(date: .omitted, time: .shortened)) }
+            } footer: {
+                Text("While a chase is open, every 5 minutes, rounded to about half a mile. It lets the PC watch the sources around you and ahead of you. Only your own PC gets it.")
+            }
+            Section {
+                SecureField("Backup topic", text: $topic)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .onChange(of: topic) { _, v in KeychainStore.set(v.trimmingCharacters(in: .whitespacesAndNewlines), for: EngineKeys.backupTopic) }
+                TextField("ntfy server", text: $services.chase.remoteFeeds.ntfyServer)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            } header: {
+                Text("Backup")
+            } footer: {
+                Text("Used only when the PC can't be reached directly. The PC's page shows the topic name. Anyone who knows it can read it, so keep it to yourself.")
             }
         }
         .navigationTitle("Background engine")

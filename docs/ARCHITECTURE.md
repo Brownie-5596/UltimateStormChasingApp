@@ -172,9 +172,10 @@ App-side, `ChaseServices.shared` (`App/Shared/ChaseServices.swift`, `@MainActor`
 - `try await services.remoteFeeds.fetch("local-reports", as: MyItem.self)` → `RemoteFeedResult` (`feed`,
   `fetchedAt`, `fromCache`, `error`). The last good copy is kept in the OfflineStore (module `remote-feeds`) and
   returned, with its age, when the network fails.
-- Transport: `HTTPFeedTransport` reads `<baseURL>/<feed>.json` (base URL typed in Settings › Chasing › Background
-  engine; never committed). Spec 05 may add another `RemoteFeedTransport` (e.g. ntfy) in ChaseKit and choose it in
-  `RemoteFeedClient.init(settings:cache:)`.
+- Transport: `HTTPFeedTransport` reads `<baseURL>/<feed>.json?since=<cursor>` with the app key as a bearer header (HTTPS
+  only) and merges the changes into the saved copy. If the PC doesn't answer, `NtfyBackup` reads the private backup topic
+  (`result.backup`). The address is in settings; the app key and topic are in the keychain (`EngineKeys`), never exported.
+- `EngineLink` sends the rounded position and the true / false answers to the engine (Feed › Local uses it).
 - Poll from a `BackgroundJob` with `dataUse: .light` (or `.alert` for urgent reports) using
   `services.chase.remoteFeeds.pollSeconds`.
 

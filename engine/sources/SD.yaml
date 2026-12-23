@@ -1,0 +1,64 @@
+# South Dakota (statewide only): trusted sources for the engine (spec 26).
+# Every link was seen on the page in `confirmed` on the day in `checked`. Agencies, businesses, media and public
+# scanner accounts only, never private people. To add one: copy an entry, change it, set status: verified once you've
+# seen the link on the agency's own site (or status: unverified, which is kept here but never used).
+# Then run "Check Sources.bat".
+state: SD
+
+sources:
+  - {name: South Dakota DOT, type: roads, platform: facebook, url: 'https://www.facebook.com/southdakotadot', status: verified, confirmed: 'https://dot.sd.gov/', checked: '2026-12-23'}
+  - {name: South Dakota DOT, type: roads, platform: x, url: 'https://x.com/SouthDakotaDOT', status: verified, confirmed: 'https://dot.sd.gov/', checked: '2026-12-23'}
+  - name: NWS Sioux Falls
+    type: nws
+    platform: x
+    url: https://x.com/NWSSiouxFalls
+    towns: [Sioux Falls]
+    radius_miles: 120
+    status: verified
+    confirmed: https://www.weather.gov/fsd/
+    checked: '2026-12-23'
+  - name: NWS Sioux Falls
+    type: nws
+    platform: facebook
+    url: https://www.facebook.com/NWSSiouxFalls
+    towns: [Sioux Falls]
+    radius_miles: 120
+    status: verified
+    confirmed: https://www.weather.gov/fsd/
+    checked: '2026-12-23'
+  - name: NWS Aberdeen
+    type: nws
+    platform: x
+    url: https://x.com/NWSAberdeen
+    towns: [Aberdeen]
+    radius_miles: 130
+    status: verified
+    confirmed: https://www.weather.gov/abr/
+    checked: '2026-12-23'
+  - name: NWS Aberdeen
+    type: nws
+    platform: facebook
+    url: https://www.facebook.com/NWSAberdeen
+    towns: [Aberdeen]
+    radius_miles: 130
+    status: verified
+    confirmed: https://www.weather.gov/abr/
+    checked: '2026-12-23'
+  - name: NWS Rapid City
+    type: nws
+    platform: x
+    url: https://x.com/NWSRapidCity
+    towns: [Rapid City]
+    radius_miles: 130
+    status: verified
+    confirmed: https://www.weather.gov/unr/
+    checked: '2026-12-23'
+  - name: NWS Rapid City
+    type: nws
+    platform: facebook
+    url: https://www.facebook.com/NWSRapidCity
+    towns: [Rapid City]
+    radius_miles: 130
+    status: verified
+    confirmed: https://www.weather.gov/unr/
+    checked: '2026-12-23'

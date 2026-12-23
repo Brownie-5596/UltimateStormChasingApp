@@ -1,0 +1,1013 @@
+# Nebraska: trusted sources for the engine (spec 26).
+# Every link was seen on the page in `confirmed` on the day in `checked`. Agencies, businesses, media and public
+# scanner accounts only, never private people. To add one: copy an entry, change it, set status: verified once you've
+# seen the link on the agency's own site (or status: unverified, which is kept here but never used).
+# Then run "Check Sources.bat".
+state: NE
+
+# Counties where no page of the county itself, its sheriff, emergency management, or a town was confirmed.
+no_source_found:
+  Antelope: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Arthur: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Banner: The county's site asks not to be read by programs. Add its pages by hand.
+  Blaine: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Box Butte: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Boyd: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Brown: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Burt: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Butler: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Cass: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Cedar: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Clay: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Custer: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Dawes: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Dawson: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Dixon: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Douglas: The county's own site refuses automated visits, so nothing could be confirmed. Add its pages by hand.
+  Dundy: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Fillmore: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Furnas: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Gage: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Garden: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Garfield: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Grant: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Harlan: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Hayes: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Holt: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Kearney: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Keya Paha: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Lancaster: The county's own site refuses automated visits, so nothing could be confirmed. Add its pages by hand.
+  Logan: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Loup: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  McPherson: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Merrick: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Morrill: The county's site didn't open.
+  Nance: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Nemaha: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Nuckolls: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Perkins: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Phelps: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Polk: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Red Willow: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Rock: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Saunders: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Scotts Bluff: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Sheridan: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Sherman: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Sioux: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Thomas: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Thurston: The county's own site refuses automated visits, so nothing could be confirmed. Add its pages by hand.
+  Webster: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Wheeler: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  York: The county's own site refuses automated visits, so nothing could be confirmed. Add its pages by hand.
+
+sources:
+  - {name: Nebraska State Patrol, type: patrol, platform: facebook, url: 'https://www.facebook.com/NEStatePatrol', status: verified, confirmed: 'https://statepatrol.nebraska.gov/', checked: '2026-12-23'}
+  - {name: Nebraska State Patrol, type: patrol, platform: x, url: 'https://x.com/NEStatePatrol', status: verified, confirmed: 'https://statepatrol.nebraska.gov/', checked: '2026-12-23'}
+  - {name: Nebraska DOT, type: roads, platform: x, url: 'https://x.com/NebraskaDOT', status: verified, confirmed: 'https://dot.nebraska.gov/', checked: '2026-12-23'}
+  - {name: Nebraska DOT, type: roads, platform: facebook, url: 'https://www.facebook.com/NebraskaDOT', status: verified, confirmed: 'https://dot.nebraska.gov/', checked: '2026-12-23'}
+  - {name: Nebraska Emergency Management Agency, type: state, platform: facebook, url: 'https://www.facebook.com/nema.page', status: verified, confirmed: 'https://nema.nebraska.gov/', checked: '2026-12-23'}
+  - {name: Nebraska Emergency Management Agency, type: state, platform: x, url: 'https://x.com/nematweets', status: verified, confirmed: 'https://nema.nebraska.gov/', checked: '2026-12-23'}
+  - name: NWS Omaha
+    type: nws
+    platform: x
+    url: https://x.com/NWSOmaha
+    towns: [Omaha]
+    radius_miles: 110
+    status: verified
+    confirmed: https://www.weather.gov/oax/
+    checked: '2026-12-23'
+  - name: NWS Omaha
+    type: nws
+    platform: facebook
+    url: https://www.facebook.com/NWSOmaha
+    towns: [Omaha]
+    radius_miles: 110
+    status: verified
+    confirmed: https://www.weather.gov/oax/
+    checked: '2026-12-23'
+  - name: NWS Hastings
+    type: nws
+    platform: x
+    url: https://x.com/NWSHastings
+    towns: [Hastings]
+    radius_miles: 110
+    status: verified
+    confirmed: https://www.weather.gov/gid/
+    checked: '2026-12-23'
+  - name: NWS Hastings
+    type: nws
+    platform: facebook
+    url: https://www.facebook.com/NWSHastings
+    towns: [Hastings]
+    radius_miles: 110
+    status: verified
+    confirmed: https://www.weather.gov/gid/
+    checked: '2026-12-23'
+  - name: NWS North Platte
+    type: nws
+    platform: x
+    url: https://x.com/NWSNorthPlatte
+    towns: [North Platte]
+    radius_miles: 130
+    status: verified
+    confirmed: https://www.weather.gov/lbf/
+    checked: '2026-12-23'
+  - name: NWS North Platte
+    type: nws
+    platform: facebook
+    url: https://www.facebook.com/NWSNorthPlatte
+    towns: [North Platte]
+    radius_miles: 130
+    status: verified
+    confirmed: https://www.weather.gov/lbf/
+    checked: '2026-12-23'
+  - name: NWS Cheyenne
+    type: nws
+    platform: x
+    url: https://x.com/NWSCheyenne
+    counties: [Scotts Bluff]
+    radius_miles: 90
+    status: verified
+    confirmed: https://www.weather.gov/cys/
+    checked: '2026-12-23'
+    note: Covers the Nebraska Panhandle.
+  - name: NWS Cheyenne
+    type: nws
+    platform: facebook
+    url: https://www.facebook.com/US.NationalWeatherService.Cheyenne.gov
+    counties: [Scotts Bluff]
+    radius_miles: 90
+    status: verified
+    confirmed: https://www.weather.gov/cys/
+    checked: '2026-12-23'
+    note: Covers the Nebraska Panhandle.
+  - name: NWS Goodland
+    type: nws
+    platform: x
+    url: https://x.com/NWSGoodland
+    counties: [Dundy]
+    radius_miles: 40
+    status: verified
+    confirmed: https://www.weather.gov/gld/
+    checked: '2026-12-23'
+    note: Covers Dundy, Hitchcock and Red Willow counties.
+  - name: NWS Goodland
+    type: nws
+    platform: facebook
+    url: https://www.facebook.com/NWSGoodland
+    counties: [Dundy]
+    radius_miles: 40
+    status: verified
+    confirmed: https://www.weather.gov/gld/
+    checked: '2026-12-23'
+    note: Covers Dundy, Hitchcock and Red Willow counties.
+  - name: NWS Sioux Falls
+    type: nws
+    platform: x
+    url: https://x.com/NWSSiouxFalls
+    counties: [Dakota]
+    radius_miles: 40
+    status: verified
+    confirmed: https://www.weather.gov/fsd/
+    checked: '2026-12-23'
+    note: Covers Dakota and Dixon counties.
+  - name: NWS Sioux Falls
+    type: nws
+    platform: facebook
+    url: https://www.facebook.com/NWSSiouxFalls
+    counties: [Dakota]
+    radius_miles: 40
+    status: verified
+    confirmed: https://www.weather.gov/fsd/
+    checked: '2026-12-23'
+    note: Covers Dakota and Dixon counties.
+  - name: Sarpy County, NE
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/sarpycounty
+    counties: [Sarpy]
+    status: verified
+    confirmed: https://www.sarpy.gov/
+    checked: '2026-12-23'
+  - name: Sarpy County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/SarpyCountySheriff
+    counties: [Sarpy]
+    status: verified
+    confirmed: https://www.sarpy.gov/1038/Sheriffs-Office
+    checked: '2026-12-23'
+  - name: Dodge County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/DodgeCoNE
+    counties: [Dodge]
+    status: verified
+    confirmed: https://dodgecounty.nebraska.gov/sheriff
+    checked: '2026-12-23'
+  - name: Dakota County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/DCSheriffNE
+    counties: [Dakota]
+    status: verified
+    confirmed: https://dakotacosheriffne.org/
+    checked: '2026-12-23'
+  - name: Dakota County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/people/Dakota-County-Emergency-Management-Agency/100068912662208/
+    counties: [Dakota]
+    status: verified
+    confirmed: https://dakotacounty.ne.gov/emergency-management/
+    checked: '2026-12-23'
+  - name: Otoe County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/pages/Otoe-County-Emergency-Management/151169131608677
+    counties: [Otoe]
+    status: verified
+    confirmed: https://otoecountyne.gov/departments/emergency_management/index.php
+    checked: '2026-12-23'
+  - name: Adams County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/Adams-County-Emergency-Management-276541543068
+    counties: [Adams]
+    status: verified
+    confirmed: https://www.bereadynebraska.com/adamscountyema
+    checked: '2026-12-23'
+  - name: Adams County Emergency Management
+    type: emergency
+    platform: x
+    url: https://x.com/bereadynebraska
+    counties: [Adams]
+    status: verified
+    confirmed: https://www.bereadynebraska.com/adamscountyema
+    checked: '2026-12-23'
+  - name: Buffalo County, NE
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/BuffaloCountyNebraska
+    counties: [Buffalo]
+    status: verified
+    confirmed: https://buffalocounty.ne.gov/
+    checked: '2026-12-23'
+  - name: Buffalo County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/BuffaloCountySheriff
+    counties: [Buffalo]
+    status: verified
+    confirmed: https://buffalocounty.ne.gov/county-offices/sheriff
+    checked: '2026-12-23'
+  - name: Chase County, NE
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/Chase-County-110056817034099
+    counties: [Chase]
+    status: verified
+    confirmed: https://chasecounty.nebraska.gov/
+    checked: '2026-12-23'
+  - name: Chase County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/Chase-County-Sheriffs-Office-600753470125264
+    counties: [Chase]
+    status: verified
+    confirmed: https://chasecountysheriff.org/
+    checked: '2026-12-23'
+  - name: Franklin County, NE
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/people/Franklin-County-Nebraska-Government/61572250574738/
+    counties: [Franklin]
+    status: verified
+    confirmed: https://franklincountyne.gov/
+    checked: '2026-12-23'
+  - name: Franklin County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/fcsodispatch
+    counties: [Franklin]
+    status: verified
+    confirmed: https://franklincountyne.gov/sheriff-office/
+    checked: '2026-12-23'
+  - name: Gosper County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/GosperCountySheriff
+    counties: [Gosper]
+    status: verified
+    confirmed: https://gospercountyne.gov/sheriff-office/
+    checked: '2026-12-23'
+  - name: Greeley County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/people/Greeley-County-Sheriffs-Office/100091067065215/
+    counties: [Greeley]
+    status: verified
+    confirmed: https://greeleycounty.ne.gov/sheriff-office/
+    checked: '2026-12-23'
+  - name: Hall County, NE
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/hallcountyne
+    counties: [Hall]
+    status: verified
+    confirmed: https://www.hallcountyne.gov/
+    checked: '2026-12-23'
+  - name: Hall County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/pages/Hall-County-Sheriffs-Department/280855061944678
+    counties: [Hall]
+    status: verified
+    confirmed: https://www.hallcountyne.gov/government/sheriff/index.php
+    checked: '2026-12-23'
+  - name: Hall County Sheriff
+    type: sheriff
+    platform: x
+    url: https://x.com/HallSheriff
+    counties: [Hall]
+    status: verified
+    confirmed: https://www.hallcountyne.gov/government/sheriff/index.php
+    checked: '2026-12-23'
+  - name: Hamilton County, NE
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/HamiltonCountyNE
+    counties: [Hamilton]
+    status: verified
+    confirmed: https://hamiltoncountyne.gov/
+    checked: '2026-12-23'
+  - name: Hamilton County, NE
+    type: county
+    platform: x
+    url: https://x.com/HamCo_NE
+    counties: [Hamilton]
+    status: verified
+    confirmed: https://hamiltoncountyne.gov/
+    checked: '2026-12-23'
+  - name: Hamilton County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/Hamilton-County-Nebraska-Sheriff-107651681637545
+    counties: [Hamilton]
+    status: verified
+    confirmed: https://hamiltoncountyne.gov/sheriff/
+    checked: '2026-12-23'
+  - name: Hamilton County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/HCEMAne
+    counties: [Hamilton]
+    status: verified
+    confirmed: https://hamiltoncountyne.gov/emergency-management/
+    checked: '2026-12-23'
+  - name: Hooker County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/HookerCountySheriff
+    counties: [Hooker]
+    status: verified
+    confirmed: https://hookercountyne.gov/sheriff-office/
+    checked: '2026-12-23'
+  - name: Lincoln County, NE
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/LincolnCountyNebraska15
+    counties: [Lincoln]
+    status: verified
+    confirmed: https://lincolncountyne.gov/
+    checked: '2026-12-23'
+  - name: Lincoln County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/Lincoln-County-Sheriffs-Office-555909501106787
+    counties: [Lincoln]
+    status: verified
+    confirmed: https://lincolncountysheriff.us/
+    checked: '2026-12-23'
+  - name: Lincoln County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/LCEMNP
+    counties: [Lincoln]
+    status: verified
+    confirmed: https://lincolncountyne.gov/emergency-management/
+    checked: '2026-12-23'
+  - name: Lincoln County Emergency Management
+    type: emergency
+    platform: x
+    url: https://x.com/lincoemgt
+    counties: [Lincoln]
+    status: verified
+    confirmed: https://lincolncountyne.gov/emergency-management/
+    checked: '2026-12-23'
+  - name: Howard County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/people/Howard-County-Sheriffs-Office-of-Nebraska/100064784916282/
+    counties: [Howard]
+    status: verified
+    confirmed: https://howardcounty.ne.gov/sheriff-office/
+    checked: '2026-12-23'
+  - name: Jefferson County, NE
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/Jefferson-County-Nebraska-105547991081823
+    counties: [Jefferson]
+    status: verified
+    confirmed: https://jeffersoncounty.nebraska.gov/
+    checked: '2026-12-23'
+  - name: Keith County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/Keith-County-Sheriffs-Office-414552738753090
+    counties: [Keith]
+    status: verified
+    confirmed: https://www.keithcountyne.gov/residents/sheriff.php
+    checked: '2026-12-23'
+  - name: Seward County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/people/Seward-County-Sheriff-Nebraska/100067052839129/
+    counties: [Seward]
+    status: verified
+    confirmed: https://sewardcountyne.gov/sheriff/
+    checked: '2026-12-23'
+  - name: Knox County, NE
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/people/Knox-County-Nebraska-Courthouse/100071836373865/
+    counties: [Knox]
+    status: verified
+    confirmed: https://knoxcountyne.gov/
+    checked: '2026-12-23'
+  - name: Platte County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/profile.php?id=100064953781381
+    counties: [Platte]
+    status: verified
+    confirmed: https://plattecounty.ne.gov/emergency-management/
+    checked: '2026-12-23'
+  - name: Richardson County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/RichardsonCoEMA
+    counties: [Richardson]
+    status: verified
+    confirmed: https://richardsoncounty.ne.gov/emergency-management/
+    checked: '2026-12-23'
+  - name: Richardson County Emergency Management
+    type: emergency
+    platform: x
+    url: https://x.com/richardsoncoema
+    counties: [Richardson]
+    status: verified
+    confirmed: https://richardsoncounty.ne.gov/emergency-management/
+    checked: '2026-12-23'
+  - name: Saline County, NE
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/salinecountyne
+    counties: [Saline]
+    status: verified
+    confirmed: https://salinecountyne.gov/
+    checked: '2026-12-23'
+  - name: Stanton County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/StantonCountyEmergencyManagement
+    counties: [Stanton]
+    status: verified
+    confirmed: https://stantoncounty.nebraska.gov/about/emergency-management
+    checked: '2026-12-23'
+  - name: Thayer County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/ThayerCountyEmergencyManagement
+    counties: [Thayer]
+    status: verified
+    confirmed: https://thayercountyne.gov/emergency-management/
+    checked: '2026-12-23'
+  - name: Wayne County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/WayneCountySO
+    counties: [Wayne]
+    status: verified
+    confirmed: https://www.waynecountyne.gov/
+    checked: '2026-12-23'
+  - name: Madison County Sheriff
+    type: sheriff
+    platform: rss
+    url: https://madisonsheriffne.gov/feed/
+    counties: [Madison]
+    status: verified
+    confirmed: https://madisonsheriffne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-08. Posts crashes and pursuits.'
+  - name: Stanton County Sheriff
+    type: sheriff
+    platform: rss
+    url: https://stantoncountysheriff.com/feed/
+    counties: [Stanton]
+    status: verified
+    confirmed: https://stantoncountysheriff.com/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-21. Posts crashes, including on US 275.'
+  - name: Region 21 Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/Region21EMA
+    counties: [Cheyenne, Kimball]
+    status: verified
+    confirmed: https://cheyennecounty.nebraska.gov/emergency-management
+    checked: '2026-12-23'
+    note: Cheyenne County's emergency management page links it; Kimball County uses the same office.
+  - name: Johnson and Pawnee County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/johnsonpawneecounty.nebraska
+    counties: [Johnson, Pawnee]
+    status: verified
+    confirmed: https://pawneecountyne.gov/emergency-management/
+    checked: '2026-12-23'
+  - name: Boone County, NE
+    type: county
+    platform: rss
+    url: https://boonecountyne.gov/feed/
+    counties: [Boone]
+    status: verified
+    confirmed: https://boonecountyne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-21. Mostly meeting and office notices.'
+  - name: Cherry County, NE
+    type: county
+    platform: rss
+    url: https://cherrycountyne.gov/feed/
+    counties: [Cherry]
+    status: verified
+    confirmed: https://cherrycountyne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-18. Mostly meeting and office notices.'
+  - name: Colfax County, NE
+    type: county
+    platform: rss
+    url: https://colfaxcountyne.gov/feed/
+    counties: [Colfax]
+    status: verified
+    confirmed: https://colfaxcountyne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-15. Mostly meeting and office notices.'
+  - name: Cuming County, NE
+    type: county
+    platform: rss
+    url: https://cumingcountyne.gov/feed/
+    counties: [Cuming]
+    status: verified
+    confirmed: https://cumingcountyne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-17. Mostly meeting and office notices.'
+  - name: Deuel County, NE
+    type: county
+    platform: rss
+    url: https://deuelcountyne.gov/feed/
+    counties: [Deuel]
+    status: verified
+    confirmed: https://deuelcountyne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-22. Mostly meeting and office notices.'
+  - name: Frontier County, NE
+    type: county
+    platform: rss
+    url: https://frontiercounty.ne.gov/feed/
+    counties: [Frontier]
+    status: verified
+    confirmed: https://frontiercounty.ne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-08. Mostly meeting and office notices.'
+  - name: Gosper County, NE
+    type: county
+    platform: rss
+    url: https://gospercountyne.gov/feed/
+    counties: [Gosper]
+    status: verified
+    confirmed: https://gospercountyne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-01. Mostly meeting and office notices.'
+  - name: Hitchcock County, NE
+    type: county
+    platform: rss
+    url: https://hitchcockcounty.ne.gov/feed/
+    counties: [Hitchcock]
+    status: verified
+    confirmed: https://hitchcockcounty.ne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-14. Mostly meeting and office notices.'
+  - name: Knox County, NE
+    type: county
+    platform: rss
+    url: https://knoxcountyne.gov/feed/
+    counties: [Knox]
+    status: verified
+    confirmed: https://knoxcountyne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-10-28. Mostly meeting and office notices.'
+  - name: Pierce County, NE
+    type: county
+    platform: rss
+    url: https://piercecountyne.gov/feed/
+    counties: [Pierce]
+    status: verified
+    confirmed: https://piercecountyne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-22. Mostly meeting and office notices.'
+  - name: Richardson County, NE
+    type: county
+    platform: rss
+    url: https://richardsoncounty.ne.gov/feed/
+    counties: [Richardson]
+    status: verified
+    confirmed: https://richardsoncounty.ne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-14. Mostly meeting and office notices.'
+  - name: Saline County, NE
+    type: county
+    platform: rss
+    url: https://salinecountyne.gov/feed/
+    counties: [Saline]
+    status: verified
+    confirmed: https://salinecountyne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-10-14. Mostly meeting and office notices.'
+  - name: Valley County, NE
+    type: county
+    platform: rss
+    url: https://valleycountyne.gov/feed/
+    counties: [Valley]
+    status: verified
+    confirmed: https://valleycountyne.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-19. Mostly meeting and office notices.'
+  - name: City of Bellevue
+    type: city
+    platform: facebook
+    url: https://www.facebook.com/bellevuene
+    counties: [Sarpy]
+    status: verified
+    confirmed: https://www.bellevue.net/
+    checked: '2026-12-23'
+  - name: City of Bellevue
+    type: city
+    platform: x
+    url: https://x.com/cityofbellevue
+    counties: [Sarpy]
+    status: verified
+    confirmed: https://www.bellevue.net/
+    checked: '2026-12-23'
+  - name: City of Bellevue
+    type: city
+    platform: rss
+    url: https://www.bellevue.net/RSSFeed.aspx?ModID=1&CID=All-newsflash.xml
+    counties: [Sarpy]
+    status: verified
+    confirmed: https://www.bellevue.net/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-02.'
+  - name: La Vista Police
+    type: police
+    platform: facebook
+    url: https://www.facebook.com/LaVistaPolice
+    counties: [Sarpy]
+    status: verified
+    confirmed: https://www.cityoflavista.org/17/Police
+    checked: '2026-12-23'
+  - name: La Vista Police
+    type: police
+    platform: x
+    url: https://x.com/lavistapolice
+    counties: [Sarpy]
+    status: verified
+    confirmed: https://www.cityoflavista.org/17/Police
+    checked: '2026-12-23'
+  - name: City of Blair
+    type: city
+    platform: facebook
+    url: https://www.facebook.com/people/City-of-Blair-Nebraska/100092227759083/
+    counties: [Washington]
+    status: verified
+    confirmed: https://www.blairne.gov/
+    checked: '2026-12-23'
+  - name: City of Blair
+    type: city
+    platform: x
+    url: https://x.com/CityofBlair
+    counties: [Washington]
+    status: verified
+    confirmed: https://www.blairne.gov/
+    checked: '2026-12-23'
+  - name: City of Blair
+    type: city
+    platform: rss
+    url: https://www.blairnebraska.org/RSSFeed.aspx?ModID=1&CID=All-newsflash.xml
+    counties: [Washington]
+    status: verified
+    confirmed: https://www.blairnebraska.org/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-15.'
+  - name: Omaha Public Power District
+    type: power
+    platform: facebook
+    url: https://www.facebook.com/OmahaPublicPowerDistrict
+    counties: [Douglas, Sarpy, Washington, Cass, Saunders, Otoe, Nemaha, Richardson]
+    status: verified
+    confirmed: https://www.oppd.com/
+    checked: '2026-12-23'
+  - name: Omaha Public Power District
+    type: power
+    platform: x
+    url: https://x.com/oppdcares
+    counties: [Douglas, Sarpy, Washington, Cass, Saunders, Otoe, Nemaha, Richardson]
+    status: verified
+    confirmed: https://www.oppd.com/
+    checked: '2026-12-23'
+  - {name: Nebraska Public Power District, type: power, platform: facebook, url: 'https://www.facebook.com/nebraskapublicpowerdistrict', status: verified, confirmed: 'https://www.nppd.com/', checked: '2026-12-23'}
+  - {name: Nebraska Public Power District, type: power, platform: x, url: 'https://x.com/nppdnews', status: verified, confirmed: 'https://www.nppd.com/', checked: '2026-12-23'}
+  - name: Lincoln Electric System
+    type: power
+    platform: facebook
+    url: https://www.facebook.com/LincolnElectricSystem
+    counties: [Lancaster]
+    status: verified
+    confirmed: https://www.les.com/
+    checked: '2026-12-23'
+  - name: Lincoln Electric System
+    type: power
+    platform: x
+    url: https://x.com/lesupdates
+    counties: [Lancaster]
+    status: verified
+    confirmed: https://www.les.com/
+    checked: '2026-12-23'
+  - name: Norris Public Power District
+    type: power
+    platform: facebook
+    url: https://www.facebook.com/NorrisPPD
+    counties: [Gage, Lancaster, Saline]
+    status: verified
+    confirmed: https://norrisppd.com/
+    checked: '2026-12-23'
+  - name: Norris Public Power District
+    type: power
+    platform: x
+    url: https://x.com/NorrisPPD
+    counties: [Gage, Lancaster, Saline]
+    status: verified
+    confirmed: https://norrisppd.com/
+    checked: '2026-12-23'
+  - name: Burt County Public Power District
+    type: power
+    platform: facebook
+    url: https://www.facebook.com/BurtCountyPublicPowerDistrict
+    counties: [Burt, Washington]
+    status: verified
+    confirmed: https://burtcoppd.com/
+    checked: '2026-12-23'
+  - name: Cuming County Public Power District
+    type: power
+    platform: facebook
+    url: https://www.facebook.com/CCPPD
+    counties: [Cuming]
+    status: verified
+    confirmed: https://ccppd.com/
+    checked: '2026-12-23'
+  - name: Cuming County Public Power District
+    type: power
+    platform: x
+    url: https://x.com/CumingCountyPPD
+    counties: [Cuming]
+    status: verified
+    confirmed: https://ccppd.com/
+    checked: '2026-12-23'
+  - name: Omaha Scanner
+    type: scanner
+    platform: x
+    url: https://x.com/omaha_scanner
+    counties: [Douglas, Sarpy]
+    radius_miles: 60
+    status: verified
+    confirmed: https://www.nossmedia.com/omaha-scanner
+    checked: '2026-12-23'
+    note: A public scanner news account, not an agency.
+  - name: Omaha Scanner
+    type: scanner
+    platform: facebook
+    url: https://www.facebook.com/OmahaScanner402
+    counties: [Douglas, Sarpy]
+    radius_miles: 60
+    status: verified
+    confirmed: https://www.nossmedia.com/omaha-scanner
+    checked: '2026-12-23'
+    note: A public scanner news account, not an agency.
+  - name: KETV
+    type: tv
+    platform: facebook
+    url: https://www.facebook.com/ketv7
+    counties: [Douglas]
+    radius_miles: 100
+    status: verified
+    confirmed: https://www.ketv.com/
+    checked: '2026-12-23'
+  - name: KETV
+    type: tv
+    platform: x
+    url: https://x.com/KETV
+    counties: [Douglas]
+    radius_miles: 100
+    status: verified
+    confirmed: https://www.ketv.com/
+    checked: '2026-12-23'
+  - name: WOWT
+    type: tv
+    platform: facebook
+    url: https://www.facebook.com/wowt6news
+    counties: [Douglas]
+    radius_miles: 100
+    status: verified
+    confirmed: https://www.wowt.com/
+    checked: '2026-12-23'
+  - name: WOWT
+    type: tv
+    platform: x
+    url: https://x.com/WOWT6News
+    counties: [Douglas]
+    radius_miles: 100
+    status: verified
+    confirmed: https://www.wowt.com/
+    checked: '2026-12-23'
+  - name: KMTV 3 News Now
+    type: tv
+    platform: rss
+    url: https://www.3newsnow.com/index.rss
+    counties: [Douglas]
+    radius_miles: 100
+    status: verified
+    confirmed: https://www.3newsnow.com/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-23.'
+  - name: KMTV 3 News Now
+    type: tv
+    platform: facebook
+    url: https://www.facebook.com/3NewsNow
+    counties: [Douglas]
+    radius_miles: 100
+    status: verified
+    confirmed: https://www.3newsnow.com/
+    checked: '2026-12-23'
+  - name: KMTV 3 News Now
+    type: tv
+    platform: x
+    url: https://x.com/3NewsNowOmaha
+    counties: [Douglas]
+    radius_miles: 100
+    status: verified
+    confirmed: https://www.3newsnow.com/
+    checked: '2026-12-23'
+  - name: KPTM Fox 42
+    type: tv
+    platform: facebook
+    url: https://www.facebook.com/fox42kptm
+    counties: [Douglas]
+    radius_miles: 100
+    status: verified
+    confirmed: https://fox42kptm.com/
+    checked: '2026-12-23'
+  - name: KPTM Fox 42
+    type: tv
+    platform: x
+    url: https://x.com/fox42kptm
+    counties: [Douglas]
+    radius_miles: 100
+    status: verified
+    confirmed: https://fox42kptm.com/
+    checked: '2026-12-23'
+  - name: 10/11 News
+    type: tv
+    platform: facebook
+    url: https://www.facebook.com/1011News
+    counties: [Lancaster]
+    radius_miles: 130
+    status: verified
+    confirmed: https://www.1011now.com/
+    checked: '2026-12-23'
+  - name: 10/11 News
+    type: tv
+    platform: x
+    url: https://x.com/1011_news
+    counties: [Lancaster]
+    radius_miles: 130
+    status: verified
+    confirmed: https://www.1011now.com/
+    checked: '2026-12-23'
+  - name: KLKN Channel 8
+    type: tv
+    platform: rss
+    url: https://www.klkntv.com/feed/
+    counties: [Lancaster]
+    radius_miles: 110
+    status: verified
+    confirmed: https://www.klkntv.com/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-23.'
+  - name: NTV News
+    type: tv
+    platform: facebook
+    url: https://www.facebook.com/ntvnews
+    counties: [Buffalo]
+    radius_miles: 130
+    status: verified
+    confirmed: https://nebraska.tv/
+    checked: '2026-12-23'
+  - name: NTV News
+    type: tv
+    platform: x
+    url: https://x.com/ntvnews
+    counties: [Buffalo]
+    radius_miles: 130
+    status: verified
+    confirmed: https://nebraska.tv/
+    checked: '2026-12-23'
+  - name: KTIV News 4
+    type: tv
+    platform: facebook
+    url: https://www.facebook.com/ktiv4
+    counties: [Dakota]
+    radius_miles: 90
+    status: verified
+    confirmed: https://www.ktiv.com/
+    checked: '2026-12-23'
+  - name: KTIV News 4
+    type: tv
+    platform: x
+    url: https://x.com/ktivnews
+    counties: [Dakota]
+    radius_miles: 90
+    status: verified
+    confirmed: https://www.ktiv.com/
+    checked: '2026-12-23'
+  - name: 10/11 News
+    type: tv
+    platform: bluesky
+    url: https://bsky.app/profile/1011now.com
+    counties: [Lancaster]
+    radius_miles: 130
+    status: verified
+    confirmed: https://bsky.app/profile/1011now.com
+    checked: '2026-12-23'
+    note: The Bluesky name is the station's own web domain, which only its owner can set.
+  - name: KTIV News 4
+    type: tv
+    platform: bluesky
+    url: https://bsky.app/profile/ktiv.com
+    counties: [Dakota]
+    radius_miles: 90
+    status: verified
+    confirmed: https://bsky.app/profile/ktiv.com
+    checked: '2026-12-23'
+    note: The Bluesky name is the station's own web domain, which only its owner can set.
+  - name: Lincoln Journal Star
+    type: paper
+    platform: bluesky
+    url: https://bsky.app/profile/journalstar.com
+    counties: [Lancaster]
+    radius_miles: 70
+    status: verified
+    confirmed: https://bsky.app/profile/journalstar.com
+    checked: '2026-12-23'
+    note: The Bluesky name is the station's own web domain, which only its owner can set.
+  - name: KNOP News 2
+    type: tv
+    platform: bluesky
+    url: https://bsky.app/profile/knopnews2.com
+    counties: [Lincoln]
+    radius_miles: 110
+    status: verified
+    confirmed: https://bsky.app/profile/knopnews2.com
+    checked: '2026-12-23'
+    note: The Bluesky name is the station's own web domain, which only its owner can set.
+  - name: KSNB Local4
+    type: tv
+    platform: bluesky
+    url: https://bsky.app/profile/ksnblocal4.com
+    counties: [Adams]
+    radius_miles: 110
+    status: verified
+    confirmed: https://bsky.app/profile/ksnblocal4.com
+    checked: '2026-12-23'
+    note: The Bluesky name is the station's own web domain, which only its owner can set.
+  - {name: Nebraska Examiner, type: paper, platform: bluesky, url: 'https://bsky.app/profile/nebraskaexaminer.com', status: verified, confirmed: 'https://bsky.app/profile/nebraskaexaminer.com', checked: '2026-12-23', note: 'The Bluesky name is the station''s own web domain, which only its owner can set.'}

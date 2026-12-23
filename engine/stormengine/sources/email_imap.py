@@ -37,6 +37,12 @@ FOOTER = re.compile(
     r"manage your (?:subscription|preferences)|privacy policy|do not reply).*", re.DOTALL)
 
 
+def is_alert_sender(from_header: str) -> bool:
+    """The address (not just the name shown) belongs to an alert service or agency."""
+    domain = parseaddr(from_header or "")[1].lower().rsplit("@", 1)[-1]
+    return any(key in domain for key, _ in VENDORS)
+
+
 def vendor_name(from_header: str) -> str:
     name, addr = parseaddr(from_header or "")
     low = (addr + " " + name).lower()
@@ -72,13 +78,16 @@ def message_to_item(raw: bytes, source_id: str, now: datetime | None = None) -> 
     if not text:
         return None
     try:
+        unknown = False
         posted = parsedate_to_datetime(msg.get("Date")).astimezone(timezone.utc)
     except (TypeError, ValueError):
-        posted = now
+        posted, unknown = now, True
     mid = str(msg.get("Message-ID") or "") or subject + str(msg.get("Date"))
     has_photo = any(p.get_content_maintype() == "image" for p in msg.walk() if p.get_content_disposition() == "attachment")
     return Item(id=f"email:{short_hash(mid)}", source=vendor_name(str(msg.get("From") or "")), source_kind="email",
-                source_id=source_id, text=text[:2000], posted_at=min(posted, now), fetched_at=now, has_photo=has_photo)
+                source_id=source_id, text=text[:2000], posted_at=min(posted, now), fetched_at=now, has_photo=has_photo,
+                time_unknown=unknown,
+                trust="official" if is_alert_sender(str(msg.get("From") or "")) else "")
 
 
 @register("email")

@@ -65,3 +65,13 @@ def test_direct_lookups(gaz):
     assert gaz.county("Douglas County, NE").fips == "31055"
     town, dist = gaz.nearest_town(47.91, -97.63)
     assert town.name == "Larimore" and dist < 2
+
+
+def test_another_state_named_means_not_the_sources_own_area(gaz):
+    from stormengine.models import Place
+    from stormengine.geocode import GeoHint
+    omaha = Place(name="near Douglas County, NE", lat=41.29, lon=-96.15, precision="area", state="NE")
+    hint = GeoHint(states=["NE"], center=(41.29, -96.15), radius_miles=100, area_place=omaha)
+    assert gaz.locate("The Iowa DOT closing 2 major portions of I-35 ahead of the coming blizzard", hint) is None
+    assert gaz.locate("I-80 closed both ways, Nebraska and Iowa troopers say", hint) is omaha
+    assert gaz.locate("I-80 closed both ways", hint) is omaha

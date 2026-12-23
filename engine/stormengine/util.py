@@ -16,6 +16,12 @@ from typing import Any
 ENGINE_DIR = Path(__file__).resolve().parent.parent
 
 
+def web_link(url: Any) -> str | None:
+    """The link if it's a normal web address, else nothing ("javascript:" and the like never get through)."""
+    s = str(url or "").strip()
+    return s if re.match(r"https?://[^\s/]", s, re.I) else None
+
+
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 

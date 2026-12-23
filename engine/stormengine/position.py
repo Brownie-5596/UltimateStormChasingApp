@@ -1,6 +1,6 @@
 """Where's the owner: the app sends a rounded position (about 1 km) every few minutes while chasing.
 
-It arrives on the private ntfy position topic (or POST /api/position on the engine's web server). It is kept in
+It arrives at POST /api/position on the engine's web server (or, if turned on, the private ntfy position topic). It is kept in
 memory only: never written to disk, never in a feed.
 """
 from __future__ import annotations
@@ -10,7 +10,7 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from .util import parse_iso, utcnow
+from .util import bearing_degrees, miles_between, parse_iso, utcnow
 
 log = logging.getLogger("engine.position")
 
@@ -53,12 +53,21 @@ class PositionTracker:
     def __init__(self, max_age_minutes: float = 30):
         self.max_age = timedelta(minutes=max_age_minutes)
         self.last: Position | None = None
+        self.heading: float | None = None      # worked out from the last few positions, degrees
+        self._from: Position | None = None
         self.manual_chasing = False
 
     def update(self, pos: Position) -> None:
         if self.last and pos.time < self.last.time:
             return
-        self.last = Position(round(pos.lat, 2), round(pos.lon, 2), pos.time, pos.chasing, pos.via)
+        new = Position(round(pos.lat, 2), round(pos.lon, 2), pos.time, pos.chasing, pos.via)
+        base = self._from
+        if base is None or new.time - base.time > timedelta(minutes=45):
+            self._from, self.heading = new, None
+        elif miles_between(base.lat, base.lon, new.lat, new.lon) >= 4:   # far enough for rounded positions
+            self.heading = bearing_degrees(base.lat, base.lon, new.lat, new.lon)
+            self._from = new
+        self.last = new
 
     def current(self, max_age: timedelta | None = None) -> Position | None:
         """The last position if it's recent enough."""
