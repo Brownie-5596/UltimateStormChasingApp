@@ -244,8 +244,10 @@ Read CLAUDE.md, docs/MERGING.md, docs/TEST_STEPS.md, docs/PLAN.md, docs/ARCHITEC
 You are the lead. I'm explicitly asking you to use subagents: run spec 24 as a swarm, with as many in parallel as are
 useful, each in its own git worktree and branch. A winter storm hits tomorrow, December 23, so finish Stage 1 (the
 storm-ready build) first and tell me the moment it's published. Then keep going through Stages 2 and 3 and the Finish
-steps. Only you merge, one pull request at a time, following docs/MERGING.md. Don't stop to ask me questions: choose
-the sensible option and write it down, unless it can't be undone or needs a password, key or payment. If earlier swarm
+steps. Only you merge, one pull request at a time, following docs/MERGING.md. Keep going without stopping to ask me:
+when you or a subagent has a question, pick the best answer, log it in the decision log the way spec 24 says (question,
+options, what you picked and why, assumptions, how sure, what you did), and continue. I'll review them all later. Stop
+only for something big, as spec 24 defines it, and then stop only that lane and keep the rest running. If earlier swarm
 work exists, continue it instead of starting over. Privacy check: my first name is <TYPE YOUR FIRST NAME HERE>. Never
 write it anywhere on GitHub, and tell every subagent the same.
 ```

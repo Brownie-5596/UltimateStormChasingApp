@@ -18,10 +18,41 @@ If time or usage runs out, what's finished must already be merged and usable. Th
 - Mac build machines are limited. Agents run `swift test` on Linux until it passes, then push for an iOS build. They
   don't push every small edit. A build cancelled because no machine was free is re-run, not "fixed".
 - Expected shared-file conflicts: `App/Modules/AppModules.swift` and `project.yml`. Keep both sides.
-- Don't wait for the owner. Pick the sensible option, write it in the pull request, and continue. Stop only for
-  something that can't be undone, or that needs a password, key or payment.
+- **Keep going.** Don't pause for questions, progress check-ins or approval between stages. Answer the question
+  yourself, log it (see "Decision log") and continue. Stop only for something big (see "What counts as big").
 - Report honestly. "Built but not tried on a real iPad" is not "tested". Never show made-up or sample data as live.
 - Never change the original radio repo or the radar overlay repo. Never write the owner's name on GitHub.
+
+## Decision log
+Every question an agent would have asked the owner, and every assumption that changes what he sees or how something
+works, gets logged when it's made, not from memory at the end. Skip routine coding choices he'd have no opinion on.
+
+- Each lane writes its own file, `docs/decisions/<lane>.md` (for example `1B.md`), so agents never conflict. It merges
+  with that lane's pull request.
+- One entry per decision, in plain words:
+  - **Number and title** (`1B-3: Which 511 cameras show by default`)
+  - **Question:** what it would have asked
+  - **Options:** the real choices
+  - **What I picked, and why**
+  - **Assumptions:** what it took to be true without being able to check
+  - **How sure:** high, medium or low
+  - **What I did:** the change, with the pull request number and where to see it in the app
+  - **To change it:** what switching would take (a setting, a small fix, or a rebuild)
+- The lead keeps `docs/decisions/README.md`: a summary table of every entry, with the ones most worth the owner's time
+  first (low confidence, hard to change, or very visible). After Stage 1 and at the Finish, the lead opens or updates
+  one issue, **"Decisions to review"**, with that table and a checkbox for each entry.
+- An entry saying "I skipped this" or "I couldn't check this" is as important as a choice. Log those too.
+
+## What counts as big (stop and ask)
+- It can't be undone, or could lose the owner's data, settings or chase logs.
+- It costs money, or needs a password, key, login or an agreement accepted in his name.
+- It would break or change how the radio speaks warnings, or leave out a safety alert.
+- It would expose private information (his name, location, keys).
+- It means dropping a whole feature, or a redesign that would make him redo work.
+- `main` is broken and reverting didn't fix it.
+
+When that happens, stop **only the affected lane**. Log it, tell the owner clearly what's needed with a recommendation,
+and keep every other lane running. Everything else: decide, log, continue.
 
 ## Stage 1: storm-ready build (do this before anything else is merged)
 
@@ -74,7 +105,8 @@ code and tests, and say plainly that the real-data run hasn't happened. Never in
 ## Finish
 1. Run spec 99 as wave 3: whole-app check, privacy check, `restore/wave-3-good`, and the issue "Wave 3 is ready to test".
 2. Update the status table in `PROMPTS.md` and each spec's Status.
-3. Final report to the owner, in plain words: what's merged, what isn't and why, what's untested, what he must do by
+3. Finish the "Decisions to review" issue.
+4. Final report to the owner, in plain words: what's merged, what isn't and why, what's untested, what he must do by
    hand, and which version to install.
 
 **If the session stops early:** a new session given the same prompt reads the open branches, pull requests and issues,
