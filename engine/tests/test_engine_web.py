@@ -98,6 +98,10 @@ async def test_web_access_rules(tmp_path):
         r = await client.get("/feeds/local-reports.json")
         assert r.status == 200 and (await r.json())["feed"] == "local-reports"
         assert (await client.get("/feeds/secret.json")).status == 404
+        # Written by the initiation timing tool (spec 15): missing until that has run, then handed out as is.
+        assert (await client.get("/feeds/initiation-timing.json")).status == 404
+        (eng.publisher.dir / "initiation-timing.json").write_text('{"feed": "initiation-timing", "items": []}')
+        assert (await (await client.get("/feeds/initiation-timing.json")).json())["feed"] == "initiation-timing"
         # Through a proxy (Tailscale serve), the admin page and API need the password / token.
         assert (await client.get("/", headers={"X-Forwarded-For": "100.1.2.3"})).status == 401
         r = await client.post("/api/ping", json={"title": "Hi"}, headers={"X-Forwarded-For": "100.1.2.3"})
