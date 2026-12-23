@@ -71,6 +71,8 @@ public struct Official511: Sendable {
         case stillListed(OfficialClosure)
         /// 511 is current and doesn't list it.
         case notListed(state: String)
+        /// 511 is current and doesn't list it, but the post only gives the source's own area, which can cross a state line.
+        case notListedNearby(state: String)
         /// A road 511 doesn't cover: county roads and town streets.
         case notCovered(state: String)
         /// 511 for that state couldn't be checked, or isn't current.
@@ -83,6 +85,7 @@ public struct Official511: Sendable {
             case .listed(let c): return "511 also lists it: \(c.title)"
             case .stillListed(let c): return "511 still lists it closed: \(c.title)"
             case .notListed(let s): return "Not in \(s) 511"
+            case .notListedNearby(let s): return "Not in \(s) 511, but the post doesn't say where"
             case .notCovered(let s): return "Not in \(s) 511, which mostly covers state highways"
             case .notChecked(let s): return s.map { "\($0) 511 couldn't be checked" } ?? "511 not checked: no place given"
             case .clear(let s): return "\(s) 511 doesn't list it closed"
@@ -136,6 +139,7 @@ public struct Official511: Sendable {
         }
         guard currentStates.contains(state) else { return .notChecked(state: state) }
         if reopened { return .clear(state: state) }
+        if place?.precision?.isRough == true { return .notListedNearby(state: state) }
         return key == nil || key!.hasPrefix("CR") ? .notCovered(state: state) : .notListed(state: state)
     }
 }

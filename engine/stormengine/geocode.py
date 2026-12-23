@@ -44,6 +44,8 @@ _STATE_ALT = "|".join(sorted([*STATE_NAMES, *(re.escape(n) for n in STATE_NAMES.
                               *(re.escape(a) for a in STATE_ALIASES)], key=len, reverse=True))
 STATE_AFTER = re.compile(rf"^\s*,?\s*({_STATE_ALT})\.?(?![A-Za-z])", re.IGNORECASE)
 
+STATE_FULL = re.compile(r"\b(?:" + "|".join(STATE_BY_NAME) + r")\b", re.IGNORECASE)
+
 # Town names that are also ordinary words: only accepted with "in/near/of…", a state, or "3 mi N of" next to them.
 COMMON = set("""
 wall winner center centre mission hope power alliance union liberty friend plain plains story cash ideal bliss welcome
@@ -180,7 +182,12 @@ class Gazetteer:
         if mentions:
             best = max(mentions, key=lambda m: (m.rank, -m.start))
             return best.place
-        return hint.area_place
+        area = hint.area_place
+        if area and area.state:       # "Iowa DOT closing I-35" from an Omaha station isn't about Omaha
+            named = {STATE_BY_NAME[m.group(0).lower()] for m in STATE_FULL.finditer(text or "")}
+            if named and area.state not in named:
+                return None
+        return area
 
     def _mentions(self, text: str, hint: GeoHint) -> list[_Mention]:
         letters = [c for c in text if c.isalpha()]

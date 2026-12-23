@@ -49,7 +49,7 @@ final class EngineFeedTests: XCTestCase {
         XCTAssertFalse(LocalTopic.damage.matches(blocked))
         XCTAssertFalse(LocalTopic.official.matches(blocked))
         XCTAssertEqual(Official511(closures: [i29], currentStates: ["IA"]).match(blocked), .listed(i29))
-        XCTAssertEqual(Official511(closures: [], currentStates: ["IA"]).match(blocked), .notListed(state: "IA"))
+        XCTAssertEqual(Official511(closures: [], currentStates: ["IA"]).match(blocked), .notListedNearby(state: "IA"))
         XCTAssertEqual(Official511(closures: [], currentStates: ["NE"]).match(blocked), .notChecked(state: "IA"))
 
         // 2. Only the news comes: the road is open again, and a tornado damaged homes.

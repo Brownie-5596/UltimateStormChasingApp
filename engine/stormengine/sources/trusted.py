@@ -28,7 +28,7 @@ LONG_AGO = datetime(2000, 1, 1, tzinfo=timezone.utc)
 def entry_area(e: Entry, gaz) -> Area:
     area = Area(center=e.center, states=[e.state], radius_miles=e.radius_miles, county_fips=e.fips or None)
     if e.center and (e.counties or e.towns):
-        name = f"{e.counties[0]} County, {e.state}" if e.counties else f"near {e.towns[0]}, {e.state}"
+        name = f"near {e.counties[0]} County, {e.state}" if e.counties else f"near {e.towns[0]}, {e.state}"
         area.place = Place(name=name, lat=e.center[0], lon=e.center[1], precision="area", state=e.state)
         area.label = name
     return area
