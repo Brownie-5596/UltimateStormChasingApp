@@ -100,7 +100,7 @@ batches and stops these before pings are affected.
 | `urgency` | int | yes | 3 = life safety (trapped, injuries, collapse, rollover, power lines down, tornado on the ground), 2 = damage and hazards (trees down, hail, flooding, roads closed, whiteout…), 1 = weather talk, 0 = other. Lists are in `config.yaml` (`urgency:`). "No injuries" / "non-injury" don't count. |
 | `urgencyLabel` | string | yes | `top`, `high`, `weather`, `other` (same as `urgency`). |
 | `keywordsMatched` | [string] | yes | The words that set the urgency. |
-| `clusterId` | string | yes | Items with the same `clusterId` are the same event from different sources (close in time and place, similar words). The first item's `id`. |
+| `clusterId` | string | yes | Items with the same `clusterId` are the same event from different sources (close in time and place, similar words). Two road posts share one only when they name exactly the same road. The first item's `id`. |
 | `trust` | string | yes | `official` (the agency itself), `known` (established scanner account or media), `unconfirmed`. |
 | `independentSources` | int | yes | How many different sources in the cluster say so. Reposts, and two accounts of one agency, count once. |
 | `sourceType` | string | no | From the source lists: `sheriff`, `emergency`, `police`, `fire`, `roads`, `patrol`, `nws`, `power`, `county`, `city`, `state`, `scanner`, `tv`, `radio`, `paper`. |
