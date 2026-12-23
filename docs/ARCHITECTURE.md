@@ -399,7 +399,8 @@ New announcement types live in `AnnouncementCategory` (StormRadioCore): `.stormT
 - Ways out: `EscapeCheck.run(from:heading:storm:others:router:now:)`. Pass every storm you know in `others`, with when they were
   downloaded: without it the answer says other storms weren't checked. `MapToolsCenter.shared.escape(from:storm:)` does that. Start
   only from `MapToolsCenter.shared.fix` when `positionProblem()` is nil, never from `youPoint` (it can be the radio's listening point).
-- `StormThreat` is the one danger area (5 miles around, 7 miles on the hook side) for escapes and `StormSide`.
+- `StormThreat` is the one danger area (5 miles around, 7 miles on the hook side, and a radar storm's outline plus 2 miles) for
+  escapes and `StormSide`. Make radar storms with `TrackedStorm.radar(outline:)`.
 - Show `Route.starts`, `cautions` and `avoids` (closed roads it goes around) with every route.
 - Hazards are loaded for an area (`RoadHazards.area`); a route past it says so. For a long drive use `gather(from:start:end:now:)` or
   `router(near:miles:now:)`.

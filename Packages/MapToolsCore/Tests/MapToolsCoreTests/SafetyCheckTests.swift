@@ -155,6 +155,19 @@ final class SafetyCheckTests: XCTestCase {
 
     // MARK: Always: on a made-up grid
 
+    /// NOAA's file had these on April 26, 2024. Believing the speed threw the storm hundreds of miles around the map.
+    func testImpossibleSpeedsArentBelieved() throws {
+        let odd = try Fixtures.outlines("storm-outlines-2024-04-26.json").flatMap(\.storms).filter { ($0.speedMPH ?? 0) > 100 }
+        XCTAssertEqual(odd.count, 7)
+        for s in odd {
+            XCTAssertEqual(s.motion, .unknown)
+            XCTAssertEqual(s.positions(at: s.time.addingTimeInterval(1800)), s.points)
+        }
+        let near = OtherStorms(storms: [odd[0]], warnings: odd[0].time, radar: odd[0].time).near(odd[0].points[0], except: Grid.storm(0, 0, toward: 90, mph: 30), now: odd[0].time)
+        XCTAssertEqual(near.storms.count, 1)
+        XCTAssertTrue(near.gaps.contains { $0.contains("Not known: which way 1 other storm is moving") }, "\(near.gaps)")
+    }
+
     /// Real outlines moved onto the grid, one after the other, coming at you or past you.
     func testGridRealOutlines() throws {
         let router = Grid(size: 45).router()

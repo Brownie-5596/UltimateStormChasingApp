@@ -321,14 +321,15 @@ public struct OtherStorms: Sendable {
     /// Older than this they're called old: new storms and warnings may be missing.
     static let oldAfter: TimeInterval = 10 * 60
     /// Farther than this from you, none can matter within the hour.
-    static let farthest = 160.0
+    static let farthest = 200.0
 
     /// The ones that count here, and what couldn't be checked about them.
     func near(_ you: GeoPoint, except picked: TrackedStorm, now: Date) -> (storms: [TrackedStorm], gaps: [String]) {
-        var out: [TrackedStorm] = [], gaps: [String] = [], useless = 0, old = 0
+        var out: [TrackedStorm] = [], gaps: [String] = [], useless = 0, old = 0, still = 0
         for s in storms where s.id != picked.id && s.positions(at: now).contains(where: { Geo.distanceMiles($0, you) < Self.farthest }) {
             if s.age(now: now) > TrackedStorm.uselessAfter { useless += 1; continue }
             if s.age(now: now) > TrackedStorm.oldAfter { old += 1 }
+            if s.motion == .unknown { still += 1 }
             out.append(s)
         }
         if warnings == nil, radar == nil { gaps.append("Not checked: other storms. These routes only look at the one you picked.") } else {
@@ -341,6 +342,7 @@ public struct OtherStorms: Sendable {
             say(radar, "radar storms without a warning")
         }
         if old > 0 { gaps.append("\(old) other \(old == 1 ? "storm's position is" : "storms' positions are") over \(Int(TrackedStorm.oldAfter / 60)) minutes old. They're kept farther away from.") }
+        if still > 0 { gaps.append("Not known: which way \(still) other \(still == 1 ? "storm is" : "storms are") moving. Only the place \(still == 1 ? "it's" : "they're") in now, and some room around it, is kept clear.") }
         if useless > 0 { gaps.append("Not checked: \(useless) other \(useless == 1 ? "storm" : "storms") with a position over an hour old.") }
         return (out, gaps)
     }
