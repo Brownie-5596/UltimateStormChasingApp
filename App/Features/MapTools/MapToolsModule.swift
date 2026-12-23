@@ -54,6 +54,13 @@ struct OwnRoadMarks: RoadHazardProviding {
     }
 }
 
+/// Your "Water over the road here" and "Muddy here" marks (spec 08).
+struct OwnWaterAndMud: RoadHazardProviding {
+    func roadHazards(near point: GeoPoint, miles: Double, now: Date) async -> RoadHazards {
+        MarkedRoads.hazards(await MainActor.run { HazardsCenter.shared.marks.all }, near: point, miles: miles, now: now)
+    }
+}
+
 /// The state road reports and black ice of the hazards module (spec 08). Asks for new ones when a state's are old, and
 /// waits a moment for them; what isn't there by then is "not checked".
 struct StateRoadReports: RoadHazardProviding {
@@ -81,7 +88,7 @@ final class MapToolsCenter: ObservableObject {
 
     let store = MapToolsStore()
     /// Closures, mud, flooding and winter roads. A module that knows about one adds itself here from its `start(services:)`.
-    var hazardSources: [any RoadHazardProviding] = [OwnRoadMarks(), StateRoadReports()]
+    var hazardSources: [any RoadHazardProviding] = [OwnRoadMarks(), OwnWaterAndMud(), StateRoadReports()]
 
     /// Storms the tools can use, nearest first: warnings with a position, radar storms, and one you typed.
     @Published private(set) var storms: [TrackedStorm] = []

@@ -12,7 +12,7 @@ public final class IceLayer: MapLayerModule {
     public init(store: WinterStore = .shared) { self.store = store }
 
     public var info: MapLayerInfo { HazardsInfo.layer(HazardsInfo.ice) }
-    public var presets: Set<String> { [MapPreset.winterID] }
+    public var presets: Set<String> { [MapPreset.chaseID, MapPreset.winterID, MapPreset.nightID] }
 
     public var legend: [MapLegendItem] {
         [MapLegendItem("Black ice likely on bridges", color: Self.colors[1], swatch: .fill),
@@ -67,7 +67,7 @@ public final class WhiteoutLayer: MapLayerModule {
     public init(store: WinterStore = .shared) { self.store = store }
 
     public var info: MapLayerInfo { HazardsInfo.layer(HazardsInfo.whiteout) }
-    public var presets: Set<String> { [MapPreset.winterID] }
+    public var presets: Set<String> { [MapPreset.chaseID, MapPreset.winterID, MapPreset.nightID] }
 
     static let kinds: [Refuge.Kind] = [.shelter, .restArea, .town]
     public var legend: [MapLegendItem] {

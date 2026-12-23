@@ -63,7 +63,7 @@ public final class RoadSurfaceLayer: MapLayerModule {
     }
 
     public var info: MapLayerInfo { RoadsInfo.layer(RoadsInfo.surface) }
-    public var presets: Set<String> { [MapPreset.chaseID, MapPreset.winterID] }
+    public var presets: Set<String> { [MapPreset.chaseID, MapPreset.winterID, MapPreset.nightID] }
 
     public var legend: [MapLegendItem] {
         RoadClass.allCases.map { MapLegendItem($0.title, color: $0.color, swatch: $0.dashed ? .dashed : .line) } + [
@@ -410,6 +410,7 @@ public final class RoadCorrectionsLayer: MapLayerModule {
     }
 
     public var info: MapLayerInfo { RoadsInfo.layer(RoadsInfo.corrections) }
+    public var presets: Set<String> { [MapPreset.chaseID, MapPreset.winterID, MapPreset.nightID] }
 
     public var legend: [MapLegendItem] {
         [MapLegendItem("Your fix (color = what you marked)", color: "#34C759", swatch: .dot),

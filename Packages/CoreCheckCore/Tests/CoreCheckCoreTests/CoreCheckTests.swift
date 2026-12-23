@@ -3,6 +3,7 @@ import StormRadioCore
 import ChaseKit
 import MapCore
 @testable import MapToolsCore
+import HazardsCore
 @testable import CoreCheckCore
 
 /// 3 PM in Omaha.
@@ -428,6 +429,38 @@ final class DriveTests: XCTestCase {
         let v = try level(lost)
         XCTAssertEqual(v.level, .high)
         XCTAssertTrue(v.reasons.contains { $0.kind == .data && $0.text.contains("Test report") }, "\(v.reasons)")
+    }
+
+    /// "Water over the road here", marked by you: never on a way out, never a way through, and never "Lower risk".
+    func testYourOwnWaterMarks() throws {
+        func marks(_ p: [(Double, Double)], _ k: HazardMark.Kind = .flooded) -> RoadHazards {
+            MarkedRoads.hazards(p.map { HazardMark(kind: k, point: Grid.p($0.0, $0.1), at: now.addingTimeInterval(-3600)) }, near: Grid.p(0, 0), miles: 90, now: now)
+        }
+        // On the road through, and ahead on the road piece you're on.
+        for x in [-3.5, -8.2] {
+            let v = try level(RoadHazards(checks: allChecked).merged(with: marks([(x, 0)])))
+            XCTAssertEqual(v.level, .stayOut)
+            XCTAssertTrue(v.reasons.contains { $0.id == "closed" && $0.text.contains("Water you marked 1 hr") }, "\(v.reasons)")
+        }
+        // Behind you it doesn't close the way ahead. A mark somewhere else checks nothing: flooded roads stay "not checked".
+        XCTAssertNil(try drive(from: (-8.5, 0), storm: calm, hazards: marks([(-8.9, 0)])).blocked)
+        var noFloods = allChecked
+        noFloods[.flooding] = nil
+        for k in HazardMark.Kind.allCases {
+            let v = try level(RoadHazards(checks: noFloods).merged(with: marks([(-3.5, 12)], k)))
+            XCTAssertEqual(v.level, .high)
+            XCTAssertTrue(v.reasons.contains { $0.text.hasPrefix("Not checked: flooded roads") }, "\(v.reasons)")
+            XCTAssertEqual(try level(marks([(-3.5, 12)], k)).level, .high)
+        }
+        // Ways out: not onto a road that runs into it, also a mile or two on.
+        let after = try XCTUnwrap(try drive(from: (-8.5, 0), storm: calm).after), e = Grid.xy(after.at.point), way = after.heading * .pi / 180
+        for d in [0.5, 2.5] {
+            let w = try drive(from: (-8.5, 0), storm: calm, hazards: marks([(e.x + sin(way) * d, e.y + cos(way) * d)]))
+            XCTAssertFalse(w.after?.at.point == after.at.point && w.after?.heading == after.heading, "\(d)")
+        }
+        // Behind you: not back through it.
+        XCTAssertTrue(try XCTUnwrap(drive(from: (0.5, 1), storm: storm(0, -0.7)).before).behind)
+        XCTAssertNil(try drive(from: (0.5, 1), storm: storm(0, -0.7), hazards: marks([(0.2, 1)])).before)
     }
 
     func testNoRoads() {

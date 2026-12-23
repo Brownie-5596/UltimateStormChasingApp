@@ -96,21 +96,21 @@ final class RoadsCenter: ObservableObject {
     // MARK: Driving-alert files
 
     /// Reads every downloaded `roads-<st>-ahead.json` (off the main thread).
-    func reloadAheadFiles() {
+    func reloadAheadFiles() { FileRereads.shared.request(RoadsInfo.moduleID) { [weak self] in await self?.readAheadFiles() } }
+
+    private func readAheadFiles() async {
         guard let services else { return }
         let items = services.offline.items(module: RoadsInfo.moduleID)
         let urls = items.filter { RoadsAheadStore.isAheadFile($0.name) }.map(\.url)
         let surfaceURLs = items.filter { RoadsAheadStore.isSurfaceFile($0.name) }.map(\.url)
         let store = ahead
-        Task.detached(priority: .utility) {
+        let (states, problems) = await Task.detached(priority: .utility) { () -> ([(String, String)], [String: String]) in
             var problems = store.load(urls)
             problems.merge(store.loadSurfaces(surfaceURLs)) { a, _ in a }
-            let states = store.states.map { ($0, store.index($0)?.dataVersion ?? "") }
-            await MainActor.run {
-                RoadsCenter.shared.loadedStates = states.map { LoadedState(state: $0.0, version: $0.1) }
-                RoadsCenter.shared.loadProblems = problems
-            }
-        }
+            return (store.states.map { ($0, store.index($0)?.dataVersion ?? "") }, problems)
+        }.value
+        loadedStates = states.map { LoadedState(state: $0.0, version: $0.1) }
+        loadProblems = problems
     }
 
     // MARK: Corrections

@@ -28,8 +28,8 @@ struct HazardMarksView: View {
                         .buttonStyle(.borderedProminent)
                     }
                 } footer: {
-                    Text(new.kind == .muddy ? "For 3 days this road counts as likely muddy unless the ground freezes. After that, rain here raises the estimate sooner."
-                         : "For 2 days you're warned when you drive toward it. After that, less rain is needed for a warning here.")
+                    Text(new.kind == .muddy ? "For 3 days this road counts as likely muddy unless the ground freezes, and as slow for Escape and Intercept. After that, rain here raises the estimate sooner."
+                         : "For 2 days you're warned when you drive toward it, and Escape and Intercept go around it. After that, less rain is needed for a warning here.")
                 }
             }
             Section {
