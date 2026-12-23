@@ -142,3 +142,12 @@ async def test_follows_the_app_and_survives_one_broken_office(src):
     src.up = dict.fromkeys(src.offices(), TimeoutError("slow"))
     with pytest.raises(TimeoutError):
         await src.poll()
+
+
+async def test_graphics_never_use_up_the_warnings_share(src):
+    engine = src.engine
+    before = engine.store.count("pings")
+    r = await engine.pinger.send("nws-graphics", "NWS Omaha: Snow", "Snow", priority=3)
+    assert r.sent and engine.store.count("pings") == before
+    r = await engine.pinger.send("nws-winter", "Blizzard Warning", "Now", priority=4)
+    assert r.sent and engine.store.count("pings") == before + 1

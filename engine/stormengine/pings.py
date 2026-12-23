@@ -107,7 +107,8 @@ class Pinger:
             limit = int(self.cfg.get("daily_limit", 60))
             if not closure:
                 limit -= min(10, limit // 4)      # the last ones of the day are kept for road closures and people in danger
-            if self.store.count("pings") >= limit and priority < 5:
+            # Graphics have their own daily limit (their source counts them), so they never use up the warnings' share.
+            if kind != "nws-graphics" and self.store.count("pings") >= limit and priority < 5:
                 return PingResult(False, "daily ping limit reached")
         if not self.topic:
             return PingResult(False, "no ping topic set (NTFY_PING_TOPIC in .env)")
@@ -118,7 +119,8 @@ class Pinger:
         if not ok:
             return PingResult(False, self.ntfy.last_error or "ntfy didn't accept it")
         self.budget.used()
-        self.store.bump("pings")
+        if kind != "nws-graphics":
+            self.store.bump("pings")
         if key:
             self.store.state["pinged"][key] = iso(now)
         self._record(kind, title, message, priority, click, lat, lon, sent=True, why=None, closure=closure)

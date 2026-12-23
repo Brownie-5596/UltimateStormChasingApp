@@ -241,7 +241,7 @@ aren't in there.
 
 - **Which offices:** the 4 nearest to you while the app sends your position, otherwise the 4 nearest to your bases.
 - **How many:** at most one ping per office every 10 minutes (several new graphics come as one) and 12 a day. They're
-  normal priority, so quiet hours hold them back. What was already up when it first looks doesn't ping.
+  counted on their own, so they never use up the daily limit your warnings share.
 - **To turn it off:** in Settings under `pings:` › `types:`, set `nws-graphics: {on: false}`.
 
 ## Reading the feed on the iPad
