@@ -395,6 +395,15 @@ New announcement types live in `AnnouncementCategory` (StormRadioCore): `.stormT
   `forward`), `ends(edge:)`, `node(across:from:)`, `point(node:)`, `edges(south:west:north:east:)`, `highways(edge:)`
   ("US81"). Whether you'd use a road: `RoadConditions.blocked(_:_:)`.
 - `Route`, `Route.TimedPoint`, `Route.Leg` and `Route.Step` have public initializers.
+- Ways out: `EscapeCheck.run(from:heading:storm:others:router:now:)`. Pass every storm you know in `others`, with when they were
+  downloaded: without it the answer says other storms weren't checked. `MapToolsCenter.shared.escape(from:storm:)` does that. Start
+  only from `MapToolsCenter.shared.fix` when `positionProblem()` is nil, never from `youPoint` (it can be the radio's listening point).
+- `StormThreat` is the one danger area (5 miles around, 7 miles on the hook side) for escapes and `StormSide`.
+- Show `Route.starts`, `cautions` and `avoids` (closed roads it goes around) with every route.
+- Hazards are loaded for an area (`RoadHazards.area`); a route past it says so. For a long drive use `gather(from:start:end:now:)` or
+  `router(near:miles:now:)`.
+- `ROUTING_DIR=<folder with NE/routing/routing-ne.json …> swift test -c release -Xswiftc -enable-testing --filter SafetyCheckTests`
+  is the safety check of the ways out on real roads. Run it after any change there, with new `SAFETY_SEEDS=1,2,3`.
 - Closures and winter roads come from spec 08 through `StateRoadHazards` (reads `HazardStore` and `WinterStore`). For mud,
   flooding or anything else: implement `RoadHazardProviding` and add it to `MapToolsCenter.shared.hazardSources`. A kind nobody
   reports as `.current` is shown as not checked, and so is every kind of a source that takes over 5 seconds.

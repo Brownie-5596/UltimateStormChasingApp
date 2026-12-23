@@ -138,9 +138,10 @@ final class MapToolsCenter: ObservableObject {
         let you = model.livePoint
         var list: [TrackedStorm] = []
         // One entry for each warning: an update keeps its warning's number, and the newest one counts.
-        let warnings = model.activeAlerts.map(\.alert)
-            .filter { ["Tornado Warning", "Severe Thunderstorm Warning"].contains($0.event) && ($0.endTime ?? .distantFuture) > now }
-            .compactMap(TrackedStorm.init(alert:)).sorted { $0.time > $1.time }
+        let alerts: [WeatherAlert] = model.activeAlerts.map(\.alert).filter { a in
+            ["Tornado Warning", "Severe Thunderstorm Warning"].contains(a.event) && (a.endTime ?? .distantFuture) > now
+        }
+        let warnings: [TrackedStorm] = alerts.compactMap { TrackedStorm(alert: $0) }.sorted { $0.time > $1.time }
         for w in warnings where !list.contains(where: { $0.id == w.id }) { list.append(w) }
         if let s = DashboardStore.shared.storms {
             list += RadarCell.cells(from: s.value, fetchedAt: s.fetchedAt).filter { $0.probSevere >= 20 || $0.probTor >= 5 }.map { c in

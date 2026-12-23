@@ -371,7 +371,7 @@ private struct RouteCard: View {
 /// Type in a storm from what you hear on the radio or see.
 private struct TypeStormSheet: View {
     let done: (TrackedStorm) -> Void
-    @ObservedObject private var center = MapToolsCenter.shared
+    @ObservedObject var center = MapToolsCenter.shared
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var where_ = 225.0
