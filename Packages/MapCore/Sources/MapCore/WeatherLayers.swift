@@ -138,9 +138,18 @@ public struct ReportsLayer: MapLayerModule {
     public var presets: Set<String> { [MapPreset.chaseID, MapPreset.winterID, MapPreset.nightID] }
 
     public var legend: [MapLegendItem] {
-        [ReportCategory.tornado, .funnelCloud, .hail, .windDamage, .flashFlood, .snow].map {
+        [ReportCategory.tornado, .funnelCloud, .hail, .flashFlood].map {
             MapLegendItem($0.label, color: MapColors.report($0), swatch: .icon, systemName: MapColors.reportIcon($0))
-        }
+        } + [
+            MapLegendItem("Wind gust", color: ReportPinColor.wind, swatch: .icon, systemName: MapColors.reportIcon(.windGust)),
+            MapLegendItem("Wind damage", color: ReportPinColor.windDamage, swatch: .icon, systemName: MapColors.reportIcon(.windDamage)),
+            MapLegendItem("Snow", color: ReportPinColor.snow, swatch: .icon, systemName: MapColors.reportIcon(.snow)),
+            MapLegendItem("Ice or freezing rain", color: ReportPinColor.ice, swatch: .icon, systemName: MapColors.reportIcon(.snow)),
+            MapLegendItem("Sleet", color: ReportPinColor.sleet, swatch: .icon, systemName: MapColors.reportIcon(.snow)),
+            MapLegendItem("Blizzard or blowing snow", color: ReportPinColor.blizzard, swatch: .icon, systemName: MapColors.reportIcon(.snow)),
+            MapLegendItem("Big pin, white ring: from the N W S", color: MapColors.white, swatch: .dot),
+            MapLegendItem("Small pin, black ring: spotter or mPING, not checked", color: MapColors.black, swatch: .dot),
+        ]
     }
 
     public var images: [MapImage] {
@@ -155,24 +164,37 @@ public struct ReportsLayer: MapLayerModule {
         [
             MapStyleLayer(id: "map.reports.dot", kind: .circle, source: Self.source,
                           layout: ["circle-sort-key": ["get", "sort"]],
-                          paint: ["circle-color": ["get", "color"], "circle-radius": .num(10 * env.scale),
-                                  "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5]),
+                          paint: ["circle-color": ["get", "color"],
+                                  "circle-radius": ["case", ["get", "official"], .num(11 * env.scale), .num(8.5 * env.scale)],
+                                  "circle-opacity": ["case", ["get", "old"], 0.65, 1],
+                                  "circle-stroke-color": ["case", ["get", "official"], "#FFFFFF", "#000000"], "circle-stroke-width": 1.5]),
             MapStyleLayer(id: "map.reports.icon", kind: .symbol, source: Self.source,
                           layout: ["icon-image": ["get", "icon"], "icon-size": .num(env.scale), "icon-allow-overlap": true,
                                    "icon-ignore-placement": true, "symbol-sort-key": ["get", "sort"],
-                                   "text-field": ["step", ["zoom"], "", 9, ["get", "label"]], "text-font": MapFonts.regular,
-                                   "text-size": .num(11 * env.scale), "text-offset": [0, 1.3], "text-anchor": "top", "text-optional": true],
+                                   "text-field": ["step", ["zoom"], "", 5, ["get", "short"], 9, ["get", "label"]], "text-font": MapFonts.bold,
+                                   "text-size": .num(12 * env.scale), "text-offset": [0, 1.0], "text-anchor": "top", "text-optional": true],
                           paint: ["text-color": textColor(env), "text-halo-color": haloColor(env), "text-halo-width": 1.5]),
         ]
     }
 
-    /// Reports from the last 3 hours (with the radio off nothing else takes old ones away).
-    public static func geoJSON(_ reports: [StormReport], now: Date = Date()) -> GeoJSONBuilder {
+    public func card(for feature: MapFeature) -> MapDetailCard? {
+        feature.string("id").flatMap { MapReportStore.shared.report($0) }.map { Self.card(for: $0) }
+    }
+
+    /// Reports from the last few hours (with the radio off nothing else takes old ones away). Ones over 3 hours old are
+    /// a little see-through.
+    public static func geoJSON(_ reports: [StormReport], maxAgeHours: Double = 3, limit: Int = 200, now: Date = Date()) -> GeoJSONBuilder {
         var b = GeoJSONBuilder()
-        for r in reports.lazy.filter({ now.timeIntervalSince($0.eventTime) <= 3 * 3600 }).prefix(200) {
+        for r in reports.lazy.filter({ now.timeIntervalSince($0.eventTime) <= maxAgeHours * 3600 }).prefix(limit) {
+            // Bigger amounts and official reports sit on top.
+            var sort = r.category == .tornado ? 1000 : (r.category == .hail ? 500 : 100)
+            if !r.isVisibility { sort += Int(min(99, max(0, r.magnitude ?? 0))) }
+            if r.isOfficial { sort += 100 }
             b.point(r.point, id: r.id, properties: [
-                "id": .string(r.id), "label": .string(r.shortTitle), "color": .string(MapColors.report(r.category)),
-                "icon": .string(imageName(r.category)), "sort": .int(r.category == .tornado ? 10 : (r.category == .hail ? 5 : 1)),
+                "id": .string(r.id), "label": .string(r.shortTitle), "color": .string(ReportPinColor.color(r)),
+                "short": .string(r.pinAmount ?? ""), "official": .bool(r.isOfficial),
+                "old": .bool(now.timeIntervalSince(r.eventTime) > 3 * 3600),
+                "icon": .string(imageName(r.category)), "sort": .int(sort),
             ])
         }
         return b
@@ -187,12 +209,12 @@ public struct ReportsLayer: MapLayerModule {
                 + (r.measured == true ? " (measured)" : r.measured == false ? " (estimated)" : "")))
         }
         let place = [r.place, r.county.map { "\($0) County" }, r.state].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
-        if !place.isEmpty { rows.append(.init("Where", place)) }
+        if let d = MapYou.shared.distanceText(to: r.point) { rows.append(.init("From you", d)) }
         if let who = r.reporter, !who.isEmpty { rows.append(.init("Reported by", who)) }
-        rows.append(.init("Source", r.source.label))
+        rows.append(.init("Source", r.source.label + (r.office.map { " (\($0))" } ?? "")))
         let spoken = "\(r.typeText) \(place.isEmpty ? "" : "near \(place)"). \(r.remark ?? "")"
         return MapDetailCard(id: "report:\(r.id)", title: r.shortTitle, subtitle: place.isEmpty ? nil : place,
-                             systemImage: MapColors.reportIcon(r.category), color: MapColors.report(r.category), rows: rows,
+                             systemImage: MapColors.reportIcon(r.category), color: ReportPinColor.color(r), rows: rows,
                              text: r.remark, actions: [.init("Read it to me", systemImage: "speaker.wave.2", .speak(spoken)),
                                                        .init("Directions", systemImage: "car", .directions(r.point))],
                              layerID: MapEngineInfo.reports)

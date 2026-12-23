@@ -221,6 +221,13 @@ struct MapLayerMenu: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
+        Picker("Storm reports from the last", selection: settings.reportHours) {
+            ForEach([3, 6, 12, 24, 48], id: \.self) { Text("\($0) hours").tag($0) }
+        }
+        .onChange(of: s.reportHours) { _, _ in
+            MapReportsCenter.shared.push()
+            Task { await MapReportsCenter.shared.refresh() }
+        }
         Toggle("Tap the map for scanners", isOn: settings.tapForScanners)
     }
 }

@@ -72,6 +72,8 @@ public struct MapSettings: ModuleSettings {
     public var borders: BorderSettings
     /// Fill opacity and outline thickness of the NWS alert layers (spec 23).
     public var alertLook: MapAlertLook
+    /// How far back storm reports go on the map.
+    public var reportHours: Int
 
     public init(imageryID: String = ImageryCatalog.usgsID, baseMode: BaseMode = .hybrid, baseStyle: BaseMapStyle = .liberty,
                 night: Bool = false, imageryOpacity: Double = 1, sharperImagery: Bool = true, hillshade: Bool = false,
@@ -79,7 +81,7 @@ public struct MapSettings: ModuleSettings {
                 lastPreset: String = "", followMode: MapFollowMode = .follow, showOutOfRangeAlerts: Bool = true,
                 tapForScanners: Bool = true, drivingAlerts: Bool = true, speakDrivingAlerts: Bool = true, aheadMiles: Double = 1.5,
                 downloadStates: [String] = ["ND", "NE"], alertsWholeUS: Bool = false,
-                borders: BorderSettings = BorderSettings(), alertLook: MapAlertLook = MapAlertLook()) {
+                borders: BorderSettings = BorderSettings(), alertLook: MapAlertLook = MapAlertLook(), reportHours: Int = 24) {
         self.imageryID = imageryID
         self.baseMode = baseMode
         self.baseStyle = baseStyle
@@ -100,6 +102,7 @@ public struct MapSettings: ModuleSettings {
         self.alertsWholeUS = alertsWholeUS
         self.borders = borders
         self.alertLook = alertLook
+        self.reportHours = reportHours
     }
 
     /// Is a layer on for this profile?

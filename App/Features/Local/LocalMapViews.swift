@@ -45,8 +45,18 @@ final class LocalMapFeeder {
             .filter { $0.point != nil }
     }
 
+    /// Groups that are only storm reports already have a pin on the Storm reports layer (with their amount), so while
+    /// that layer is on they don't get a second pin on top.
+    private var pins: [LocalCluster] {
+        let on = ChaseServices.shared.chase.module(MapSettings.self)
+            .isVisible(MapEngineInfo.layer(MapEngineInfo.reports), profile: AppModel.shared.settings.activeProfileID)
+        guard on else { return visible }
+        let stormOnly: Set<LocalSourceKind> = [.nwsLSR, .spotterNetwork, .mping]
+        return visible.filter { !$0.reports.allSatisfy { stormOnly.contains($0.sourceKind) } }
+    }
+
     func push() {
-        MapLayerCenter.shared.setGeoJSON(LocalMapLayer.builder(visible, roads: Official511.now()), source: LocalReportsLayer.source)
+        MapLayerCenter.shared.setGeoJSON(LocalMapLayer.builder(pins, roads: Official511.now()), source: LocalReportsLayer.source)
     }
 
     /// Feed › Local › Map: switches to the Map tab, turns the layer on and zooms to the reports (or to one report).

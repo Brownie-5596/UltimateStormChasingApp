@@ -401,6 +401,7 @@ final class MapController: NSObject, ObservableObject {
         zoomLevel = v.zoomLevel
         let b = v.visibleCoordinateBounds
         MapAlertsCenter.shared.setVisibleBox(south: b.sw.latitude, west: b.sw.longitude, north: b.ne.latitude, east: b.ne.longitude)
+        MapReportsCenter.shared.viewMoved()
     }
 
     /// Shows the requested points (one: centered at its zoom; several: all on screen) and stops following you.
@@ -527,7 +528,7 @@ final class MapController: NSObject, ObservableObject {
                 county = CountyDirectory.nearest(to: p)
             }
         }
-        let result = MapTapResult(point: p, alerts: alerts, mapAlerts: mapAlerts, cards: cards, county: county)
+        let result = MapTapResult(point: p, alerts: alerts, mapAlerts: mapAlerts, cards: MapTapOrder.sorted(cards), county: county)
         // A tap on empty map closes the card that's open.
         if tapResult != nil, !result.hasAlerts, result.cards.isEmpty {
             tapResult = nil
