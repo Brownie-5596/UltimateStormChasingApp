@@ -164,7 +164,7 @@ public struct DrivingAlert: Identifiable, Hashable, Sendable {
     public var systemImage: String
     /// "#RRGGBB"
     public var color: String
-    /// 1 (nice to know) … 3 (safety). Higher goes first.
+    /// 0 (an estimate), 1 (nice to know) … 3 (safety). Higher goes first.
     public var priority: Int
     /// Whether to read it aloud (the driver can still turn spoken alerts off in Settings › Map).
     public var speak: Bool
@@ -191,8 +191,10 @@ public struct DrivingAlert: Identifiable, Hashable, Sendable {
 public struct DrivingAlertGate: Sendable {
     public var repeatAfter: TimeInterval
     public var spacing: TimeInterval
-    /// A banner stays at least this long before another of the same or lower priority replaces it.
+    /// A banner stays at least this long before another of the same or lower priority replaces it. An estimate (priority 0)
+    /// waits for as long as banners are shown.
     public var hold: TimeInterval
+    public var shownFor: TimeInterval = 15
     public private(set) var lastShown: [String: Date] = [:]
     public private(set) var lastSaid: [String: Date] = [:]
     public private(set) var lastSpoken: Date?
@@ -211,7 +213,7 @@ public struct DrivingAlertGate: Sendable {
         lastSaid = lastSaid.filter { now.timeIntervalSince($0.value) < repeatAfter }
         let sorted = alerts.sorted { ($0.priority, -$0.miles) > ($1.priority, -$1.miles) }
         var show = sorted.first { lastShown[$0.id] == nil }
-        if let s = show, let b = banner, now.timeIntervalSince(b.at) < hold, s.priority <= b.priority { show = nil }
+        if let s = show, let b = banner, now.timeIntervalSince(b.at) < (s.priority < min(1, b.priority) ? shownFor : hold), s.priority <= b.priority { show = nil }
         if let s = show {
             lastShown[s.id] = now
             banner = (s.priority, now)

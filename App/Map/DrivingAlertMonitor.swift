@@ -71,6 +71,7 @@ final class DrivingAlertMonitor: ObservableObject {
     }
 
     private func speak(_ a: DrivingAlert) {
+        MapLayerCenter.shared.layers.first { $0.info.id == a.layerID }?.alertSpoken(a)
         AppModel.shared.speech.enqueue(Announcement(date: Date(), category: .system, title: a.title, spokenText: a.spoken,
                                                     mode: .toneThenSpeak, tone: .blip, priority: 2, notify: false))
     }

@@ -69,6 +69,14 @@ public struct HazardPosition: Equatable, Sendable {
         return "Your position is only good to about \(Int(p.accuracyMiles.rounded(.up))) miles, so ice on bridges and places to stop near you may be off."
     }
 
+    /// Mud, low water and heavy rain are only checked around the position. Nil when it's current.
+    public func groundText(now: Date, zone: TimeZone = .current) -> String? {
+        guard !isCurrent(now) else { return nil }
+        guard let t = measured, let a = age(now) else { return "No GPS position. Mud, flooding and heavy rain are checked around the radio's listening point, not around you." }
+        if a > Self.currentSeconds { return "Your position is from \(Self.clock(t, now: now, zone: zone)) (\(HazardWords.ago(a))). Mud, flooding and heavy rain are checked around there, not around you now." }
+        return nil
+    }
+
     /// "12 mi SW", and what it's measured from. For cards on the map.
     func distanceRow(to p: GeoPoint, now: Date, zone: TimeZone = .current) -> (label: String, value: String) {
         let d = Geo.distanceMiles(point, p)

@@ -20,6 +20,10 @@ public enum HazardsInfo {
     public static let whiteout = "hazards.whiteout"
     public static let drifting = "hazards.drifting"
     public static let cameras = "hazards.cameras"
+    public static let mud = "hazards.mud"
+    public static let water = "hazards.water"
+    public static let hydro = "hazards.hydro"
+    public static let deer = "hazards.deer"
 
     public static let layers: [MapLayerInfo] = [
         MapLayerInfo(id: closures, title: "Road closures & no travel (511)", group: .hazards, systemImage: "nosign", defaultVisible: true, order: 10),
@@ -32,9 +36,18 @@ public enum HazardsInfo {
         MapLayerInfo(id: whiteout, title: "Whiteout escape", group: .hazards, systemImage: "eye.slash", defaultVisible: true, order: 60),
         MapLayerInfo(id: drifting, title: "Blowing & drifting snow", group: .hazards, systemImage: "wind.snow", order: 70),
         MapLayerInfo(id: cameras, title: "Road cameras (511)", group: .hazards, systemImage: "video", order: 80),
+        MapLayerInfo(id: mud, title: "Mud risk (estimate)", group: .hazards, systemImage: "drop.triangle", defaultVisible: true, order: 90),
+        MapLayerInfo(id: water, title: "Flooding & low-water crossings", group: .hazards, systemImage: "water.waves", defaultVisible: true, order: 100),
+        MapLayerInfo(id: hydro, title: "Hydroplaning risk (radar)", group: .hazards, systemImage: "cloud.heavyrain", defaultVisible: true, order: 110),
+        MapLayerInfo(id: deer, title: "Deer more likely (estimate)", group: .hazards, systemImage: "hare", defaultVisible: true, offline: true, order: 120),
     ]
 
     public static func layer(_ id: String) -> MapLayerInfo { layers.first { $0.id == id }! }
+
+    /// The download manager's entry (GitHub release `layers-hazards`).
+    public static let package = LayerPackage(
+        id: moduleID, title: "Mud, low water & deer",
+        detail: "Soil, fords and possible low-water crossings, and highway stretches where deer are more likely, for the map and the driving alerts. Possible crossings in Nebraska, Kansas and South Dakota are far from complete.")
 
     public static let manifest = ModuleManifest(
         id: moduleID, name: "Road hazards",
@@ -47,6 +60,12 @@ public enum HazardsInfo {
             // Station readings, blowing snow forecast, rest areas, shelters and camera lists; each has its own pace.
             BackgroundJob(id: weatherJob, title: "Check road temperatures and visibility", everySeconds: 60, dataUse: .alert, onlyWhileMonitoring: false),
         ])
+}
+
+/// How a driving alert reaches you.
+public enum AlertVoice: String, Codable, CaseIterable, Sendable {
+    case off, banner, spoken
+    public var title: String { ["Off", "Banner only", "Banner and voice"][Self.allCases.firstIndex(of: self)!] }
 }
 
 public struct HazardsSettings: ModuleSettings {
@@ -74,6 +93,11 @@ public struct HazardsSettings: ModuleSettings {
     public var whiteoutAlert = true
     /// What counts as low visibility (miles).
     public var whiteoutMiles: Double = 0.5
+
+    public var mudAhead = AlertVoice.spoken
+    public var waterAhead = AlertVoice.spoken
+    public var hydroAhead = AlertVoice.spoken
+    public var deerAhead = AlertVoice.spoken
 
     public init() {}
 }

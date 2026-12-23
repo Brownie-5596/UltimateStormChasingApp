@@ -32,6 +32,12 @@ final class PositionTests: XCTestCase {
         XCTAssertNotNil(HazardPosition.problemText(at(1, accuracy: 4), now: now, zone: zone))
     }
 
+    func testGroundText() {
+        XCTAssertNil(at(2).groundText(now: now, zone: zone))
+        XCTAssertTrue(at(60).groundText(now: now, zone: zone)!.contains("2:10 PM"))
+        XCTAssertTrue(listening.groundText(now: now, zone: zone)!.contains("listening point"))
+    }
+
     func testAnOldPositionChecksMoreStates() {
         let near = HazardPosition.states(at(1), now: now)
         XCTAssertEqual(near, HazardState.near(grandForks, miles: 120))
