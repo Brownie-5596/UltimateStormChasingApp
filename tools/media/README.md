@@ -224,7 +224,11 @@ chasemedia.bat flashes --help
 
 ## What the tools read from the app's chase export
 
-The app's export (spec 06) isn't final yet, so the tools accept any of these:
+Drop the chase's `.json` file, its `.gpx`, or the whole export folder. The app puts the same chase in several files, so the tools
+read just one of them (the `.json` if it's there). Use one chase at a time: files from two different chases, or a season file, stop
+with a message saying so.
+
+Files from somewhere else work too, and are added together:
 - **GPX**: track points (`trkpt`) are the track; waypoints (`wpt`) are marks (name/desc become the note,
   `type` the label).
 - **JSON**: `{"marks": [...], "track": [...]}` or just a list of marks. Each mark needs a time and may have
@@ -232,7 +236,7 @@ The app's export (spec 06) isn't final yet, so the tools accept any of these:
   times without a zone are read in your `timezone`.
 - **CSV**: a header row with a `time` column and any of `lat, lon, heading, label, note`. A CSV whose name contains
   "track" or "gps" is read as track points.
-- **A folder**: all of the above inside it.
+- **A folder**: any of the above inside it.
 
 Several spellings work for each field (`timestamp`, `latitude`, `lng`, `notes`, ...).
 

@@ -1,4 +1,7 @@
+import json
+import shutil
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
 
@@ -68,3 +71,66 @@ def test_json_and_csv_exports(tmp_path):
 def test_distance():
     # Grand Forks to Omaha is roughly 590 km.
     assert 560 < distance_km(47.92, -97.03, 41.26, -95.94) < 760
+
+
+# The app's real export format: written by the app's own export code (see wrapped/sample/make_sample).
+SAMPLES = Path(__file__).resolve().parent.parent / "wrapped" / "sample"
+STEM = "chase-2026-06-09-sample-pingree-supercell"
+
+
+def _signature(ex):
+    return len(ex.track), [m.time.replace(microsecond=0) for m in ex.marks]
+
+
+def test_app_export_folder_is_read_once():
+    folder = SAMPLES / "chase"
+    ex = read_export(folder)
+    assert len(ex.track) == 3788 and len(ex.marks) == 7
+    assert [f.name for f in ex.files] == [f"{STEM}.json"]
+    assert {m.label for m in ex.marks} >= {"tornado", "structure", "hail"}
+    # Every file selected and dragged, or the folder and a file in it: the same answer.
+    assert _signature(read_export(sorted(folder.iterdir()))) == _signature(ex)
+    assert _signature(read_export([folder, folder / f"{STEM}.gpx"])) == _signature(ex)
+
+
+@pytest.mark.parametrize("left_out,used", [((".json",), [f"{STEM}.gpx"]), ((".json", ".gpx"), [f"{STEM}-marks.csv", f"{STEM}-track.csv"])])
+def test_app_export_without_the_json(tmp_path, left_out, used):
+    for f in (SAMPLES / "chase").iterdir():
+        if f.suffix not in left_out:
+            shutil.copy(f, tmp_path)
+    ex = read_export(tmp_path)
+    assert [f.name for f in ex.files] == used
+    assert _signature(ex) == _signature(read_export(SAMPLES / "chase"))
+
+
+def test_same_chase_downloaded_twice(tmp_path):
+    src = SAMPLES / "chase" / f"{STEM}.json"
+    data = json.loads(src.read_text(encoding="utf-8"))
+    shutil.copy(src, tmp_path)
+    data["title"], data["exportedAt"] = "Renamed later", "2099-01-01T00:00:00Z"
+    (tmp_path / "chase-2026-06-09-renamed-later.json").write_text(json.dumps(data), encoding="utf-8")
+    ex = read_export(tmp_path)
+    assert [f.name for f in ex.files] == ["chase-2026-06-09-renamed-later.json"] and len(ex.track) == 3788
+    (tmp_path / f"{STEM} (1).gpx").write_bytes(src.with_suffix(".gpx").read_bytes())
+    assert len(read_export([src, tmp_path / f"{STEM} (1).gpx"]).track) == 3788
+
+
+@pytest.mark.parametrize("kinds", [("*",), ("*.gpx",), ("*.csv",)])
+def test_two_chases_in_a_folder_are_not_merged(tmp_path, kinds):
+    for name in ("chase", "winter"):
+        for f in (SAMPLES / name).glob(kinds[0]):
+            shutil.copy(f, tmp_path)
+    with pytest.raises(SystemExit) as e:
+        read_export(tmp_path)
+    assert "2 different chases" in str(e.value) and "pingree" in str(e.value) and "blizzard" in str(e.value)
+    if kinds == ("*",):  # one of them on its own is fine
+        assert len(read_export(tmp_path / f"{STEM}.json").marks) == 7
+
+
+def test_season_files(tmp_path):
+    with pytest.raises(SystemExit, match="whole season"):
+        read_export(SAMPLES / "season")
+    for folder in ("season", "chase"):
+        for f in (SAMPLES / folder).iterdir():
+            shutil.copy(f, tmp_path)
+    assert len(read_export(tmp_path).track) == 3788  # the season file next to it is left alone
