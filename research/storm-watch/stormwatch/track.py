@@ -154,6 +154,15 @@ class Outlines:
         self.done: list[Track] = []
         self.forget, self.n = forget_min * 60, 0
 
+    @staticmethod
+    def _held(a: Track, t, o) -> bool:
+        """Was this new piece inside that storm's outline at the step before?"""
+        k = -1 if a.t[-1] < t else -2
+        if len(a.t) < -k or t - a.t[k] > 300:
+            return False
+        dt = (t - a.t[k]) / 1000
+        return _inside(a.info[k]["ring"], o["x"] - o["u"] * dt, o["y"] - o["v"] * dt)
+
     def step(self, t, seen, objs, flat: Flat):
         here = {}
         for o in objs:
@@ -168,9 +177,7 @@ class Outlines:
                 old = [(np.hypot(p[0] - o["x"], p[1] - o["y"]), j, a) for j, a in gone.items()
                        if t - a.t[-1] <= 300 for p in [a.predict(t)] if a.t[-1] < t]
                 old = [q for q in old if q[0] <= 10]
-                host = next((a for j, a in self.live.items() if j in here and t - a.t[-1] <= 300 and
-                             _inside(a.info[-1]["ring"], o["x"] - o["u"] * (t - a.t[-1]) / 1000,
-                                     o["y"] - o["v"] * (t - a.t[-1]) / 1000)), None)
+                host = next((a for j, a in self.live.items() if j in here and self._held(a, t, o)), None)
                 if old:
                     _, j, tr = min(old, key=lambda q: q[0])
                     self.live.pop(j), gone.pop(j)
