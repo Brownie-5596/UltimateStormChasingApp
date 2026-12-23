@@ -8,7 +8,7 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 1A-1 alerts and radio | feat/24-1a-radio-winter | PR #41 MERGED (8d7b3f3) | build on main must pass, else revert | Mac machines queued |
 | 1A-2 dashboard, chase, reports | feat/24-1a-chase-winter | PR #44: review fixes, merging main | green build, then merge next | – |
 | 1B winter hazards, 511 | feat/08-winter-hazards | PR #43: fixing 8 serious findings | re-review by 1D, merge after #44 | – |
-| 1C road files | fix/24-1c-tiles | PR #46: ND and NE test build running (run 51227637258), built by lane 2B | check tile contents, merge with [skip data], run Data layers for all 6 states with publish on, check tiles again | – |
+| 1C road files | fix/24-1c-tiles | PR #46: ND and NE test builds good; publishing all 6 states from the branch | re-run states that Geofabrik refuses, check tile contents, merge with [skip data] after #44 and #43 | – |
 | 1D independent review | – (wt-1d, wt-1d2) | #41, #43, #44 reviewed once | re-check #43 | fixes |
 | 2A rest of spec 08 | feat/08b-map-hazards | waiting | start after 1B merges | 1B |
 | 2B places | feat/09-map-places | running; no Mac builds until Stage 1 ships | PR | Stage 1 |

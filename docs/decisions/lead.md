@@ -10,3 +10,12 @@
 - **How sure:** medium.
 - **What I did:** started 1A (split in two so it finishes sooner), 1B, 1C, 2D and 3A first.
 - **To change it:** nothing to change; it only affects the order.
+
+## L-2: Publishing the fixed road files before merging the fix
+- **Question:** Merge the road file fix first, or publish from its branch?
+- **Options:** (a) merge, then publish; (b) publish from the checked branch, merge after the storm pull requests.
+- **What I picked, and why:** (b). Merging anything makes the waiting storm pull requests out of date and sends them to the back of the line for GitHub's Mac machines.
+- **Assumptions:** the branch won't change before it merges.
+- **How sure:** high.
+- **What I did:** published all six states from `fix/24-1c-tiles` (PR #46), after ND and NE test builds had every road in them.
+- **To change it:** re-run the Data layers workflow on `main`.
