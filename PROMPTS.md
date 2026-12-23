@@ -19,6 +19,7 @@ The details live in `docs/specs/`, so the prompts stay short.
 | L–N | Wave 3: map hazards; places, viewpoints, chaseability; map tools | Opus, high | Covered by SWARM |
 | O | Chase Wrapped + HUD overlay | Opus, medium | Covered by SWARM |
 | P–S | PC and cloud projects: initiation detector and timing, damage finder, drift map | P, R, S: Opus, high. Q: Opus, medium | Covered by SWARM |
+| X | Storm watch: turning storms, rotation trend, debris signatures | Opus, high | Covered by SWARM (lane 3F) |
 
 New prompts are added here and in the sections below as soon as their spec is written.
 
@@ -346,6 +347,15 @@ build spec 17 in research/drift-map/: the driftability grid, per-road drift risk
 upwind fetch, and the ground blizzard feed item. Verify on a few past Red River Valley ground blizzards. Work on
 branch feat/17-drift-map and open a pull request.
 Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
+```
+
+### X. Storm watch: turning storms, rotation trend, debris signatures (proof of concept)
+```
+Read CLAUDE.md, docs/specs/25-storm-watch.md, docs/specs/16-damage-finder.md and docs/research/11, 12, 14 and 16, then
+build the spec 25 proof of concept in research/storm-watch/: the turn detector, the rotation trend and the debris
+signature finder, verified on at least 15 past Plains days including null cases. Say plainly which parts work and which
+don't. Work on branch feat/25-storm-watch and open a pull request. When the tests pass, merge your pull request
 yourself by following docs/MERGING.md.
 ```
 
