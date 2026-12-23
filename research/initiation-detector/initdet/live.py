@@ -156,7 +156,7 @@ class Live:
         if p["radar_age_min"] is None or p["radar_age_min"] > 15:
             bits.append("no fresh radar to check against")
         ping = {"type": "first-storm", "title": f"Tower going up {where}", "message": ", ".join(bits) +
-                ". On past days about 1 in 4 of these became a storm. Not a warning.", "priority": 4, "lat": round(p["lat"], 3), "lon": round(p["lon"], 3),
+                ". On test days 3 of 4 came to nothing. Not a warning.", "priority": 4, "lat": round(p["lat"], 3), "lon": round(p["lon"], 3),
                 "key": f"tower-{datetime.fromtimestamp(p['time'], timezone.utc):%Y-%m-%d-%H%M}-{p['tower']}",
                 "cooldownMinutes": 30}
         self.say(f"{self.clock():%H:%M}Z  {ping['title']}. {ping['message']}")
