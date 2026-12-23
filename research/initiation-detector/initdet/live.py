@@ -10,7 +10,7 @@ import numpy as np
 import requests
 
 from .detect import RADAR_DELAY_S, SAT_DELAY_S, Detector, Environment, Frame, RadarFrame
-from .geo import cos_sun, miles_and_direction, to_km
+from .geo import miles_and_direction, to_km
 from .net import get, goes_times, list_bucket, mrms_time
 from .sources import REFL, Box, NotCovered, list_goes, list_mrms, read_abi, read_hrrr, read_mrms
 
@@ -27,8 +27,8 @@ class Live:
                  token: str | None = None, clock=now_utc, say=print):
         self.box = Box(lat, lon)
         self.place, self.engine, self.token, self.clock, self.say = place, engine, token, clock, say
-        self.settings = settings
-        self.det = Detector(self.box, scorer, 2.0)
+        # Infrared only, day and night: on the test days it did better than the version that also used visible light.
+        self.det = Detector(self.box, scorer, settings["threshold"]["infrared"], use_visible=False)
         self.radar: OrderedDict[str, RadarFrame] = OrderedDict()
         self.env_hours: dict = {}
         self.env_tried: dict = {}
@@ -105,8 +105,6 @@ class Live:
             in_hand = usual if history else max(now, usual)
             frame = Frame(g["time"].timestamp(), in_hand, g["bands"])
             ready = sorted((r for r in self.radar.values() if r.time + RADAR_DELAY_S <= in_hand), key=lambda r: r.time)
-            night = cos_sun(self.box.lat, self.box.lon, g["time"]) <= 0.2
-            self.det.pinger.threshold = self.settings["threshold"]["infrared" if night else "visible"]
             self.det.live = not history
             rows = self.det.step(frame, ready, Environment(self.env_hours) if self.env_hours else None)
             self.latest = [r for r in rows if r["inside"]]
@@ -158,7 +156,7 @@ class Live:
         if p["radar_age_min"] is None or p["radar_age_min"] > 15:
             bits.append("no fresh radar to check against")
         ping = {"type": "first-storm", "title": f"Tower going up {where}", "message": ", ".join(bits) +
-                ". Best guess, not a warning.", "priority": 4, "lat": round(p["lat"], 3), "lon": round(p["lon"], 3),
+                ". On past days about 1 in 4 of these became a storm. Not a warning.", "priority": 4, "lat": round(p["lat"], 3), "lon": round(p["lon"], 3),
                 "key": f"tower-{datetime.fromtimestamp(p['time'], timezone.utc):%Y-%m-%d-%H%M}-{p['tower']}",
                 "cooldownMinutes": 30}
         self.say(f"{self.clock():%H:%M}Z  {ping['title']}. {ping['message']}")

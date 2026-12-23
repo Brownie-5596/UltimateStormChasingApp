@@ -42,7 +42,7 @@ def chart_leads(s: dict, path: Path) -> None:
         for v in leads:                               # stack equal minutes so every start shows
             k = round(v / 2)
             n[k] = n.get(k, 0) + 1
-            ax.plot(v, y + 0.13 * (n[k] - 1) - 0.1, "o", ms=6, color=BLUE if m == "detector" else GRAY, mec="white", mew=.8)
+            ax.plot(v, y + 0.13 * (n[k] - 1) - 0.1, "o", ms=6, color=BLUE if m in ("detector", "infrared") else GRAY, mec="white", mew=.8)
         ax.text(62, y, f"{len(leads)} of {s['methods']['radar'][m]['events']}", va="center", fontsize=9, color=INK)
     ax.set_yticks(range(len(order)), [METHODS[m] for m in reversed(order)], color=INK)
     ax.set_xlim(0, 70)
@@ -61,7 +61,7 @@ def chart_days(s: dict, path: Path) -> None:
     ids = list(s["per_day"])
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 0.36 * len(ids) + 1.7), dpi=150, sharey=True)
     names = [f"{s['per_day'][i]['day']}  {s['per_day'][i]['town']} ({s['per_day'][i]['group']})" for i in ids]
-    d = [s["per_day"][i]["radar"]["detector"] for i in ids]
+    d = [s["per_day"][i]["radar"]["infrared"] for i in ids]
     for ax, a, b, la, lb, title in ((axes[0], "hits", "misses", "caught ahead", "missed", "New storms"),
                                     (axes[1], "good", "false", "a storm followed", "false alarm", "Pings")):
         y = range(len(ids))
@@ -112,14 +112,28 @@ def build(folder: Path) -> None:
         md += [f"## {title} ({s['days']} days)", ""]
         for truth, words in TRUTHS.items():
             md += [f"### Against {words}", "", *table(s, truth), ""]
-        md += [f"![Lead times]({name}-leads.png)", "", f"![Day by day]({name}-days.png)", "",
+        md += ["The day-by-day chart and table show the infrared-only version, which is the one live mode uses.", "",
+               f"![Lead times]({name}-leads.png)", "", f"![Day by day]({name}-days.png)", "",
                "| Day | Town | Forecast group | New storms | Caught | Missed | Pings | False | Late | First-lightning starts | "
                "Caught |", "|---|---|---|---|---|---|---|---|---|---|---|"]
         for d in s["per_day"].values():
-            r, g = d["radar"]["detector"], d["lightning"]["detector"]
+            r, g = d["radar"]["infrared"], d["lightning"]["infrared"]
             md.append(f"| {d['day']} | {d['town']} | {d['group']} | {r['events']} | {r['hits']} | {r['misses']} | {r['pings']} | "
                       f"{r['false']} | {r['late']} | {g['events']} | {g['hits']} |")
         gaps = [f"{d['day']}: {k} {v:.0%} missing" for d in s["per_day"].values() for k, v in d["missing"].items() if v > .02]
         md += ["", "Data gaps: " + ("; ".join(gaps) if gaps else "none over 2%.") , "",
                f"Every ping and every start: [{name}/pings.csv]({name}/pings.csv), [{name}/events.csv]({name}/events.csv).", ""]
+    p = folder / "second-look.json"
+    if p.exists():
+        s = json.loads(p.read_text(encoding="utf-8"))
+        md += ["## A second look, after the test", "",
+               "Would more days to learn from help? Here the score was fitted again on all 23 days, and each day was scored by a "
+               "version that never saw it. This was done after the test days had been opened, so it is a hint, not a fresh "
+               "test. These settings are **not** the ones in use.", "",
+               "| Version | Starts caught ahead | Pings | False alarms | Late | Share caught | Share false | CSI | "
+               "Typical lead (min) |", "|---|---|---|---|---|---|---|---|---|"]
+        for k, t in s["results"].items():
+            md.append(f"| {k} | {t['hits']} of {t['events']} | {t['pings']} | {t['false']} | {t['late']} | {pct(t['pod'])}"
+                      f"{rng(t, 'pod')} | {pct(t['far'])}{rng(t, 'far')} | {t['csi']:.2f} | {t['median_lead']:.0f} |")
+        md.append("")
     (folder / "REPORT.md").write_text("\n".join(md), encoding="utf-8")

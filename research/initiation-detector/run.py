@@ -41,7 +41,7 @@ def main(argv=None) -> int:
     a.add_argument("--hours", default="17-24", help="UTC hours to ping in, 17-24 by default; 26-31 means 02-07 the next day")
 
     a = sub.add_parser("cases", help="the test in cases/PROTOCOL.md")
-    a.add_argument("step", choices=["select", "fetch", "tune", "evaluate", "report"])
+    a.add_argument("step", choices=["select", "fetch", "tune", "evaluate", "second-look", "report"])
     a.add_argument("--set", default="test", choices=["tune", "test", "night"])
 
     a = sub.add_parser("save-lightningcast", help="save the public LightningCast map file now (run every 5 min to build an archive)")
@@ -103,8 +103,8 @@ def cmd_date(args) -> int:
     day = Day(path)
     r = run_day(day, settings)
     from initdet import geo
-    res = r["results"]["radar"]["detector"]
-    for ping, (kind, lead) in zip(r["pings"]["detector"], res["details"]):
+    res = r["results"]["radar"]["infrared"]
+    for ping, (kind, lead) in zip(r["pings"]["infrared"], res["details"]):
         mi, way = geo.miles_and_direction(ping["lat"], ping["lon"], *args.at)
         what = {"good": f"storm {lead / 60:.0f} min later" if lead else "", "false": "no storm in the next hour",
                 "late": "late: a storm had already started"}[kind]
@@ -137,6 +137,10 @@ def cmd_cases(args) -> int:
         tune.save(tune.tune([CACHE / f"{c['id']}.npz" for c in cases.load() if c["set"] == "tune"]))
     elif args.step == "evaluate":
         evaluate.evaluate(chosen, CACHE, score.load()[1], HERE / "results" / args.set, args.set)
+    elif args.step == "second-look":
+        import json
+        r = tune.second_look({c["id"]: str(CACHE / f"{c['id']}.npz") for c in cases.load()})
+        (HERE / "results" / "second-look.json").write_text(json.dumps(r, indent=1) + "\n", encoding="utf-8")
     else:
         from initdet import report
         report.build(HERE / "results")

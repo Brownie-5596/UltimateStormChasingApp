@@ -81,3 +81,8 @@ compared here.
 3. **How the threshold was picked** (this page didn't say). Leaving one tuning day out at a time, take the best CSI counting
    only storms caught at least 10 minutes ahead, averaged with the neighbouring thresholds. About ten versions of the score
    were tried on the tuning days before settling.
+4. **After the test: live mode uses the infrared-only version.** Both versions were in the test from the start. On the test
+   days the one with visible light caught fewer storms (6 of 62 against 14 of 62), so the simpler one is used. Choosing the
+   better of two after seeing the results flatters it a little.
+5. **After the test: a "second look"** fitted on all days, each day scored by a version that never saw it. Its settings are
+   not used.

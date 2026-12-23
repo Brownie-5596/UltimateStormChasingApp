@@ -13,7 +13,7 @@ from .score import Scorer
 from .verify import (chance, cold_top_pings, compare, countable, detector_pings, flash_events, probability_pings,
                      radar_events, spread, totals)
 
-METHODS = {"detector": "This detector", "infrared": "This detector, infrared only",
+METHODS = {"detector": "This detector, with visible light", "infrared": "This detector, infrared only (in use)",
            "cold": "Plain rule: top colder than -20 C", "prob25": "NSSL lightning chance reaches 25%",
            "prob50": "NSSL lightning chance reaches 50%",
            "prob25any": "NSSL 25%, also at storms radar already has"}

@@ -30,7 +30,7 @@ def test_ping_text():
     p = watcher(said).announce(row())
     assert p["title"] == "Tower going up 26 mi SW of the middle of your box"
     assert "Top -20 °C, cooled 18 °C in 15 min, score 72 of 100, satellite scan 5 min old" in p["message"]
-    assert p["type"] == "first-storm" and "warning" in p["message"]
+    assert p["type"] == "first-storm" and "Not a warning" in p["message"]
 
 
 def test_ping_text_without_radar_or_history():
