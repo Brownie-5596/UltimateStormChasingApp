@@ -12,9 +12,9 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 1D independent review | – (wt-1d, wt-1d2) | #41, #43, #44 reviewed once | re-check #43 | fixes |
 | 2A rest of spec 08 | feat/08b-map-hazards | waiting | start after 1B merges | 1B |
 | 2B places | feat/09-map-places | running; no Mac builds until Stage 1 ships | PR | Stage 1 |
-| 2C tools | feat/10-map-tools | running; no Mac builds until Stage 1 ships | PR | Stage 1 |
+| 2C tools | feat/10-map-tools | PR #47 (7611b9e): written, Linux tests pass, NEVER compiled on a Mac yet | after Stage 1: run Build iOS app on the branch, fix, independent review, merge with [skip data], then Data layers pipeline `routing`, states all, publish on | Stage 1 |
 | 2D icons | feat/24-icons | done, PR #39, build green | merge | Stage 1 |
-| 2E core check (spec 27) | feat/27-core-check | not started | after 2C routing interface | 2C |
+| 2E core check (spec 27) | feat/27-core-check | ready to start (routing interface is in ARCHITECTURE.md on feat/10-map-tools) | start when Stage 1 is published | – |
 | 3A drift map | feat/17-drift-map | done, PR #45; picture sent to the owner | refresh with 06Z run at 2:15 AM (scheduled), merge after Stage 1 | – |
 | 3B wrapped + HUD | feat/13-wrapped-hud | not started | start when Stage 1 is published | machine and usage |
 | 3C initiation detector | feat/14-initiation-detector | not started | start when Stage 1 is published | machine and usage |
@@ -34,3 +34,5 @@ shared two-slot queue so lanes don't overload the machine.
 - 8:35 PM: road map files found broken (one road per tile, since December 12). Iowa retry cancelled until fixed.
 - 8:30 PM: #41 merged. Owner asked whether the radio should speak advisories and watches that are off by default (1A1-5); no answer yet, radio left as is.
 - Note: road builds go red at random when a GitHub machine can't reach download.geofabrik.de. Re-run the failed job. Use [skip data] when merging main into a branch.
+- After #43 and #47 merge: write the adapter from hazards to `RoadHazardProviding` (`MapToolsCenter.shared.hazardSources`), or every route says "Not checked" for closures.
+- 8:45 PM: #43 and #44 review fixes pushed and being re-checked; storm builds waiting for GitHub Mac machines.
