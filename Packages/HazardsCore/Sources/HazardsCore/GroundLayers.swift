@@ -14,7 +14,7 @@ enum MarkRoute {
     static func card(_ m: HazardMark, now: Date, layerID: String) -> MapDetailCard {
         MapDetailCard(id: m.id, title: m.kind == .muddy ? "You marked this muddy" : "You marked water over the road", subtitle: HazardWords.ago(now.timeIntervalSince(m.at)),
                       systemImage: m.kind.symbol, color: m.kind == .muddy ? "#8B5E34" : "#0A84FF",
-                      rows: [.init("Counts as current for", m.kind == .muddy ? "3 days, then it raises the estimate after rain" : "2 days, then it lowers the rain needed for a warning")], actions: [all], layerID: layerID)
+                      rows: [.init("Counts as current for", m.kind == .muddy ? "3 days, whatever the estimate says, then it raises the estimate after rain" : "2 days, then it lowers the rain needed for a warning")], actions: [all], layerID: layerID)
     }
 }
 
@@ -73,6 +73,7 @@ public final class MudLayer: MapLayerModule {
     }
 
     public func drivingAlerts(_ ahead: AheadContext) -> [DrivingAlert] { store.mudAlerts(ahead, now: now(), layerID: info.id) }
+    public func alertSpoken(_ alert: DrivingAlert) { store.spoken(alert.id, now: now()) }
 }
 
 /// River gauges above action stage, streams forecast to flood, and crossings that may be under water.
@@ -93,6 +94,7 @@ public final class WaterLayer: MapLayerModule {
          MapLegendItem("Crossing could be under water (estimate)", color: Self.color(.possible), swatch: .icon, systemName: "water.waves"),
          MapLegendItem("Ford or low-water crossing on the map (zoom in)", color: "#0A84FF", swatch: .icon, systemName: "water.waves"),
          MapLegendItem("Possible crossing: a stream with no bridge listed, often a culvert (zoom in)", color: "#64D2FF", swatch: .dot),
+         MapLegendItem("Possible crossings in Nebraska are far from complete: its map data has few of the small streams", color: "#64D2FF", swatch: .dot),
          MapLegendItem("Stream forecast to flood within 18 hours", color: "#FF2D55", swatch: .line),
          MapLegendItem("Estimated water on land now (National Water Model, zoom in)", color: "#0A84FF", swatch: .fill)]
             + RiverGauge.Stage.allCases.map { MapLegendItem("River gauge: \($0.label.lowercased())", color: $0.color, swatch: .dot) }
@@ -117,6 +119,8 @@ public final class WaterLayer: MapLayerModule {
         for s in RiverGauge.Stage.allCases { stage += [.string(s.rawValue), .string(s.color)] }
         stage.append("#8E8E93")
         let own: JSONValue = ["match", ["get", "kind"], ["likely", "possible", "mark"], true, false]
+        // There can be thousands of these, most of them culverts: only when zoomed in.
+        let maybe: JSONValue = ["==", ["coalesce", ["get", "ford"], 1], 0]
         let templates = [
             MapStyleLayer(id: "\(id).possible", kind: .circle, source: nil, sourceLayer: "crossings", minzoom: 12, filter: ["==", ["get", "kind"], "possible"],
                           paint: ["circle-color": "#64D2FF", "circle-radius": .num(4.5 * env.scale), "circle-stroke-color": "#1C1C1E", "circle-stroke-width": 1]),
@@ -126,9 +130,11 @@ public final class WaterLayer: MapLayerModule {
         return [MapStyleLayer(id: "\(id).extent", kind: .raster, source: Self.inundation, minzoom: 10, paint: ["raster-opacity": 0.55]),
                 MapStyleLayer(id: "\(id).rising", kind: .line, source: Self.source, filter: ["has", "rising"], paint: ["line-color": "#FF2D55", "line-width": HazardStyle.width(2.5, env)])]
             + MapLayerKit.perFileLayers(layerID: id, files: env.files(for: HazardsInfo.moduleID), templates: templates)
-            + [MapStyleLayer(id: "\(id).gauges", kind: .circle, source: Self.source, filter: ["has", "gauge"],
+            + [MapStyleLayer(id: "\(id).maybe", kind: .symbol, source: Self.source, minzoom: 11, filter: ["all", own, maybe],
+                             layout: ["icon-image": ["concat", .string("\(id)."), ["get", "kind"]], "icon-size": .num(0.75 * env.scale)]),
+               MapStyleLayer(id: "\(id).gauges", kind: .circle, source: Self.source, filter: ["has", "gauge"],
                              paint: ["circle-color": .array(stage), "circle-radius": .num(7 * env.scale), "circle-opacity": HazardStyle.fade(1), "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5]),
-               MapStyleLayer(id: "\(id).icons", kind: .symbol, source: Self.source, minzoom: 7, filter: own,
+               MapStyleLayer(id: "\(id).icons", kind: .symbol, source: Self.source, minzoom: 7, filter: ["all", own, ["!", maybe]],
                              layout: ["icon-image": ["concat", .string("\(id)."), ["get", "kind"]], "icon-size": .num(0.9 * env.scale), "icon-allow-overlap": ["step", ["zoom"], false, 10, true],
                                       "symbol-sort-key": ["match", ["get", "kind"], "likely", 0, "mark", 1, 2]],
                              paint: ["icon-opacity": HazardStyle.fade(1)])]
@@ -160,11 +166,12 @@ public final class WaterLayer: MapLayerModule {
         rows += call.reasons.enumerated().map { .init($0.offset == 0 ? "Why" : "", $0.element) }
         return MapDetailCard(id: "\(info.id).\(c.key)", title: c.ford ? "Ford or low-water crossing" : "Possible low-water crossing", subtitle: "\(call.title). An estimate, not a report",
                              systemImage: "water.waves", color: call.level == .none ? "#0A84FF" : Self.color(call.level), rows: rows,
-                             text: (c.ford ? "" : "No bridge is listed here, but it may be a culvert. ") + (call.unsure ? "Something needed for this is missing or old, so don't take it as clear." : "Nobody has checked it. Look before you drive in."),
+                             text: (c.ford ? "" : "No bridge is listed here, but it may be a culvert. ") + (!c.ford && store.files.contains { $0.state == "NE" && $0.crossings(near: c.point, miles: 0.01).contains { $0.key == c.key } } ? "Nebraska's list of possible crossings is far from complete. " : "") + (call.unsure ? "Something needed for this is missing or old, so don't take it as clear." : "Nobody has checked it. Look before you drive in."),
                              actions: [MarkRoute.add(.flooded, c.point)], layerID: info.id)
     }
 
     public func drivingAlerts(_ ahead: AheadContext) -> [DrivingAlert] { store.waterAlerts(ahead, now: now(), layerID: info.id) }
+    public func alertSpoken(_ alert: DrivingAlert) { store.spoken(alert.id, now: now()) }
 }
 
 /// Rain heavy enough on radar for tires to ride up on the water.
@@ -179,12 +186,13 @@ public final class HydroLayer: MapLayerModule {
     public var presets: Set<String> { [MapPreset.chaseID, MapPreset.nightID] }
     public var legend: [MapLegendItem] {
         [MapLegendItem("About an inch of rain an hour (radar estimate)", color: Self.colors[0], swatch: .fill), MapLegendItem("2 inches an hour or more", color: Self.colors[1], swatch: .fill),
+         MapLegendItem("Radar couldn't be read here", color: "#8E8E93", swatch: .fill),
          MapLegendItem("Checked within about 60 miles of you. Radar can miss rain far from its sites", color: "#8E8E93", swatch: .dashed)]
     }
     public func sources(in env: MapEnvironment) -> [MapSource] { [.liveGeoJSON(Self.source)] }
     public func styleLayers(in env: MapEnvironment) -> [MapStyleLayer] {
         [MapStyleLayer(id: "\(info.id).area", kind: .fill, source: Self.source, filter: HazardStyle.isArea,
-                       paint: ["fill-color": ["match", ["get", "heavy"], 1, .string(Self.colors[1]), .string(Self.colors[0])], "fill-opacity": 0.4, "fill-antialias": false])]
+                       paint: ["fill-color": ["match", ["get", "heavy"], 1, .string(Self.colors[1]), 2, "#8E8E93", .string(Self.colors[0])], "fill-opacity": 0.4, "fill-antialias": false])]
     }
 
     public func card(for f: MapFeature) -> MapDetailCard? {
@@ -197,6 +205,7 @@ public final class HydroLayer: MapLayerModule {
     }
 
     public func drivingAlerts(_ ahead: AheadContext) -> [DrivingAlert] { store.hydroAlerts(ahead, now: now(), layerID: info.id) }
+    public func alertSpoken(_ alert: DrivingAlert) { store.spoken(alert.id, now: now()) }
 }
 
 /// Highway stretches next to woods, shelterbelts and rivers.
@@ -237,4 +246,5 @@ public final class DeerLayer: MapLayerModule {
     }
 
     public func drivingAlerts(_ ahead: AheadContext) -> [DrivingAlert] { store.deerAlerts(ahead, now: now(), layerID: info.id) }
+    public func alertSpoken(_ alert: DrivingAlert) { store.spoken(alert.id, now: now()) }
 }

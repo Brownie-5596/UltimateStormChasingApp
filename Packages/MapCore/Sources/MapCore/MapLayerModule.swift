@@ -27,6 +27,8 @@ public protocol MapLayerModule {
     /// Things on the road ahead worth saying ("railroad crossing in half a mile"). Called with every new location
     /// while driving, only when the layer is visible. Keep it quick (precompute an index of your features).
     func drivingAlerts(_ ahead: AheadContext) -> [DrivingAlert]
+    /// The radio just started saying one of this layer's alerts.
+    func alertSpoken(_ alert: DrivingAlert)
     /// Cards for a tap anywhere on the map while this layer is on, found by the layer itself rather than by a drawn
     /// feature under the finger (county lines: the county you tapped inside). `zoom` is the map's zoom.
     func cards(at point: GeoPoint, zoom: Double) -> [MapDetailCard]
@@ -40,6 +42,7 @@ public extension MapLayerModule {
     var images: [MapImage] { [] }
     func card(for feature: MapFeature) -> MapDetailCard? { nil }
     func drivingAlerts(_ ahead: AheadContext) -> [DrivingAlert] { [] }
+    func alertSpoken(_ alert: DrivingAlert) {}
     func cards(at point: GeoPoint, zoom: Double) -> [MapDetailCard] { [] }
     var replacesBase: Set<BaseLayerKind> { [] }
 }

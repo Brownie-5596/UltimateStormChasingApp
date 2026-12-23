@@ -59,6 +59,8 @@ final class HazardsCenter: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var lastMoving = Date.distantPast
     private var pushTask: Task<Void, Never>?
+    private var groundPush: Task<Void, Never>?
+    private var groundPushAgain = false
     private var loaded = false
 
     func start(services: ChaseServices) {
@@ -176,19 +178,27 @@ final class HazardsCenter: ObservableObject {
             // About 130 KB, new every hour. A new box right away when you've driven toward the edge of the old one.
             let box = ground.rainBox(for: you), moved = ground.rain.map { $0.box != box } ?? true
             run("rain", every: moved ? 120 : saving && !driving ? 3600 : 1800) {
-                let r = try await GridFeed.loadRain(box, http: http)
+                let r = try await GridFeed.loadRain(box, http: http, last: ground.rain)
                 ground.rain = r
                 await Self.keep(r, "rain.json")
             }
-            run("ground", every: 3 * 3600) {
+            // After 3 hours a "frozen" reading doesn't count anymore.
+            run("ground", every: 2 * 3600) {
                 let g = try GroundFeed.parse(try await http.fetch(GroundFeed.url(around: you)).data, now: Date())
                 ground.ground = g
                 await Self.keep(g, "ground.json")
             }
         }
         if water {
-            run("gauges", every: saving && !driving ? 1800 : 900) { ground.gauges = .init(try FloodFeeds.gauges(try await http.fetch(FloodFeeds.gaugesURL(around: you)).data), at: Date()) }
-            run("rising", every: saving && !driving ? 1800 : 900) { ground.rising = .init(try await FloodFeeds.loadRising(around: you, http: http), at: Date()) }
+            // Again right away when you've left the area they were downloaded for.
+            let now = Date(), slow: TimeInterval = saving && !driving ? 1800 : 900
+            run("gauges", every: ground.gaugesCover(you, margin: 25, now: now) ? slow : 120) {
+                ground.setGauges(try FloodFeeds.gauges(try await http.fetch(FloodFeeds.gaugesURL(around: you)).data), at: Date(), area: .init(you, miles: FloodFeeds.gaugeMiles))
+            }
+            run("rising", every: ground.risingCovers(you, margin: 5, now: now) ? slow : 120) {
+                let r = try await FloodFeeds.loadRising(around: you, http: http)
+                ground.setRising(r.list, at: Date(), area: .init(you, miles: r.miles))
+            }
         }
         // About 45 KB each time.
         if isOn(HazardsInfo.hydro), driving || mapOpen {
@@ -409,12 +419,29 @@ final class HazardsCenter: ObservableObject {
                         (IceLayer.source, winter.iceGeoJSON(you: you, now: now)),
                         (WhiteoutLayer.source, winter.whiteoutGeoJSON(you: you, now: now)),
                         (DriftingLayer.source, winter.driftGeoJSON(shown: shown, now: now)),
-                        (CamerasLayer.source, winter.cameraGeoJSON()),
-                        (MudLayer.source, ground.mudGeoJSON(now: now)),
-                        (WaterLayer.source, ground.waterGeoJSON(you: you?.point, now: now)),
-                        (HydroLayer.source, ground.hydroGeoJSON(now: now))]
+                        (CamerasLayer.source, winter.cameraGeoJSON())]
             guard !Task.isCancelled else { return }
             await MainActor.run { for (source, d) in data { MapLayerCenter.shared.setGeoJSON(data: d, source: source) } }
+        }
+        pushGround()
+    }
+
+    /// Mud, water and heavy rain take longer to work out, so closures and ice never wait for them. One at a time, and once
+    /// more if something changed meanwhile (canceling it each time could keep it from ever finishing).
+    private func pushGround() {
+        guard groundPush == nil else { groundPushAgain = true; return }
+        let ground = self.ground, you = position
+        groundPush = Task.detached(priority: .utility) {
+            let now = Date()
+            let data = [(HydroLayer.source, ground.hydroGeoJSON(now: now)),
+                        (MudLayer.source, ground.mudGeoJSON(now: now)),
+                        (WaterLayer.source, ground.waterGeoJSON(you: you?.point, now: now))]
+            await MainActor.run {
+                for (source, d) in data { MapLayerCenter.shared.setGeoJSON(data: d, source: source) }
+                let c = HazardsCenter.shared
+                c.groundPush = nil
+                if c.groundPushAgain { c.groundPushAgain = false; c.pushGround() }
+            }
         }
     }
 
@@ -429,7 +456,7 @@ final class HazardsCenter: ObservableObject {
     }
 
     func groundProblem(now: Date, position includePosition: Bool = true) -> String? {
-        let on = Set([HazardsInfo.mud, HazardsInfo.water, HazardsInfo.hydro].filter(isOn))
+        let on = Set([HazardsInfo.mud, HazardsInfo.water, HazardsInfo.hydro, HazardsInfo.deer].filter(isOn))
         guard !on.isEmpty else { return nil }
         return ground.problemText(you: position?.point, layers: on, now: now) ?? (includePosition ? position?.groundText(now: now) : nil)
     }

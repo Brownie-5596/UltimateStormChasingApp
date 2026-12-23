@@ -54,6 +54,9 @@ def build(ctx: BuildContext) -> list[Output]:
     zones = deer.zones(stretches, 15, flat)
     log.info("Deer: miles by level %s, %d stretches", {k: round(v) for k, v in sorted(miles.items())}, len(zones))
 
+    highways = [h for h in crossings.paved_highways(data, flat) if st.near(*h[1][0], 0)]
+    log.info("Paved highways: %d lines, %d points", len(highways), sum(len(h[1]) for h in highways))
+
     ground = soil.build(st.bbox, ctx.cache("soil"), lambda url, dest: http.download(url, dest, max_age_hours=24 * 60))
     known = 1 - ground["cells"].count(".") / len(ground["cells"])
     if known < 0.5:
@@ -72,7 +75,7 @@ def build(ctx: BuildContext) -> list[Output]:
                          tiles.TileOptions(min_zoom=7, max_zoom=13, name=f"{st.name} road hazards", attribution=ATTRIBUTION,
                                            description="Ultimate Chase road hazards (spec 08)"))
     out_ahead = ctx.out / f"hazards-{st.key}-ahead.json"
-    lookup.write(out_ahead, lookup.encode(st.code, ctx.data_version, ground, spots, zones))
+    lookup.write(out_ahead, lookup.encode(st.code, ctx.data_version, ground, spots, zones, highways))
 
     stats = {"crossings": dict(Counter(f"{c['kind']} {c['cls']}" for c in spots)), "deer_miles": {str(k): round(v) for k, v in sorted(miles.items())},
              "deer_stretches": len(zones), "soil_known": round(known, 3), "soil": dict(Counter(ground["cells"]).most_common())}

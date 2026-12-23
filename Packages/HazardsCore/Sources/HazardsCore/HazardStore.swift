@@ -22,6 +22,8 @@ public final class HazardStore: @unchecked Sendable {
     }
 
     var indexes: [HazardState: RoadIndex] { locked { _indexes } }
+    /// The highways you're on, from every state's road report ("I94", "ND18").
+    public func currentRoutes(_ ctx: AheadContext) -> Set<String> { indexes.values.reduce(into: []) { $0.formUnion($1.currentRoutes(ctx)) } }
     public var statuses: [HazardState: RoadFeedStatus] { locked { _statuses } }
     public func status(_ s: HazardState) -> RoadFeedStatus { locked { _statuses[s] ?? RoadFeedStatus(state: s) } }
     public func report(_ id: String) -> RoadReport? { locked { _byID[id] } }

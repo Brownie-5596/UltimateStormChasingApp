@@ -27,14 +27,17 @@ public struct LowCrossing: Hashable, Sendable {
     public var intermittent: Bool
     public var road: String
     public var stream: String
+    /// Which way the road runs there, 0 to 179 degrees. nil: not known.
+    public var bearing: Double?
 
-    public init(point: GeoPoint, ford: Bool, surface: RoadClass? = nil, intermittent: Bool = false, road: String = "", stream: String = "") {
+    public init(point: GeoPoint, ford: Bool, surface: RoadClass? = nil, intermittent: Bool = false, road: String = "", stream: String = "", bearing: Double? = nil) {
         self.point = point
         self.ford = ford
         self.surface = surface
         self.intermittent = intermittent
         self.road = road
         self.stream = stream
+        self.bearing = bearing
     }
 
     public var key: String { String(format: "%.4f.%.4f", point.lat, point.lon) }
@@ -63,6 +66,12 @@ public final class GroundFile: @unchecked Sendable {
     private let deerPoints: [GeoPoint]
     /// Level of the segment starting at each point (0 = a line's last point).
     private let deerLevel: [UInt8]
+    /// Paved highways: which one starts at each point (0 = a line's last point, 1 highway, 2 freeway).
+    private let pavedPoints: [GeoPoint]
+    private let pavedKind: [UInt8]
+    private var pavedGrid: [Int: [Int32]] = [:]
+    /// Files made before December 23 2026 have no highways in them.
+    public var hasPaved: Bool { !pavedPoints.isEmpty }
     private var crossingGrid: [Int: [Int32]] = [:]
     private var deerGrid: [Int: [Int32]] = [:]
 
@@ -104,29 +113,47 @@ public final class GroundFile: @unchecked Sendable {
         let x = try part("crossings")
         let at = try points(x), kind = try ints(x, "kind"), cls = try ints(x, "cls"), dry = try ints(x, "dry"), road = try ints(x, "road"), stream = try ints(x, "stream")
         guard [kind, cls, dry, road, stream].allSatisfy({ $0.count == at.count }) else { throw ReadError.broken("crossings") }
+        let bear = (try? ints(x, "bear")).flatMap { $0.count == at.count ? $0 : nil }
+        let bearings: [Double?] = at.indices.map { i in bear.flatMap { $0[i] >= 0 ? Double($0[i]) : nil } }
         crossings = at.indices.map {
             LowCrossing(point: at[$0], ford: kind[$0] == 1, surface: table.indices.contains(cls[$0]) ? table[cls[$0]] : nil, intermittent: dry[$0] == 1,
-                        road: name(road[$0]), stream: name(stream[$0]))
+                        road: name(road[$0]), stream: name(stream[$0]), bearing: bearings[$0])
         }
 
-        let d = try part("deer")
-        let level = try ints(d, "level"), count = try ints(d, "n")
-        deerPoints = try points(d)
-        guard level.count == count.count, count.reduce(0, +) == deerPoints.count, !count.contains(where: { $0 < 1 }) else { throw ReadError.broken("deer") }
-        var each = [UInt8](repeating: 0, count: deerPoints.count), i = 0
-        for (l, n) in zip(level, count) {
-            for k in i..<(i + n - 1) { each[k] = UInt8(max(0, min(2, l))) }
-            i += n
+        func lines(_ k: String, _ value: String) throws -> ([GeoPoint], [UInt8]) {
+            let d = try part(k)
+            let level = try ints(d, value), count = try ints(d, "n"), p = try points(d)
+            guard level.count == count.count, count.reduce(0, +) == p.count, !count.contains(where: { $0 < 1 }) else { throw ReadError.broken(k) }
+            var each = [UInt8](repeating: 0, count: p.count), i = 0
+            for (l, n) in zip(level, count) {
+                for k in i..<(i + n - 1) { each[k] = UInt8(max(0, min(2, l))) }
+                i += n
+            }
+            return (p, each)
         }
-        deerLevel = each
+        (deerPoints, deerLevel) = try lines("deer", "level")
+        if o["paved"] != nil {
+            let (p, freeway) = try lines("paved", "freeway")
+            pavedPoints = p
+            var kind = [UInt8](repeating: 0, count: p.count), i = 0
+            for n in try ints(try part("paved"), "n") { for k in i..<(i + n - 1) { kind[k] = freeway[k] + 1 }; i += n }
+            pavedKind = kind
+        } else { pavedPoints = []; pavedKind = [] }
 
         for (i, c) in crossings.enumerated() { crossingGrid[Self.key(c.point), default: []].append(Int32(i)) }
-        for i in deerLevel.indices where deerLevel[i] > 0 {
-            let a = deerPoints[i], b = deerPoints[i + 1]
-            let y0 = Int(floor(min(a.lat, b.lat) / Self.cell)), y1 = Int(floor(max(a.lat, b.lat) / Self.cell))
-            let x0 = Int(floor(min(a.lon, b.lon) / Self.cell)), x1 = Int(floor(max(a.lon, b.lon) / Self.cell))
-            for y in y0...y1 { for x in x0...x1 { deerGrid[y * 100_000 + x, default: []].append(Int32(i)) } }
+        deerGrid = Self.grid(deerPoints, deerLevel)
+        pavedGrid = Self.grid(pavedPoints, pavedKind)
+    }
+
+    private static func grid(_ points: [GeoPoint], _ value: [UInt8]) -> [Int: [Int32]] {
+        var out: [Int: [Int32]] = [:]
+        for i in value.indices where value[i] > 0 {
+            let a = points[i], b = points[i + 1]
+            let y0 = Int(floor(min(a.lat, b.lat) / cell)), y1 = Int(floor(max(a.lat, b.lat) / cell))
+            let x0 = Int(floor(min(a.lon, b.lon) / cell)), x1 = Int(floor(max(a.lon, b.lon) / cell))
+            for y in y0...y1 { for x in x0...x1 { out[y * 100_000 + x, default: []].append(Int32(i)) } }
         }
+        return out
     }
 
     public convenience init(contentsOf url: URL) throws { try self.init(data: Data(contentsOf: url, options: .mappedIfSafe)) }
@@ -147,6 +174,23 @@ public final class GroundFile: @unchecked Sendable {
             if Geo.distanceMiles(p, c.point) <= miles { out.append(c) }
         } } }
         return out
+    }
+
+    public enum Highway: Int, Sendable { case highway = 1, freeway }
+
+    /// The paved highway you're driving on: within about 130 feet and running your way.
+    public func highway(at p: GeoPoint, heading: Double) -> Highway? {
+        var best = 0
+        for i in pavedGrid[Self.key(p)] ?? [] {
+            let i = Int(i), kind = Int(pavedKind[i])
+            guard kind > best else { continue }
+            let a = pavedPoints[i], b = pavedPoints[i + 1]
+            // Quick look first: this runs for every position.
+            guard min(a.lat, b.lat) - 0.001 <= p.lat, max(a.lat, b.lat) + 0.001 >= p.lat, min(a.lon, b.lon) - 0.001 <= p.lon, max(a.lon, b.lon) + 0.001 >= p.lon else { continue }
+            let off = RoadIndex.angle(Geo.bearing(from: a, to: b), heading)
+            if min(off, 180 - off) <= 30, LineTools.distance(from: p, to: [[a, b]]) <= 0.025 { best = kind }
+        }
+        return Highway(rawValue: best)
     }
 
     /// The deer level of a highway within `miles` of a spot that runs about the way you're heading (0 = none).

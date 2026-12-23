@@ -47,7 +47,7 @@ public enum HazardsInfo {
     /// The download manager's entry (GitHub release `layers-hazards`).
     public static let package = LayerPackage(
         id: moduleID, title: "Mud, low water & deer",
-        detail: "Soil, fords and possible low-water crossings, and highway stretches where deer are more likely, for the map and the driving alerts.")
+        detail: "Soil, fords and possible low-water crossings, and highway stretches where deer are more likely, for the map and the driving alerts. Nebraska's possible crossings are far from complete.")
 
     public static let manifest = ModuleManifest(
         id: moduleID, name: "Road hazards",

@@ -65,6 +65,15 @@ def test_deer_levels_and_joining():
     assert len(z) == 1 and len(z[0].coords) == 2 and z[0].woods == 0.3
 
 
+def test_which_way_a_crossing_runs_and_the_paved_highways():
+    out = crossings.build(Extract([road(NS)], [CREEK]), [], FLAT)
+    assert out[0]["bear"] in (0, 179)
+    east = Stream("", "stream", False, [(-97.0, 46.99), (-97.0, 47.01)])
+    assert crossings.build(Extract([road(CREEK.coords)], [east]), [], FLAT)[0]["bear"] in (89, 90, 91)
+    roads = [road(NS, highway="motorway", surface="concrete"), road(NS, highway="primary", surface="asphalt"), road(NS, highway="trunk_link", surface="paved"), road(NS, highway="tertiary"), road(NS, surface="asphalt")]
+    assert [f for f, _ in crossings.paved_highways(Extract(roads, []), FLAT)] == [True, False, False], "not gravel ones or small roads"
+
+
 def test_land_cover_is_read_around_each_point(tmp_path):
     n = landcover.CELLS + 2 * landcover.MARGIN
     a = np.full((n, n), 40, np.uint8)
@@ -88,10 +97,10 @@ def test_soil_codes_and_projection():
 
 def sample():
     ground = {"west": -98.0, "north": 48.0, "step": 0.5, "cols": 4, "rows": 2, "cells": "aeil.ebh"}
-    spots = [{"kind": "ford", "cls": "gravel", "road": "1st Street", "stream": "Test Creek", "dry": 0, "lat": 47.2, "lon": -97.2},
-             {"kind": "possible", "cls": "trail", "road": "", "stream": "", "dry": 1, "lat": 47.4, "lon": -97.1}]
+    spots = [{"kind": "ford", "cls": "gravel", "road": "1st Street", "stream": "Test Creek", "dry": 0, "bear": 0, "lat": 47.2, "lon": -97.2},
+             {"kind": "possible", "cls": "trail", "road": "", "stream": "", "dry": 1, "bear": 90, "lat": 47.4, "lon": -97.1}]
     lines = [deer.Piece([(-97.2, 47.3), (-97.2, 47.4)], "primary", "ND 1", 0.3), deer.Piece([(-97.2, 47.4), (-97.2, 47.5)], "primary", "ND 1", 0.06)]
-    return lookup.encode("ND", "2026-12-23", ground, spots, lines)
+    return lookup.encode("ND", "2026-12-23", ground, spots, lines, [(True, [(-97.3, 47.0), (-97.3, 47.5)]), (False, [(-97.5, 47.35), (-96.5, 47.35)])])
 
 
 def test_lookup_matches_the_apps_fixture():

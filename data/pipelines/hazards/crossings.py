@@ -25,6 +25,9 @@ BRIDGE_M = 75           # a listed bridge this close means the crossing has one 
 MERGE_M = 40
 
 
+HIGHWAYS = {"motorway", "trunk", "primary", "secondary", "tertiary"}
+
+
 def road_name(tags: dict) -> str:
     return tags.get("name") or tags.get("ref") or ""
 
@@ -40,15 +43,35 @@ def bridge_near(x: np.ndarray, y: np.ndarray, bridges: np.ndarray) -> np.ndarray
     return out
 
 
+def bearing(line, x: float, y: float) -> int:
+    """Which way a road runs at a point, 0 to 179 degrees from north."""
+    d = line.project(shapely.Point(x, y))
+    a, b = line.interpolate(max(0, d - 40)), line.interpolate(min(line.length, d + 40))
+    return round(np.degrees(np.arctan2(b.x - a.x, b.y - a.y))) % 180
+
+
+def paved_highways(data: Extract, flat: Flat, simplify_m: float = 15) -> list[tuple[bool, list]]:
+    """(freeway, coords) of every paved highway, so the app can tell you're on one."""
+    out = []
+    for r in data.roads:
+        hw = r.tags["highway"]
+        # Ramps too: from one, the line straight ahead points at anything.
+        if hw.removesuffix("_link") not in HIGHWAYS or C.osm_surface(r.tags)[0] != C.PAVED:
+            continue
+        line = shapely.linestrings(flat.line(r.coords)).simplify(simplify_m)
+        out.append((hw == "motorway", [flat.lonlat(x, y) for x, y in line.coords]))
+    return out
+
+
 def build(data: Extract, bridges: list[tuple[float, float]], flat: Flat) -> list[dict]:
     """`bridges`: (lon, lat) of every bridge and listed culvert over water."""
     out: list[dict] = []
 
-    def add(x, y, kind, road, stream=None):
+    def add(x, y, kind, road, line, stream=None):
         lon, lat = flat.lonlat(x, y)
         cls = C.osm_surface(road.tags)[0]
         out.append({"x": x, "y": y, "lon": lon, "lat": lat, "kind": kind, "cls": cls, "road": road_name(road.tags),
-                    "stream": stream.name if stream else "", "dry": 1 if stream and stream.intermittent else 0})
+                    "stream": stream.name if stream else "", "dry": 1 if stream and stream.intermittent else 0, "bear": bearing(line, x, y)})
 
     streams = [shapely.linestrings(flat.line(s.coords)) for s in data.streams]
     tree = shapely.STRtree(streams)
@@ -63,7 +86,7 @@ def build(data: Extract, bridges: list[tuple[float, float]], flat: Flat) -> list
         for x, y in spots:
             near = tree.query(shapely.points(x, y), predicate="dwithin", distance=60)
             named = sorted((int(i) for i in near), key=lambda i: data.streams[i].name == "")
-            add(x, y, "ford", r, data.streams[named[0]] if named else None)
+            add(x, y, "ford", r, line, data.streams[named[0]] if named else None)
 
     local = [r for r in data.roads if r.tags["highway"] in LOCAL and C.osm_surface(r.tags)[0] != C.PAVED
              and not is_ford(r.tags) and r.tags.get("bridge", "no") in NO and r.tags.get("tunnel", "no") in NO]
@@ -86,7 +109,7 @@ def build(data: Extract, bridges: list[tuple[float, float]], flat: Flat) -> list
             covered[hit[0]] = True
         for i, (px, py, a, b) in enumerate(found):
             if not covered[i]:
-                add(px, py, "possible", local[a], data.streams[b])
+                add(px, py, "possible", local[a], lines[a], data.streams[b])
     return merge(out)
 
 

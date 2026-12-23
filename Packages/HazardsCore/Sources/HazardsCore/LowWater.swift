@@ -40,6 +40,8 @@ public struct RisingStream: Codable, Hashable, Sendable, Identifiable {
 }
 
 public enum FloodFeeds {
+    public static let gaugeMiles = 120.0
+
     static func box(_ p: GeoPoint, miles: Double) -> String {
         let dy = miles / 69, dx = dy / max(0.2, cos(p.lat * .pi / 180))
         return [(p.lon - dx), (p.lat - dy), (p.lon + dx), (p.lat + dy)].map { String(format: "%.1f", $0) }.joined(separator: ",")
@@ -47,7 +49,7 @@ public enum FloodFeeds {
 
     public static func gaugesURL(around p: GeoPoint) -> URL {
         GridFeed.url("https://mapservices.weather.noaa.gov/eventdriven/rest/services/water/riv_gauges/MapServer/0", "/query", [
-            ("where", "1=1"), ("geometry", box(p, miles: 120)), ("geometryType", "esriGeometryEnvelope"), ("inSR", "4326"),
+            ("where", "1=1"), ("geometry", box(p, miles: gaugeMiles)), ("geometryType", "esriGeometryEnvelope"), ("inSR", "4326"),
             ("outFields", "gaugelid,status,location,waterbody,state,obstime,flood,observed,units"), ("outSR", "4326"), ("f", "geojson")])
     }
 
@@ -74,10 +76,10 @@ public enum FloodFeeds {
 
     /// The server sends 2,000 streams at most, which a wet day can fill, so a full answer is asked again for a smaller
     /// area. Still full: an error, because the missing ones could be the ones near you.
-    public static func loadRising(around p: GeoPoint, http: HazardFetching) async throws -> [RisingStream] {
+    public static func loadRising(around p: GeoPoint, http: HazardFetching) async throws -> (list: [RisingStream], miles: Double) {
         for miles in [45.0, 20, 10] {
             let data = try await http.fetch(risingURL(around: p, miles: miles)).data
-            if !isCut(data) { return try rising(data) }
+            if !isCut(data) { return (try rising(data), miles) }
         }
         throw HazardFeedError.notTheFeed("The stream flood forecast")
     }
@@ -125,8 +127,11 @@ public struct WaterCall: Hashable, Sendable {
         }
     }
 
-    /// `floodedMark`: hours since you marked it flooded.
-    public static func assess(_ c: LowCrossing, rain: RainGrid?, ground: GroundInfo, gauges: [RiverGauge], rising: [RisingStream], floodedMark: Double? = nil, now: Date) -> WaterCall {
+    /// A gauge this close is most likely about the same water. Farther, up to `gaugeFar`, it only raises doubt.
+    static let gaugeNear = 3.0, gaugeFar = 8.0
+
+    /// `floodedMark`: hours since you marked it flooded. `floodsChecked`: gauges and stream forecasts cover this spot.
+    public static func assess(_ c: LowCrossing, rain: RainGrid?, ground: GroundInfo, gauges: [RiverGauge], rising: [RisingStream], floodedMark: Double? = nil, floodsChecked: Bool = true, now: Date) -> WaterCall {
         var level = Level.none, reasons: [String] = [], unsure = false
         func raise(_ l: Level) { if l.rawValue > level.rawValue { level = l } }
         if let h = floodedMark {
@@ -136,10 +141,14 @@ public struct WaterCall: Hashable, Sendable {
             raise(.likely)
             reasons.append("\(s.name) is forecast to flood")
         }
-        if let g = gauges.filter({ $0.isFresh(now) }).map({ ($0, Geo.distanceMiles($0.point, c.point)) }).filter({ $0.1 <= 8 }).min(by: { $0.1 < $1.1 })?.0 {
-            raise(g.stage == .action ? .possible : .likely)
-            reasons.append("\(g.river) gauge nearby: \(g.stage.label.lowercased())")
+        if let g = gauges.filter({ $0.isFresh(now) }).map({ ($0, Geo.distanceMiles($0.point, c.point)) }).filter({ $0.1 <= gaugeFar }).min(by: { $0.1 < $1.1 }) {
+            // Ice at a gauge pushes the reading up without any flood.
+            let ice = GroundInfo.cold(now) && (ground.state != .soft || (ground.airF ?? 99) <= 32)
+            raise(g.0.stage == .action || g.1 > gaugeNear || ice ? .possible : .likely)
+            if ice, level != .likely { unsure = true }
+            reasons.append("\(g.0.river) gauge \(g.1 < 1 ? "nearby" : "\(Int(g.1.rounded())) miles away"): \(g.0.stage.label.lowercased())" + (ice ? " (could be ice, not water)" : ""))
         }
+        if !floodsChecked { unsure = true; reasons.append("River gauges and flood forecasts not checked here") }
         // The rain that matters fell upstream. Which way that is isn't known here, so the most within 10 miles counts.
         if let r = rain, r.isUsable(now), let day = r.most(near: c.point, miles: 10, hours: 24), let hour = r.most(near: c.point, miles: 10, hours: 1) {
             let share = ground.rainShare
@@ -148,6 +157,7 @@ public struct WaterCall: Hashable, Sendable {
             if share == nil, day.inches >= limit { unsure = true; raise(.possible) }
             else if wet >= limit * 2 || burst >= limit { raise(.likely) }
             else if wet >= limit { raise(.possible) }
+            if !ground.sure, day.inches >= limit { unsure = true }
             if day.inches >= 0.1 { reasons.append(String(format: "Up to %.1f inches within 10 miles in 24 hours", day.inches) + ((share ?? 1) < 0.7 ? " (some or all of it snow)" : "")) }
             if !day.complete || !hour.complete { unsure = true; reasons.append("Part of the rain data nearby is missing") }
             if !r.isCurrent(now) { unsure = true; reasons.append("Rain checked \(HazardWords.ago(now.timeIntervalSince(r.validAt)))") }

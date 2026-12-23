@@ -14,9 +14,10 @@ final class GroundTests: XCTestCase {
     func fixture(_ n: String) throws -> Data { try Data(contentsOf: XCTUnwrap(Bundle.module.url(forResource: "Fixtures/\(n)", withExtension: nil))) }
     func file() throws -> GroundFile { try GroundFile(data: fixture("hazards-test-ahead.json")) }
 
-    func rain(_ h1: Float?, _ h24: Float?, _ h48: Float?, _ h72: Float?, at: Date, around p: GeoPoint? = nil) -> RainGrid {
+    func rain(_ h1: Float?, _ h24: Float?, _ h48: Float?, _ h72: Float?, at: Date, around p: GeoPoint? = nil, week: Float? = 0) -> RainGrid {
         let b = GridBox(around: p ?? here, lonDegrees: 3, latDegrees: 2.4, step: 0.03), n = b.cols * b.rows
-        return RainGrid(box: b, validAt: at, inches: [1: .init(repeating: h1, count: n), 24: .init(repeating: h24, count: n), 48: .init(repeating: h48, count: n), 72: .init(repeating: h72, count: n)])
+        return RainGrid(box: b, validAt: at, inches: [1: .init(repeating: h1, count: n), 24: .init(repeating: h24, count: n), 48: .init(repeating: h48, count: n), 72: .init(repeating: h72, count: n)],
+                        week: week.map { WeekRain(ends: at.addingTimeInterval(-20 * 3600), fetched: at, inches: .init(repeating: $0, count: n)) })
     }
 
     /// A north-south gravel road through `here`.
@@ -26,8 +27,8 @@ final class GroundTests: XCTestCase {
         return try SurfaceIndex(data: JSONSerialization.data(withJSONObject: o))
     }
 
-    func store(_ s: HazardsSettings = .defaults, obs: [RoadOb] = [], roads: SurfaceIndex? = nil, files: Bool = true) throws -> GroundStore {
-        let g = GroundStore(settings: { s }, obs: { obs }, surfaces: { _ in roads })
+    func store(_ s: HazardsSettings = .defaults, obs: [RoadOb] = [], roads: SurfaceIndex? = nil, files: Bool = true, routes: Set<String> = []) throws -> GroundStore {
+        let g = GroundStore(settings: { s }, obs: { obs }, surfaces: { _ in roads }, routes: { _ in routes })
         if files { g.setFiles([try file()]) }
         return g
     }
@@ -98,12 +99,12 @@ final class GroundTests: XCTestCase {
         XCTAssertFalse(FloodFeeds.isCut(Data(#"{"features":[]}"#.utf8)))
     }
 
-    func groundJSON(surface: Double, below: Double, rain: Double, snow: Double, depth: [Double] = [0, 0], air: Double = 50, at: Date) -> Data {
+    func groundJSON(surface: Double, below: Double, rain: Double, snow: Double, depth: [Double] = [0, 0], air: Double = 50, deep: Double = 45, at: Date) -> Data {
         let t0 = (at.timeIntervalSince1970 / 3600).rounded(.down) * 3600, n = 72
         func col(_ v: Double) -> [Double] { Array(repeating: v, count: n) }
         let o: [[String: Any]] = [["latitude": 47.2, "longitude": -97.2, "hourly_units": ["snow_depth": "ft"],
                                    "hourly": ["time": (0..<n).map { t0 - Double(n - 1 - $0) * 3600 }, "temperature_2m": col(air), "rain": col(rain / 72), "showers": col(0), "snowfall": col(snow / 72),
-                                              "snow_depth": (0..<n).map { depth[$0 < n - 10 ? 0 : 1] }, "soil_temperature_0cm": col(surface), "soil_temperature_6cm": col(below)]]]
+                                              "snow_depth": (0..<n).map { depth[$0 < n - 10 ? 0 : 1] }, "soil_temperature_0cm": col(surface), "soil_temperature_6cm": col(below), "soil_temperature_18cm": col(deep), "soil_temperature_54cm": col(40)]]]
         return try! JSONSerialization.data(withJSONObject: o)
     }
 
@@ -124,7 +125,7 @@ final class GroundTests: XCTestCase {
         XCTAssertEqual(GroundInfo.at(here, model: [], obs: [], now: december).state, .unknown)
         XCTAssertEqual(GroundInfo.at(here, model: [], obs: [], now: june).state, .soft)
         func ob(_ f: Double) -> RoadOb { RoadOb(id: "a", name: "Hillsboro", point: here, time: december, airF: f) }
-        XCTAssertEqual(GroundInfo.at(here, model: [], obs: [ob(10)], now: december).state, .frozen)
+        XCTAssertEqual(GroundInfo.at(here, model: [], obs: [ob(10)], now: december).state, .crust, "how deep isn't known from cold air")
         XCTAssertEqual(GroundInfo.at(here, model: [], obs: [ob(60)], now: december).state, .unknown, "warm air over ground that may be frozen")
     }
 
@@ -152,7 +153,7 @@ final class GroundTests: XCTestCase {
         XCTAssertFalse(call(.dirt, dry, ground: GroundInfo(state: .unknown, rainShare: nil, why: "")).isClear)
         // Winter.
         let ice = GroundInfo(state: .frozen, rainShare: 0, why: "ground surface about 20°F (model)")
-        let frozen = call(.dirt, wet, ground: ice, muddy: 5)
+        let frozen = call(.dirt, wet, ground: ice)
         XCTAssertEqual(frozen.level, .none)
         XCTAssertTrue(frozen.frozen && !frozen.isClear)
         XCTAssertEqual(call(.dirt, wet, ground: GroundInfo(state: .soft, rainShare: 0, why: "")).level, .none, "0.8 inches of melted snow isn't rain")
@@ -168,14 +169,22 @@ final class GroundTests: XCTestCase {
         let g = try store(roads: gravel())
         g.rain = rain(0, 2, 2, 2, at: june)
         let a = g.mudAlerts(drive(), now: june, layerID: "m")
-        XCTAssertEqual(a.map(\.priority), [1])
+        XCTAssertEqual(a.map(\.priority), [0])
         XCTAssertTrue(a[0].speak)
         XCTAssertEqual(a[0].spoken, "This gravel road is likely muddy. That's an estimate from rain and soil.")
         XCTAssertTrue(a[0].title.contains("estimate"))
-        // The radio hears it once an hour. The banner stays.
-        XCTAssertTrue(g.mudAlerts(drive(), now: june.addingTimeInterval(60), layerID: "m")[0].speak, "still waiting for a quiet moment")
+        // The radio hears it once an hour, counted from when it said it. The banner stays.
+        XCTAssertTrue(g.mudAlerts(drive(), now: june.addingTimeInterval(600), layerID: "m")[0].speak, "still waiting for a quiet moment")
+        g.spoken(a[0].id, now: june)
         XCTAssertFalse(g.mudAlerts(drive(), now: june.addingTimeInterval(1200), layerID: "m")[0].speak)
         XCTAssertFalse(g.mudAlerts(drive(), now: june.addingTimeInterval(3500), layerID: "m")[0].speak)
+        XCTAssertTrue(g.mudAlerts(drive(), now: june.addingTimeInterval(3601), layerID: "m")[0].speak)
+        // Not from a highway: the gravel road is another one.
+        XCTAssertEqual(g.mudAlerts(drive(mph: 75), now: june, layerID: "m"), [], "nobody does 75 on gravel")
+        XCTAssertEqual(g.mudAlerts(drive(GeoPoint(lat: 47.2, lon: -97.3)), now: june, layerID: "m"), [])
+        let i94 = try store(roads: gravel(), routes: ["I94"])
+        i94.rain = g.rain
+        XCTAssertEqual(i94.mudAlerts(drive(), now: june, layerID: "m"), [])
         // Crossing the gravel road on pavement says nothing.
         XCTAssertEqual(g.mudAlerts(drive(heading: 90), now: june, layerID: "m"), [])
         XCTAssertEqual(try store(roads: nil).mudAlerts(drive(), now: june, layerID: "m"), [])
@@ -201,11 +210,11 @@ final class GroundTests: XCTestCase {
         XCTAssertEqual(g.water(c, now: june).level, .possible)
         g.rain = rain(1, 2.5, 2.5, 2.5, at: june)
         let a = g.waterAlerts(drive(before), now: june, layerID: "w")
-        XCTAssertEqual(a.map(\.priority), [2], "below closures")
+        XCTAssertEqual(a.map(\.priority), [1], "below closures, ice and whiteouts")
         XCTAssertTrue(a[0].speak && a[0].spoken.contains("could well be under water"))
         XCTAssertEqual(g.waterAlerts(drive(before, heading: 180), now: june, layerID: "w"), [], "behind you")
         // A possible one is often a culvert: banner only.
-        let p = g.waterAlerts(drive(GeoPoint(lat: 47.39, lon: -97.1)), now: june, layerID: "w")
+        let p = g.waterAlerts(drive(GeoPoint(lat: 47.4, lon: -97.115), heading: 90), now: june, layerID: "w")
         XCTAssertEqual(p.map(\.speak), [false])
         XCTAssertTrue(p[0].title.hasPrefix("Possible low-water crossing"))
     }
@@ -225,7 +234,7 @@ final class GroundTests: XCTestCase {
         XCTAssertEqual(call(1, rain: dry, mark: 5).level, .likely)
         XCTAssertEqual(call(1, rain: dry, mark: 100).level, .none)
         let g = RiverGauge(id: "g", river: "Goose River", place: "", point: here, stage: .minor, time: december, observed: "12 ft")
-        XCTAssertEqual(call(1, rain: dry, gauges: [g]).level, .likely)
+        XCTAssertEqual(call(1, rain: dry, gauges: [g]).level, .possible, "in winter it could be ice")
         var old = g
         old.time = december.addingTimeInterval(-8 * 3600)
         XCTAssertEqual(call(1, rain: dry, gauges: [old]).level, .none)
@@ -237,6 +246,127 @@ final class GroundTests: XCTestCase {
         var r = rain(0, 0, 0, 0, at: june)
         r.inches[24]![r.box.index(Geo.destination(from: here, bearingDegrees: 90, miles: 6))!] = nil
         XCTAssertTrue(WaterCall.assess(LowCrossing(point: here, ford: true), rain: r, ground: soft, gauges: [], rising: [], now: june).unsure)
+    }
+
+    func testFordsOnOtherRoads() throws {
+        let before = GeoPoint(lat: 47.19, lon: -97.2)
+        func ford(_ g: GroundStore, _ p: GeoPoint? = nil, heading: Double = 0, mph: Double = 45) -> Int { g.waterAlerts(drive(p ?? before, heading: heading, mph: mph), now: june, layerID: "w").count }
+        func wet(_ g: GroundStore) -> GroundStore { g.rain = rain(1, 2.5, 2.5, 2.5, at: june); return g }
+        XCTAssertEqual(ford(wet(try store(roads: gravel()))), 1)
+        XCTAssertEqual(ford(wet(try store(roads: gravel())), Geo.destination(from: here, bearingDegrees: 270, miles: 0.5), heading: 90), 0, "the ford's road runs the other way")
+        XCTAssertEqual(ford(wet(try store(roads: gravel(), routes: ["I94"]))), 0)
+        XCTAssertEqual(ford(wet(try store(roads: gravel(), routes: ["ND18"])), mph: 75), 0, "a gravel ford, at 75 mph")
+        // No unpaved road leads to it from here.
+        let elsewhere = try SurfaceIndex(data: JSONSerialization.data(withJSONObject: ["format": SurfaceIndex.formatName, "version": 1, "state": "ND", "dataVersion": "x",
+                                                                                      "classes": RoadClass.pipelineOrder.map(\.rawValue), "cls": [1], "n": [2], "lat": [4_700_000, 50_000], "lon": [-9_730_000, 0]] as [String: Any]))
+        XCTAssertEqual(ford(wet(try store(roads: elsewhere))), 0)
+        // Water you marked yourself counts on any road.
+        let marked = try store(routes: ["I94"])
+        marked.marks = [HazardMark(kind: .flooded, point: here, at: june)]
+        XCTAssertEqual(ford(marked, mph: 75), 1)
+    }
+
+    func testThePavedHighwayYouAreOn() throws {
+        let f = try file()
+        XCTAssertTrue(f.hasPaved)
+        XCTAssertEqual(f.highway(at: GeoPoint(lat: 47.2, lon: -97.3), heading: 185), .freeway)
+        XCTAssertNil(f.highway(at: GeoPoint(lat: 47.2, lon: -97.3), heading: 90), "crossing it")
+        XCTAssertEqual(f.highway(at: GeoPoint(lat: 47.35, lon: -97.0), heading: 90), .highway)
+        XCTAssertNil(f.highway(at: here, heading: 0))
+        XCTAssertEqual(f.crossings.map(\.bearing), [0, 90])
+    }
+
+    func testEachFordHasItsOwnLimitFromWhenItWasSpoken() throws {
+        let g = try store()
+        g.rain = rain(1, 2.5, 2.5, 2.5, at: june)
+        func at(_ s: Double) -> DrivingAlert? { g.waterAlerts(drive(GeoPoint(lat: 47.19, lon: -97.2)), now: june.addingTimeInterval(s), layerID: "w").first }
+        XCTAssertTrue(at(0)!.speak)
+        XCTAssertTrue(at(1500)!.speak, "found long ago, never said")
+        g.spoken(at(1500)!.id, now: june.addingTimeInterval(1500))
+        XCTAssertFalse(at(2000)!.speak)
+        XCTAssertTrue(at(2101)!.speak)
+        // "Could be" said, then "could well be": that's news.
+        let up = try store()
+        up.rain = rain(0, 0.7, 0.7, 0.7, at: june)
+        up.spoken(up.waterAlerts(drive(GeoPoint(lat: 47.19, lon: -97.2)), now: june, layerID: "w")[0].id, now: june)
+        up.rain = g.rain
+        XCTAssertTrue(up.waterAlerts(drive(GeoPoint(lat: 47.19, lon: -97.2)), now: june.addingTimeInterval(20), layerID: "w")[0].speak)
+    }
+
+    func testFloodDataOnlyCountsWhereItWasDownloaded() throws {
+        let g = try store()
+        g.rain = rain(0, 0, 0, 0, at: june)
+        g.setGauges([], at: june, area: .init(here, miles: 120))
+        g.setRising([], at: june, area: .init(here, miles: 45))
+        let c = LowCrossing(point: here, ford: true)
+        XCTAssertNil(g.problemText(you: here, layers: [HazardsInfo.water], now: june))
+        XCTAssertFalse(g.water(c, now: june).unsure)
+        XCTAssertNotNil(g.problemText(you: Geo.destination(from: here, bearingDegrees: 180, miles: 44), layers: [HazardsInfo.water], now: june), "the edge of the stream forecasts")
+        g.setRising([], at: june, area: .init(here, miles: 10))
+        XCTAssertNil(g.problemText(you: here, layers: [HazardsInfo.water], now: june), "a small box in the middle of it still covers you")
+        XCTAssertTrue(g.water(LowCrossing(point: Geo.destination(from: here, bearingDegrees: 90, miles: 12), ford: true), now: june).unsure)
+        XCTAssertNotNil(g.problemText(you: here, layers: [HazardsInfo.water], now: june.addingTimeInterval(3.1 * 3600)))
+    }
+
+    func testTheDaysBefore() {
+        func older(_ week: Float?, _ d1: Float, _ d3: Float, gap: Double = 20) -> Double? {
+            var r = rain(0, d1, d3, d3, at: june)
+            r.week = week.map { WeekRain(ends: june.addingTimeInterval(-gap * 3600), fetched: june, inches: .init(repeating: $0, count: r.box.cols * r.box.rows)) }
+            return r.older(here)
+        }
+        XCTAssertNil(older(nil, 0, 0))
+        XCTAssertEqual(older(4.5, 0, 0), 4.5)
+        XCTAssertEqual(older(4.5, 1, 4), 0.5)
+        XCTAssertEqual(older(0, 3, 3), 0, "all of it fell since")
+        XCTAssertEqual(older(4.5, 1, 1, gap: 30), 4.5, "yesterday's rain came after the week")
+        XCTAssertNil(older(4.5, 0, 0, gap: 80), "an old picture")
+        func call(_ week: Float, _ soil: Soil, _ c: RoadClass, _ now: Date, share: Double? = 1) -> MudCall {
+            Mud.assess(surface: c, soil: soil, rain: rain(0, 0, 0, 0, at: now, week: week), at: here, ground: GroundInfo(state: .soft, rainShare: 1, why: "", olderShare: share), now: now)
+        }
+        let gumbo = Soil(clay: 3, drainage: 2), sand = Soil(clay: 0, drainage: 0), november = Date(timeIntervalSince1970: 1_794_312_000)
+        XCTAssertEqual(call(4.5, gumbo, .dirt, november).level, .likely)
+        XCTAssertEqual(call(4.5, gumbo, .dirt, june).level, .possible, "it dries faster")
+        XCTAssertTrue(call(0, gumbo, .dirt, june).isClear)
+        XCTAssertTrue(call(0.75, sand, .gravel, november).isClear)
+        let snow = call(4.5, gumbo, .dirt, november, share: nil)
+        XCTAssertTrue(snow.level == .possible && snow.unsure, "maybe it was snow")
+        XCTAssertEqual(call(4.5, gumbo, .dirt, november, share: 0).level, .none)
+    }
+
+    func testTheWeekPicture() throws {
+        // A real answer for the northern Plains: 100 x 80, almost dry.
+        let box = GridBox(around: here, lonDegrees: 3, latDegrees: 2.4, step: 0.03)
+        let v = try GridFeed.weekInches(fixture("week-rain.bmp"), box)
+        XCTAssertEqual(Dictionary(grouping: v, by: { $0 }).mapValues(\.count), [0: 2781, 0.05: 4415, 0.17: 804])
+        XCTAssertThrowsError(try GridFeed.weekInches(Data("<html>".utf8), box))
+        XCTAssertThrowsError(try GridFeed.weekInches(fixture("week-rain.bmp"), GridBox(around: here, lonDegrees: 2, latDegrees: 2.4, step: 0.03)))
+    }
+
+    func testSpringThaw() {
+        let april = Date(timeIntervalSince1970: 1_775_577_600)
+        func call(_ surface: Double, _ deep: Double?, _ now: Date) -> MudCall {
+            var m = GroundPoint(point: here, time: now, surfaceF: surface, belowF: 40, snowDepthInches: 0, melted: 0, rainShare: 1, olderShare: 1)
+            m.deepF = deep
+            return Mud.assess(surface: .dirt, soil: Soil(clay: 2, drainage: 1), rain: rain(0, 0, 0, 0, at: now), at: here, ground: GroundInfo.at(here, model: [m], obs: [], now: now), now: now)
+        }
+        XCTAssertEqual(call(48, 31, april).level, .possible, "frozen farther down")
+        XCTAssertTrue(call(48, 34, april).unsure)
+        XCTAssertTrue(call(48, nil, april).unsure)
+        XCTAssertTrue(call(55, 45, april).isClear)
+        XCTAssertTrue(call(75, nil, june).isClear)
+    }
+
+    /// The radar service answers with an empty picture for one it has just taken away.
+    func testABlankRadarPictureIsOnlyBelievedWhenItStillExists() async throws {
+        let box = GridBox(around: here, lonDegrees: 2.4, latDegrees: 1.8, step: 0.02)
+        for (left, works) in [("", false), (#"{"attributes":{"objectid":7}}"#, true)] {
+            let http = Canned { u in
+                u.path.hasSuffix("exportImage") ? Data(count: box.cols * box.rows * 4)
+                    : u.absoluteString.contains("objectid%3D7") ? Data(#"{"features":[\#(left)]}"#.utf8) : Data(#"{"features":[{"attributes":{"objectid":7,"name":"CONUS","idp_validtime":1798000000000}}]}"#.utf8)
+            }
+            let r = try? await GridFeed.loadRadar(box, http: http)
+            XCTAssertEqual(r != nil, works)
+        }
     }
 
     // MARK: Hydroplaning
@@ -259,6 +389,10 @@ final class GroundTests: XCTestCase {
         XCTAssertEqual(g.hydroAlerts(drive(), now: june.addingTimeInterval(1200), layerID: "h"), [], "old radar")
         XCTAssertNotNil(g.problemText(you: here, layers: [HazardsInfo.hydro], now: june.addingTimeInterval(1200)))
         XCTAssertNil(g.problemText(you: here, layers: [HazardsInfo.hydro], now: june))
+        g.radar = radar(.nan, june)
+        XCTAssertEqual(g.hydroAlerts(drive(), now: june, layerID: "h"), [])
+        XCTAssertTrue(g.problemText(you: here, layers: [HazardsInfo.hydro], now: june)?.contains("part of the radar") ?? false)
+        XCTAssertTrue(String(decoding: g.hydroGeoJSON(now: june), as: UTF8.self).contains("\"heavy\":2"), "drawn gray")
         g.radar = radar(42, june)
         XCTAssertEqual(g.hydroAlerts(drive(), now: june, layerID: "h"), [])
         let cold = try store(obs: [RoadOb(id: "a", name: "Hillsboro", point: here, time: june, airF: 33)])
@@ -283,6 +417,7 @@ final class GroundTests: XCTestCase {
         let a = g.deerAlerts(drive(p), now: dusk, layerID: "d")
         XCTAssertEqual(a.map(\.speak), [true])
         XCTAssertEqual(a[0].spoken, "Watch for deer. It's dusk in the fall rut, and there's cover along this road.")
+        g.spoken(a[0].id, now: dusk)
         XCTAssertEqual(g.deerAlerts(drive(p), now: dusk.addingTimeInterval(1800), layerID: "d").map(\.speak), [false], "once an evening")
         XCTAssertEqual(g.deerAlerts(drive(p), now: noon, layerID: "d"), [])
         XCTAssertEqual(g.deerAlerts(drive(p, mph: 25), now: dusk, layerID: "d"), [])
@@ -301,7 +436,7 @@ final class GroundTests: XCTestCase {
         XCTAssertTrue(String(decoding: g.mudGeoJSON(now: june), as: UTF8.self).contains("\"level\":3"))
         g.rain = rain(0, 2, 2, 2, at: june)
         XCTAssertTrue(String(decoding: g.mudGeoJSON(now: june), as: UTF8.self).contains("\"level\":2"))
-        XCTAssertNil(g.problemText(you: here, layers: [HazardsInfo.mud], now: june))
+        XCTAssertEqual(g.problemText(you: here, layers: [HazardsInfo.mud], now: june), "Mud alerts also need the Roads download for where you are.")
         XCTAssertNotNil(g.problemText(you: GeoPoint(lat: 41.3, lon: -96), layers: [HazardsInfo.mud], now: june), "outside the box")
         let water = String(decoding: g.waterGeoJSON(you: here, now: june), as: UTF8.self)
         XCTAssertTrue(water.contains("\"likely\""))
@@ -353,10 +488,13 @@ final class GroundTests: XCTestCase {
             checked += 1
         }
         XCTAssertGreaterThan(checked, 0)
+        let week = try XCTUnwrap(r.week)
+        XCTAssertLessThan(now.timeIntervalSince(week.ends), 60 * 3600)
+        print("live week ends", week.ends, "most", week.inches.compactMap { $0 }.max() as Any, "unknown", week.inches.filter { $0 == nil }.count, "older here", r.older(p) as Any)
         let radar = try await GridFeed.loadRadar(GridBox(around: p, lonDegrees: 2.4, latDegrees: 1.8, step: 0.02), http: http)
         XCTAssertTrue(radar.isFresh(now), "\(radar.at)")
         print("live radar cells 40 dBZ and up:", radar.dbz.filter { $0 >= 40 }.count, "gauges", try FloodFeeds.gauges(try await http.fetch(FloodFeeds.gaugesURL(around: here)).data).count,
-              "rising", try await FloodFeeds.loadRising(around: GeoPoint(lat: 31.4, lon: -87.3), http: http).count)
+              "rising", try await FloodFeeds.loadRising(around: GeoPoint(lat: 31.4, lon: -87.3), http: http).list.count)
         // Shared cloud addresses are often over Open-Meteo's free limit, so this part only reports.
         do { print("live ground:", try GroundFeed.parse(try await http.fetch(GroundFeed.url(around: here)).data, now: now).map(\.state)) } catch { print("live ground failed:", error.localizedDescription) }
     }
@@ -392,4 +530,11 @@ final class GroundTests: XCTestCase {
         let b = g.rain!.box
         XCTAssertEqual(b.index(b.center(1234)), 1234)
     }
+}
+
+/// Answers from memory.
+struct Canned: HazardFetching {
+    var answer: @Sendable (URL) -> Data
+    init(_ answer: @escaping @Sendable (URL) -> Data) { self.answer = answer }
+    func fetch(_ url: URL, json body: Data?) async throws -> HazardReply { HazardReply(data: answer(url)) }
 }
