@@ -79,6 +79,13 @@ final class CoreCheckCenter: ObservableObject {
             .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
             .sink { [weak self] _ in self?.drawCores() }
             .store(in: &cancellables)
+        // Turned off: at once, also in the middle of a sentence.
+        services.$chase.map { $0.module(CoreCheckSettings.self).speak }.removeDuplicates().dropFirst().filter { !$0 }
+            .sink { [weak self] _ in
+                self?.talks = [:]
+                self?.model.speech.stopGivingWay()
+            }
+            .store(in: &cancellables)
     }
 
     // MARK: Downloads
@@ -311,7 +318,7 @@ final class CoreCheckCenter: ObservableObject {
         let a = Announcement(date: Date(), category: .stormTrack, title: title, spokenText: text, detailText: detail, mode: .speak, priority: 5, canInterrupt: false,
                              kind: Announcement.coreCheckKind, point: point)
         talks = talks.filter { Date().timeIntervalSince($0.value.talk.first) < 2 * CoreTalk.lasts }
-        talks[a.id] = Talk(talk: CoreTalk(now: Date(), fixed: true), message: a)
+        talks[a.id] = Talk(talk: CoreTalk(now: Date(), fixed: true, stops: model.speech.stops), message: a)
         model.deliverFromModule([a])
     }
 
@@ -371,7 +378,7 @@ final class CoreCheckCenter: ObservableObject {
         }
         list.sort { $0.miles < $1.miles }
         for (storm, _) in list.prefix(8) {
-            let r = await check(storm, heading: nil), now = Date()
+            let stops = model.speech.stops, r = await check(storm, heading: nil), now = Date()
             let v = CoreVerdict.check(r.situation, limits: settings.limits), ids = history.ids(storm)
             let place = self.place(r, storm, fix)
             let new = watch.update(ids: ids, verdict: v, place: place, opened: ids.contains { opened[$0] != nil }, now: now)
@@ -381,7 +388,7 @@ final class CoreCheckCenter: ObservableObject {
                 guard Date().timeIntervalSince(lastDataWords) > 1800 else { continue }
                 lastDataWords = Date()
             }
-            await say(v, new: new, storm: storm, place: place, fix: fix)
+            await say(v, new: new, storm: storm, place: place, fix: fix, stops: stops)
             // One at a time: the next storm gets its turn a minute later.
             return
         }
@@ -408,14 +415,21 @@ final class CoreCheckCenter: ObservableObject {
         var ids: [String] = [], new: [String] = []
     }
 
-    private func say(_ v: CoreVerdict, new: [String], storm: CoreStorm, place: CoreWatch.Place, fix: PositionFix) async {
+    private func say(_ v: CoreVerdict, new: [String], storm: CoreStorm, place: CoreWatch.Place, fix: PositionFix, stops: Int) async {
         let text = await words(v, new: new, storm: storm, place: place, last: fix.point, short: false), now = Date()
+        let talk = CoreTalk(now: now, stops: stops), ids = history.ids(storm)
+        // Stopped meanwhile: not now. It was never heard, so it's still new the next time the watch looks. (Snoozed, it only
+        // goes to the feed.)
+        guard talk.isWanted(stops: model.speech.stops, on: settings.speak, snoozed: false) else {
+            watch.notSaid(ids: ids, reasons: new, from: now)
+            return
+        }
         // Everything else goes before this one and stops it (`Announcement.givesWay`); then `starting` is asked again.
         let a = Announcement(date: now, category: .stormTrack, title: "Core check: stay out", spokenText: text,
                              detailText: v.reasons.map { "\($0.level.title): \($0.text)" }.joined(separator: "\n") + "\n\n" + CoreVerdict.always,
                              mode: .toneThenSpeak, tone: .tripleBeep, priority: 7, canInterrupt: false, kind: Announcement.coreCheckKind, point: storm.center)
         talks = talks.filter { now.timeIntervalSince($0.value.talk.first) < 2 * CoreTalk.lasts }
-        talks[a.id] = Talk(talk: CoreTalk(now: now), message: a, storm: storm, ids: history.ids(storm), new: new)
+        talks[a.id] = Talk(talk: talk, message: a, storm: storm, ids: ids, new: new)
         model.deliverFromModule([a])
     }
 
@@ -442,6 +456,7 @@ final class CoreCheckCenter: ObservableObject {
     /// The radio is about to start one of these. Nil = not now: old numbers are never said, they're worked out again first.
     private func starting(_ a: Announcement) -> Announcement? {
         guard var t = talks[a.id] else { return a }
+        guard wanted(t.talk) else { talks[a.id] = nil; return nil }
         let step = t.talk.start(Date())
         talks[a.id] = t
         switch step {
@@ -456,6 +471,8 @@ final class CoreCheckCenter: ObservableObject {
         }
     }
 
+    private func wanted(_ t: CoreTalk) -> Bool { t.isWanted(stops: model.speech.stops, on: settings.speak, snoozed: model.isSnoozed) }
+
     /// Not said to the end: what was new in it counts as new again.
     private func drop(_ id: String, until: Date) {
         guard let t = talks.removeValue(forKey: id) else { return }
@@ -465,15 +482,19 @@ final class CoreCheckCenter: ObservableObject {
     /// Works a waiting message out again from the newest data and your position now, and puts it back in line.
     private func again(_ id: String) async {
         guard let t = talks[id], let old = t.storm else { return }
-        guard settings.speak, !model.isSnoozed, let storm = history.follow(old.id) else { return drop(id, until: Date()) }
+        guard wanted(t.talk) else { talks[id] = nil; return }
+        guard let storm = history.follow(old.id) else { return drop(id, until: Date()) }
         let r = await check(storm, heading: nil)
+        guard wanted(t.talk) else { talks[id] = nil; return }
         let v = CoreVerdict.check(r.situation, limits: settings.limits)
         let still = t.new.filter { n in v.reasons.contains { $0.id == n && $0.level == .stayOut } }
         guard !still.isEmpty, !r.situation.gone, let fix = MapToolsCenter.shared.fix, fix.age(now: Date()) <= CoreLostPosition.after else { return drop(id, until: Date()) }
         let place = self.place(r, storm, fix)
         guard place != .far else { return drop(id, until: Date()) }
         let text = await words(v, new: still, storm: storm, place: place, last: fix.point, short: t.talk.short)
+        // Stop always wins: nothing between here and the voice waits.
         guard var n = talks[id] else { return }
+        guard wanted(n.talk) else { talks[id] = nil; return }
         n.talk.refreshed(Date())
         n.message.spokenText = text
         n.storm = storm

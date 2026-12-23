@@ -68,7 +68,11 @@ final class RadioQueueTests: XCTestCase {
                 }
             }
         }
+        var stops = 0
+        mutating func stopAll(_ t: Double) { run(to: t); stops += 1; queue = []; interrupt(t, requeue: false) }
+        mutating func skip(_ t: Double) { run(to: t); if current?.givesWay ?? true { stops += 1 }; interrupt(t, requeue: false); playNext(t) }
         mutating func add(_ a: Announcement, _ t: Double) {
+            if let k = talks[a.id], !k.isWanted(stops: stops, on: true, snoozed: false) { talks[a.id] = nil; return }
             func over(_ c: Announcement) -> Bool { enabled && a.canInterrupt && a.priority >= least && a.priority >= c.priority + gap }
             if before { if let c = current, over(c) { interrupt(t, requeue: resume) } } else if let c = current, c.givesWay ? !a.givesWay : over(c) { interrupt(t, requeue: c.givesWay || resume) }
             insert(a)
@@ -76,7 +80,7 @@ final class RadioQueueTests: XCTestCase {
         }
         mutating func enqueue(_ a: Announcement, at t: Double) {
             run(to: t)
-            if a.givesWay { talks[a.id] = CoreTalk(now: Self.date(t)) }
+            if a.givesWay { talks[a.id] = CoreTalk(now: Self.date(t), stops: stops) }
             add(a, t)
         }
     }
@@ -161,6 +165,33 @@ final class RadioQueueTests: XCTestCase {
             print("BUSY a message every \(Int(every)) s on average: heard to the end \(waits.count) of 60, half within \(Int(waits[waits.count / 2])) s, longest \(Int(waits.last!)) s; starts each \(Double(starts) / 60), at most \(most) in 10 minutes; gave up \(gave); never \(never)")
             XCTAssertEqual(never, 0)
             XCTAssertLessThanOrEqual(most, 2 * CoreTalk.most)
+        }
+    }
+
+    func testStopAlwaysWins() {
+        let k = CoreTalk(now: Radio.date(0), stops: 3)
+        XCTAssertTrue(k.isWanted(stops: 3, on: true, snoozed: false))
+        XCTAssertFalse(k.isWanted(stops: 4, on: true, snoozed: false))
+        XCTAssertFalse(k.isWanted(stops: 3, on: false, snoozed: false))
+        XCTAssertFalse(k.isWanted(stops: 3, on: true, snoozed: true))
+        // Every half second of: speaking, cut off, waiting, being worked out again (50.6 to 53.6), speaking again.
+        for i in 0..<150 {
+            let t = Double(i) / 2 + 0.01
+            for stop in [true, false] {
+                var r = Radio()
+                r.enqueue(item("CORE", .stormTrack, 7, 18, core: true), at: 0)
+                // Stopped before the warning comes in: that one is still said.
+                if t > 30 { r.enqueue(item("warning", .warning, 9, 40, true), at: 10) } else { r.run(to: 1) }
+                r.run(to: t)
+                let other = r.current?.givesWay == false
+                if stop { r.stopAll(t) } else { r.skip(t) }
+                r.enqueue(item("later", .warning, 9, 5, true), at: 200)
+                r.run(to: 1000)
+                let core = r.log.contains { $0.id == "CORE" && $0.what == "start" && $0.t >= t }
+                // A Skip for the warning isn't one for the core message behind it.
+                XCTAssertEqual(core, !stop && other, "\(stop ? "stop" : "skip") at \(t)")
+                XCTAssertTrue(r.log.contains { $0.id == "later" && $0.what == "end" }, "the next message is still said")
+            }
         }
     }
 

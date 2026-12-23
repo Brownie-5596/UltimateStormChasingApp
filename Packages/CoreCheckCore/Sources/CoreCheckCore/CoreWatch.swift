@@ -218,8 +218,13 @@ public struct CoreTalk: Hashable, Sendable {
     /// No numbers in it: nothing to refresh.
     let fixed: Bool
     var made: Date, madeShort = false, starts = 0
+    /// How often the radio had been stopped when this was wanted.
+    let stops: Int
 
-    public init(now: Date, fixed: Bool = false) { first = now; made = now; self.fixed = fixed }
+    public init(now: Date, fixed: Bool = false, stops: Int = 0) { first = now; made = now; self.fixed = fixed; self.stops = stops }
+
+    /// Asked right before anything goes to the voice: a Stop since it was wanted, a snooze or the switch turned off always win.
+    public func isWanted(stops now: Int, on: Bool, snoozed: Bool) -> Bool { now == stops && on && !snoozed }
 
     public var short: Bool { !fixed && starts >= Self.long }
 

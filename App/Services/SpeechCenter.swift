@@ -89,6 +89,9 @@ final class SpeechCenter: NSObject, ObservableObject {
     var willEnqueue: (@MainActor (Announcement) -> Announcement?)?
     /// Spec 27 hook: a message that gives way asks here right before it starts, so it never says old numbers. Nil = not now.
     var willStart: (@MainActor (Announcement) -> Announcement?)?
+    /// Goes up with every Stop, and with a Skip that wasn't for another message: whoever is still working out something to
+    /// say checks it right before speaking (spec 27).
+    private(set) var stops = 0
     /// Something other than a message that gives way is playing or waiting.
     var othersBusy: Bool { current.map { !$0.givesWay } ?? false || queue.contains { !$0.givesWay } }
 
@@ -156,6 +159,7 @@ final class SpeechCenter: NSObject, ObservableObject {
 
     /// Stops talking and clears the queue.
     func stopAll() {
+        stops += 1
         for a in queue { contexts[a.id] = nil }
         queue.removeAll()
         interruptCurrent(requeue: false)
@@ -164,8 +168,15 @@ final class SpeechCenter: NSObject, ObservableObject {
 
     /// Stops the current message and moves to the next one.
     func skip() {
+        if current.map(\.givesWay) ?? true { stops += 1 }
         interruptCurrent(requeue: false)
         playNext()
+    }
+
+    /// Spec 27: the core check's voice was turned off.
+    func stopGivingWay() {
+        queue.removeAll(where: \.givesWay)
+        if current?.givesWay == true { skip() }
     }
 
     func preview(tone: ToneID) {
