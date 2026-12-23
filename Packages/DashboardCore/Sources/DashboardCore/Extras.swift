@@ -40,13 +40,33 @@ public struct InitiationTimingItem: Codable, Hashable, Identifiable, Sendable {
     public struct ModelRun: Codable, Hashable, Sendable {
         public var model: String?
         public var run: String?
+        /// When the run started (UTC). `run` is only its label, like "13Z".
+        public var runTime: String?
+        /// `storm`, `already`, `quiet` or `missing` (couldn't be read: never the same as quiet).
+        public var status: String?
         public var ciTime40dBZ: String?
         public var uhTime: String?
 
         enum CodingKeys: String, CodingKey {
-            case model, run
+            case model, run, status
+            case runTime = "run_time"
             case ciTime40dBZ = "ci_time_40dbz"
             case uhTime = "uh_time"
+        }
+    }
+
+    /// The answer from the runs that decide it. `runs` is 0 when none could be used.
+    public struct Forecast: Codable, Hashable, Sendable {
+        public var storm: Bool?
+        public var time: String?
+        public var early: String?
+        public var late: String?
+        public var runsWithStorm: Int?
+        public var runs: Int?
+
+        enum CodingKeys: String, CodingKey {
+            case storm, time, early, late, runs
+            case runsWithStorm = "runs_with_storm"
         }
     }
 
@@ -57,9 +77,17 @@ public struct InitiationTimingItem: Codable, Hashable, Identifiable, Sendable {
     /// A chart picture the engine publishes, if any.
     public var imageURL: String?
     public var models: [ModelRun]?
+    public var forecast: Forecast?
+    public var windowEnd: String?
+    public var trendHours: Double?
+    public var problems: [String]?
+    /// Made from a past day's files, not today's.
+    public var replay: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case target, summary, models
+        case target, summary, models, forecast, problems, replay
+        case windowEnd = "window_end"
+        case trendHours = "trend_hours"
         case generatedAt = "generated_at"
         case imageURL = "image_url"
     }
@@ -76,6 +104,11 @@ public struct InitiationTimingItem: Codable, Hashable, Identifiable, Sendable {
         generatedAt = try? c.decodeIfPresent(String.self, forKey: .generatedAt)
         imageURL = try? c.decodeIfPresent(String.self, forKey: .imageURL)
         models = try? c.decodeIfPresent([ModelRun].self, forKey: .models)
+        forecast = try? c.decodeIfPresent(Forecast.self, forKey: .forecast)
+        windowEnd = try? c.decodeIfPresent(String.self, forKey: .windowEnd)
+        trendHours = try? c.decodeIfPresent(Double.self, forKey: .trendHours)
+        problems = try? c.decodeIfPresent([String].self, forKey: .problems)
+        replay = try? c.decodeIfPresent(Bool.self, forKey: .replay)
     }
 
     public init(target: String?, summary: String?, generatedAt: String? = nil, imageURL: String? = nil, models: [ModelRun]? = nil) {

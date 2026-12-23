@@ -51,6 +51,7 @@ final class DashboardStore: ObservableObject {
     @Published private(set) var meteogram: Stamped<Meteogram>?
     @Published private(set) var initiation: Stamped<[InitiationTimingItem]>?
     @Published private(set) var initiationNote: String?
+    static let initiationSetupNote = "Needs the background engine: set its address in Settings › Chasing › Background engine."
     @Published private(set) var images: [String: Stamped<UIImage>] = [:]
     @Published private(set) var loop: [UIImage] = []
     @Published private(set) var loading: Set<String> = []
@@ -322,7 +323,7 @@ final class DashboardStore: ObservableObject {
 
     private func loadInitiation(force: Bool) async {
         guard !services.chase.remoteFeeds.baseURL.trimmingCharacters(in: .whitespaces).isEmpty else {
-            initiationNote = "Needs the background engine: set its address in Settings › Chasing › Background engine."
+            initiationNote = Self.initiationSetupNote
             return
         }
         if let i = initiation, !force, Date().timeIntervalSince(i.fetchedAt) < maxAge(10) { return }
@@ -561,7 +562,7 @@ extension DashboardStore {
         case .sounding: return [observed?.fetchedAt, modelSoundings?.fetchedAt].compactMap { $0 }.max()
         case .storms: return storms?.fetchedAt
         case .meteogram: return meteogram?.fetchedAt
-        case .initiation: return initiation?.fetchedAt
+        case .initiation: return initiation?.value.first.flatMap { InitiationReading.madeAt($0) }   // the forecast's age
         default:
             guard p.isImage, let r = region else { return nil }
             // No age while a layer that carries the weather is missing: a bare map isn't "just now, nothing going on".
