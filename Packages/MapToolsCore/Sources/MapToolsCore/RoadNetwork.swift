@@ -142,7 +142,7 @@ public final class RoadNetwork: @unchecked Sendable {
         }
     }
 
-    private func file(_ e: Int) -> Int { fileEnds.firstIndex { e < $0 } ?? 0 }
+    func file(_ e: Int) -> Int { fileEnds.firstIndex { e < $0 } ?? 0 }
 
     // MARK: Roads in two files
 
