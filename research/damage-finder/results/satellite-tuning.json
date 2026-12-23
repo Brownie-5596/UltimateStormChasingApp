@@ -1,0 +1,890 @@
+[
+ {
+  "id": "2021-12-15-GID",
+  "rank": 1,
+  "survey_km": 2.4,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.36,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 2,
+  "survey_km": 2.9,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.17,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 3,
+  "survey_km": 0.4,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.37,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 4,
+  "survey_km": 4.9,
+  "result": "streak",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.61,
+  "streaks": [
+   {
+    "length_km": 2.3,
+    "width_m": 447,
+    "heading": 9,
+    "drop": -0.45,
+    "km_from_spot": 0.2
+   }
+  ]
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 5,
+  "survey_km": 0.2,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.37,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 6,
+  "survey_km": 17.6,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.5,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 7,
+  "survey_km": 1.4,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.18,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 8,
+  "survey_km": 32.3,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.41,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 9,
+  "survey_km": 11.6,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.33,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 10,
+  "survey_km": 1.5,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.36,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 11,
+  "survey_km": 39.0,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.68,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 12,
+  "survey_km": 7.1,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.39,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 13,
+  "survey_km": 0.5,
+  "result": "streak",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.19,
+  "streaks": [
+   {
+    "length_km": 4.0,
+    "width_m": 550,
+    "heading": 62,
+    "drop": -0.91,
+    "km_from_spot": 2.6
+   }
+  ]
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 14,
+  "survey_km": 3.2,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.19,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 15,
+  "survey_km": 47.6,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.39,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 16,
+  "survey_km": 12.4,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-28",
+  "green_before": 0.42,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 17,
+  "survey_km": 21.3,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-28",
+  "green_before": 0.18,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 18,
+  "survey_km": 83.6,
+  "result": "nothing",
+  "before": "2021-12-11",
+  "after": "2021-12-16",
+  "green_before": 0.08,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 19,
+  "survey_km": 75.8,
+  "result": "nothing",
+  "before": "2021-12-11",
+  "after": "2021-12-16",
+  "green_before": 0.06,
+  "streaks": []
+ },
+ {
+  "id": "2021-12-15-GID",
+  "rank": 20,
+  "survey_km": 10.1,
+  "result": "nothing",
+  "before": "2021-12-08",
+  "after": "2021-12-18",
+  "green_before": 0.32,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 1,
+  "survey_km": 1.3,
+  "result": "nothing",
+  "before": "2023-05-07",
+  "after": "2023-05-17",
+  "green_before": 0.18,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 2,
+  "survey_km": 1.0,
+  "result": "streak",
+  "before": "2023-05-04",
+  "after": "2023-05-17",
+  "green_before": 0.18,
+  "streaks": [
+   {
+    "length_km": 1.8,
+    "width_m": 394,
+    "heading": 171,
+    "drop": -0.24,
+    "km_from_spot": 4.7
+   }
+  ]
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 3,
+  "survey_km": 1.3,
+  "result": "nothing",
+  "before": "2023-05-04",
+  "after": "2023-05-17",
+  "green_before": 0.18,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 4,
+  "survey_km": 0.0,
+  "result": "streak",
+  "before": "2023-04-29",
+  "after": "2023-05-24",
+  "green_before": 0.28,
+  "streaks": [
+   {
+    "length_km": 2.4,
+    "width_m": 580,
+    "heading": 5,
+    "drop": -0.3,
+    "km_from_spot": 3.6
+   },
+   {
+    "length_km": 2.2,
+    "width_m": 468,
+    "heading": 33,
+    "drop": -0.25,
+    "km_from_spot": 3.8
+   }
+  ]
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 5,
+  "survey_km": 3.9,
+  "result": "nothing",
+  "before": "2023-05-02",
+  "after": "2023-05-17",
+  "green_before": 0.19,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 6,
+  "survey_km": 0.2,
+  "result": "streak",
+  "before": "2023-05-04",
+  "after": "2023-05-17",
+  "green_before": 0.17,
+  "streaks": [
+   {
+    "length_km": 1.5,
+    "width_m": 248,
+    "heading": 27,
+    "drop": -0.29,
+    "km_from_spot": 3.6
+   }
+  ]
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 7,
+  "survey_km": 0.7,
+  "result": "nothing",
+  "before": "2023-05-04",
+  "after": "2023-05-17",
+  "green_before": 0.18,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 8,
+  "survey_km": 2.9,
+  "result": "nothing",
+  "before": "2023-05-02",
+  "after": "2023-05-17",
+  "green_before": 0.21,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 9,
+  "survey_km": 8.6,
+  "result": "streak",
+  "before": "2023-04-29",
+  "after": "2023-05-24",
+  "green_before": 0.27,
+  "streaks": [
+   {
+    "length_km": 2.6,
+    "width_m": 655,
+    "heading": 2,
+    "drop": -0.32,
+    "km_from_spot": 2.0
+   }
+  ]
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 10,
+  "survey_km": 6.3,
+  "result": "nothing",
+  "before": "2023-05-04",
+  "after": "2023-05-17",
+  "green_before": 0.15,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 11,
+  "survey_km": 1.5,
+  "result": "nothing",
+  "before": "2023-05-02",
+  "after": "2023-05-17",
+  "green_before": 0.2,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 12,
+  "survey_km": 4.4,
+  "result": "streak",
+  "before": "2023-05-04",
+  "after": "2023-05-17",
+  "green_before": 0.16,
+  "streaks": [
+   {
+    "length_km": 2.9,
+    "width_m": 274,
+    "heading": 2,
+    "drop": -0.27,
+    "km_from_spot": 2.2
+   },
+   {
+    "length_km": 1.7,
+    "width_m": 299,
+    "heading": 24,
+    "drop": -0.33,
+    "km_from_spot": 2.7
+   }
+  ]
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 13,
+  "survey_km": 3.0,
+  "result": "nothing",
+  "before": "2023-04-29",
+  "after": "2023-05-24",
+  "green_before": 0.18,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 14,
+  "survey_km": 5.4,
+  "result": "nothing",
+  "before": "2023-05-02",
+  "after": "2023-05-17",
+  "green_before": 0.24,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 15,
+  "survey_km": 32.0,
+  "result": "nothing",
+  "before": "2023-05-07",
+  "after": "2023-05-17",
+  "green_before": 0.19,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 16,
+  "survey_km": 9.6,
+  "result": "nothing",
+  "before": "2023-05-07",
+  "after": "2023-05-17",
+  "green_before": 0.15,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 17,
+  "survey_km": 2.0,
+  "result": "nothing",
+  "before": "2023-05-07",
+  "after": "2023-05-17",
+  "green_before": 0.18,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 18,
+  "survey_km": 43.4,
+  "result": "nothing",
+  "before": "2023-04-14",
+  "after": "2023-05-19",
+  "green_before": 0.17,
+  "streaks": []
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 19,
+  "survey_km": 6.7,
+  "result": "streak",
+  "before": "2023-05-04",
+  "after": "2023-05-17",
+  "green_before": 0.17,
+  "streaks": [
+   {
+    "length_km": 2.8,
+    "width_m": 498,
+    "heading": 169,
+    "drop": -0.29,
+    "km_from_spot": 3.1
+   }
+  ]
+ },
+ {
+  "id": "2023-05-12-OAX",
+  "rank": 20,
+  "survey_km": 15.9,
+  "result": "nothing",
+  "before": "2023-05-04",
+  "after": "2023-05-17",
+  "green_before": 0.17,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 1,
+  "survey_km": 0.8,
+  "result": "nothing",
+  "before": "2025-04-07",
+  "after": "2025-04-27",
+  "green_before": 0.23,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 2,
+  "survey_km": 3.3,
+  "result": "nothing",
+  "before": "2025-04-12",
+  "after": "2025-05-17",
+  "green_before": 0.2,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 3,
+  "survey_km": 83.9,
+  "result": "nothing",
+  "before": "2025-04-14",
+  "after": "2025-04-22",
+  "green_before": 0.18,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 4,
+  "survey_km": 2.6,
+  "result": "streak",
+  "before": "2025-04-12",
+  "after": "2025-04-27",
+  "green_before": 0.19,
+  "streaks": [
+   {
+    "length_km": 1.7,
+    "width_m": 297,
+    "heading": 20,
+    "drop": -0.26,
+    "km_from_spot": 2.1
+   }
+  ]
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 5,
+  "survey_km": 43.6,
+  "result": "no clear picture"
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 6,
+  "survey_km": 61.6,
+  "result": "nothing",
+  "before": "2025-04-12",
+  "after": "2025-04-22",
+  "green_before": 0.19,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 7,
+  "survey_km": 2.6,
+  "result": "nothing",
+  "before": "2025-04-07",
+  "after": "2025-04-27",
+  "green_before": 0.22,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 8,
+  "survey_km": 78.3,
+  "result": "nothing",
+  "before": "2025-04-12",
+  "after": "2025-04-22",
+  "green_before": 0.19,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 9,
+  "survey_km": 23.8,
+  "result": "streak",
+  "before": "2025-04-12",
+  "after": "2025-04-27",
+  "green_before": 0.2,
+  "streaks": [
+   {
+    "length_km": 1.7,
+    "width_m": 353,
+    "heading": 175,
+    "drop": -0.26,
+    "km_from_spot": 2.4
+   }
+  ]
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 10,
+  "survey_km": 13.2,
+  "result": "nothing",
+  "before": "2025-04-12",
+  "after": "2025-04-22",
+  "green_before": 0.22,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 11,
+  "survey_km": 60.6,
+  "result": "nothing",
+  "before": "2025-04-12",
+  "after": "2025-04-22",
+  "green_before": 0.19,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 12,
+  "survey_km": 10.2,
+  "result": "nothing",
+  "before": "2025-04-12",
+  "after": "2025-05-17",
+  "green_before": 0.21,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 13,
+  "survey_km": 56.9,
+  "result": "nothing",
+  "before": "2025-04-07",
+  "after": "2025-04-22",
+  "green_before": 0.2,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 14,
+  "survey_km": 52.0,
+  "result": "nothing",
+  "before": "2025-04-10",
+  "after": "2025-04-22",
+  "green_before": 0.2,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 15,
+  "survey_km": 26.1,
+  "result": "no clear picture"
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 16,
+  "survey_km": 37.4,
+  "result": "nothing",
+  "before": "2025-04-12",
+  "after": "2025-04-22",
+  "green_before": 0.19,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 17,
+  "survey_km": 25.6,
+  "result": "nothing",
+  "before": "2025-04-12",
+  "after": "2025-04-22",
+  "green_before": 0.27,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 18,
+  "survey_km": 17.4,
+  "result": "nothing",
+  "before": "2025-04-12",
+  "after": "2025-05-17",
+  "green_before": 0.21,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 19,
+  "survey_km": 67.7,
+  "result": "nothing",
+  "before": "2025-04-12",
+  "after": "2025-04-22",
+  "green_before": 0.19,
+  "streaks": []
+ },
+ {
+  "id": "2025-04-20-DVN",
+  "rank": 20,
+  "survey_km": 15.7,
+  "result": "nothing",
+  "before": "2025-04-12",
+  "after": "2025-05-17",
+  "green_before": 0.21,
+  "streaks": []
+ },
+ {
+  "id": "2024-06-04-ICT",
+  "rank": 1,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2024-05-23",
+  "after": "2024-06-12",
+  "green_before": 0.41,
+  "streaks": []
+ },
+ {
+  "id": "2024-06-04-ICT",
+  "rank": 2,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2024-05-23",
+  "after": "2024-06-12",
+  "green_before": 0.53,
+  "streaks": []
+ },
+ {
+  "id": "2024-06-04-ICT",
+  "rank": 3,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2024-05-23",
+  "after": "2024-06-12",
+  "green_before": 0.63,
+  "streaks": []
+ },
+ {
+  "id": "2024-06-04-ICT",
+  "rank": 4,
+  "survey_km": null,
+  "result": "streak",
+  "before": "2024-05-28",
+  "after": "2024-06-07",
+  "green_before": 0.68,
+  "streaks": [
+   {
+    "length_km": 1.5,
+    "width_m": 344,
+    "heading": 112,
+    "drop": -0.17,
+    "km_from_spot": 3.9
+   }
+  ]
+ },
+ {
+  "id": "2024-06-04-ICT",
+  "rank": 5,
+  "survey_km": null,
+  "result": "streak",
+  "before": "2024-05-28",
+  "after": "2024-06-05",
+  "green_before": 0.35,
+  "streaks": [
+   {
+    "length_km": 1.7,
+    "width_m": 259,
+    "heading": 96,
+    "drop": -0.26,
+    "km_from_spot": 5.1
+   }
+  ]
+ },
+ {
+  "id": "2024-06-04-ICT",
+  "rank": 6,
+  "survey_km": null,
+  "result": "streak",
+  "before": "2024-05-23",
+  "after": "2024-06-12",
+  "green_before": 0.52,
+  "streaks": [
+   {
+    "length_km": 1.6,
+    "width_m": 198,
+    "heading": 101,
+    "drop": -0.2,
+    "km_from_spot": 2.4
+   }
+  ]
+ },
+ {
+  "id": "2022-06-21-TOP",
+  "rank": 1,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2022-06-21",
+  "after": "2022-06-28",
+  "green_before": 0.37,
+  "streaks": []
+ },
+ {
+  "id": "2022-06-21-TOP",
+  "rank": 2,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2022-06-18",
+  "after": "2022-06-28",
+  "green_before": 0.72,
+  "streaks": []
+ },
+ {
+  "id": "2022-06-21-TOP",
+  "rank": 3,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2022-06-21",
+  "after": "2022-06-28",
+  "green_before": 0.23,
+  "streaks": []
+ },
+ {
+  "id": "2022-06-21-TOP",
+  "rank": 4,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2022-06-21",
+  "after": "2022-06-28",
+  "green_before": 0.29,
+  "streaks": []
+ },
+ {
+  "id": "2022-06-21-TOP",
+  "rank": 5,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2022-06-21",
+  "after": "2022-06-28",
+  "green_before": 0.34,
+  "streaks": []
+ },
+ {
+  "id": "2022-06-21-TOP",
+  "rank": 6,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2022-06-18",
+  "after": "2022-06-28",
+  "green_before": 0.6,
+  "streaks": []
+ },
+ {
+  "id": "2022-06-21-TOP",
+  "rank": 7,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2022-06-18",
+  "after": "2022-06-28",
+  "green_before": 0.7,
+  "streaks": []
+ },
+ {
+  "id": "2022-06-21-TOP",
+  "rank": 8,
+  "survey_km": null,
+  "result": "streak",
+  "before": "2022-06-18",
+  "after": "2022-06-28",
+  "green_before": 0.67,
+  "streaks": [
+   {
+    "length_km": 2.7,
+    "width_m": 237,
+    "heading": 13,
+    "drop": -0.15,
+    "km_from_spot": 2.8
+   }
+  ]
+ },
+ {
+  "id": "2022-06-21-TOP",
+  "rank": 9,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2022-06-21",
+  "after": "2022-06-28",
+  "green_before": 0.44,
+  "streaks": []
+ },
+ {
+  "id": "2022-06-21-TOP",
+  "rank": 10,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2022-06-21",
+  "after": "2022-06-28",
+  "green_before": 0.47,
+  "streaks": []
+ },
+ {
+  "id": "2022-06-21-TOP",
+  "rank": 11,
+  "survey_km": null,
+  "result": "nothing",
+  "before": "2022-06-18",
+  "after": "2022-06-28",
+  "green_before": 0.55,
+  "streaks": []
+ }
+]
