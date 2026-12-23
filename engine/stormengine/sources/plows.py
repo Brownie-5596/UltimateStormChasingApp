@@ -31,6 +31,7 @@ SITES = {"NE": ("https://511.nebraska.gov/api/graphql", (43.1, 39.9, -95.2, -104
 QUERY = ("query MapFeatures($input: MapFeaturesArgs!){ mapFeaturesQuery(input:$input){ mapFeatures{ title uri __typename "
          "features{ id geometry properties } ... on Plow { heading lastUpdated{ timestamp } } } error{ message type } } }")
 NAMES = {"ND": "North Dakota", "MN": "Minnesota", "IA": "Iowa", "NE": "Nebraska", "KS": "Kansas", "SD": "South Dakota"}
+PACKING = ("gzip", "gzip, deflate", "identity", "deflate")
 NO_FEED = "South Dakota doesn't publish where its plows are"
 ROADS_EVERY = 24 * 3600
 ROADS_FROM_SCRATCH = 30 * 24 * 3600     # drops roads that moved or were renumbered
@@ -51,11 +52,13 @@ class PlowSource(Source):
         self.due = dict.fromkeys(self.states, 0.0)
         self.fails = dict.fromkeys(self.states, 0)
         self.asked = 0.0
+        self.turn = -1
         self.first = set(self.states)
 
     # ---- the network ----
-    async def _json(self, url: str, params: dict[str, str] | None = None, body: Any = None) -> Any:
-        async with self.engine.session.request("POST" if body else "GET", url, params=params, json=body,
+    async def _json(self, url: str, params: dict[str, str] | None = None, body: Any = None,
+                    headers: dict[str, str] | None = None) -> Any:
+        async with self.engine.session.request("POST" if body else "GET", url, params=params, json=body, headers=headers,
                                                timeout=aiohttp.ClientTimeout(total=60)) as r:
             r.raise_for_status()
             try:
@@ -79,8 +82,10 @@ class PlowSource(Source):
 
     async def _trucks(self, state: str) -> Trucks:
         if state == "ND":
-            # Their servers hand out copies up to about 20 minutes old; the trails in it fill in the time between.
-            return parse_nd(await self._json(ND + "trucks/trucks_trails.json"))
+            # Their servers keep handing out the same copy for 15 minutes or more, one per kind of compression, and the
+            # trails in it are no longer than that. Taking turns gets a newer copy; an older one does no harm.
+            self.turn = (self.turn + 1) % len(PACKING)
+            return parse_nd(await self._json(ND + "trucks/trucks_trails.json", headers={"Accept-Encoding": PACKING[self.turn]}))
         if state == "MN":
             return parse_mn(await self._json(MN + "avl/map-features"))
         if state in SITES:
