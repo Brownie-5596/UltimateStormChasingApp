@@ -8,7 +8,7 @@ A helper that runs on your Windows PC while you chase. It watches what the iPad 
   (trapped / injuries / power lines down at the top), and spots when several sources report the **same thing**;
 - **follows trusted sources by itself**: a list of sheriffs, emergency managers, road departments, power companies and
   local media, each confirmed from the agency's own site, for the counties near you, ahead of you or under a warning;
-- **labels what it finds**: Official, Known or Unconfirmed, who said it first, whether others back it up, and whether
+- **labels what it finds**: Official, Known source or Not confirmed, who said it first, whether others back it up, and whether
   the post or photo is old. It also picks out **road closures** and **damage** and groups posts about the same place;
 - **pings your iPhone** through the free **ntfy** app: urgent reports near you, blizzard and ground-blizzard alerts,
   close lightning, "first storm going up" from the storm detector, and problems with the engine itself;
@@ -198,8 +198,8 @@ county; Iowa, Minnesota, South Dakota and Kansas have the statewide ones and the
 - **Pings about what the lists find** are off. To get them, turn on `trusted-urgent`, `trusted-damage` or
   `road-closed` in Settings under `pings:`.
 
-What the labels mean: **Official** is the agency itself. **Known** is an established scanner account or news outlet.
-**Unconfirmed** is everyone else. "Not confirmed" means nobody else has said it yet, not that it's wrong.
+What the labels mean: **Official** is the agency itself. **Known source** is an established scanner account or news
+outlet. **Not confirmed** is everyone else: nobody official has said it yet, which doesn't mean it's wrong.
 
 ## Reading the feed on the iPad
 

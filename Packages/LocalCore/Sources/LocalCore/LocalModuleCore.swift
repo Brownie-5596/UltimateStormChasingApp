@@ -220,7 +220,7 @@ public enum LocalMapLayer {
 public enum LocalSamples {
     public static func feed(now: Date = Date()) -> RemoteFeed<LocalReport> {
         func ago(_ m: Double) -> Date { now.addingTimeInterval(-m * 60) }
-        let items = [
+        var items = [
             LocalReport(id: "sample-1", source: "Example: Grand Forks County Sheriff", sourceKind: .facebook, postedAt: ago(4),
                         text: "EXAMPLE: Semi rolled over on I-29 near mile marker 138, driver trapped. Emergency crews en route. Avoid the area.",
                         hasPhoto: true,
@@ -243,6 +243,12 @@ public enum LocalSamples {
                         place: LocalPlace(name: "Blair", county: "Washington", countyFIPS: "31177", state: "NE",
                                           lat: 41.54, lon: -96.13, precision: .town)),
         ]
+        items[0].trust = .official
+        items[1].trust = .known
+        items[2].trust = .official
+        items[3].trust = .known
+        items[3].road = LocalRoad(status: .blocked, route: "Blondo St")
+        items[3].damage = LocalDamage(kinds: ["trees", "lines"])
         return RemoteFeed(feed: "local-reports", generated: now, items: items)
     }
 }
