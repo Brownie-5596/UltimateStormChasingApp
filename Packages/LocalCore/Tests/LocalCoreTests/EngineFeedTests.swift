@@ -60,7 +60,7 @@ final class EngineFeedTests: XCTestCase {
         let road = try XCTUnwrap(groups.first { $0.road != nil })
         XCTAssertEqual(road.reports.count, 2)
         XCTAssertEqual(road.closureLine, "I-29: Blocked", "the station's own second post doesn't clear it")
-        XCTAssertTrue(road.reopenReport?.text.contains("reopens") == true)
+        XCTAssertTrue(road.reopenReport?.text.contains("has reopened") == true)
         XCTAssertEqual(road.independentSources, 1, "one station posting twice is one source")
         XCTAssertEqual(Official511(closures: [i29], currentStates: ["IA"]).match(road), .listed(i29))
         XCTAssertTrue(road.reopenLine(.listed(i29))?.hasSuffix("). IA 511 still lists it closed") == true)
@@ -413,6 +413,128 @@ final class EngineFeedTests: XCTestCase {
         XCTAssertTrue(LocalSpeechPolicy.mustWait(current: a(.warning), queue: []))
         XCTAssertTrue(LocalSpeechPolicy.mustWait(current: nil, queue: [a(.watch)]))
         XCTAssertFalse(LocalSpeechPolicy.mustWait(current: nil, queue: [a(.report)]))
+    }
+
+    // MARK: Third review: a live closure never vanishes
+
+    private struct Dice: RandomNumberGenerator {
+        var s: UInt64
+        mutating func next() -> UInt64 {
+            s = s &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return s ^ (s >> 29)
+        }
+    }
+
+    /// Every closure in `reports` younger than 12 hours that you didn't call false must be shown as closed: in the list, on the
+    /// map, in glance mode, and above any item that only says its road reopened.
+    private func check(_ reports: [LocalReport], closures: Set<String>, now: Date, _ note: String) {
+        let settings = LocalSettings()
+        let live = LocalReport.current(Dictionary(uniqueKeysWithValues: reports.map { ($0.id, $0) }), since: now.addingTimeInterval(-24 * 3600))
+        let merged = settings.merger.merge(Array(live.values))
+        XCTAssertEqual(Set(merged.flatMap { $0.reports.map(\.id) }), Set(live.keys), note)
+        for newest in [true, false] {
+            let shown = LocalRanking.sorted(settings.filter.apply(merged, context: LocalFilterContext(now: now)), now: now, newestFirst: newest)
+            let top = Set(LocalRanking.top(shown, 6).map(\.id))
+            let pins = String(decoding: LocalMapLayer.builder(shown, now: now).data, as: UTF8.self)
+            for r in reports where closures.contains(r.id) && r.verdict != "false" && now.timeIntervalSince(r.postedAt) < 12 * 3600 {
+                guard let c = shown.first(where: { $0.reports.contains { $0.id == r.id } }) else { XCTFail("\(note): \(r.id) \(r.text) is gone"); continue }
+                XCTAssertTrue(c.isLiveClosure && c.closureLine != nil && c.closureLine?.contains("reopened,") != true, "\(note): \(r.text) → \(c.closureLine ?? "-")")
+                XCTAssertEqual(LocalMapLayer.icon(c), "nosign", note)
+                XCTAssertEqual(c.road?.routeKey, r.road?.routeKey, note)
+                XCTAssertTrue(top.contains(c.id), note)
+                if c.point != nil { XCTAssertTrue(pins.contains(c.id), note) }
+            }
+            for (n, o) in shown.enumerated() where o.isOnlyReopening {
+                XCTAssertFalse(shown[n...].contains { $0.isLiveClosure && $0.road?.routeKey == o.road?.routeKey }, note)
+            }
+        }
+    }
+
+    /// The engine's own output of random runs (test_closures_never_vanish.py), arriving in any order, with your answers.
+    func testClosuresNeverVanish() throws {
+        struct Run: Decodable { var now: Date; var items: [LocalReport]; var closures: [String]; var `false`: [String] }
+        for (n, run) in try JSONDecoder.chaseKit.decode([Run].self, from: Self.file("closures")).enumerated() {
+            XCTAssertGreaterThan(run.closures.count, 5)
+            for seed in 0..<10 {
+                var dice = Dice(s: UInt64(n * 100 + seed))
+                let items = run.items.shuffled(using: &dice).map { r -> LocalReport in
+                    var r = r
+                    r.verdict = run.false.contains(r.id) || Int.random(in: 0..<8, using: &dice) == 0 ? "false" : r.verdict == "false" ? nil : r.verdict
+                    return r
+                }
+                // What arrived so far, then everything.
+                for k in [items.count / 3, items.count * 2 / 3, items.count] {
+                    check(Array(items.prefix(k)), closures: Set(run.closures), now: run.now, "run \(n).\(seed).\(k)")
+                }
+            }
+        }
+    }
+
+    /// The same with made-up reports, so odd mixes come up that the engine wouldn't send.
+    func testClosuresNeverVanishInRandomMixes() {
+        let keys: [String?] = ["I29", "I94", "US2", "HWY2", nil]
+        let texts = ["%@ closed at Fargo, blizzard conditions", "%@ is open again at Fargo after the blizzard", "Blizzard conditions at Fargo", "Trees down at Fargo", "People trapped at Fargo"]
+        for seed in 0..<400 {
+            var d = Dice(s: UInt64(seed) &* 7919)
+            var closures = Set<String>()
+            let list = (0..<Int.random(in: 2...40, using: &d)).map { n -> LocalReport in
+                let kind = Int.random(in: 0..<texts.count, using: &d), key = keys.randomElement(using: &d)!
+                var r = post("p\(n)", texts[kind].replacingOccurrences(of: "%@", with: key ?? "Road"), key, kind == 1 ? .reopened : [.closed, .noTravel, .blocked].randomElement(using: &d)!,
+                             trust: [.official, .known, .unconfirmed].randomElement(using: &d)!, min: -Double.random(in: 0...1000, using: &d))
+                if kind > 1 { r.road = nil }
+                if kind == 0 { closures.insert(r.id) }
+                if Bool.random(using: &d) { r.clusterId = "c\(Int.random(in: 0..<5, using: &d))" }
+                if Int.random(in: 0..<5, using: &d) == 0 { r.verdict = ["true", "false", "backed"].randomElement(using: &d)! }
+                if Int.random(in: 0..<6, using: &d) == 0 { r.timeUnknown = true }
+                if Int.random(in: 0..<4, using: &d) == 0 { r.url = "https://a.b/live" }
+                if kind != 0, Int.random(in: 0..<5, using: &d) == 0 { r.old = true }
+                if Int.random(in: 0..<6, using: &d) == 0 { r.place = nil }
+                return r
+            }
+            check(list, closures: closures, now: at(0), "mix \(seed)")
+        }
+    }
+
+    /// Your "false" on someone's post, then the DOT closes the road: shown, on the map, and read.
+    func testFalseIsOnlyAboutThatPost() {
+        var guy = post("1", "I-29 closed at Fargo due to blizzard conditions", "I29", trust: .unconfirmed, min: 0)
+        guy.verdict = "false"
+        let policy = LocalSpeechPolicy(settings: LocalSpeechSettings(enabled: true, minUrgency: .low, maxMiles: 0))
+        XCTAssertEqual(group([guy]).verdict, "false")
+        XCTAssertFalse(policy.shouldSpeak(group([guy]), alreadySpoken: [], you: nil, now: at(1)))
+        let c = group([guy, post("2", "I-29 is closed at Fargo due to blizzard conditions", "I29", min: 10)])
+        XCTAssertEqual(c.reports.count, 2)
+        XCTAssertNil(c.verdict)
+        XCTAssertEqual(c.primary.id, "2")
+        XCTAssertTrue(String(decoding: LocalMapLayer.builder([c]).data, as: UTF8.self).contains("I29: Closed"))
+        XCTAssertTrue(policy.shouldSpeak(c, alreadySpoken: ["1"], you: nil, now: at(11)), "the group was handled, this closure wasn't")
+        XCTAssertFalse(policy.shouldSpeak(c, alreadySpoken: [c.speechKey], you: nil, now: at(11)))
+    }
+
+    /// Closed, reopened, closed again: read again, once.
+    func testClosedAgainIsReadAgain() {
+        let policy = LocalSpeechPolicy(settings: LocalSpeechSettings(enabled: true, minUrgency: .low, maxMiles: 0))
+        let a = post("1", "I-29 closed at Fargo due to blizzard conditions", "I29", min: 0)
+        let o = post("2", "I-29 open again at Fargo after blizzard conditions", "I29", .reopened, min: 5)
+        let b = post("3", "I-29 closed again at Fargo due to blizzard conditions", "I29", min: 10)
+        let more = post("4", "I-29 closed at Fargo due to blizzard conditions tonight", "I29", trust: .known, min: 12)
+        XCTAssertEqual(group([a]).speechKey, "1")
+        XCTAssertEqual(group([a, o]).speechKey, "1", "a reopening isn't news to read")
+        XCTAssertTrue(policy.shouldSpeak(group([a, o, b]), alreadySpoken: ["1"], you: nil, now: at(11)))
+        XCTAssertEqual(group([a, o, b]).speechKey, group([a, o, b, more]).speechKey)
+    }
+
+    /// A closure stays until its reopening goes too, in the store and in the list's own age limit.
+    func testAClosureDoesntGoBeforeItsReopening() {
+        var a = post("1", "I-29 closed at Fargo due to blizzard conditions", "I29", min: 0), o = post("2", "I-29 open again at Fargo", "I29", .reopened, min: 600)
+        a.clusterId = "g"; o.clusterId = "g"
+        XCTAssertEqual(LocalReport.current(["1": a, "2": o], since: at(300)).count, 2)
+        XCTAssertEqual(LocalReport.current(["1": a, "2": o], since: at(700)).count, 0)
+        let shown = LocalFilter(maxAgeHours: 12).apply(LocalMerger().merge([a, o]), context: LocalFilterContext(now: at(14 * 60)))
+        XCTAssertEqual(shown.first?.closureLine, "I29: Closed")
+        var muted = LocalFilter(mutes: LocalMuteRules(reportIDs: ["1"])).apply(LocalMerger().merge([a, o]), context: LocalFilterContext(now: at(601)))
+        XCTAssertNil(muted.first?.closureLine, "what you hid yourself stays hidden")
+        muted = []
     }
 
     /// Against a running engine: set ENGINE_URL (…/feeds) and ENGINE_KEY (see engine/tests/test_app_end_to_end.py).

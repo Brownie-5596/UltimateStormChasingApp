@@ -5,7 +5,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
-from datetime import timedelta
+from dataclasses import replace
+from datetime import datetime, timedelta
 from typing import Any
 
 import aiohttp
@@ -14,12 +15,12 @@ from . import __version__
 from .browser import BrowserManager
 from .config import Config, load_config
 from .dedupe import Deduper
-from .events import EXACT, damage_events, find_event, is_open, joinable, sides
+from .events import EXACT, damage_events, find_event, joinable, pinged_before, road_keys, sides
 from .extract import plain
 from .extract import read as read_post
 from .geocode import Gazetteer, GeoHint
 from .feedlog import FeedLog
-from .models import Item, Place
+from .models import Item, Place, is_closure, is_open
 from .ntfy import Ntfy
 from .pings import NtfyBudget, Pinger
 from .position import PositionTracker, parse_position_message
@@ -32,12 +33,21 @@ from .store import Store
 from .stormday import StormDay
 from .trust import Trust
 from .urgency import UrgencyRules
-from .util import ENGINE_DIR, bearing_degrees, iso, miles_between, trim, utcnow, web_link
+from .util import ENGINE_DIR, bearing_degrees, iso, miles_between, short_hash, trim, utcnow, web_link
 from .warnings import WarningIndex
 
 log = logging.getLogger("engine")
 
 USER_AGENT = f"UltimateStormChasingApp-engine/{__version__} (personal use)"
+
+
+def _said(text: str) -> str:
+    """What a post says about a road, in one word to compare: "closed I29 fargo hillsboro"."""
+    r = read_post(text or "").road
+    if not r:
+        return ""
+    kind = r["status"] if r["status"] in ("reopened", "noTravel") else "closed"
+    return " ".join([kind, r.get("routeKey") or "", *sorted([r.get("from") or "", r.get("to") or ""])]).lower().strip()
 
 
 class Engine:
@@ -291,8 +301,12 @@ class Engine:
         recent = self.store.recent()
         for it in items:
             if self.store.seen(it.id):
-                continue
+                it = self._edited(it, now)
+                if it is None:
+                    continue
             self.store.mark_seen(it.id)
+            raw = it.text
+            self.store.state["read"].setdefault(it.id, [short_hash(raw or ""), _said(raw)])
             self.trust.label(it, src.cfg)
             if it.posted_at > now + timedelta(minutes=10):
                 it.posted_at, it.time_unknown = now, True   # a wrong clock or a date of something to come
@@ -303,10 +317,10 @@ class Engine:
                 continue
             if it.place is None:
                 it.place = self.locate(plain(it.text), src.area.hint(), src)
-            self.trust.check_age(it, now)
             it.text = scrub(it.text)
-            found = read_post(it.text, it.place.state if it.place else None)
+            found = read_post(it.text, it.place.state if it.place else None, sure=bool(it.place and it.place.precision != "area"))
             it.topics, it.road, it.damage, it.stay_clear = found.topics, found.road, found.damage, found.stay_clear
+            self.trust.check_age(it, now, raw)
             if found.where and it.place and it.place.precision in EXACT:
                 # Half reopened: the pin belongs on the part that's still closed.
                 there = self.locate(plain(found.where), src.area.hint(), src)
@@ -341,6 +355,22 @@ class Engine:
             for it in sorted(new, key=lambda i: i.posted_at):
                 await self._consider_ping(it)
         return new
+
+    def _edited(self, it: Item, now: datetime) -> Item | None:
+        """A post seen before. When its words were changed and now say something else about a road (an agency that updates
+        one post), it comes in as a new post of this moment; the earlier one stays as it was."""
+        before = self.store.state["read"].get(it.id)
+        digest = short_hash(it.text or "")
+        if before and before[0] == digest:
+            return None
+        said = _said(it.text)
+        self.store.state["read"][it.id] = [digest, said]
+        if not before or not said or said == before[1]:
+            return None
+        n = 2
+        while self.store.seen(f"{it.id}#{n}"):
+            n += 1
+        return replace(it, id=f"{it.id}#{n}", posted_at=now, fetched_at=now, time_approximate=True, time_unknown=False)
 
     def cluster(self, cluster_id: str | None) -> list[Item]:
         return [i for i in self.store.items.values() if (i.cluster_id or i.id) == cluster_id]
@@ -430,7 +460,7 @@ class Engine:
     async def _consider_ping(self, it: Item) -> None:
         if is_open(it):
             return   # a post that says a road reopened never pings
-        closed = bool(it.road)
+        closed = is_closure(it)
         if (it.urgency < 2 and not (it.from_list and closed)) or it.old or it.time_unknown:
             return
         max_age = float(self.cfg.get("pings", "max_age_minutes", default=60))
@@ -468,9 +498,15 @@ class Engine:
         prio = 3
         if it.urgency >= 3:
             prio = 5 if dist is not None and dist <= near_miles else 4
-        await self.pinger.send(kind, title, body, priority=prio, click=it.url, key=f"local:{it.cluster_id}",
-                               tags=["rotating_light"] if prio == 5 else ["warning"],
-                               lat=it.place.lat if it.place else None, lon=it.place.lon if it.place else None)
+        at = {"lat": it.place.lat if it.place else None, "lon": it.place.lon if it.place else None}
+        if closed and pinged_before(it, self.store.state["road_pings"], self.store.items.values()):
+            return   # one ping for one road and place, however many post it
+        r = await self.pinger.send(kind, title, body, priority=prio, click=it.url,
+                                   key=f"closure:{it.id}" if closed else f"local:{it.cluster_id}",
+                                   tags=["rotating_light"] if prio == 5 else ["warning"], closure=closed, **at)
+        if closed and (r.sent or r.reason == "quiet hours"):
+            self.store.state["road_pings"].append({"id": it.id, "cluster": it.cluster_id or it.id, "keys": sorted(road_keys(it)),
+                                                   "urgency": it.urgency, "time": iso(utcnow()), **at})
 
     # ---- feeds ----
     def _on_ping(self, rec: dict[str, Any]) -> None:

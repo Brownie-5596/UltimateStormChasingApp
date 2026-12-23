@@ -429,6 +429,15 @@ final class RemoteFeedDeltaTests: XCTestCase {
         }
     }
 
+    /// The saved copy has a limit, but a road closure isn't what goes.
+    func testTheBackupLimitNeverCutsAClosure() {
+        func item(_ n: Int, _ status: String?) -> JSONValue {
+            .object(["id": .string("\(n)"), "road": status.map { .object(["status": .string($0)]) } ?? .null])
+        }
+        let all = (0..<10).map { item($0, nil) } + [item(10, "reopened"), item(11, "closed")]
+        XCTAssertEqual(RemoteFeedClient.newest(all, 4), [all[0], all[1], all[2], all[11]])
+    }
+
     func testBackupTopic() async throws {
         let first = env(#"{"id":"a","text":"from the PC"}"#, extra: #""cursor":"e-1","full":true"#)
         let t = ScriptedTransport([first])

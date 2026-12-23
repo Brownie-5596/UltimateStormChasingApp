@@ -26,6 +26,12 @@ ROUTES = [
     ("HWY", re.compile(r"\b(?:Highway|Hwy\.?|Route|Rte\.?)[\s\-]*" + _NUM, re.I)),
 ]
 
+# "Highway 29" is I-29 where that interstate runs and no other road here has the number. Anywhere else it stays "Highway 29".
+INTERSTATES = {
+    "29": ("ND", "SD", "IA"), "35": ("MN", "IA", "KS"), "70": ("KS",), "80": ("NE", "IA"), "90": ("SD", "MN"), "94": ("ND", "MN"),
+    "129": ("NE", "IA"), "135": ("KS",), "229": ("SD",), "235": ("IA", "KS"), "335": ("KS",), "380": ("IA",), "435": ("KS",),
+    "480": ("NE", "IA"), "494": ("MN",), "535": ("MN",), "635": ("KS",), "680": ("NE", "IA"), "694": ("MN",), "880": ("IA",)}
+
 ROAD = (r"(?:(?:inter)?state\s+\d+|interstates?|i-?\s?\d+|u\.?s\.?[\s\-]*\d+|highways?|hwys?\.?|roads?|roadways?|streets?|avenues?|"
         r"bridges?|underpass|overpass|viaduct|exits?|ramps?|lanes?|intersection|county road|cr\s?\d+|"
         r"(?:nd|sd|ne|mn|ia|ks|n|k)-\d+|eastbound|westbound|northbound|southbound)")
@@ -45,7 +51,29 @@ _BEFORE = re.compile(r"\bbefore\b[^.,;!?\n]{0,40}$", re.I)
 _UNSURE = re.compile(r"\b(?:think|heard|hear|guess(?:ing)?|probably|maybe|perhaps|apparently|supposedly|hopefully|wish|rumou?r|looks\s+like|"
                      r"any(?:one|body)\s+know|not\s+sure)\b", re.I)
 _OPEN_OTHER = re.compile(r"\b(?:shelters?|warming|cent(?:er|re)|stores?|offices?|schools?|library|museum|restaurants?|business(?:es)?(?!\s+(?:route|loop))|clinic|lobby|"
-                         r"hotels?|church(?:es)?|rest\s+areas?|parks?|campgrounds?|registration|applications?)\b", re.I)
+                         r"hotels?|motels?|diners?|caf[eé]s?|bars?|casinos?|theat(?:er|re)s?|pharmac(?:y|ies)|hospitals?|airports?|church(?:es)?|rest\s+areas?|parks?|campgrounds?|registration|applications?)\b", re.I)
+# A post only counts as "reopened" when it says so in one of these ways...
+_CLEAR = re.compile(
+    r"\b(?:(?:has|have|is|are|now|been|fully|officially|completely)\s+)*re-?opened\b|\b(?:(?:is|are|now|fully|officially)\s+)*(?:back\s+open|open\s+again)\b|"
+    r"\b(?:is|are)\s+(?:now|fully)\s+open\b|\bnow\s+(?:fully\s+)?open\b|\ball\s+lanes\s+(?:are\s+)?(?:now\s+)?open\b|"
+    r"\bclosures?\s+(?:has\s+been|have\s+been|is|are|was|were)?\s*lifted\b|"
+    r"\bno[\s-]travel\s+advis(?:ory|ories|ed)\s+(?:(?:for|in)\s+(?:(?!but|except|not|west|east|north|south)\w+\s+){1,5}?)?(?:(?:has|have|is|was|been)\s+)*(?:lifted|cancell?ed|expired|ended)\b|\blifted\s+(?:the\s+)?no[\s-]travel\s+advisor(?:y|ies)\b", re.I)
+# ...and nothing else in it closes, denies, doubts, limits, dates or conditions that. Some real reopenings are missed this way, on purpose.
+_SPOILED = re.compile(
+    r"\?|\b(?:clos\w*|shut\w*|block\w*|barricad\w*|gates?|impassable|no[\s-]?go|"
+    r"not|no|non|never|nope|nah|none|nobody|neither|nor|cannot|cant|\w+n't|without|wrong|false|fake|untrue|incorrect|rumou?rs?|hoax|kidding|jokes?|joking|lol|lmao|jk|sike|psych|"
+    r"if|unless|until|till|once|when\w*|whether|before|should|would|could|will|\w+'ll|may|might|must|can|expect\w*|plan\w*|hop(?:e|es|ed|ing)|hopefully|aim\w*|try\w*|trying|"
+    r"work(?:ing|s)?\s+(?:to|on)|to\s+(?:get|have|be)|soon|later|tonight|tomorrow|then|again|since|yet|"
+    r"still|remain\w*|stay\w*|but|however|although|though|while|except\w*|only|just|other\s+than|past\s+that|beyond|"
+    r"brief\w*|temporar\w*|minutes|hours?|part|partly|partial\w*|half|one|single|alternating|local|emergency|escort\w*|plows?|snowplows?|pilot|detour\w*|"
+    r"had|was|were|yesterday|earlier|last|ago|delay\w*|cancel\w*|postpone\w*|push(?:ed|ing)|extend\w*|turn(?:ed|ing)?\s+(?:around|back)|stuck|strand\w*|another|"
+    r"re-?opens?|re-?opening|sa(?:ys?|id|ying)|claim\w*|hear\w*|think\w*|guess\w*|maybe|perhaps|probably|apparently|supposedly|allegedly|reportedly|unconfirmed|unsure|"
+    r"avoid|forget\s+it|advis\w+|threat\w*|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b", re.I)
+# Only one direction or a piece of it: that says nothing about the rest.
+_ONE_WAY = re.compile(r"\b(?:east|west|north|south)bound\b|\b[NSEW]B\b|\b(?:one|1)[\s-]way\b|\b(?:stretch|section|portion|segment|ramps?|exits?)\b", re.I)
+# Any talk of a road opening again.
+_OPEN_TALK = re.compile(r"(?<!grand )(?<!Grand )\bre-?open\w*|\b(?:back|now|fully)\s+open\b|\bopen(?:ed|s)?\s+(?:back\s+)?(?:again|up)\b|\bopen\s+to\b|\bopen\s+my\b|"
+                        r"\bclosures?\b[^.!?\n]{0,60}\blifted\b|\bto\s+(?:get|have)\b[^.!?\n]{0,40}\bopen\b", re.I)
 # Said to be closed now, whatever else the post says about reopening.
 _STILL = re.compile(r"\b(?:remain(?:s|ed|ing)?|stay(?:s|ed|ing)?|still|continues?\s+to\s+be|kept|keeping)\s+(?:\w+\s+){0,3}?"
                     r"(?:clos(?:ed|ures?)|shut(?:\s+down)?|blocked|impassable|in\s+(?:effect|place))\b|\bclosures?\s+(?:still\s+)?(?:remains?|continues?|is\s+still|are\s+still)\b|"
@@ -69,13 +97,13 @@ _REMEMBER = re.compile(r"\b(?:remember(?:ing)?|recall)\b[^.!?\n]{0,30}\b(?:when|
 DRILL = re.compile(r"\b(?:this\s+is\s+(?:only\s+)?(?:a|an)\s+(?:\w+\s+)?(?:drill|test|exercise)|(?:training|emergency|full[- ]scale|tabletop|preparedness)\s+(?:\w+\s+)?"
                    r"(?:exercise|drill)|mock\s+(?:disaster|crash|emergency))\b", re.I)
 _JOKE = re.compile(r"\bends?\s+in\s+[\"']?y\b|(?:\boh\s+(?:great|joy|look)\b|\bshocker\b|\bwhat\s+a\s+surprise\b)[^\n]*(?:\blol\b|\blmao\b|\bhaha|\s/s\b)", re.I)
-_NO_TRAVEL = re.compile(r"\b(no\s+(?:unnecessary\s+)?travel(?:\s+(?:is\s+)?advis(?:ed|ory|ories))?|travel\s+(?:is\s+)?(?:not\s+(?:advised|recommended)|prohibited)|"
+_NO_TRAVEL = re.compile(r"\b(no\s+(?:unnecessary\s+)?travel(?:\s+(?:is\s+)?advis(?:ed|ory|ories))?|travel\s+(?:[^.;!?\n]{0,40}\s)?(?:not\s+(?:advised|recommended)|prohibited)|"
                         r"no[\s-]travel\s+advisor(?:y|ies))\b", re.I)
-_CLOSED_WORD = r"(?:clos(?:ed|es|ure|ures|ing)|shut(?:\s*down)?(?!\s+(?:off|up|out))|impassable|not\s+passable|no[\s-]go|barricaded|gates?\s+(?:are\s+|went\s+|is\s+)?down)"
+_CLOSED_WORD = r"(?:clos(?:ed|es|ure|ures|ing)|shut(?:\s*down)?(?!\s+(?:off|up|out))|impassable|not\s+passable|no[\s-]go|barricad\w+|gates?\s+(?:are\s+|went\s+|is\s+)?(?:down|dropped)|dropped\s+the\s+gates?)"
 _CLOSED = [re.compile(rf"\b{ROAD}\b[^.!?\n]{{0,90}}?\b{_CLOSED_WORD}\b", re.I),
            re.compile(rf"\b{_CLOSED_WORD}\b[^.!?\n]{{0,60}}?\b{ROAD}\b", re.I)]
 # Any word that says "closed", for posts where it isn't clear what it's about. Then the road counts as closed.
-_SHUT = re.compile(r"\b(?:closed|closures?|shut(?:\s*down)?(?!\s+(?:off|up|out))|impassable|not\s+passable|no[\s-]go|barricaded|blocked)\b", re.I)
+_SHUT = re.compile(r"\b(?:closed|closures?|shut(?:\s*down)?(?!\s+(?:off|up|out))|impassable|not\s+passable|no[\s-]go|barricad\w+|blocked|gates?\s+(?:are\s+|went\s+|is\s+)?(?:down|dropped)|dropp?(?:ed|ing)\s+the\s+gates?)\b", re.I)
 _WAS_SHUT = re.compile(r"\b(?:was|were|been|being)\s+(?:\w+\s+)?(?:closed|shut|blocked|barricaded)\b|\bclosures?\s+(?:was|were)\b|"
                        r"\bclosed\s+(?:on\s+)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|yesterday|earlier|last\s+night)\b", re.I)
 _BLOCKED = [re.compile(rf"\b{ROAD}\b[^.!?\n]{{0,80}}?\b(?:blocked|blocking)\b", re.I),
@@ -176,7 +204,7 @@ class Findings:
     where: str | None = None                                  # the words about the part that's still closed
 
 
-def routes(text: str, state: str | None = None) -> list[tuple[str, str]]:
+def routes(text: str, state: str | None = None, sure: bool = True) -> list[tuple[str, str]]:
     """Every highway named, in order: [("US 2", "US2"), ("I-29", "I29")]."""
     found: list[tuple[int, int, str, str]] = []
     for kind, pat in ROUTES:
@@ -194,6 +222,8 @@ def routes(text: str, state: str | None = None) -> list[tuple[str, str]]:
                 word = m.group(1).lower().rstrip(".")
                 st = STATE_WORDS.get(word) or (state or "")
                 name, key = (f"{st} {num}", f"{st}{num}") if st else (f"Highway {num}", f"HWY{num}")
+            elif sure and state in INTERSTATES.get(num, ()):
+                name, key = f"I-{num}", f"I{num}"
             else:
                 name, key = f"Highway {num}", f"HWY{num}"
             found.append((m.start(), m.end(), name, key))
@@ -260,14 +290,18 @@ def _openings(body: str) -> tuple[bool, bool]:
     return now, later
 
 
-def _road(text: str, state: str | None) -> dict[str, Any] | None:
-    """When a post says both, closed wins: a road is only "reopened" when nothing in the post says part of it isn't."""
+def _road(text: str, state: str | None, sure: bool = True) -> dict[str, Any] | None:
+    """When a post says both, closed wins. "reopened" needs a plain "has reopened" and nothing else in the post that
+    closes, denies, doubts, limits or dates it; anything less clear about a road opening again counts as closed."""
     if _JOKE.search(text):
         return None
     body = _real(_NOT_ROADS.sub(" ", text))
-    has_road = bool(re.search(rf"\b{ROAD}\b", body, re.I))
+    said = _NOT_ROADS.sub(" ", "\n".join(s for s in re.split(r"(?<=[.!?])\s+|\n+", text) if not s.rstrip().endswith("?")))
+    has_road = bool(re.search(rf"\b{ROAD}\b", said, re.I) or routes(text, state, sure))
     about_travel = bool(_NO_TRAVEL.search(body))
     now, later = _openings(body) if has_road or about_travel else (False, False)
+    talk = has_road and any(not _OPEN_OTHER.search(p) for p in _parts(said) if _OPEN_TALK.search(p))
+    clear = bool(_CLEAR.search(text)) and not _SPOILED.search(_CLEAR.sub(" ", text.replace("’", "'")))
     still = _STILL.search(body) if has_road or about_travel else None
     status, partly, where = None, False, body
     if now:
@@ -278,14 +312,18 @@ def _road(text: str, state: str | None) -> dict[str, Any] | None:
             status = "noTravel" if about_travel and not re.search(_CLOSED_WORD, where, re.I) else "closed"
         elif _PART_OPEN.search(body):
             status, partly = "blocked", True
+        elif clear and _ONE_WAY.search(text):
+            return None      # the road isn't open, and nothing says it's closed
         else:
-            status = "reopened"
-    elif (still or later) and has_road:
+            status = "reopened" if clear else "closed"
+            later = later or not clear
+    elif (still or later or talk) and has_road:
+        later = True
         status = "blocked" if still and "block" in still.group(0).lower() else "closed"
     elif about_travel:
         status = "noTravel"
         if m := _any(_CLOSED, body):
-            status = "closed" if not _NEGATED.search(body[:m.start()]) and routes(body, state) else status
+            status = "closed" if not _NEGATED.search(body[:m.start()]) and routes(body, state, sure) else status
     elif _any(_CLOSED, body):
         status = "closed"
     elif _LINES_ROAD.search(body) and _LINES_POWER.search(body):
@@ -294,7 +332,7 @@ def _road(text: str, state: str | None) -> dict[str, Any] | None:
         status = "blocked"
     elif _WATER.search(body):
         status = "water"
-    if status is None and routes(text, state) and _SHUT.search(_WAS_SHUT.sub(" ", body)):
+    if status is None and routes(text, state, sure) and _SHUT.search(_WAS_SHUT.sub(" ", body)):
         status = "closed"      # "I-29 reopened? Nope. Still shut": the road and the word are in different sentences
     if status is None:
         return None
@@ -309,7 +347,7 @@ def _road(text: str, state: str | None) -> dict[str, Any] | None:
     if partly:
         out["partly"] = True
         out["_where"] = where
-    named = routes(where, state) or routes(body, state) or routes(text, state)
+    named = routes(where, state, sure) or routes(body, state, sure) or routes(text, state, sure)
     if named:
         out["route"], out["routeKey"] = named[0]
         if len(named) > 1:
@@ -359,7 +397,8 @@ def plain(text: str) -> str:
                   lambda m: _NUMBER_WORDS[m.group(1).lower()], text, flags=re.I)
 
 
-def read(text: str, state: str | None = None) -> Findings:
+def read(text: str, state: str | None = None, sure: bool = True) -> Findings:
+    """`sure` False: the state is only the source's own area, so "Highway 29" isn't taken for the interstate there."""
     text = re.sub(r"https?://\S+", " ", plain(text))
     if DRILL.search(text):
         return Findings()
@@ -367,7 +406,7 @@ def read(text: str, state: str | None = None) -> Findings:
     text = re.sub(r"\b([ap])\.\s?m\.", r"\1m", text, flags=re.I)
     text = re.sub(r"\b(St|Ft|Mt|Hwy|Rd|Ave|Co|Jct|No|approx|Dr|Sgt|Lt|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec)\.(?=\s)", r"\1", text)   # so a sentence isn't cut there
     f = Findings()
-    f.road = _road(text, state)
+    f.road = _road(text, state, sure)
     f.damage = _damage(text)
     if f.road:
         f.where = f.road.pop("_where", None)

@@ -123,8 +123,9 @@ class Publisher:
             return 0
         sent = 0
         for feed in list(self.pending):
-            items = sorted(self.pending[feed], key=lambda i: str(i.get("postedAt") or i.get("time") or ""),
-                           reverse=True)
+            items = sorted(self.pending[feed], key=lambda i: str(i.get("postedAt") or i.get("time") or ""), reverse=True)
+            # Closures leave first, in case the day's messages run out.
+            items.sort(key=lambda i: (i.get("road") or {}).get("status") in (None, "reopened") and not i.get("closure"))
             messages = pack(feed, items)
             remaining_msgs = list(messages)
             while remaining_msgs:

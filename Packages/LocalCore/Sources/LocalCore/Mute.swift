@@ -103,16 +103,21 @@ public struct LocalFilter: Sendable {
 
     /// Why a report is hidden, or nil when it shows.
     public func hiddenReason(_ r: LocalReport, context ctx: LocalFilterContext) -> String? {
+        if let why = mutedReason(r) { return why }
+        if maxAgeHours > 0, ctx.now.timeIntervalSince(r.postedAt) > maxAgeHours * 3600 { return "Too old" }
+        return scopeReason(r, county: r.place?.resolvedCounty, ctx)
+    }
+
+    /// What you muted yourself.
+    private func mutedReason(_ r: LocalReport) -> String? {
         if mutes.reportIDs.contains(r.id) { return "Hidden" }
         if mutes.sources.contains(where: { $0.caseInsensitiveCompare(r.source) == .orderedSame }) { return "Muted source" }
         if !mutedPhrases.isEmpty {
             let tokens = LocalText.contentTokens(r.text)
             if mutedPhrases.contains(where: { LocalText.contains(tokens, phrase: $0) }) { return "Muted word" }
         }
-        if maxAgeHours > 0, ctx.now.timeIntervalSince(r.postedAt) > maxAgeHours * 3600 { return "Too old" }
-        let county = r.place?.resolvedCounty
-        if let c = county, mutes.counties.contains(c.fips) { return "Muted county" }
-        return scopeReason(r, county: county, ctx)
+        if !mutes.counties.isEmpty, let c = r.place?.resolvedCounty, mutes.counties.contains(c.fips) { return "Muted county" }
+        return nil
     }
 
     public func allows(_ r: LocalReport, context ctx: LocalFilterContext) -> Bool { hiddenReason(r, context: ctx) == nil }
@@ -141,8 +146,12 @@ public struct LocalFilter: Sendable {
     /// Filters groups: a group shows when any of its reports shows (muted reports are removed from it).
     public func apply(_ clusters: [LocalCluster], context ctx: LocalFilterContext) -> [LocalCluster] {
         clusters.compactMap { c in
-            let kept = c.reports.filter { allows($0, context: ctx) }
+            var kept = c.reports.filter { allows($0, context: ctx) }
             guard !kept.isEmpty else { return nil }
+            // A closure never goes before a post that says the road reopened: only what you muted yourself is left out.
+            if kept.contains(where: { $0.road?.status == .reopened }), !kept.contains(where: \.isClosure) {
+                kept = c.reports.filter { kept.contains($0) || $0.isClosure && mutedReason($0) == nil }
+            }
             var copy = c
             copy.reports = kept
             return copy

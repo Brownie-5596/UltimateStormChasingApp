@@ -20,7 +20,7 @@ struct LocalFeedView: View {
 
     var body: some View {
         let all = store.visible(settings: settings, model: model)
-        let shown = glance ? Array(all.filter(LocalTopic.important.matches).prefix(6)) : all.filter(topic.matches)
+        let shown = glance ? LocalRanking.top(all.filter { LocalTopic.important.matches($0) || $0.isLiveClosure }, 6) : all.filter(topic.matches)
         let roads = Official511.now()
         List {
             Section {

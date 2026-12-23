@@ -25,6 +25,7 @@ from aiohttp import web
 from .config import CONFIG_FILE, ConfigError, load_config, parse_config_text
 from .position import Position
 from .publish import compact, envelope
+from .store import closures_first, last_pings
 from .util import parse_iso, read_json, utcnow, web_link
 
 log = logging.getLogger("engine.web")
@@ -234,7 +235,7 @@ warning covers their area (unless set otherwise).</p>
                    f"<th></th></tr>{''.join(rows) or '<tr><td>No sources yet: add some in Settings.</td></tr>'}"
                    "</table></section>")
 
-        items = eng.store.recent()[:60]
+        items = closures_first(eng.store.recent(), 60)
         irows = []
         for it in items:
             place = esc(it.place.name) if it.place else "<span class='muted'>place unknown</span>"
@@ -250,7 +251,7 @@ warning covers their area (unless set otherwise).</p>
         out.append("<section><h2>What it found (last 24 hours)</h2><table>"
                    f"{''.join(irows) or '<tr><td>Nothing yet.</td></tr>'}</table></section>")
 
-        pings = list(reversed(eng.store.state["pings"]))[:25]
+        pings = list(reversed(last_pings(eng.store.state["pings"], 25)))
         prow = "".join(f"<tr><td class='muted'>{esc(ago(p.get('time')))}</td><td>{esc(p.get('type'))}</td>"
                        f"<td>{esc(p.get('title'))}</td><td>{'sent' if p.get('sent') else 'held: ' + esc(p.get('held'))}"
                        "</td></tr>" for p in pings)

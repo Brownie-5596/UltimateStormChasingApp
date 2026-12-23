@@ -129,8 +129,8 @@ public extension LocalMapLayer {
                 "source": .string(r.source), "count": .int(c.reports.count), "urgency": .int(c.urgency.level.rawValue),
                 "lastAt": .string(ISO8601.string(c.shownAt)), "color": .string(color(c.urgency.level)),
                 "icon": .string(imageName(icon)), "iconName": .string(icon), "place": .string(c.place?.label ?? ""),
-                // A post that only says a road reopened never covers a closure's pin at the same place.
-                "sort": .int(c.isOnlyReopening ? -1 : c.urgency.level.rawValue),
+                // A post that only says a road reopened never covers a closure's pin at the same place, and nor does anything that's only as urgent.
+                "sort": .int(c.isOnlyReopening ? -1 : c.urgency.level.rawValue * 2 + (c.isLiveClosure ? 1 : 0)),
                 "trust": .string(c.trustLine),
             ]
             if c.isTimeUnknown { props["timeUnknown"] = "yes" }

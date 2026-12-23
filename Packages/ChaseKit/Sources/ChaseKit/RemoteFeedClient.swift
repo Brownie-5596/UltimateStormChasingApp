@@ -306,6 +306,20 @@ public struct RemoteFeedClient: Sendable {
         }
     }
 
+    /// The first `limit` items. A road closure is never cut: it only goes when it's too old for the reader.
+    static func newest(_ items: [JSONValue], _ limit: Int) -> [JSONValue] {
+        func closure(_ v: JSONValue) -> Bool {
+            guard let s = v.objectValue?["road"]?.objectValue?["status"]?.text else { return false }
+            return s != "reopened"
+        }
+        var room = max(0, limit - items.filter(closure).count)
+        return items.filter { v in
+            if closure(v) { return true }
+            room -= 1
+            return room >= 0
+        }
+    }
+
     /// The saved copy with the backup topic's news added (newest message wins). The engine's own cursor is kept, so the
     /// next time it answers it still sends everything the backup missed or shortened.
     private func fromBackup(_ name: String, saved: Data?) async -> Data? {
@@ -321,7 +335,7 @@ public struct RemoteFeedClient: Sendable {
             for (k, v) in m where k != "items" { env[k] = v }
             env["items"] = .array(items + old.filter { v in Self.itemID(v).map { !ids.contains($0) } ?? false })
         }
-        if let all = env["items"]?.list, all.count > Self.backupKeep { env["items"] = .array(Array(all.prefix(Self.backupKeep))) }
+        if let all = env["items"]?.list, all.count > Self.backupKeep { env["items"] = .array(Self.newest(all, Self.backupKeep)) }
         // The newest message of any feed counts as a sign of life.
         let words = got.envelopes.compactMap { $0["generated"]?.text } + [env["generated"]?.text, env["backupHeard"]?.text].compactMap { $0 }
         if let newest = words.compactMap(ISO8601.parse).max() { env["backupHeard"] = .string(ISO8601.string(newest)) }

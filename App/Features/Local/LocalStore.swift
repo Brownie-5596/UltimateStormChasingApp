@@ -43,8 +43,8 @@ final class LocalStore: ObservableObject {
         let now = Date()
         let recent = history.reports(from: now.addingTimeInterval(-Self.keepHours * 3600), to: now)
         for r in recent { reports[r.id] = r }
-        spoken.formUnion(recent.map(\.id))
         remerge(settings: ChaseServices.shared.chase.module(LocalSettings.self))
+        spoken.formUnion(recent.map(\.id) + clusters.map(\.speechKey))
     }
 
     // MARK: Refresh
@@ -154,7 +154,7 @@ final class LocalStore: ObservableObject {
             }
         }
         let cutoff = now.addingTimeInterval(-Self.keepHours * 3600)
-        reports = reports.filter { $0.value.postedAt >= cutoff }
+        reports = LocalReport.current(reports, since: cutoff)
         // Example items aren't kept in the history.
         history.append(newOnes.filter { !$0.id.hasPrefix("sample-") })
         EngineConnection.shared.keepVotes(for: Set(reports.keys))
@@ -226,12 +226,16 @@ final class LocalStore: ObservableObject {
         // A warning is being read or waiting: say nothing, and look again at the next check.
         if settings.speech.enabled, !candidates.isEmpty,
            LocalSpeechPolicy.mustWait(current: model.speech.current, queue: model.speech.queue) { return }
-        // Everything seen counts as handled, so turning speech on later doesn't read a backlog.
-        spoken.formUnion(clusters.map(\.id))
+        // Two at a time. Closures left over are read at the next check.
+        let reading = Array(candidates.prefix(2))
+        let later = settings.speech.enabled && !model.isSnoozed
+            ? Set(candidates.filter { c in c.isLiveClosure && !reading.contains { $0.id == c.id } }.map(\.speechKey)) : []
+        // Everything else seen counts as handled, so turning speech on later doesn't read a backlog.
+        spoken.formUnion(clusters.map(\.speechKey).filter { !later.contains($0) })
         guard settings.speech.enabled, !model.isSnoozed else { return }
-        for c in candidates.prefix(2) {
+        for c in reading {
             let a = Announcement(
-                id: "local-\(c.id)", date: now, category: .report, title: policy.title(c), spokenText: policy.spokenText(c, you: you),
+                id: "local-\(c.speechKey)", date: now, category: .report, title: policy.title(c), spokenText: policy.spokenText(c, you: you),
                 detailText: c.primary.text, mode: settings.speech.tone == "none" ? .speak : .toneThenSpeak,
                 tone: ToneID(rawValue: settings.speech.tone), priority: min(7, max(1, settings.speech.priority)),
                 canInterrupt: false, notify: false, link: c.primary.link, kind: LocalSpeechPolicy.speechKind, point: c.point)

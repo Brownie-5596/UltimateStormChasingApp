@@ -6,11 +6,13 @@ import feedparser
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
+from stormengine.engine import Engine
 from stormengine.events import best, may_join, road_word
 from stormengine.extract import read
 from stormengine.models import Item
 from stormengine.position import Position
 from stormengine.privacy import scrub
+from stormengine.store import closures_first, last_pings
 from stormengine.sources.bluesky import post_to_item
 from stormengine.sources.facebook_web import parse_articles
 from stormengine.sources.rss import entries_to_items
@@ -25,7 +27,7 @@ NOW = parse_iso("2026-12-23T18:00:00Z")
 
 async def test_a_stranger_cannot_reopen_an_official_closure(eng):  # noqa: F811
     dot = x(1, "iowadot", "I-29 is closed between Sloan and Onawa, blizzard conditions.", 40)
-    guy = x(2, "random_guy", "I-29 is open again between Sloan and Onawa, just drove it", 5)
+    guy = x(2, "random_guy", "I-29 is open again between Sloan and Onawa, drove it myself", 5)
     await eng.ingest(eng.sources[0], [dot, guy])
     assert dot.cluster_id == guy.cluster_id and guy.road["status"] == "reopened"
     assert road_word([dot, guy]) is dot
@@ -130,7 +132,7 @@ async def test_time_unknown_is_never_new_and_never_pinged(eng):  # noqa: F811
      ("Hillsboro", "Grand Forks")),
     ("The no travel advisory has been lifted for Cass County. It remains in effect for Grand Forks County.", "noTravel", True, None),
     ("I-90 reopened to local traffic only.", "blocked", True, None),
-    ("US 2 has reopened. The highway closed Tuesday night because of blizzard conditions.", "reopened", None, None),
+    ("US 2 has reopened. The highway closed Tuesday night because of blizzard conditions.", "closed", None, None),
     ("I-94 between Fargo and Bismarck will not reopen tonight.", "closed", None, ("Fargo", "Bismarck")),
     ("I-70 will reopen at 6 p.m. from Salina to Hays.", "closed", None, ("Salina", "Hays")),
     ("I-80 is closed until it reopens Tuesday.", "closed", None, None),
@@ -147,14 +149,12 @@ def test_closed_wins(text, status, partly, ends):
 
 @pytest.mark.parametrize("text", [
     "Rumor control: reports that I-94 is closed at Valley City are false.",
-    "Reports that I-94 is open again are false.",
     "This is a drill: Highway 2 closed near Larimore for a full-scale emergency exercise.",
     "Oh great, I-29 closed again near Grand Forks, must be a day ending in y lol",
     "If I-29 is closed tomorrow, we will move the Fargo game to Sunday.",
     "I-94 could be closed west of Jamestown tonight if winds increase.",
     "Remember when I-94 was closed near Jamestown? Stay home tonight.",
     "Is I-29 open again?",
-    "I think I-29 is open again, not sure though",
     "Warming shelter now open just off Highway 2 in Larimore.",
 ])
 def test_nothing_is_said_about_the_road(text):
@@ -261,11 +261,11 @@ def test_places_and_numbers_stay(text):
     ("I-90 Rapid City to Wall: OPEN. Wall to Murdo: CLOSED.", "closed"),
     ("Highway 1 ramps reopen Dec. 23 as the closure shifts", "blocked"),
     ("Both directions of I-80 reopened. Westbound traffic is detoured while the westbound tunnel is closed.", "closed"),
-    ("Crews still on track for Monday morning rush hour reopening of Interstate 64", None),
+    ("Crews still on track for Monday morning rush hour reopening of Interstate 64", "closed"),
     ("Burger King is hosting the grand reopening of its location just off Cornhusker Highway", None),
     ("Officers blocked protesters from walking onto I-25", None),
     ("False alarm folks, Highway 20 was never shut down near Fort Dodge.", None),
-    ("Northbound US-131 business route reopens after a car fire", "reopened"),
+    ("Northbound US-131 business route reopens after a car fire", "closed"),
     ("I-80 in Nevada has reopened after a tunnel fire", "reopened"),
 ])
 def test_real_wordings(text, status):
@@ -322,6 +322,21 @@ def test_which_road_posts_may_join():
     ("Eastbound I-80 open. Westbound no go at Gothenburg.", "closed"),
     ("Drove around the barricades, I-94 open my foot. Closed at Jamestown.", "closed"),
     ("I-94 reopened at Fargo. Shut at Jamestown.", "closed"),
+    ("Reports that I-94 is open again are false.", "closed"),
+    ("I think I-29 is open again, not sure though", "closed"),
+    ("I-29 had reopened at Hillsboro but troopers just dropped the gates again.", "closed"),
+    ("Everyone says I-94 is back open. It isn't. Turned around at Casselton.", "closed"),
+    ("I-94 reopened for ten minutes, then they shut it again at Valley City.", "closed"),
+    ("I-80 is open to Grand Island. Past that, forget it, barricades up.", "closed"),
+    ("Truckers: I-80 reopening at Kearney has been cancelled.", "closed"),
+    ("I-35 is open again, just kidding, still barricaded at Ames.", "closed"),
+    ("I-90 reopened at Wall, then closed at Kadoka after a pileup.", "closed"),
+    ("I-29 now open north of Brookings; travel south to Sioux Falls not advised.", "noTravel"),
+    ("I-70 reopened to escorted traffic only near Colby.", "closed"),
+    ("If you heard I-70 reopened at Hays, that's wrong.", "closed"),
+    ("I-70 isn’t reopening at Goodland tonight, folks.", "closed"),
+    ("US 81 has fully reopened near York. Drive safe.", "reopened"),
+    ("UPDATE: I-90 has reopened at MP 93.", "reopened"),
 ])
 def test_unclear_is_closed(text, status):
     r = read(text, "ND").road
@@ -352,3 +367,107 @@ def test_exact_spots_go(text):
 ])
 def test_places_and_links_stay(text):
     assert scrub(text) == text
+
+
+# ---- third review: a live closure never vanishes ----
+
+CLOSED = "I-29 is closed from Sloan to Onawa due to blizzard conditions."
+
+
+async def test_the_same_words_later_are_a_new_closure(eng):  # noqa: F811
+    a = x(1, "iowadot", CLOSED, 20 * 60)
+    b = x(2, "iowadot", "I-29 has reopened from Sloan to Onawa.", 10 * 60)
+    c = x(3, "iowadot", CLOSED, 1)
+    a.media = c.media = [{"id": "x:closed-sign"}]
+    n = x(4, "iowadot", "No travel advised on I-80 from Adair to Stuart due to blizzard conditions tonight.", 20 * 60)
+    m = x(5, "iowadot", n.text, 1)
+    quote = x(6, "omaha_scanner", "I-35 is closed at Ames", 1, origin={"key": "x:iowadot", "kind": "quotes", "postedAt": iso(utcnow() - timedelta(hours=20))})
+    file = x(7, "omaha_scanner", "I-35 is closed at Clear Lake, worst storm since January 5, 2022 or 3 years ago (file photo)", 1)
+    for it in (a, b, c, n, m, quote, file):
+        await eng.ingest(eng.sources[0], [it])
+    assert not any(i.old for i in (a, c, n, m, quote, file)), [i.old_why for i in (a, c, n, m, quote, file)]
+    dated = [x(8, "omaha_scanner", "I-35 closed at Ames, January 5, 2022", 1), x(9, "omaha_scanner", "#tbt I-35 closed at Ames, blizzard", 1)]
+    await eng.ingest(eng.sources[0], dated)
+    assert all(i.old for i in dated)
+    trees = [x(20 + n, "omaha_scanner", "Trees and power poles snapped all over town near Elkhorn tonight", m) for n, m in enumerate((13 * 60, 1))]
+    await eng.ingest(eng.sources[0], trees)
+    assert trees[1].old, "anything else is still caught"
+
+
+async def test_a_full_store_never_drops_a_closure(eng):  # noqa: F811
+    eng.store.max_items = 20
+    a, b = x(1, "iowadot", CLOSED, 300), x(2, "iowadot", "I-29 has reopened from Sloan to Onawa.", 60)
+    await eng.ingest(eng.sources[0], [a, b])
+    await eng.ingest(eng.sources[0], [x(100 + n, f"s{n}", f"Snow in town number {n} tonight", n % 50) for n in range(60)])
+    eng.store.prune()
+    assert a.id in eng.store.items and len(eng.store.items) == 20
+    page = [i.id for i in closures_first([*eng.store.items.values(), b], 30)]
+    assert page.index(a.id) < page.index(b.id)
+    eng.store.items[b.id], a.posted_at = b, utcnow() - timedelta(hours=25)
+    eng.store.max_items = 500
+    eng.store.prune()
+    assert (a.id in eng.store.items) == (b.id in eng.store.items), "never before its reopening"
+    assert a.id in eng.store.items and a in eng.store.recent()
+    pings = [{"n": 0, "closure": True}] + [{"n": n} for n in range(1, 9)]
+    assert [p["n"] for p in last_pings(pings, 3)] == [0, 7, 8]
+
+
+async def test_your_false_is_only_about_that_post(eng):  # noqa: F811
+    guy, dot = x(1, "random_guy", CLOSED, 20), x(2, "iowadot", CLOSED, 5)
+    await eng.ingest(eng.sources[0], [guy])
+    assert eng.vote(guy.id, "false")
+    await eng.ingest(eng.sources[0], [dot])
+    assert guy.cluster_id == dot.cluster_id and dot.verdict is None and road_word([guy, dot]) is dot
+
+
+async def test_an_edited_post_that_now_says_closed(eng):  # noqa: F811
+    eng.positions.update(Position(42.2, -96.3, utcnow(), True, "app"))
+    texts = ["I-29 update from Sloan to Onawa: roads are icy", CLOSED, CLOSED, "I-29 has reopened from Sloan to Onawa.", CLOSED]
+    for t in texts:
+        await eng.ingest(eng.sources[0], [x(1, "iowadot", t, 60)])
+    said = [i.road["status"] for i in eng.store.items.values() if i.road]
+    assert said == ["closed", "reopened", "closed"]
+
+
+def test_highway_29_is_only_i29_where_that_runs():
+    def key(text, state, sure=True):
+        return read(text, state, sure).road["routeKey"]
+    assert key("Highway 29 closed at Fargo", "ND") == key("Interstate 29 closed", "ND") == key("I-29 closed", None) == "I29"
+    assert key("Highway 29 closed", "MN") == key("Highway 29 closed", None) == key("Highway 29 closed", "ND", False) == "HWY29"
+    assert key("Highway 2 closed", "ND") == "HWY2" and key("Hwy 80 closed", "NE") == "I80" and key("Hwy 80 closed", "KS") == "HWY80"
+
+
+async def test_one_ping_for_one_road_and_place(eng):  # noqa: F811
+    eng.pinger.cfg["types"]["road-closed"]["on"] = eng.pinger.cfg["types"]["trusted-urgent"]["on"] = True
+    eng.positions.update(Position(42.2, -96.3, utcnow(), True, "app"))
+    sent = lambda: len([m for m in eng.ntfy.sent if m["topic"] == "p"])  # noqa: E731
+
+    async def post(n, text, minutes=1):
+        it = x(n, f"s{n}", text, minutes)
+        it.from_list = True
+        await eng.ingest(eng.sources[0], [it])
+        return it
+    for n, t in enumerate(["I-29 closed from Sloan to Onawa.", "I-29 closed at Sloan, IA", "Interstate 29 shut down at Sloan, IA, no travel advised",
+                           "Highway 29 closed at Sloan, IA, whiteout", "I-29 closed from Sloan to the Missouri border"]):
+        await post(n, t)
+    assert sent() == 1
+    await post(10, "I-29 and US 20 closed at Sloan, IA")
+    assert sent() == 2, "another road is news"
+    await post(11, "I-29 has reopened at Sloan, IA.")
+    await post(12, "I-29 closed at Sloan, IA after a pileup")
+    assert sent() == 2, "not again within half an hour"
+    for p in eng.store.state["road_pings"]:
+        p["time"] = iso(utcnow() - timedelta(minutes=40))
+    await post(13, "I-29 has reopened at Sloan, IA!", 0)
+    await post(14, "I-29 closed again at Sloan, IA", 0)
+    assert sent() == 3
+    await post(15, "People trapped in cars on I-29 at Sloan, IA, road closed", 0)
+    assert sent() == 4, "people in danger still ping"
+
+
+async def test_the_last_pings_of_the_day_are_for_closures(eng):  # noqa: F811
+    eng.pinger.cfg["daily_limit"] = 20
+    for _ in range(15):
+        eng.store.bump("pings")
+    assert not (await eng.pinger.send("local-damage", "t", "m")).sent
+    assert (await eng.pinger.send("road-closed", "t", "m", closure=True, force=False)).sent == eng.pinger.type_settings("road-closed").get("on", True)

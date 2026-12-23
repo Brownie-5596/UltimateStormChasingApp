@@ -7,10 +7,11 @@ import re
 from datetime import timedelta
 from typing import Any, Iterable
 
-from .models import Item
+from .extract import routes
+from .models import Item, is_closure, is_open
 from .registry import TRUST_ORDER
 from .trust import Trust
-from .util import iso, miles_between, trim
+from .util import iso, miles_between, parse_iso, trim, utcnow
 
 ROAD_WINDOW = timedelta(hours=12)
 ROAD_MILES = 15
@@ -100,20 +101,54 @@ def find_event(it: Item, recent: list[Item]) -> Item | None:
     return None
 
 
-def is_open(it: Item) -> bool:
-    return bool(it.road) and it.road.get("status") == "reopened"   # type: ignore[union-attr]
-
-
 def road_word(items: list[Item]) -> Item | None:
     """The road post that's shown: the newest closure from the most trusted source. A post that says the road reopened
     never replaces a closure, whoever wrote it. Posts with no readable time never replace a
     dated one. The app does the same (LocalCore Trust.swift `roadReport`)."""
     roads = [i for i in items if i.road and not i.old]
+    roads = [i for i in roads if i.verdict != "false"] or roads      # your "false" is about the posts you tapped
     word: Item | None = None
     for it in sorted([i for i in roads if not is_open(i)] or roads, key=lambda i: (not i.time_unknown, i.posted_at)):
         if word is None or TRUST_ORDER.get(it.trust, 0) >= TRUST_ORDER.get(word.trust, 0):
             word = it
     return word
+
+
+PING_ROAD_WINDOW = timedelta(hours=12)
+
+
+def road_keys(it: Item) -> set[str]:
+    """Every road the post says is closed."""
+    r = it.road or {}
+    state = it.place.state if it.place else None
+    return {k for k in [r.get("routeKey"), *(k for n in r.get("alsoRoutes") or [] for _, k in routes(n, state))] if k}
+
+
+def pinged_before(it: Item, pings: list[dict[str, Any]], everyone: Iterable[Item]) -> bool:
+    """Was there a ping about this closure already: the same road, within 15 miles, and no word
+    since that the road reopened (or you called that post false)? People in danger on a road that's only been pinged as closed still ping."""
+    keys = road_keys(it)
+    if not keys or not it.place:
+        return any(p.get("cluster") == (it.cluster_id or it.id) for p in pings)
+    left = set(keys)
+    posts = {i.id: i for i in everyone}
+    for p in pings:
+        when = parse_iso(p.get("time"))
+        if when is None or utcnow() - when > PING_ROAD_WINDOW or p.get("lat") is None or it.urgency >= 3 > int(p.get("urgency", 0)):
+            continue
+        if miles_between(it.place.lat, it.place.lon, p["lat"], p["lon"]) > ROAD_MILES:
+            continue
+        was = posts.get(p.get("id", ""))
+        if was and was.verdict == "false":
+            continue
+        for k in left & set(p.get("keys") or []):
+            again = any(is_open(o) and (o.road or {}).get("routeKey") == k and when < max(o.posted_at, o.fetched_at)
+                        and o.posted_at <= it.posted_at and o.place
+                        and miles_between(o.place.lat, o.place.lon, it.place.lat, it.place.lon) <= ROAD_MILES for o in posts.values())
+            # A stranger's "it's open" can't make the phone buzz over and over: at most once in half an hour.
+            if not again or utcnow() - when < timedelta(minutes=30):
+                left.discard(k)
+    return not left
 
 
 def sides(items: list[Item]) -> list[list[Item]]:

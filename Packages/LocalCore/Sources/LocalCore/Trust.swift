@@ -191,8 +191,10 @@ public extension LocalCluster {
     /// A post with no readable time never replaces a dated one. The engine does the same (events.py `road_word`).
     var roadReport: LocalReport? {
         let all = current.filter { $0.road != nil }
-        let closures = all.filter { !Self.isOpen($0) }
-        let list = (closures.isEmpty ? all : closures).sorted {
+        let closures = all.filter(\.isClosure)
+        // Your "false" is about the posts you tapped: another closure still counts.
+        let standing = closures.filter { $0.verdict != "false" }
+        let list = (!standing.isEmpty ? standing : closures.isEmpty ? all : closures).sorted {
             $0.isTimeUnknown != $1.isTimeUnknown ? $0.isTimeUnknown : $0.postedAt < $1.postedAt
         }
         return list.reduce(nil as LocalReport?) { word, r in
@@ -305,10 +307,27 @@ public extension LocalCluster {
     /// A rescue, a search or a closed area: keep out of the way.
     var stayClear: Bool { current.contains { $0.stayClear == true } }
 
-    /// "true", "false" (your answer) or "backed" (another source said the same).
+    /// "true", "false" (your answer) or "backed" (another source said the same). "false" only when you said so about every
+    /// closure in it (or every post, when it isn't about a road): a later post of someone else isn't false because an earlier one was.
     var verdict: String? {
-        let all = (isOld ? reports : supporting).compactMap(\.verdict)
-        return all.first { $0 == "true" || $0 == "false" } ?? all.first
+        let shown = isOld ? reports : supporting
+        let closures = shown.filter(\.isClosure)
+        if (closures.isEmpty ? shown : closures).allSatisfy({ $0.verdict == "false" }) { return "false" }
+        let rest = shown.compactMap(\.verdict).filter { $0 != "false" }
+        return rest.first { $0 == "true" } ?? rest.first
+    }
+
+    /// A closure that's shown as closed right now.
+    var isLiveClosure: Bool { road != nil && !isOnlyReopening && !isOld && verdict != "false" }
+
+    /// What the radio remembers after reading this item. It changes when the road is reported closed again after a post that
+    /// said it reopened, or after a closure you called false, so the new closure is read too.
+    var speechKey: String {
+        let closures = current.filter { $0.isClosure && $0.verdict != "false" }.sorted { $0.postedAt < $1.postedAt }
+        let ended = current.filter { $0.road != nil && ($0.road?.status == .reopened || $0.verdict == "false") }.map(\.postedAt)
+        guard let newest = closures.last, let since = ended.filter({ $0 <= newest.postedAt }).max(),
+              let first = closures.first(where: { $0.postedAt >= since }) else { return id }
+        return id + "#" + first.id
     }
 }
 
@@ -353,6 +372,15 @@ public extension LocalReport {
         if ea.count == 2, eb.count == 2, ea != eb { return false }
         if a.status == .reopened || b.status == .reopened { return true }
         return Set(a.alsoRoutes ?? []) == Set(b.alsoRoutes ?? []) && (a.status == .noTravel) == (b.status == .noTravel)
+    }
+
+    /// Any road post that isn't "reopened": closed, blocked, no travel advised, water, power lines.
+    var isClosure: Bool { road != nil && road?.status != .reopened }
+
+    /// Reports from after `cutoff`. A closure stays as long as a post in its group that says the road reopened.
+    static func current(_ reports: [String: LocalReport], since cutoff: Date) -> [String: LocalReport] {
+        let reopened = Set(reports.values.filter { $0.road?.status == .reopened && $0.postedAt >= cutoff }.compactMap(\.clusterId))
+        return reports.filter { $0.value.postedAt >= cutoff || $0.value.isClosure && $0.value.clusterId.map(reopened.contains) == true }
     }
 
     /// Reports that can be shown as happening now: not an old post going around again, and with a readable time.

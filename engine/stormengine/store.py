@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from .models import Item
+from .models import Item, is_closure, is_open
 from .util import iso, parse_iso, read_json, utcnow, write_json_atomic
 
 log = logging.getLogger("engine.store")
@@ -36,6 +36,8 @@ class Store:
         self.state.setdefault("paused", {})     # site or source id -> until (ISO)
         self.state.setdefault("pinged", {})     # dedupe key -> when (ISO)
         self.state.setdefault("bookmarks", {})  # per-source progress (email UID, ntfy ids...)
+        self.state.setdefault("read", {})       # id -> [hash of the words, what they said about a road], to notice edits
+        self.state.setdefault("road_pings", []) # closures pinged about: keys, place, urgency, when
         self.state.setdefault("pings", [])      # recent pings for the engine-pings feed
         self.prune()
 
@@ -52,19 +54,27 @@ class Store:
 
     def recent(self, hours: float | None = None) -> list[Item]:
         cutoff = utcnow() - (timedelta(hours=hours) if hours else self.keep)
-        items = [i for i in self.items.values() if i.posted_at >= cutoff]
+        items = self._current(cutoff)
         return sorted(items, key=lambda i: i.posted_at, reverse=True)
+
+    def _current(self, cutoff: datetime) -> list[Item]:
+        """Posts newer than `cutoff`. A closure stays as long as a post in its group that says the road reopened."""
+        reopened = {i.cluster_id or i.id for i in self.items.values() if is_open(i) and i.posted_at >= cutoff}
+        return [i for i in self.items.values() if i.posted_at >= cutoff or is_closure(i) and (i.cluster_id or i.id) in reopened]
 
     def prune(self) -> None:
         now = utcnow()
         cutoff = now - self.keep
-        self.items = {k: v for k, v in self.items.items() if v.posted_at >= cutoff}
+        self.items = {i.id: i for i in self._current(cutoff)}
         if len(self.items) > self.max_items:
-            keep = sorted(self.items.values(), key=lambda i: i.posted_at, reverse=True)[: self.max_items]
-            self.items = {i.id: i for i in keep}
+            # The limit is for everything else: a closure only goes when it's too old.
+            self.items = {i.id: i for i in closures_first(list(self.items.values()), self.max_items)}
         seen_cutoff = now - timedelta(days=4)
         self.state["seen"] = {k: v for k, v in self.state["seen"].items()
                               if (parse_iso(v) or now) >= seen_cutoff}
+        self.state["read"] = {k: v for k, v in self.state["read"].items() if k in self.state["seen"]}
+        self.state["road_pings"] = [p for p in self.state["road_pings"]
+                                    if (parse_iso(p.get("time")) or now) >= now - timedelta(days=1)]
         self.state["pinged"] = {k: v for k, v in self.state["pinged"].items()
                                 if (parse_iso(v) or now) >= now - timedelta(days=2)}
         self.state["paused"] = {k: v for k, v in self.state["paused"].items() if (parse_iso(v) or now) > now}
@@ -72,7 +82,8 @@ class Store:
         self.state["counters"] = {k: v for k, v in self.state["counters"].items()
                                   if k.split(":", 1)[0] >= _days_ago(today, 3)}
         self.state["pings"] = [p for p in self.state["pings"]
-                               if (parse_iso(p.get("time")) or now) >= now - timedelta(hours=24)][-100:]
+                               if (parse_iso(p.get("time")) or now) >= now - timedelta(hours=24)]
+        self.state["pings"] = last_pings(self.state["pings"], 100)
 
     # ---- counters, pauses, bookmarks ----
     def count(self, name: str, day: str | None = None) -> int:
@@ -113,6 +124,41 @@ class Store:
             write_json_atomic(self.state_path, self.state)
         except OSError as e:
             log.warning("Couldn't save engine state: %s", e)
+
+
+def closures_first(items: list[Item], limit: int) -> list[Item]:
+    """Newest first, cut to `limit`, but no closure is ever cut, and a post that says a road reopened never stands above
+    a closure of that road."""
+    items = sorted(items, key=lambda i: i.posted_at, reverse=True)
+    closures = [i for i in items if is_closure(i) and not i.old]
+    room = max(0, limit - len(closures))
+    kept = {i.id for i in closures} | {i.id for i in [i for i in items if not is_closure(i) or i.old][:room]}
+    out: list[Item] = []
+    waiting: list[Item] = []
+    left = list(closures)
+
+    def held(o: Item) -> bool:
+        return is_open(o) and any(not o.road.get("routeKey") or c.road.get("routeKey") in (None, o.road.get("routeKey"))  # type: ignore[union-attr]
+                                  for c in left)
+
+    for i in (i for i in items if i.id in kept):
+        if held(i):
+            waiting.append(i)
+            continue
+        out.append(i)
+        if is_closure(i) and not i.old:
+            left.remove(i)
+            out += [w for w in waiting if not held(w)]
+            waiting = [w for w in waiting if held(w)]
+    return out + waiting
+
+
+def last_pings(pings: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """The newest ones, in the order they were sent. Pings about closures go last."""
+    if len(pings) <= limit:
+        return pings
+    order = sorted(range(len(pings)), key=lambda n: (bool(pings[n].get("closure")), n), reverse=True)[:limit]
+    return [pings[n] for n in sorted(order)]
 
 
 def local_day(now: datetime) -> str:

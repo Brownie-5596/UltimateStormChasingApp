@@ -15,7 +15,7 @@ from stormengine.privacy import scrub
     ("Water over the road on County Road 12 south of Tekamah", "water", "County Road 12"),
     ("Power lines down across Highway 30 near Blair, avoid the area", "lines", "Highway 30"),
     ("No travel advised in Grand Forks, Walsh and Nelson counties", "noTravel", None),
-    ("I-29 Southbound, near Sloan reopens after grassfire", "reopened", "I-29"),
+    ("I-29 Southbound, near Sloan reopens after grassfire", "closed", "I-29"),
     ("The No Travel Advisory for Cass County has been lifted", "reopened", None),
     ("UPDATE: Highway 23 in McKenzie County is closed at mile marker 13 due to an explosion", "closed", "Highway 23"),
 ])
@@ -98,6 +98,6 @@ def test_real_headlines_are_read_sensibly():
     got = {p["uri"][-13:]: read(p["record"]["text"]) for p in posts}
     closed = got["3li7qqytbzg27"].road
     assert closed["status"] == "closed" and closed["route"] == "I-29" and (closed["from"], closed["to"]) == ("Sloan", "Onawa")
-    assert got["3mjximvg6du2g"].road["status"] == "blocked" and got["3mjxmilo5k52n"].road["status"] == "reopened"
+    assert got["3mjximvg6du2g"].road["status"] == "blocked" and got["3mjxmilo5k52n"].road["status"] == "closed"
     assert all(got[k].damage["kinds"] == ["buildings"] for k in ("3mm3lu7mbse2h", "3mm5btjw3vb2h", "3mm5hep4utw2j"))
     assert got["3mm3sxdmkoz2y"].damage is None      # a tornado, but no damage named

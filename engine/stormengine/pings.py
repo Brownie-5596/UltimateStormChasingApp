@@ -11,7 +11,7 @@ from datetime import datetime, time, timedelta
 from typing import Any
 
 from .ntfy import Ntfy
-from .store import Store
+from .store import Store, last_pings
 from .util import iso, parse_iso, short_hash, trim, utcnow
 
 log = logging.getLogger("engine.pings")
@@ -81,7 +81,8 @@ class Pinger:
 
     async def send(self, kind: str, title: str, message: str, *, priority: int = 3, click: str | None = None,
                    tags: list[str] | None = None, key: str | None = None, cooldown_minutes: float = 0,
-                   lat: float | None = None, lon: float | None = None, force: bool = False) -> PingResult:
+                   lat: float | None = None, lon: float | None = None, force: bool = False,
+                   closure: bool = False) -> PingResult:
         if kind not in KNOWN_TYPES:
             kind_settings = self.type_settings("module")
         else:
@@ -99,11 +100,14 @@ class Pinger:
             q = self.cfg.get("quiet_hours", {})
             if in_quiet_hours(now.astimezone(), q.get("start", ""), q.get("end", "")) and \
                     priority < int(q.get("let_through_priority", 5)):
-                self._record(kind, title, message, priority, click, lat, lon, sent=False, why="quiet hours")
+                self._record(kind, title, message, priority, click, lat, lon, sent=False, why="quiet hours", closure=closure)
                 if key:
                     self.store.state["pinged"][key] = iso(now)
                 return PingResult(False, "quiet hours")
-            if self.store.count("pings") >= int(self.cfg.get("daily_limit", 60)) and priority < 5:
+            limit = int(self.cfg.get("daily_limit", 60))
+            if not closure:
+                limit -= min(10, limit // 4)      # the last ones of the day are kept for road closures
+            if self.store.count("pings") >= limit and priority < 5:
                 return PingResult(False, "daily ping limit reached")
         if not self.topic:
             return PingResult(False, "no ping topic set (NTFY_PING_TOPIC in .env)")
@@ -117,12 +121,12 @@ class Pinger:
         self.store.bump("pings")
         if key:
             self.store.state["pinged"][key] = iso(now)
-        self._record(kind, title, message, priority, click, lat, lon, sent=True, why=None)
+        self._record(kind, title, message, priority, click, lat, lon, sent=True, why=None, closure=closure)
         log.info("Ping sent (%s, priority %s): %s", kind, priority, title)
         return PingResult(True, "sent")
 
     def _record(self, kind: str, title: str, message: str, priority: int, click: str | None, lat: float | None,
-                lon: float | None, sent: bool, why: str | None) -> None:
+                lon: float | None, sent: bool, why: str | None, closure: bool = False) -> None:
         now = utcnow()
         rec: dict[str, Any] = {"id": f"ping:{short_hash(kind, title, iso(now) or '')}", "type": kind,
                                "title": title, "message": trim(message, 600), "priority": priority,
@@ -131,9 +135,11 @@ class Pinger:
             rec["url"] = click
         if lat is not None and lon is not None:
             rec["lat"], rec["lon"] = round(lat, 3), round(lon, 3)
+        if closure:
+            rec["closure"] = True
         if why:
             rec["held"] = why
         self.store.state["pings"].append(rec)
-        self.store.state["pings"] = self.store.state["pings"][-100:]
+        self.store.state["pings"] = last_pings(self.store.state["pings"], 100)
         if self.on_ping:
             self.on_ping(rec)

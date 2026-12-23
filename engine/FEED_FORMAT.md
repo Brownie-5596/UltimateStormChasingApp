@@ -34,7 +34,7 @@ ChaseKit's `RemoteFeedClient` does both: the PC first, the backup topic when the
 - **Only what's new:** every answer adds `cursor` and `full` to the envelope. Send the cursor back as `since`:
   - `"full": true` → `items` is the whole feed (no cursor yet, or the engine restarted). Replace what you have.
   - `"full": false` → `items` holds only new and changed items (replace by `id`), and `removed` lists ids to drop.
-- Answers are gzip-compressed. The feed holds the last `publish.keep_hours` (24 h), newest first.
+- Answers are gzip-compressed. The feed holds the last `publish.keep_hours` (24 h), newest first. `publish.max_items` never cuts a road closure. A listed post that's edited and now says something else about a road comes as a new item, with `#2` after its `id`.
 - The same feeds are also written whole to `engine/data/feeds/<feed>.json` for other tools on the PC.
 
 ### B. The private ntfy topic (the backup)
@@ -106,13 +106,13 @@ batches and stops these before pings are affected.
 | `sourceType` | string | no | From the source lists: `sheriff`, `emergency`, `police`, `fire`, `roads`, `patrol`, `nws`, `power`, `county`, `city`, `state`, `scanner`, `tv`, `radio`, `paper`. |
 | `origin` | object | no | What the post quotes or mentions ("via @agency"): `kind` (`quotes`, `mentions`), `source`, `url`, `postedAt`. It lends no trust: `trust` is always the label of whoever posted the words. Someone not on the lists is "a post on X", never a name. |
 | `repostedBy` | string | no | Who passed it on, when the site itself marks it as a repost. The rest of the item is then the original post, with its own label. |
-| `old`, `oldWhy` | bool, string | no | The post, its text or its photo was around before; `oldWhy` says how that's known. Don't put it on the map or read it out. |
+| `old`, `oldWhy` | bool, string | no | The post, its text or its photo was around before; `oldWhy` says how that's known. A closure is never old because of its words or photo, only by its own date. Don't put it on the map or read it out. |
 | `topics` | [string] | no | `road`, `damage`. |
 | `road` | object | no | `status`: `closed`, `blocked`, `noTravel`, `water`, `lines` (power lines on it), `reopened`. Optional `route` ("I-29"), `routeKey` ("I29", for matching 511; `HWY2` when the post didn't say which kind), `alsoRoutes`, `from`, `to`, `partly` (`true`: part of it is open again, and `from`, `to` are the part that isn't). When a post says both open and closed, closed wins. `reopened` only means the post says so: it never replaces a closure in its group, whoever wrote it, and is never pinged or read out. Show "a post says it reopened, check 511". |
 | `damage` | object | no | `kinds`: `buildings`, `trees`, `lines`, `crops`, `vehicles`, `injuries`, `other`; `survey`: `planned` or `result` for a Weather Service survey. |
 | `stayClear` | bool | no | An active rescue or closed area. |
 | `trackRecord` | object | no | `checked` and `right` counts for this source, only once at least 10 were checked. |
-| `verdict` | string | no | `true` or `false` (your tap), `backed` (another source said it). Missing = not confirmed, which isn't "wrong". |
+| `verdict` | string | no | `true` or `false` (your tap, about this post only, not about others in its group), `backed` (another source said it). Missing = not confirmed, which isn't "wrong". |
 | `alsoFrom` | [object] | no | On the first item of a cluster: short entries (`id`, `source`, `sourceKind`, `postedAt`, `url`) for the later duplicates. The duplicates are still in the feed as their own items. |
 
 `place`:

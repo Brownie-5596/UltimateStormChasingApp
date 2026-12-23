@@ -14,7 +14,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from .dedupe import similarity, tokens
-from .models import Item
+from .models import Item, is_closure
 from .registry import TRUST_ORDER, SourceRegistry, account_key
 from .store import Store
 from .util import iso, parse_iso, short_hash, utcnow
@@ -33,6 +33,12 @@ _DATE_WORDS = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)
 _DATE_NUM = re.compile(r"\b(\d{1,2})/(\d{1,2})/((?:19|20)?\d\d)\b")
 
 
+# For a closure only words that can't be about anything else: "worst since 2 years ago" or "(file photo)" says nothing.
+_THROWBACK_ROAD = re.compile(r"#tbt\b|#throwback|\bthrowback\b|\bflashback\b|\bon\s+this\s+(?:day|date)\s+in\b|\blooking\s+back\b|"
+                             r"^\W*(?:\d+|one|a|two|three|four|five|ten)\s+years?\s+ago\b|\byears?\s+ago\s+today\b", re.I)
+_SINCE = re.compile(r"\b(?:since|than|like|as|from|until|before)\s+(?:\w+\s+){0,4}$", re.I)
+
+
 def newest_date(text: str) -> date | None:
     """The latest full date (with a year) written in the text."""
     found: list[date] = []
@@ -48,6 +54,13 @@ def newest_date(text: str) -> date | None:
         except ValueError:
             continue
     return max(found) if found else None
+
+
+def _undated(text: str) -> str:
+    """Without dates that are only compared with: "the longest closure since March 14, 2019"."""
+    for pat in (_DATE_WORDS, _DATE_NUM):
+        text = pat.sub(lambda m: " " if _SINCE.search(m.string[:m.start()]) else m.group(0), text)
+    return text
 
 
 def default_trust(it: Item, cfg: dict[str, Any] | None) -> str | None:
@@ -108,29 +121,34 @@ class Trust:
         it.origin = {k: v for k, v in o.items() if v}
 
     # ---- old posts ----
-    def check_age(self, it: Item, now: datetime | None = None) -> None:
-        """Marks posts and photos that were around before, and remembers this one."""
+    def check_age(self, it: Item, now: datetime | None = None, text: str | None = None) -> None:
+        """Marks posts and photos that were around before, and remembers this one. `text`: as posted, before names went.
+
+        A road closure is never old because of its words or photo: agencies post the same sentence and the same picture
+        for every closure. Only its own date counts."""
+        words_of = text if text is not None else it.text or ""
+        closure = is_closure(it)
         now = now or utcnow()
         why = None
         original = parse_iso((it.origin or {}).get("postedAt"))
-        if original and it.posted_at - original > OLD_AFTER:
+        if original and it.posted_at - original > OLD_AFTER and not closure:
             why = f"the original post is from {_day(original)}"
-        elif _THROWBACK.search(it.text or ""):
+        elif (_THROWBACK_ROAD if closure else _THROWBACK).search(words_of):
             why = "it looks back at something from the past"
-        elif (d := newest_date(it.text)) and d < (it.posted_at - timedelta(days=3)).date():
+        elif (d := newest_date(_undated(words_of) if closure else words_of)) and d < (it.posted_at - timedelta(days=3)).date():
             why = f"it's about {d.strftime('%B')} {d.day}, {d.year}"
-        words = tokens(it.text)
+        words = tokens(words_of)
         texts, media = self.store.state["texts"], self.store.state["media"]
         if len(words) >= 7:
             key = short_hash(" ".join(sorted(words)))
             first = parse_iso((texts.get(key) or [None])[0])
-            if first and it.posted_at - first > OLD_AFTER:
+            if first and it.posted_at - first > OLD_AFTER and not closure:
                 why = why or f"the same words were posted on {_day(first)}"
-            elif not first or it.posted_at < first:
+            if not first or it.posted_at < first:
                 texts[key] = [iso(it.posted_at), it.origin_key or ""]
         for m in it.media:
             first = parse_iso(m.get("made")) or parse_iso(media.get(m["id"]))
-            if first and it.posted_at - first > OLD_AFTER:
+            if first and it.posted_at - first > OLD_AFTER and not closure:
                 why = why or f"the photo or video is from {_day(first)}"
             if not first or m["id"] not in media:
                 media.setdefault(m["id"], iso(min(first or it.posted_at, it.posted_at)))

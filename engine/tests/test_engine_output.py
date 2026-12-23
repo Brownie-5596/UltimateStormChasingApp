@@ -87,7 +87,9 @@ async def test_engine_output_files(tmp_path, clock):
         _same("1-road-blocked.json", first)
 
         clock["t"] = parse_iso("2026-05-18T00:30:00Z")
-        await eng.ingest(ktiv, [item("3mjxmilo5k52n", 27)])
+        again = item("3mjxmilo5k52n", 27)
+        again.text = "I-29 has reopened near Sloan after a grass fire."     # reworded: "reopens" alone doesn't count any more
+        await eng.ingest(ktiv, [again])
         await eng.ingest(news, [item("3mm3lu7mbse2h")])
         second = await get("local-reports", first["cursor"])
         assert second["full"] is False

@@ -140,7 +140,7 @@ public struct LocalSpeechPolicy: Sendable {
     public init(settings: LocalSpeechSettings) { self.settings = settings }
 
     public func shouldSpeak(_ c: LocalCluster, alreadySpoken: Set<String>, you: GeoPoint?, now: Date) -> Bool {
-        guard settings.enabled, !c.isOld, !c.isTimeUnknown, !c.isOnlyReopening, c.verdict != "false", c.urgency.level >= settings.minUrgency, !alreadySpoken.contains(c.id) else { return false }
+        guard settings.enabled, !c.isOld, !c.isTimeUnknown, !c.isOnlyReopening, c.verdict != "false", c.urgency.level >= settings.minUrgency, !alreadySpoken.contains(c.speechKey) else { return false }
         guard now.timeIntervalSince(c.shownAt) <= settings.maxAgeMinutes * 60 else { return false }
         if settings.maxMiles > 0 {
             guard let you, let p = c.point else { return false }

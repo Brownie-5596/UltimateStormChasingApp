@@ -158,3 +158,13 @@ class Item:
             topics=list(d.get("topics") or []), road=d.get("road"), damage=d.get("damage"),
             stay_clear=bool(d.get("stayClear")),
         )
+
+
+def is_open(it: Item) -> bool:
+    """A post that says a road reopened."""
+    return bool(it.road) and it.road.get("status") == "reopened"   # type: ignore[union-attr]
+
+
+def is_closure(it: Item) -> bool:
+    """Any road post that isn't a reopening: closed, blocked, no travel advised, water, power lines."""
+    return bool(it.road) and not is_open(it)

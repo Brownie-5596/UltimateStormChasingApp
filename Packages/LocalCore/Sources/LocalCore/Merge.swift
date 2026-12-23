@@ -161,9 +161,9 @@ public struct LocalMerger: Sendable {
             }
             out.append(LocalCluster(id: rs[0].id, reports: rs, urgency: UrgencyResult(level: best.level, matched: matched)))
         }
-        return out.sorted { (a: LocalCluster, b: LocalCluster) -> Bool in
+        return LocalRanking.reopeningsBelow(out.sorted { (a: LocalCluster, b: LocalCluster) -> Bool in
             a.urgency.level != b.urgency.level ? a.urgency.level > b.urgency.level : a.lastAt > b.lastAt
-        }
+        })
     }
 
     /// Storm reports all link to one general page (the NWS report map, SpotterNetwork, mPING), so the same link
@@ -212,7 +212,38 @@ public enum LocalRanking {
 
     /// Sorts clusters for the feed at `now`.
     public static func sorted(_ clusters: [LocalCluster], now: Date, newestFirst: Bool = false) -> [LocalCluster] {
-        if newestFirst { return clusters.sorted { $0.lastAt > $1.lastAt } }
-        return clusters.sorted { feedOrder($0, $1, now: now) }
+        reopeningsBelow(clusters.sorted { newestFirst ? $0.lastAt > $1.lastAt : feedOrder($0, $1, now: now) })
+    }
+
+    /// An item that only says a road reopened goes below every closure of that road ("Highway 2" may be US 2, and a post
+    /// without a road's name may be about any).
+    static func reopeningsBelow(_ list: [LocalCluster]) -> [LocalCluster] {
+        guard list.contains(where: \.isOnlyReopening) else { return list }
+        func about(_ o: LocalCluster, _ c: LocalCluster) -> Bool {
+            guard c.isLiveClosure else { return false }
+            guard let a = o.road?.routeKey, let b = c.road?.routeKey else { return true }
+            return Official511.sameRoute(a, b)
+        }
+        var out: [LocalCluster] = [], waiting: [LocalCluster] = []
+        for (i, c) in list.enumerated() {
+            let rest = list[(i + 1)...]
+            if c.isOnlyReopening, rest.contains(where: { about(c, $0) }) { waiting.append(c); continue }
+            out.append(c)
+            guard c.isLiveClosure else { continue }
+            out += waiting.filter { w in !rest.contains { about(w, $0) } }
+            waiting.removeAll { w in !rest.contains { about(w, $0) } }
+        }
+        return out + waiting
+    }
+
+    /// The first `limit` items, but every closure that's shown as closed stays in, whatever the limit, and at least half
+    /// of the places are for the rest (people trapped matter more than the tenth closed road).
+    public static func top(_ list: [LocalCluster], _ limit: Int) -> [LocalCluster] {
+        var room = max(limit / 2, limit - list.filter(\.isLiveClosure).count)
+        return list.filter { c in
+            if c.isLiveClosure { return true }
+            room -= 1
+            return room >= 0
+        }
     }
 }
