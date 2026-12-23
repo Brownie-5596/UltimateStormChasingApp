@@ -90,6 +90,38 @@ final class ProbSevereTests: XCTestCase {
     }
 }
 
+final class OldStationTests: XCTestCase {
+    private func ob(_ id: String, _ time: String, lat: Double, vis: Double = 10) -> SurfaceOb {
+        SurfaceOb(station: id, name: id, network: "ND_ASOS", point: GeoPoint(lat: lat, lon: -97), time: utc(time), tempF: 10, dewF: 5,
+                  windKnots: 20, gustKnots: nil, windDirection: 330, visibilityMiles: vis, pressureMb: nil, weather: nil)
+    }
+
+    func testADeadStationIsNotTheNearest() {
+        let here = GeoPoint(lat: 47.9, lon: -97)
+        let dead = ob("DEAD", "2026-12-22T19:00:00Z", lat: 47.9, vis: 0.25), live = ob("LIVE", "2026-12-23T00:53:00Z", lat: 48.3, vis: 0.5)
+        XCTAssertEqual(SurfaceObs.nearest([dead, live], to: here).map(\.ob.station), ["LIVE", "DEAD"])
+        XCTAssertEqual(SurfaceObs.lowVisibility([dead, live], near: here, within: 100).map(\.ob.station), ["LIVE"])
+        // No signal for hours: everything is equally old, so distance decides and the age is shown.
+        XCTAssertEqual(SurfaceObs.nearest([dead], to: here).first?.ob.station, "DEAD")
+        let now = utc("2026-12-23T01:00:00Z")
+        XCTAssertTrue(SurfaceObs.isOld(dead, now: now))
+        XCTAssertFalse(SurfaceObs.isOld(live, now: now))
+        let r = Glance.readouts(ob: dead, obMiles: 0, kinematics: nil, sbCAPE: nil, nearest: nil, sunset: nil, now: now)
+        XCTAssertTrue(["temp", "wind", "vis"].allSatisfy { id in r.first { $0.id == id }?.detail?.hasSuffix("6 h old") == true }, "\(r)")
+    }
+
+    func testVisibilityAndCalm() {
+        XCTAssertEqual(SurfaceObs.visibilityText(0.25), "0.25")
+        XCTAssertEqual(SurfaceObs.visibilityText(1.5), "1.5")
+        XCTAssertEqual(SurfaceObs.visibilityText(4), "4")
+        var calm = ob("A", "2026-12-23T00:53:00Z", lat: 47)
+        calm.windKnots = 0
+        calm.windDirection = nil
+        let r = Glance.readouts(ob: calm, obMiles: 1, kinematics: nil, sbCAPE: nil, nearest: nil, sunset: nil, now: utc("2026-12-23T01:00:00Z"))
+        XCTAssertEqual(r.first { $0.id == "wind" }?.value, "Calm")
+    }
+}
+
 final class MeteogramTests: XCTestCase {
     func testParse() throws {
         let json = """
@@ -128,6 +160,32 @@ final class PanelTests: XCTestCase {
         XCTAssertEqual(PanelLayout.columns(for: .road, width: 1366), 2)
         XCTAssertEqual(PanelLayout.columns(for: .planning, width: 1366), 4)
         XCTAssertEqual(PanelLayout.columns(for: .planning, width: 390), 1)
+    }
+
+    func testAutoStaysWinterAtNight() {
+        XCTAssertEqual(PanelLayout.autoMode(sunAltitude: -30, month: 12, localHour: 21), .winter)
+        XCTAssertEqual(PanelLayout.autoMode(sunAltitude: -30, month: 3, localHour: 5), .winter)
+        XCTAssertEqual(PanelLayout.autoMode(sunAltitude: -30, month: 4, localHour: 23), .night)
+    }
+
+    /// Live answer of December 23, 2026.
+    func testWSSITimes() throws {
+        let json = #"{"features":[{"attributes":{"issue_time":"00Z 2026/12/23","start_time":"00Z 2026/12/23","end_time":"00Z 2026/12/24","idp_filedate":1797987234000}}]}"#
+        let t = try XCTUnwrap(try PanelSources.parseWSSITimes(Data(json.utf8)))
+        XCTAssertEqual(t.issued, utc("2026-12-23T00:00:00Z"))
+        XCTAssertEqual(t.end, utc("2026-12-24T00:00:00Z"))
+        XCTAssertNil(try PanelSources.parseWSSITimes(Data(#"{"features":[]}"#.utf8)))
+        XCTAssertThrowsError(try PanelSources.parseWSSITimes(Data(#"{"error":{"code":500}}"#.utf8)))
+        XCTAssertTrue(PanelSources.wssiTimesURL(layer: 24).absoluteString.contains("MapServer/24/query?where=1"))
+        XCTAssertTrue(PanelSources.wssiLayers.contains { $0.id == 26 })
+    }
+
+    func testPicturesOfOneSquareShareACenter() {
+        let a = GeoBox.gridCenter(GeoPoint(lat: 47.76, lon: -97.24)), b = GeoBox.gridCenter(GeoPoint(lat: 48.2, lon: -96.8))
+        XCTAssertEqual(a, b)
+        let f = GeoBox.around(a).fraction(of: GeoPoint(lat: 48.2, lon: -96.8))
+        XCTAssertGreaterThan(f.x, 0.5)
+        XCTAssertLessThan(f.y, 0.5)
     }
 
     func testBoxesAndURLs() {

@@ -27,6 +27,9 @@ struct PanelImage: Identifiable, Hashable, Sendable {
     var id: String
     var url: URL
     var maxAge: TimeInterval
+    /// False for a background map: the panel's age and "didn't load" come from the layers that carry the weather.
+    var isData = true
+    var opacity = 1.0
 }
 
 /// The Dashboard's data: everything the weather wall and the night section show, with the last copy of each kept in
@@ -56,6 +59,8 @@ final class DashboardStore: ObservableObject {
     @Published private(set) var sightlines: [String: SpriteFinder.Sightline] = [:]
     /// Winter storm severity layer shown (MapServer layer id).
     @Published var wssiLayer = 4
+    /// When the shown severity map was issued and what it covers (nil value: no winter impacts are outlooked).
+    @Published private(set) var wssiTimes: Stamped<WSSITimes?>?
     /// Last close lightning strike (lightning safety countdown). Kept across launches.
     @Published var lastStrike: Date? {
         didSet {
@@ -67,6 +72,8 @@ final class DashboardStore: ObservableObject {
     static let strikeKey = "dashboard.lastStrike"
     private let fetcher = URLSessionFetcher(timeout: 25)
     private var allClearTask: Task<Void, Never>?
+    /// Where each region key was, to say how far away an older copy is for.
+    private var regionPoints: [String: GeoPoint] = [:]
 
     init() {
         lastStrike = UserDefaults.standard.object(forKey: Self.strikeKey) as? Date
@@ -90,11 +97,16 @@ final class DashboardStore: ObservableObject {
     func resolveRegionIgnoringPreset() -> DashRegion? {
         var point: GeoPoint?
         var name = "Your location"
+        func old(_ t: Date) -> String? {
+            let s = Date().timeIntervalSince(t)
+            return s < 30 * 60 ? nil : (s < 5400 ? "\(Int(s / 60)) min ago" : "\(Int((s / 3600).rounded())) hr ago")
+        }
         if let loc = model.location.location {
             point = GeoPoint(lat: loc.coordinate.latitude, lon: loc.coordinate.longitude)
+            if let a = old(loc.timestamp) { name = "Your location \(a)" }
         } else if let last = services.track.last {
             point = last.point
-            name = "Last GPS fix"
+            name = "Last GPS fix" + (old(last.time).map { ", \($0)" } ?? "")
         } else if let p = model.pointInfo?.point {
             point = p
             name = model.pointInfo?.city ?? "Radio location"
@@ -104,17 +116,20 @@ final class DashboardStore: ObservableObject {
         return DashRegion(name: name, point: point, isGPS: true, key: key)
     }
 
-    /// Asks for one GPS fix when nothing is known yet (the radio isn't monitoring).
+    /// Asks for one fix when nothing is known yet (the radio isn't monitoring) or the last one is over 10 minutes old
+    /// (a parked iPad only reports when asked).
     func requestLocationIfNeeded() {
-        guard settings.preset == nil, model.location.location == nil else { return }
+        guard settings.preset == nil else { return }
+        if let l = model.location.location, Date().timeIntervalSince(l.timestamp) < 10 * 60 { return }
         model.location.requestPermission()
         model.location.requestOnce()
     }
 
     private func updateRegion() -> DashRegion? {
         guard let r = resolveRegion() else { return nil }
+        regionPoints[r.key] = r.point
         if region != r {
-            let moved = region.map { Geo.distanceMiles($0.point, r.point) > 0.5 || $0.key != r.key } ?? true
+            let moved = region.map { Geo.distanceMiles($0.point, r.point) > 0.5 || $0.key != r.key || $0.name != r.name } ?? true
             if moved { region = r }
         }
         return region
@@ -143,7 +158,8 @@ final class DashboardStore: ObservableObject {
     /// Loads what the given panels need. Cached copies show first; downloads happen only when a copy is older than
     /// its refresh time (or `force`).
     func refresh(_ panels: [PanelID], force: Bool = false) async {
-        guard let r = updateRegion() else { requestLocationIfNeeded(); return }
+        requestLocationIfNeeded()
+        guard let r = updateRegion() else { return }
         await loadPointInfo(r, force: force)
         let wanted = Set(panels)
         await withTaskGroup(of: Void.self) { g in
@@ -158,6 +174,7 @@ final class DashboardStore: ObservableObject {
             if wanted.contains(.storms) { g.addTask { await self.loadStorms(force: force) } }
             if wanted.contains(.meteogram) { g.addTask { await self.loadMeteogram(r, force: force) } }
             if wanted.contains(.initiation) { g.addTask { await self.loadInitiation(force: force) } }
+            if wanted.contains(.wssi) { g.addTask { await self.loadWSSITimes(force: force) } }
             for p in wanted where p.isImage {
                 for img in self.images(for: p, region: r) {
                     g.addTask { await self.loadImage(img, force: force) }
@@ -190,7 +207,22 @@ final class DashboardStore: ObservableObject {
             if let data = try? JSONEncoder.chaseKit.encode(i) { save(data, name: name, title: "NWS office and radar", source: "api.weather.gov") }
         } catch {
             errors["point"] = message(error)
+            // Another region's office, radar and time zone: better none than the wrong ones.
+            if let i = info, Geo.distanceMiles(i.point, r.point) > 100 { info = nil }
         }
+    }
+
+    private func loadWSSITimes(force: Bool) async {
+        let layer = wssiLayer
+        await loadData(id: "wssi-times", name: "wssi-times-\(layer).json", url: PanelSources.wssiTimesURL(layer: layer),
+                       maxAge: maxAge(60), force: force, current: wssiTimes, regionKey: "\(layer)",
+                       parse: { try PanelSources.parseWSSITimes($0) }, assign: { if self.wssiLayer == layer { self.wssiTimes = $0 } })
+    }
+
+    /// A copy made for a spot more than 60 miles away isn't a forecast for here.
+    private func tooFar(_ key: String, from r: DashRegion) -> Bool {
+        guard key != r.key, let p = regionPoints[key] else { return key != r.key }
+        return Geo.distanceMiles(p, r.point) > 60
     }
 
     private func loadSurface(_ r: DashRegion, force: Bool) async {
@@ -261,6 +293,7 @@ final class DashboardStore: ObservableObject {
                            maxAge: maxAge(60), force: true, current: nil, regionKey: r.key,
                            parse: { try OpenMeteoSounding.parse($0, modelName: "GFS") }, assign: { self.modelSoundings = $0 })
         }
+        if let m = modelSoundings, tooFar(m.regionKey, from: r) { modelSoundings = nil }
     }
 
     func loadStorms(force: Bool) async {
@@ -284,6 +317,7 @@ final class DashboardStore: ObservableObject {
         await loadData(id: "meteogram", name: "meteogram-\(r.key).json", url: MeteogramSource.url(point: r.point),
                        maxAge: maxAge(30), force: force, current: meteogram, regionKey: r.key,
                        parse: { try MeteogramSource.parse($0) }, assign: { self.meteogram = $0 })
+        if let m = meteogram, tooFar(m.regionKey, from: r) { meteogram = nil }
     }
 
     private func loadInitiation(force: Bool) async {
@@ -307,8 +341,9 @@ final class DashboardStore: ObservableObject {
 
     /// The layers of a picture panel, bottom first.
     func images(for panel: PanelID, region r: DashRegion) -> [PanelImage] {
-        let box = GeoBox.around(r.point, latSpan: 5, aspect: 4.0 / 3.0)
+        let box = self.box(for: r)
         let w = 800, h = 600
+        let spot = r.isGPS ? "c-\(r.key)" : r.key       // "c": centered on the square (see GeoBox.gridCenter)
         switch panel {
         case .mesoanalysis:
             let sector = PanelSources.mesoSector(for: r.point)
@@ -316,7 +351,7 @@ final class DashboardStore: ObservableObject {
             return PanelSources.mesoanalysisLayers(sector: sector, param: param).map { url in
                 let layer = url.deletingLastPathComponent().lastPathComponent
                 let base = layer == "topo" || layer == "cnty" || layer == "hiway"
-                return PanelImage(id: "meso-s\(sector)-\(layer).gif", url: url, maxAge: base ? 7 * 86_400 : maxAge(15))
+                return PanelImage(id: "meso-s\(sector)-\(layer).gif", url: url, maxAge: base ? 7 * 86_400 : maxAge(15), isData: !base)
             }
         case .outlook:
             return [PanelImage(id: "spc-day1.png", url: PanelSources.outlookDay1, maxAge: maxAge(30))]
@@ -324,26 +359,30 @@ final class DashboardStore: ObservableObject {
             return [PanelImage(id: "wpc-surface.gif", url: PanelSources.wpcSurface, maxAge: maxAge(30))]
         case .satellite:
             let product = PanelSources.satelliteProduct(settings.satellite, daylight: daylight)
-            return [PanelImage(id: "sat-\(product)-\(r.key).png",
+            return [PanelImage(id: "sat-\(product)-\(spot).png",
                                url: PanelSources.realEarthImage(products: [product], box: box, width: w, height: h),
                                maxAge: maxAge(10))]
         case .lightningCast:
-            return [PanelImage(id: "ltgcast-\(r.key).png",
+            return [PanelImage(id: "ltgcast-\(spot).png",
                                url: PanelSources.realEarthImage(products: ["G19-ABI-CONUS-BAND13", PanelSources.lightningCastProduct],
                                                                 box: box, width: w, height: h),
                                maxAge: maxAge(10))]
         case .wssi:
-            return [PanelImage(id: "wssi-base-\(r.key).png", url: PanelSources.wssiUnderlay(box: box, width: w, height: h),
-                               maxAge: maxAge(30)),
-                    PanelImage(id: "wssi-\(wssiLayer)-\(r.key).png",
-                               url: PanelSources.wssiOverlay(layer: wssiLayer, box: box, width: w, height: h), maxAge: maxAge(60))]
+            // The severity colors come solid from the server; see-through so town names and borders show under them.
+            return [PanelImage(id: "wssi-base-\(spot).png", url: PanelSources.wssiUnderlay(box: box, width: w, height: h),
+                               maxAge: maxAge(30), isData: false),
+                    PanelImage(id: "wssi-\(wssiLayer)-\(spot).png",
+                               url: PanelSources.wssiOverlay(layer: wssiLayer, box: box, width: w, height: h), maxAge: maxAge(60),
+                               opacity: 0.6)]
         default:
             return []
         }
     }
 
     /// The box the RealEarth pictures cover (for the "you are here" dot).
-    func box(for r: DashRegion) -> GeoBox { GeoBox.around(r.point, latSpan: 5, aspect: 4.0 / 3.0) }
+    func box(for r: DashRegion) -> GeoBox {
+        GeoBox.around(r.isGPS ? GeoBox.gridCenter(r.point) : r.point, latSpan: 5, aspect: 4.0 / 3.0)
+    }
 
     /// A picture is waiting for a tap because Data Saver is on.
     func heldByDataSaver(_ img: PanelImage) -> Bool {
@@ -467,7 +506,7 @@ final class DashboardStore: ObservableObject {
     private func message(_ error: Error) -> String {
         if let u = error as? URLError {
             switch u.code {
-            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed: return "No connection: showing the last copy"
+            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed: return "No connection"
             case .timedOut: return "The server took too long"
             default: return u.localizedDescription
             }
@@ -486,9 +525,10 @@ extension DashboardStore {
         return SurfaceObs.nearest(obs, to: r.point, count: count)
     }
 
-    /// The model sounding closest to now.
+    /// The model sounding closest to now (nil when an old copy has none within 2 hours of now).
     var currentModelSounding: Sounding? {
         modelSoundings?.value.min { abs($0.valid.timeIntervalSinceNow) < abs($1.valid.timeIntervalSinceNow) }
+            .flatMap { abs($0.valid.timeIntervalSinceNow) <= 2 * 3600 ? $0 : nil }
     }
 
     /// The radar's wind profile, with the nearest airport's wind as the ground wind.
@@ -519,8 +559,16 @@ extension DashboardStore {
         case .initiation: return initiation?.fetchedAt
         default:
             guard p.isImage, let r = region else { return nil }
-            return images(for: p, region: r).compactMap { images[$0.id]?.fetchedAt }.min()
+            // No age while a layer that carries the weather is missing: a bare map isn't "just now, nothing going on".
+            let dates = images(for: p, region: r).filter(\.isData).map { images[$0.id]?.fetchedAt }
+            return dates.contains { $0 == nil } ? nil : dates.compactMap { $0 }.min()
         }
+    }
+
+    /// "For a spot 32 mi SE of here": the copy shown was made for another place.
+    func awayNote(_ key: String?) -> String? {
+        guard let key, let r = region, key != r.key, let p = regionPoints[key] else { return nil }
+        return "For a spot \(Int(Geo.distanceMiles(r.point, p).rounded())) mi \(Compass.abbreviation(for: Geo.bearing(from: r.point, to: p))) of here (nothing newer loaded)."
     }
 
     /// Ids this panel's loaders use (for spinners and errors).
@@ -539,5 +587,8 @@ extension DashboardStore {
     }
 
     func isLoading(_ p: PanelID) -> Bool { loadIDs(p).contains { loading.contains($0) } }
-    func error(_ p: PanelID) -> String? { loadIDs(p).compactMap { errors[$0] }.first }
+    func error(_ p: PanelID) -> String? {
+        guard let e = loadIDs(p).compactMap({ errors[$0] }).first else { return nil }
+        return fetchedAt(p) == nil ? e : "\(e): showing the last copy"
+    }
 }

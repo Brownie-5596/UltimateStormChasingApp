@@ -64,7 +64,35 @@ struct ImagePanel: View {
             let layers = store.images(for: panel, region: r)
             let f = store.box(for: r).fraction(of: r.point)
             LayeredImageView(layers: layers, marker: usesBox ? f : nil, zoomable: zoomable)
+                .overlay(alignment: .topLeading) {
+                    if panel == .wssi, !zoomable { WSSITimesText().padding(6) }
+                }
         }
+    }
+}
+
+/// "Overall, days 1–3 · issued Tue 6:00 PM, covers Tue 6:00 PM to Fri 6:00 PM": the map's own times, not when it was
+/// downloaded.
+struct WSSITimesText: View {
+    @ObservedObject private var store = DashboardStore.shared
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { ctx in
+            let (text, old) = line(now: ctx.date)
+            Text(text).font(.caption.weight(.semibold)).foregroundStyle(old ? Color.orange : Color.primary)
+                .padding(6).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6))
+        }
+    }
+
+    private func line(now: Date) -> (String, Bool) {
+        let title = PanelSources.wssiLayers.first { $0.id == store.wssiLayer }?.title ?? "Winter severity"
+        guard let s = store.wssiTimes, s.regionKey == "\(store.wssiLayer)" else { return ("\(title) · issue time not loaded", false) }
+        guard let t = s.value else { return ("\(title) · no winter impacts on this map", false) }
+        let tz = store.timeZone
+        var out = "\(title) · issued \(DashFormat.dayClock(t.issued, tz: tz))"
+        if let a = t.start, let b = t.end { out += ", covers \(DashFormat.dayClock(a, tz: tz)) to \(DashFormat.dayClock(b, tz: tz))" }
+        if let b = t.end, b < now { return ("OUT OF DATE · " + out, true) }
+        return (out, now.timeIntervalSince(t.issued) > 18 * 3600)
     }
 }
 
@@ -149,8 +177,9 @@ struct WSSIDetail: View {
             }
             .pickerStyle(.menu)
             .onChange(of: store.wssiLayer) { _, _ in Task { await store.refresh([.wssi]) } }
+            WSSITimesText()
             ImagePanel(panel: .wssi, zoomable: true)
-            Text("WPC's Winter Storm Severity Index over infrared satellite. Yellow minor, orange moderate, red major, purple extreme impacts. Blowing snow layers show where ground blizzards are likely.")
+            Text("WPC's Winter Storm Severity Index over infrared satellite. Pale blue winter weather area, yellow minor, orange moderate, red major, purple extreme impacts. Blowing snow layers show where ground blizzards are likely.")
                 .font(.callout).foregroundStyle(.secondary)
             LinkRow(title: "WPC winter storm severity page", url: PanelSources.wssiPage, open: $web)
         }
@@ -185,8 +214,12 @@ struct ObRow: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(ob.name).font(.callout.weight(.semibold)).lineLimit(1)
-                Text("\(ob.station)\(ob.isRWIS ? " road sensor" : "") · \(Int(miles.rounded())) mi · \(DashFormat.clock(ob.time))")
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                TimelineView(.periodic(from: .now, by: 60)) { ctx in
+                    let old = SurfaceObs.isOld(ob, now: ctx.date)
+                    Text("\(ob.station)\(ob.isRWIS ? " road sensor" : "") · \(Int(miles.rounded())) mi · \(DashFormat.clock(ob.time))"
+                         + (old ? ", \(OfflineStore.ageText(since: ob.time, now: ctx.date))" : ""))
+                        .font(.caption).foregroundStyle(old ? Color.orange : Color.secondary).lineLimit(1)
+                }
             }
             Spacer()
             Text("\(DashFormat.degrees(ob.tempF))/\(DashFormat.degrees(ob.dewF))")
@@ -197,7 +230,7 @@ struct ObRow: View {
                         .font(.callout.monospacedDigit())
                 }
                 if let v = ob.visibilityMiles, v < 6 {
-                    Text(String(format: "vis %.1f mi", v)).font(.caption.weight(.semibold)).foregroundStyle(v < 1 ? Color.red : Color.orange)
+                    Text("vis \(SurfaceObs.visibilityText(v)) mi").font(.caption.weight(.semibold)).foregroundStyle(v < 1 ? Color.red : Color.orange)
                 }
             }
             .frame(minWidth: 70, alignment: .trailing)
@@ -574,6 +607,9 @@ struct MeteogramPanel: View {
         if let m = store.meteogram?.value {
             let hours = m.hours
             VStack(alignment: .leading, spacing: 10) {
+                if let note = store.awayNote(store.meteogram?.regionKey) {
+                    Text(note).font(.caption).foregroundStyle(.orange)
+                }
                 Chart {
                     ForEach(hours, id: \.time) { h in
                         if let t = h.tempF { LineMark(x: .value("Time", h.time), y: .value("°F", t)).foregroundStyle(by: .value("", "Temperature")) }
@@ -601,11 +637,13 @@ struct MeteogramPanel: View {
                     .frame(height: 140)
                     Chart {
                         ForEach(hours, id: \.time) { h in
-                            if let p = h.precipInches { BarMark(x: .value("Time", h.time, unit: .hour), y: .value("Rain (in)", p)).foregroundStyle(by: .value("", "Rain")) }
-                            if let s = h.snowInches, s > 0 { BarMark(x: .value("Time", h.time, unit: .hour), y: .value("Snow (in)", s)).foregroundStyle(by: .value("", "Snow")) }
+                            if let p = h.precipInches { BarMark(x: .value("Time", h.time, unit: .hour), y: .value("Inches", p)).foregroundStyle(by: .value("", "Rain or melted snow"))
+                                .position(by: .value("", "Rain or melted snow")) }
+                            if let s = h.snowInches, s > 0 { BarMark(x: .value("Time", h.time, unit: .hour), y: .value("Inches", s)).foregroundStyle(by: .value("", "Snow depth"))
+                                .position(by: .value("", "Snow depth")) }
                         }
                     }
-                    .chartForegroundStyleScale(["Rain": Color.green, "Snow": Color.cyan])
+                    .chartForegroundStyleScale(["Rain or melted snow": Color.green, "Snow depth": Color.cyan])
                     .frame(height: 120)
                     Text("\(m.model) forecast for this spot through Open-Meteo, next \(hours.count) hours.")
                         .font(.caption).foregroundStyle(.secondary)

@@ -666,6 +666,7 @@ final class WeatherLayerTests: XCTestCase {
         let ice = StormReport(id: "r2", source: .nwsLSR, category: .snow, typeText: "freezing rain", magnitude: 0.25, unit: "inch",
                               point: GeoPoint(lat: 46.9, lon: -96.8), eventTime: now.addingTimeInterval(-40 * 60))
         XCTAssertEqual(ReportsLayer.geoJSON([ice]).value["features"]?.arrayValue?.first?["properties"]?["label"]?.stringValue, "Freezing rain, 0.25 in")
+        XCTAssertEqual(ReportsLayer.geoJSON([ice], now: now.addingTimeInterval(4 * 3600)).value["features"]?.arrayValue?.count, 0)
         let iceCard = ReportsLayer.card(for: ice, now: now)
         XCTAssertEqual(iceCard.title, "Freezing rain, 0.25 in")
         XCTAssertTrue(iceCard.rows[0].value.hasSuffix("(40 min ago)"), iceCard.rows[0].value)

@@ -141,6 +141,10 @@ public struct ChaseMark: Codable, Hashable, Identifiable, Sendable {
         heading = p.course
         let delay = p.time.timeIntervalSince(time)
         positionDelaySeconds = abs(delay) >= 1 ? delay : nil
+        if abs(delay) > 60 {         // a minute off: the place is still useful, the speed and heading aren't
+            speed = nil
+            heading = nil
+        }
     }
 
     public var exportMark: ExportMark {

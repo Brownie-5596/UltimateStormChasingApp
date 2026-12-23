@@ -166,9 +166,10 @@ public struct ReportsLayer: MapLayerModule {
         ]
     }
 
-    public static func geoJSON(_ reports: [StormReport]) -> GeoJSONBuilder {
+    /// Reports from the last 3 hours (with the radio off nothing else takes old ones away).
+    public static func geoJSON(_ reports: [StormReport], now: Date = Date()) -> GeoJSONBuilder {
         var b = GeoJSONBuilder()
-        for r in reports.prefix(200) {
+        for r in reports.lazy.filter({ now.timeIntervalSince($0.eventTime) <= 3 * 3600 }).prefix(200) {
             b.point(r.point, id: r.id, properties: [
                 "id": .string(r.id), "label": .string(r.shortTitle), "color": .string(MapColors.report(r.category)),
                 "icon": .string(imageName(r.category)), "sort": .int(r.category == .tornado ? 10 : (r.category == .hail ? 5 : 1)),
