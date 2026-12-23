@@ -29,6 +29,10 @@ packages:
     path: Packages/PlacesCore
   DashboardCore:
     path: Packages/DashboardCore
+  MapToolsCore:
+    path: Packages/MapToolsCore
+  CoreCheckCore:
+    path: Packages/CoreCheckCore
   RadioPlusCore:
     path: Packages/RadioPlusCore
   HazardsCore:
@@ -68,6 +72,10 @@ targets:
         product: HazardsCore
       - package: DashboardCore
         product: DashboardCore
+      - package: MapToolsCore
+        product: MapToolsCore
+      - package: CoreCheckCore
+        product: CoreCheckCore
       - package: RadioPlusCore
         product: RadioPlusCore
       - package: RadioPlusCore

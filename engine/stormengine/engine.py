@@ -5,7 +5,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
-from datetime import timedelta
+from dataclasses import replace
+from datetime import datetime, timedelta
 from typing import Any
 
 import aiohttp
@@ -14,22 +15,42 @@ from . import __version__
 from .browser import BrowserManager
 from .config import Config, load_config
 from .dedupe import Deduper
+from .events import EXACT, damage_events, find_event, in_danger, joinable, ping_memory, pinged_before, sides
+from .extract import plain
+from .extract import read as read_post
 from .geocode import Gazetteer, GeoHint
-from .models import Item, Place
+from .feedlog import FeedLog
+from .models import Item, Place, is_closure, is_open
 from .ntfy import Ntfy
 from .pings import NtfyBudget, Pinger
 from .position import PositionTracker, parse_position_message
+from .privacy import scrub
 from .publish import Publisher
+from .registry import Entry, SourceRegistry
 from .sources import REGISTRY, SiteWarning, Source, load_plugins
 from .sources.base import plain_error
 from .store import Store
+from .stormday import StormDay
+from .trust import Trust
 from .urgency import UrgencyRules
-from .util import ENGINE_DIR, iso, miles_between, trim, utcnow
+from .util import ENGINE_DIR, bearing_degrees, iso, miles_between, short_hash, trim, utcnow, web_link
 from .warnings import WarningIndex
 
 log = logging.getLogger("engine")
 
 USER_AGENT = f"UltimateStormChasingApp-engine/{__version__} (personal use)"
+
+
+DANGER = " !"      # in what's remembered of a post: people in danger
+
+
+def _said(text: str) -> str:
+    """What a post says about a road, in one word to compare: "closed I29 fargo hillsboro"."""
+    r = read_post(text or "").road
+    if not r:
+        return ""
+    kind = r["status"] if r["status"] in ("reopened", "noTravel") else "closed"
+    return " ".join([kind, r.get("routeKey") or "", *sorted([r.get("from") or "", r.get("to") or ""])]).lower().strip()
 
 
 class Engine:
@@ -43,6 +64,10 @@ class Engine:
         self.positions = PositionTracker(cfg.get("chasing", "position_max_age_minutes", default=30))
         self.positions.manual_chasing = bool(self.store.bookmark("manual_chasing", False))
         self.warnings = WarningIndex()
+        self.storm_day = StormDay()
+        self.trust = Trust(SourceRegistry.load(self.gazetteer), self.store)
+        self.feedlog = FeedLog()
+        self.app_seen = None                     # when the app last read a feed
         self.session: aiohttp.ClientSession | None = None
         self.ntfy: Ntfy | None = None
         self.budget = NtfyBudget(self.store, int(cfg.get("ntfy", "daily_budget", default=220)),
@@ -70,6 +95,7 @@ class Engine:
         self.budget.daily_budget = int(cfg.get("ntfy", "daily_budget", default=220))
         self.budget.reserve = int(cfg.get("ntfy", "reserve_for_pings", default=40))
         self._home: list[tuple[str, float, float]] = []
+        cfg.warnings.extend(self.trust.registry.warnings)
         for name in cfg.get("home", "places", default=[]) or []:
             t = self.gazetteer.town(str(name))
             if t:
@@ -115,6 +141,7 @@ class Engine:
         self.pinger.on_ping = self._on_ping
         self.publisher = Publisher(self.cfg.get("publish"), self.data_dir, self.ntfy, self.budget,
                                    self.cfg.secret("NTFY_FEED_TOPIC"))
+        self.publisher.on_write = self.feedlog.update
         for w in self.cfg.warnings:
             self.note(f"Settings: {w}")
         self._start_sources()
@@ -135,6 +162,7 @@ class Engine:
         await asyncio.gather(*self.tasks, return_exceptions=True)
         for s in self.sources:
             await s.close()
+        self.trust.registry = SourceRegistry.load(self.gazetteer)
         self._apply_config(cfg)
         self.pinger.cfg = cfg.get("pings")
         self.pinger.topic = cfg.secret("NTFY_PING_TOPIC")
@@ -276,16 +304,38 @@ class Engine:
         recent = self.store.recent()
         for it in items:
             if self.store.seen(it.id):
-                continue
+                it = self._edited(it, now)
+                if it is None:
+                    continue
             self.store.mark_seen(it.id)
+            raw = it.text
+            self.store.state["read"].setdefault(it.id, [short_hash(raw or ""), self._told(raw)])
+            self.trust.label(it, src.cfg)
             if it.posted_at > now + timedelta(minutes=10):
-                it.posted_at = now
+                it.posted_at, it.time_unknown = now, True   # a wrong clock or a date of something to come
+            it.url = web_link(it.url)
+            if it.origin and it.origin.get("url"):
+                it.origin = {k: v for k, v in it.origin.items() if k != "url" or web_link(v)}
             if it.posted_at < now - keep or not src.wants(it.text):
                 continue
             if it.place is None:
-                it.place = self.locate(it.text, src.area.hint(), src)
+                it.place = self.locate(plain(it.text), src.area.hint(), src)
+            it.text = scrub(it.text)
+            found = read_post(it.text, it.place.state if it.place else None, sure=bool(it.place and it.place.precision != "area"))
+            it.topics, it.road, it.damage, it.stay_clear = found.topics, found.road, found.damage, found.stay_clear
+            self.trust.check_age(it, now, raw)
+            if found.where and it.place and it.place.precision in EXACT:
+                # Half reopened: the pin belongs on the part that's still closed.
+                there = self.locate(plain(found.where), src.area.hint(), src)
+                if there and there.precision in EXACT:
+                    it.place = there
             it.urgency, it.keywords_matched = self.urgency.rank(it.text)
-            dup = self.deduper.find_cluster(it, recent + new)
+            if it.from_list and not (it.topics or it.urgency >= 2 or it.trust == "official" and it.urgency):
+                continue   # a TV station's sports news isn't what the lists are for
+            if it.road and it.road["status"] == "reopened":
+                it.urgency = min(it.urgency, 1)
+            pool = joinable(it, self.store.items.values(), recent + new)
+            dup = find_event(it, pool) or self.deduper.find_cluster(it, pool)
             if dup:
                 it.cluster_id = dup.cluster_id or dup.id
                 summary = {"id": it.id, "source": it.source, "sourceKind": it.source_kind,
@@ -298,6 +348,7 @@ class Engine:
                 it.cluster_id = it.id
             self.store.add(it)
             new.append(it)
+            self.refresh_cluster(it.cluster_id)
         if new:
             self._dirty = True
             self.publisher.queue("local-reports", [i.to_feed() for i in new],
@@ -308,6 +359,105 @@ class Engine:
                 await self._consider_ping(it)
         return new
 
+    def _told(self, text: str | None) -> str:
+        return _said(text or "") + (DANGER if self.urgency.rank(text or "")[0] >= 3 else "")
+
+    def _edited(self, it: Item, now: datetime) -> Item | None:
+        """A post seen before. When its words were changed and now say something else about a road, or that people are
+        in danger (an agency that updates one post), it comes in as a new post of this moment; the earlier one stays as it was."""
+        before = self.store.state["read"].get(it.id)
+        digest = short_hash(it.text or "")
+        if before and before[0] == digest:
+            return None
+        said = self._told(it.text)
+        self.store.state["read"][it.id] = [digest, said]
+        trapped = said.endswith(DANGER) and before and not before[1].endswith(DANGER)
+        if not before or not trapped and said.removesuffix(DANGER) in ("", before[1].removesuffix(DANGER)):
+            return None
+        n = 2
+        while self.store.seen(f"{it.id}#{n}"):
+            n += 1
+        return replace(it, id=f"{it.id}#{n}", posted_at=now, fetched_at=now, time_approximate=True, time_unknown=False)
+
+    def cluster(self, cluster_id: str | None) -> list[Item]:
+        return [i for i in self.store.items.values() if (i.cluster_id or i.id) == cluster_id]
+
+    def refresh_cluster(self, cluster_id: str | None) -> None:
+        """Counts a group's independent sources, and lets an official post back up the others."""
+        for group in sides(self.cluster(cluster_id)):
+            count = self.trust.count_independent(group)
+            backers = {i.origin_key for i in group if i.trust == "official" and not i.old and not i.time_unknown}
+            for i in group:
+                i.independent_sources = count
+                if i.trust != "official" and not i.old and backers - {i.origin_key, i.repeats}:
+                    self.trust.record(i, True, "official")
+                i.track, i.verdict = self.trust.track_record(i), self.trust.verdict(i)
+
+    def vote(self, item_id: str, verdict: str) -> bool:
+        """Your own true / false tap in the app. "" takes it back."""
+        it = self.store.items.get(item_id)
+        if not it:
+            return False
+        if verdict in ("true", "false"):
+            self.trust.record(it, verdict == "true", "owner")
+        else:
+            self.trust.forget(it)
+        for i in self.store.items.values():
+            if i.origin_key == it.origin_key:
+                i.track, i.verdict = self.trust.track_record(i), self.trust.verdict(i)
+        self._dirty = True
+        return True
+
+    # ---- the source lists ----
+    def listed_sources(self) -> list[tuple[Entry, str]]:
+        """Confirmed list entries worth following now, nearest first: near you, ahead of you, under a warning, or
+        (official ones only) in a storm day."""
+        cfg = self.cfg.get("trusted_sources", default={}) or {}
+        states = {str(s).upper() for s in cfg.get("states") or []}
+        near, ahead = float(cfg.get("near_miles", 45)), float(cfg.get("ahead_miles", 100))
+        chasing = self.positions.is_chasing()
+        pos = self.positions.current() if chasing else None
+        anchors = [(la, lo) for _, la, lo in self._home] + ([(pos.lat, pos.lon)] if pos else [])
+        here = self.gazetteer.nearest_town(pos.lat, pos.lon) if pos else None
+        out: list[tuple[float, Entry, str]] = []
+        for e in self.trust.registry.entries:
+            if not e.verified or (states and e.state not in states):
+                continue
+            if e.center is None:      # a whole state: follow it when you're in that state
+                if here and here[0].state == e.state:
+                    out.append((near, e, "near"))
+                elif cfg.get("storm_day", True) and e.trust == "official" and any(
+                        h[0].endswith(f", {e.state}") and self._storm_day(h[1], h[2]) for h in self._home):
+                    out.append((900.0, e, "storm day"))
+                continue
+            d = miles_between(pos.lat, pos.lon, *e.center) if pos else None
+            why = None
+            if d is not None and pos:
+                if d <= near + e.radius_miles / 2:
+                    why = "near"
+                elif d <= ahead and self.positions.heading is not None:
+                    off = abs((bearing_degrees(pos.lat, pos.lon, *e.center) - self.positions.heading + 180) % 360 - 180)
+                    why = "ahead" if off <= 50 else None
+            if why is None and self._near_anchor(e, anchors, cfg):
+                if self._under_warning(e):
+                    why = "warning"
+                elif cfg.get("storm_day", True) and e.trust == "official" and self._storm_day(*e.center, e.fips):
+                    why = "storm day"
+            if why:
+                rank = {"near": 0, "ahead": 200, "warning": 400, "storm day": 900}[why]
+                out.append((rank + (d if d is not None else 0), e, why))
+        return [(e, why) for _, e, why in sorted(out, key=lambda x: x[0])]
+
+    def _near_anchor(self, e: Entry, anchors: list[tuple[float, float]], cfg: dict[str, Any]) -> bool:
+        limit = float(cfg.get("home_radius_miles", 150))
+        return e.center is not None and any(miles_between(la, lo, *e.center) <= limit for la, lo in anchors)
+
+    def _under_warning(self, e: Entry) -> bool:
+        return any(e.fips & a.fips or (e.center and a.distance_miles(*e.center) == 0) for a in self.warnings.gating())
+
+    def _storm_day(self, lat: float, lon: float, fips: set[str] | None = None) -> str | None:
+        return self.storm_day.reason(lat, lon, self.warnings, fips)
+
     def _distance_from_you(self, place: Place | None) -> float | None:
         pos = self.positions.current(max_age=timedelta(hours=3))
         if not pos or not place:
@@ -315,12 +465,20 @@ class Engine:
         return miles_between(pos.lat, pos.lon, place.lat, place.lon)
 
     async def _consider_ping(self, it: Item) -> None:
-        if it.urgency < 2:
+        if is_open(it):
+            return   # a post that says a road reopened never pings
+        closed = is_closure(it)
+        if (it.urgency < 2 and not (it.from_list and closed)) or it.old or it.time_unknown:
             return
         max_age = float(self.cfg.get("pings", "max_age_minutes", default=60))
-        if utcnow() - it.posted_at > timedelta(minutes=max_age) and not it.time_approximate:
+        if utcnow() - it.posted_at > timedelta(minutes=max_age):
             return
-        kind = "local-urgent" if it.urgency >= 3 else "local-damage"
+        danger = in_danger(it)
+        kind = "local-urgent" if danger else "local-damage"
+        if it.from_list:   # found through the source lists: these pings are off until you turn them on
+            kind = "trusted-urgent" if danger else "road-closed" if closed else "trusted-damage"
+            if danger and closed and not self.pinger.type_settings(kind).get("on", True):
+                kind = "road-closed"     # people trapped on a closed road is still a closed road
         settings = self.pinger.type_settings(kind)
         near_miles = float(settings.get("near_miles", 30))
         dist = self._distance_from_you(it.place)
@@ -338,10 +496,10 @@ class Engine:
             where = f"{near_home[1]:.0f} mi from {near_home[0]}"
         else:
             where = ""
-        if kind == "local-damage" and dist is None:
+        if kind in ("local-damage", "trusted-damage", "road-closed") and dist is None:
             return  # damage pings only when the app has told the engine where you are
         place = it.place.name if it.place else ""
-        words = ", ".join(it.keywords_matched[:3])
+        words = ", ".join(it.keywords_matched[:3]) or "road closed"
         title = f"{words.capitalize()}: {place}" if place else words.capitalize()
         if where:
             title += f" ({where})"
@@ -350,9 +508,17 @@ class Engine:
         prio = 3
         if it.urgency >= 3:
             prio = 5 if dist is not None and dist <= near_miles else 4
-        await self.pinger.send(kind, title, body, priority=prio, click=it.url, key=f"local:{it.cluster_id}",
-                               tags=["rotating_light"] if prio == 5 else ["warning"],
-                               lat=it.place.lat if it.place else None, lon=it.place.lon if it.place else None)
+        at = {"lat": it.place.lat if it.place else None, "lon": it.place.lon if it.place else None}
+        if (closed or danger) and pinged_before(it, self.store.state["road_pings"], self.store.items.values()):
+            return   # one ping for one road and place, however many post it
+        group = f"local:{it.cluster_id}"
+        r = await self.pinger.send(kind, title, body, priority=prio, click=it.url,
+                                   key=f"post:{it.id}" if closed or danger else group,
+                                   tags=["rotating_light"] if prio == 5 else ["warning"], closure=closed or danger, **at)
+        if (closed or danger) and (r.sent or r.reason == "quiet hours"):
+            self.store.state["road_pings"].append(ping_memory(it, utcnow(), **at))
+            if not closed:
+                self.store.state["pinged"][group] = iso(utcnow())   # damage in the same group is no news after this
 
     # ---- feeds ----
     def _on_ping(self, rec: dict[str, Any]) -> None:
@@ -365,6 +531,15 @@ class Engine:
         self.publisher.write_feed("lightning", self.lightning)
 
     def status(self) -> dict[str, Any]:
+        """For the feed file and the app: nothing about where you are (that stays in memory, see `whereabouts`)."""
+        return {k: v for k, v in self._status().items() if k not in ("positionNear", "positionAgeMinutes")}
+
+    def whereabouts(self) -> dict[str, Any]:
+        """Only for the engine's own page on this PC."""
+        st = self._status()
+        return {k: st[k] for k in ("positionNear", "positionAgeMinutes")}
+
+    def _status(self) -> dict[str, Any]:
         pos = self.positions.last
         near = None
         if pos:
@@ -382,6 +557,9 @@ class Engine:
             "activeWarnings": len(self.warnings.gating()),
             "itemsLast24h": len(self.store.recent()),
             "sitePauses": {k.split(":", 1)[1]: v for k, v in self.store.state["paused"].items() if k.startswith("site:")},
+            "listedSources": len([e for e in self.trust.registry.entries if e.verified]),
+            "listedSourcesActive": len(self.listed_sources()),
+            "stormDay": next((f"{r} near {n}" for n, la, lo in self._home if (r := self._storm_day(la, lo))), None),
             "sources": [s.status() for s in self.sources],
         }
 
@@ -397,6 +575,7 @@ class Engine:
         if not self.publisher:
             return
         self.publisher.write_feed("local-reports", [i.to_feed() for i in self.store.recent()])
+        self.publisher.write_feed("damage-events", damage_events(self.store.recent()))
         self.publisher.write_feed("engine-pings", [p for p in reversed(self.store.state["pings"]) if p.get("sent")])
         self.publisher.write_feed("engine-status", [self.status()])
         self.publisher.write_feed("lightning", self.lightning)
@@ -414,9 +593,13 @@ class Engine:
                     self.write_feeds()
                 if tick % 12 == 0:
                     self.store.prune()
+                    self.trust.prune()
                     self.store.save()
                     if self.browser:
                         await self.browser.close_if_idle()
+                if tick % 12 == 3 and self.cfg.get("trusted_sources", "storm_day", default=True) and self.session \
+                        and any(s.kind == "trusted" and s.state != "off" for s in self.sources):
+                    await self.storm_day.refresh(self.session)
                 if tick % 180 == 1 and self.ntfy:  # every 15 min
                     rem = await self.ntfy.messages_remaining()
                     if rem is not None:
@@ -430,7 +613,7 @@ class Engine:
 
     async def _position_loop(self) -> None:
         topic = self.cfg.secret("NTFY_POSITION_TOPIC")
-        if not topic:
+        if not topic or not self.cfg.get("chasing", "position_via_ntfy", default=False):
             return
         since = "1h"
         while not self.stopping.is_set():
@@ -471,7 +654,7 @@ class Engine:
         self.positions.update(Position(t.lat, t.lon, utcnow(), True, "web page"))
         for s in self.sources:
             s.wake.set()
-        self.note(f"Position set by you: {t.name}, {t.state}.")
+        self.note("Position set by you.")   # the log is a file, so not where
         return f"Position set to {t.name}, {t.state}."
 
     def run_now(self, source_id: str) -> bool:

@@ -160,6 +160,30 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
     /// Hail size (inches) or wind (mph) for NWS / spotter reports.
     public var magnitude: Double?
 
+    // What the engine worked out (spec 26, `engine/FEED_FORMAT.md`); all optional. See Trust.swift.
+    public var trust: LocalTrust?
+    /// How many separate sources say it.
+    public var independentSources: Int?
+    /// "sheriff", "roads", "scanner"… when the source is on a list.
+    public var sourceType: String?
+    /// The first post, when this is a repost.
+    public var origin: LocalOrigin?
+    public var repostedBy: String?
+    /// An old post, photo or story going around again, and why the engine thinks so.
+    public var old: Bool?
+    public var oldWhy: String?
+    public var road: LocalRoad?
+    public var damage: LocalDamage?
+    public var trackRecord: LocalTrackRecord?
+    /// "true" / "false" (your answer) or "backed" (another source said the same).
+    public var verdict: String?
+    /// A rescue, a search or a closed area: keep out of the way.
+    public var stayClear: Bool?
+    /// The site only gave a rough time (Facebook).
+    public var timeApproximate: Bool?
+    /// No readable time: `postedAt` is only when it was found. Shown as "time unknown", never spoken.
+    public var timeUnknown: Bool?
+
     public init(id: String, source: String, sourceKind: LocalSourceKind, postedAt: Date, fetchedAt: Date? = nil, text: String,
                 url: String? = nil, hasPhoto: Bool = false, hasVideo: Bool = false, place: LocalPlace? = nil, urgency: Int? = nil,
                 keywordsMatched: [String]? = nil, clusterId: String? = nil, lsrType: String? = nil, magnitude: Double? = nil) {
@@ -182,7 +206,8 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, source, sourceKind, postedAt, fetchedAt, text, url, hasPhoto, hasVideo, place, urgency, keywordsMatched,
-             clusterId, lsrType, magnitude
+             clusterId, lsrType, magnitude, trust, independentSources, sourceType, origin, repostedBy, old, oldWhy, road, damage,
+             trackRecord, verdict, stayClear, timeApproximate, timeUnknown
     }
 
     public init(from decoder: Decoder) throws {
@@ -193,7 +218,8 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
         sourceKind = (try? c.decodeIfPresent(LocalSourceKind.self, forKey: .sourceKind)) ?? .other
         let fetched = try? c.decodeIfPresent(Date.self, forKey: .fetchedAt)
         fetchedAt = fetched
-        postedAt = (try? c.decodeIfPresent(Date.self, forKey: .postedAt)) ?? fetched ?? Date()
+        let posted = try? c.decodeIfPresent(Date.self, forKey: .postedAt)
+        postedAt = posted ?? fetched ?? Date()
         url = try? c.decodeIfPresent(String.self, forKey: .url)
         hasPhoto = (try? c.decodeIfPresent(Bool.self, forKey: .hasPhoto)) ?? false
         hasVideo = (try? c.decodeIfPresent(Bool.self, forKey: .hasVideo)) ?? false
@@ -203,6 +229,20 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
         clusterId = try? c.decodeIfPresent(String.self, forKey: .clusterId)
         lsrType = try? c.decodeIfPresent(String.self, forKey: .lsrType)
         magnitude = try? c.decodeIfPresent(Double.self, forKey: .magnitude)
+        trust = try? c.decodeIfPresent(LocalTrust.self, forKey: .trust)
+        independentSources = try? c.decodeIfPresent(Int.self, forKey: .independentSources)
+        sourceType = try? c.decodeIfPresent(String.self, forKey: .sourceType)
+        origin = try? c.decodeIfPresent(LocalOrigin.self, forKey: .origin)
+        repostedBy = try? c.decodeIfPresent(String.self, forKey: .repostedBy)
+        old = try? c.decodeIfPresent(Bool.self, forKey: .old)
+        oldWhy = try? c.decodeIfPresent(String.self, forKey: .oldWhy)
+        road = try? c.decodeIfPresent(LocalRoad.self, forKey: .road)
+        damage = try? c.decodeIfPresent(LocalDamage.self, forKey: .damage)
+        trackRecord = try? c.decodeIfPresent(LocalTrackRecord.self, forKey: .trackRecord)
+        verdict = try? c.decodeIfPresent(String.self, forKey: .verdict)
+        stayClear = try? c.decodeIfPresent(Bool.self, forKey: .stayClear)
+        timeApproximate = try? c.decodeIfPresent(Bool.self, forKey: .timeApproximate)
+        timeUnknown = posted == nil ? true : (try? c.decodeIfPresent(Bool.self, forKey: .timeUnknown))
     }
 
     public var point: GeoPoint? { place?.point }
@@ -214,8 +254,10 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
     }
 
     /// A web link to the original, if it is a real http(s) address.
-    public var link: URL? {
-        guard let s = url, let u = URL(string: s), u.scheme == "https" || u.scheme == "http" else { return nil }
+    public var link: URL? { Self.webLink(url) }
+
+    static func webLink(_ s: String?) -> URL? {
+        guard let s, let u = URL(string: s), u.scheme == "https" || u.scheme == "http" else { return nil }
         return u
     }
 }

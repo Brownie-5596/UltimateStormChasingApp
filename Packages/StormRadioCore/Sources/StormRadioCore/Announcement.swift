@@ -86,6 +86,22 @@ public struct Announcement: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+// MARK: - Order in the queue
+
+public extension Announcement {
+    /// Spec 27 (core check): a message of this kind never delays any other.
+    static let coreCheckKind = "Core check"
+
+    /// It's always last in the queue and stops talking when anything else comes in, whatever the priorities say. So
+    /// everything else is said exactly as if it weren't there.
+    var givesWay: Bool { kind == Self.coreCheckKind }
+
+    /// Where `new` goes in the queue: after everything of the same or higher priority, before the ones that give way.
+    static func place(of new: Announcement, in queue: [Announcement]) -> Int {
+        new.givesWay ? queue.endIndex : queue.firstIndex { $0.givesWay || $0.priority < new.priority } ?? queue.endIndex
+    }
+}
+
 // MARK: - Update / lifecycle wording
 
 public extension AlertPhraser {

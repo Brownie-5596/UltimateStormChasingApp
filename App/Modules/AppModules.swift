@@ -10,6 +10,8 @@ enum AppModules {
         RoadsModule(),
         LocalModule(),
         ChaseLogModule(),
+        MapToolsModule(),
+        CoreCheckModule(),
         PlacesModule(),
         DashboardModule(),
         RadioPlusModule(),

@@ -41,7 +41,32 @@ def media_flags(post: dict[str, Any]) -> tuple[bool, bool]:
     return photo, video
 
 
-def post_to_item(post: dict[str, Any], source_id: str) -> Item | None:
+def photo_ids(post: dict[str, Any]) -> list[dict[str, str]]:
+    embed = post.get("embed") or {}
+    media = embed.get("media") if isinstance(embed.get("media"), dict) else embed
+    out = []
+    for im in media.get("images") or []:
+        cid = str(im.get("fullsize") or "").rsplit("/", 1)[-1].split("@")[0]
+        if cid:
+            out.append({"id": f"bluesky:{cid}"})
+    return out
+
+
+def quoted(post: dict[str, Any]) -> dict[str, Any] | None:
+    """The post this one quotes, if any."""
+    embed = post.get("embed") or {}
+    rec = embed.get("record") or {}
+    rec = rec.get("record") if isinstance(rec.get("record"), dict) else rec
+    if "embed.record" not in str(embed.get("$type")) or not rec.get("uri") or not isinstance(rec.get("author"), dict):
+        return None
+    handle = rec["author"].get("handle") or rec["author"].get("did") or ""
+    return {"key": f"bluesky:{handle.lower()}", "kind": "quotes", "url": post_url({"uri": rec["uri"], "author": {
+            "did": rec["author"].get("did") or handle}}), "postedAt": (rec.get("value") or {}).get("createdAt")}
+
+
+def post_to_item(post: dict[str, Any], source_id: str, reposted_by: str | None = None,
+                 listed: bool = True) -> Item | None:
+    """`listed` False: an account nobody chose (a search hit or a repost), so its name is left out."""
     record = post.get("record") or {}
     text = record.get("text") or ""
     author = post.get("author") or {}
@@ -54,10 +79,13 @@ def post_to_item(post: dict[str, Any], source_id: str) -> Item | None:
     photo, video = media_flags(post)
     if not text.strip() and not (photo or video):
         return None
-    return Item(id=f"bluesky:{post['uri']}", source=author.get("displayName") or author.get("handle") or "Bluesky",
+    name = (author.get("displayName") or author.get("handle") or "Bluesky") if listed else "A post on Bluesky"
+    link = post_url(post) if listed else post_url({"uri": post["uri"], "author": {"did": author.get("did")}}) or post_url(post)
+    return Item(id=f"bluesky:{post['uri']}", source=name,
                 source_kind="bluesky", source_id=source_id, text=clean_text(text), posted_at=posted, fetched_at=now,
-                url=post_url(post), author=f"@{author['handle']}" if author.get("handle") else None,
-                has_photo=photo, has_video=video)
+                url=link, author=f"@{author['handle']}" if author.get("handle") and listed else None,
+                has_photo=photo, has_video=video, reposted_by=reposted_by, media=photo_ids(post), origin=quoted(post),
+                source_key=None if listed else f"bluesky:{author.get('did') or post['uri']}")
 
 
 @register("bluesky")
@@ -72,6 +100,11 @@ class BlueskySource(Source):
         self.searches = [str(q).strip() for q in ([srch] if isinstance(srch, str) else srch) if str(q).strip()]
         if not self.accounts and not self.searches:
             raise SourceProblem("Add 'accounts' (like omahascanner.bsky.social) and/or 'search' words.")
+
+    def _known(self, post: dict[str, Any]) -> bool:
+        handle = str((post.get("author") or {}).get("handle") or "").lower()
+        return handle in [a.lower() for a in self.accounts] or \
+            self.engine.trust.registry.find(f"bluesky:{handle}") is not None
 
     async def poll(self) -> list[Item]:
         session = self.engine.session
@@ -88,7 +121,11 @@ class BlueskySource(Source):
                     r.raise_for_status()
                     data = await r.json(content_type=None)
                 for entry in data.get("feed", []):
-                    it = post_to_item(entry.get("post") or {}, self.id)
+                    post, by = entry.get("post") or {}, None
+                    reason = entry.get("reason") or {}
+                    if "reasonRepost" in str(reason.get("$type")):
+                        by = (reason.get("by") or {}).get("displayName") or (reason.get("by") or {}).get("handle") or handle
+                    it = post_to_item(post, self.id, by, listed=not by or self._known(post))
                     if it:
                         items.append(it)
             except Exception as e:
@@ -102,7 +139,7 @@ class BlueskySource(Source):
                     data = await r.json(content_type=None)
                 newest = since
                 for post in data.get("posts", []):
-                    it = post_to_item(post, self.id)
+                    it = post_to_item(post, self.id, listed=self._known(post))
                     if it:
                         items.append(it)
                         newest = max(newest, iso(it.posted_at) or newest)

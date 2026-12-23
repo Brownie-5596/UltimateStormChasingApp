@@ -62,4 +62,19 @@ real past posts, and the setup guide covers Tailscale in plain steps. Say clearl
 logins, his PC, his iPad).
 
 ## Status
-Not started.
+Built (lane 3G); passes its tests on Linux. Not yet tried on the PC, over Tailscale, or on an iPad.
+
+- **Done:** source lists for ND (all 53 counties) and NE (all 93), each with a confirmed link or a reason why none was
+  found; statewide sources for IA, MN, SD and KS; **Check Sources**; trust labels, first source, reposts, old posts and
+  photos, track record; roads with 511 matching and reopenings; damage events and the file for spec 16; slow watching by
+  position, heading, warnings and storm days; one feed format with "only what's new"; app key; backup topic; rounded
+  position; Feed › Local filters, labels and buttons; map pins.
+- **Tested end to end:** real past posts (an I-29 closure and reopening, tornado damage near St. Libory) go through the
+  engine and the app's own reader, both from saved output and against a running engine. A simulated 8-hour chase with
+  240 reports used 1.1 MB (limit 5 MB), lightning not counted.
+- **No source found:** see `no_source_found` in `engine/sources/ND.yaml` and `NE.yaml`. The biggest gaps are Omaha police
+  and fire, the Douglas County Sheriff, and the Grand Forks police and sheriff, because their sites refuse automated visits.
+- **Changed from the spec:** scanner feeds are matched by county through the app's own scanner lists, so they aren't in the
+  source files. Unconfirmed entries are kept out of use completely, not just off.
+- **Only the owner can test:** the X and Facebook logins, the engine on the PC, Tailscale, and the iPad screens.
+- Decisions: `docs/decisions/3G.md`.

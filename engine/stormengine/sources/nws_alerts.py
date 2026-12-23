@@ -46,7 +46,7 @@ def parse_alerts(data: dict[str, Any], county_centroid) -> list[ActiveAlert]:
             area_desc=str(p.get("areaDesc") or ""), description=str(p.get("description") or ""), fips=fips,
             centroids=cents, polygons=polygons_of(f.get("geometry")),
             expires=parse_iso(p.get("ends") or p.get("expires")), severity=str(p.get("severity") or ""),
-            extra={"instruction": p.get("instruction") or "", "senderName": p.get("senderName") or ""}))
+            extra={"onset": p.get("onset") or p.get("effective") or "", "instruction": p.get("instruction") or "", "senderName": p.get("senderName") or ""}))
     return out
 
 

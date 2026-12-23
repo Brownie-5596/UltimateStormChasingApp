@@ -1,0 +1,830 @@
+# North Dakota: trusted sources for the engine (spec 26).
+# Every link was seen on the page in `confirmed` on the day in `checked`. Agencies, businesses, media and public
+# scanner accounts only, never private people. To add one: copy an entry, change it, set status: verified once you've
+# seen the link on the agency's own site (or status: unverified, which is kept here but never used).
+# Then run "Check Sources.bat".
+state: ND
+
+# Counties where no page of the county itself, its sheriff, emergency management, or a town was confirmed.
+no_source_found:
+  Benson: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Bottineau: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Cavalier: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Eddy: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Kidder: No county site found to confirm from.
+  LaMoure: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Logan: No county site found to confirm from.
+  McIntosh: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Pierce: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Ransom: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Richland: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Sargent: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Sheridan: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Slope: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Traill: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+  Wells: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
+
+sources:
+  - {name: ND Department of Emergency Services, type: state, platform: facebook, url: 'https://www.facebook.com/ndemergencyservices', status: verified, confirmed: 'https://www.des.nd.gov/', checked: '2026-12-23'}
+  - {name: ND Department of Emergency Services, type: state, platform: x, url: 'https://x.com/nddes', status: verified, confirmed: 'https://www.des.nd.gov/', checked: '2026-12-23'}
+  - {name: North Dakota DOT, type: roads, platform: facebook, url: 'https://www.facebook.com/nddot', status: verified, confirmed: 'https://www.dot.nd.gov/', checked: '2026-12-23'}
+  - {name: North Dakota DOT, type: roads, platform: x, url: 'https://x.com/NorthDakotaDOT', status: verified, confirmed: 'https://www.dot.nd.gov/', checked: '2026-12-23'}
+  - {name: ND Highway Patrol, type: patrol, platform: facebook, url: 'https://www.facebook.com/northdakotahighwaypatrol', status: verified, confirmed: 'https://www.statepatrol.nd.gov/', checked: '2026-12-23'}
+  - name: NWS Grand Forks
+    type: nws
+    platform: x
+    url: https://x.com/NWSGrandForks
+    towns: [Grand Forks]
+    radius_miles: 120
+    status: verified
+    confirmed: https://www.weather.gov/fgf/
+    checked: '2026-12-23'
+  - name: NWS Grand Forks
+    type: nws
+    platform: facebook
+    url: https://www.facebook.com/NWSGrandForks
+    towns: [Grand Forks]
+    radius_miles: 120
+    status: verified
+    confirmed: https://www.weather.gov/fgf/
+    checked: '2026-12-23'
+  - name: NWS Bismarck
+    type: nws
+    platform: x
+    url: https://x.com/NWSBismarck
+    towns: [Bismarck]
+    radius_miles: 170
+    status: verified
+    confirmed: https://www.weather.gov/bis/
+    checked: '2026-12-23'
+  - name: NWS Bismarck
+    type: nws
+    platform: facebook
+    url: https://www.facebook.com/NWSBismarck
+    towns: [Bismarck]
+    radius_miles: 170
+    status: verified
+    confirmed: https://www.weather.gov/bis/
+    checked: '2026-12-23'
+  - name: Grand Forks County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/GrandForksEmerMgmt
+    counties: [Grand Forks]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northeast-region
+    checked: '2026-12-23'
+  - name: Cass County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/casscountyem
+    counties: [Cass]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/southeast-region
+    checked: '2026-12-23'
+  - name: Cass County Emergency Management
+    type: emergency
+    platform: x
+    url: https://x.com/CassFargoEM
+    counties: [Cass]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/southeast-region
+    checked: '2026-12-23'
+  - name: Foster County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/FosterCoEM
+    counties: [Foster]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northeast-region
+    checked: '2026-12-23'
+  - name: Foster County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/Foster-County-711122652397107
+    counties: [Foster]
+    status: verified
+    confirmed: https://fostercounty.com/emergency-management
+    checked: '2026-12-23'
+  - name: Nelson County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/nelsoncountyem
+    counties: [Nelson]
+    status: verified
+    confirmed: https://www.nelsonco.org/departments/emergency_management/index.php
+    checked: '2026-12-23'
+  - name: Pembina County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/pcemergencymanagement
+    counties: [Pembina]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northeast-region
+    checked: '2026-12-23'
+  - name: Ramsey County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/ramseycountyem
+    counties: [Ramsey]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northeast-region
+    checked: '2026-12-23'
+  - name: Rolette County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/Rolette-County-Emergency-Management-of-North-Dakota-588684924662772
+    counties: [Rolette]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northeast-region
+    checked: '2026-12-23'
+  - name: Steele County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/steelecountynorthdakota
+    counties: [Steele]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northeast-region
+    checked: '2026-12-23'
+  - name: Steele County, ND
+    type: county
+    platform: x
+    url: https://x.com/steelecountynd
+    counties: [Steele]
+    status: verified
+    confirmed: https://steelecountynd.gov/
+    checked: '2026-12-23'
+  - name: Steele County Emergency Management
+    type: emergency
+    platform: x
+    url: https://x.com/scemergencymgr
+    counties: [Steele]
+    status: verified
+    confirmed: https://steelecountynd.gov/em
+    checked: '2026-12-23'
+  - name: Towner County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/Towner48
+    counties: [Towner]
+    status: verified
+    confirmed: https://www.tccounty.com/emergency-management
+    checked: '2026-12-23'
+  - name: Towner County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/TownerCountySO
+    counties: [Towner]
+    status: verified
+    confirmed: https://www.tccounty.com/sheriff
+    checked: '2026-12-23'
+  - name: Walsh County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/walshcountyemergencymanagement
+    counties: [Walsh]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northeast-region
+    checked: '2026-12-23'
+  - name: Walsh County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/WalshCountySheriffsOffice
+    counties: [Walsh]
+    status: verified
+    confirmed: https://walshcountynd.com/county_government/sheriffs_office_corrections/index.php
+    checked: '2026-12-23'
+  - name: Griggs County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/profile.php?id=100080941465204
+    counties: [Griggs]
+    status: verified
+    confirmed: https://www.griggscountynd.gov/
+    checked: '2026-12-23'
+  - name: Divide County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/dividecountynd
+    counties: [Divide]
+    status: verified
+    confirmed: https://www.dividecountynd.org/
+    checked: '2026-12-23'
+  - name: McHenry County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/McHenry-County-Emergency-Services-1639790316264537
+    counties: [McHenry]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northwest-region
+    checked: '2026-12-23'
+  - name: McKenzie County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/McKenzieCountyDES
+    counties: [McKenzie]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northwest-region
+    checked: '2026-12-23'
+  - name: McKenzie County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/mckenziecountynd
+    counties: [McKenzie]
+    status: verified
+    confirmed: https://mckenziecountynd.gov/
+    checked: '2026-12-23'
+  - name: Mountrail County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/mountrailcountydisasteremergencyservices
+    counties: [Mountrail]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northwest-region
+    checked: '2026-12-23'
+  - name: Renville County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/Renville-County-Western-North-Dakota
+    counties: [Renville]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northwest-region
+    checked: '2026-12-23'
+  - name: Williams County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/WilliamsCountyWillistonEM
+    counties: [Williams]
+    status: verified
+    confirmed: https://www.williamsnd.com/departments/emergency-management/
+    checked: '2026-12-23'
+  - name: Burke County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/people/Burke-County-ND/100066649217088/
+    counties: [Burke]
+    status: verified
+    confirmed: https://www.burkecountynd.com/
+    checked: '2026-12-23'
+  - name: Ward County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/wardcounty1
+    counties: [Ward]
+    status: verified
+    confirmed: https://www.co.ward.nd.us/
+    checked: '2026-12-23'
+  - name: Adams County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/AdamsCounty.ND
+    counties: [Adams]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/southwest-region
+    checked: '2026-12-23'
+  - name: Billings County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/profile.php?id=100066395952671
+    counties: [Billings]
+    status: verified
+    confirmed: https://www.billingscountynd.gov/
+    checked: '2026-12-23'
+  - name: Billings County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/Billingscountyssheriff
+    counties: [Billings]
+    status: verified
+    confirmed: https://www.billingscountynd.gov/
+    checked: '2026-12-23'
+  - name: Bowman County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/Bowman.County
+    counties: [Bowman]
+    status: verified
+    confirmed: https://bowmannd.com/
+    checked: '2026-12-23'
+  - name: Bowman County, ND
+    type: county
+    platform: x
+    url: https://x.com/Bowman_County
+    counties: [Bowman]
+    status: verified
+    confirmed: https://bowmannd.com/
+    checked: '2026-12-23'
+  - name: Burleigh County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/burleighco
+    counties: [Burleigh]
+    status: verified
+    confirmed: https://www.burleigh.gov/
+    checked: '2026-12-23'
+  - name: Burleigh County, ND
+    type: county
+    platform: x
+    url: https://x.com/burleighco
+    counties: [Burleigh]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/southwest-region
+    checked: '2026-12-23'
+  - name: Dunn County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/DunnCountyND
+    counties: [Dunn]
+    status: verified
+    confirmed: https://dunncountynd.gov/
+    checked: '2026-12-23'
+  - name: Emmons County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/emmonsco
+    counties: [Emmons]
+    status: verified
+    confirmed: https://emmonsnd.com/
+    checked: '2026-12-23'
+  - name: Golden Valley County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/GoldenValleyCounty
+    counties: [Golden Valley]
+    status: verified
+    confirmed: https://www.goldenvalleycounty.org/
+    checked: '2026-12-23'
+  - name: Grant County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/GrantCountyND
+    counties: [Grant]
+    status: verified
+    confirmed: https://www.grantcountynd.com/
+    checked: '2026-12-23'
+  - name: Hettinger County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/HettingerCountyEM
+    counties: [Hettinger]
+    status: verified
+    confirmed: https://www.hettingercountynd.com/nav/new_page/emergency_management/index.php
+    checked: '2026-12-23'
+  - name: McLean County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/McLeanCountyND
+    counties: [McLean]
+    status: verified
+    confirmed: https://www.mcleancountynd.gov/
+    checked: '2026-12-23'
+  - name: McLean County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/mcleancountysheriffnd
+    counties: [McLean]
+    status: verified
+    confirmed: https://www.mcleancountynd.gov/departments/sheriffs-office/
+    checked: '2026-12-23'
+  - name: Mercer County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/profile.php?id=100069393031638
+    counties: [Mercer]
+    status: verified
+    confirmed: https://www.mercercountynd.com/
+    checked: '2026-12-23'
+  - name: Mercer County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/Mercer-County-Sheriffs-Office-North-Dakota-451900598280109
+    counties: [Mercer]
+    status: verified
+    confirmed: https://www.mercercountynd.com/departments/sheriffs-office/
+    checked: '2026-12-23'
+  - name: Morton County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/mortoncountynd
+    counties: [Morton]
+    status: verified
+    confirmed: https://mortonnd.gov/
+    checked: '2026-12-23'
+  - name: Morton County, ND
+    type: county
+    platform: x
+    url: https://x.com/MortonCountyGvt
+    counties: [Morton]
+    status: verified
+    confirmed: https://mortonnd.gov/
+    checked: '2026-12-23'
+  - name: Morton County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/Morton-County-Sheriffs-Department-140989796253367
+    counties: [Morton]
+    status: verified
+    confirmed: https://mortonnd.gov/sheriffsoffice
+    checked: '2026-12-23'
+  - name: Morton County Sheriff
+    type: sheriff
+    platform: x
+    url: https://x.com/mortoncountyso
+    counties: [Morton]
+    status: verified
+    confirmed: https://mortonnd.gov/sheriffsoffice
+    checked: '2026-12-23'
+  - name: Stark County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/StarkEM911
+    counties: [Stark]
+    status: verified
+    confirmed: https://www.starkcountynd.gov/emergency_services
+    checked: '2026-12-23'
+  - name: Stark County Emergency Management
+    type: emergency
+    platform: x
+    url: https://x.com/starkdes
+    counties: [Stark]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/southwest-region
+    checked: '2026-12-23'
+  - name: Stark County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/StarkNDSheriff
+    counties: [Stark]
+    status: verified
+    confirmed: https://www.starkcountysheriffnd.com/
+    checked: '2026-12-23'
+  - name: Stark County Sheriff
+    type: sheriff
+    platform: x
+    url: https://x.com/StarkNDSheriff
+    counties: [Stark]
+    status: verified
+    confirmed: https://www.starkcountysheriffnd.com/
+    checked: '2026-12-23'
+  - name: Barnes County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/BarnesCounty
+    counties: [Barnes]
+    status: verified
+    confirmed: https://www.barnescounty.us/
+    checked: '2026-12-23'
+  - name: Dickey County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/Dickey-County-Emergency-Management
+    counties: [Dickey]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/southeast-region
+    checked: '2026-12-23'
+  - name: Stutsman County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/stutsmancounty
+    counties: [Stutsman]
+    status: verified
+    confirmed: https://www.stutsmancounty.gov/
+    checked: '2026-12-23'
+  - name: Stutsman County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/StutsmanCountySheriffsOffice
+    counties: [Stutsman]
+    status: verified
+    confirmed: https://www.stutsmancounty.gov/departments/sheriff/
+    checked: '2026-12-23'
+  - name: Divide County, ND
+    type: county
+    platform: rss
+    url: https://www.dividecountynd.org/syndication/rss.aspx?serverid=11725438&userid=5&feed=datasummary&key=hpw%2bIWueR3wo6i0nHvdv6muWcjnpXS3fAC8J28rnluVF6sDJez85%2fPfj8sDkA%2f2XLqeM5H9rpZxMAS90sFhHJcz7zsM%3d&target_object_id=11725533&portal_id=11725522&v=2.0&item_name=portlet_xml_title&item_description=portlet_xml_summary&item_pubdate=portlet_last_modified&max_items=8
+    counties: [Divide]
+    status: verified
+    confirmed: http://www.dividecountynd.org/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-18. Carries the county''s road restrictions.'
+  - name: MHA Nation Emergency Operations
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/mhanationeoc
+    counties: [McKenzie, Mountrail, McLean, Dunn]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/northwest-region
+    checked: '2026-12-23'
+  - name: Standing Rock Sioux Tribe
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/StandingRockST
+    counties: [Sioux]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/southwest-region
+    checked: '2026-12-23'
+  - name: City of Center
+    type: city
+    platform: facebook
+    url: https://www.facebook.com/cityofcenter
+    counties: [Oliver]
+    status: verified
+    confirmed: https://www.des.nd.gov/countytribal-contacts/southwest-region
+    checked: '2026-12-23'
+    note: The state lists the city's page for Oliver County.
+  - name: City of Fargo
+    type: city
+    platform: facebook
+    url: https://www.facebook.com/thecityoffargo
+    counties: [Cass]
+    status: verified
+    confirmed: https://fargond.gov/
+    checked: '2026-12-23'
+  - name: City of Fargo
+    type: city
+    platform: x
+    url: https://x.com/thecityoffargo
+    counties: [Cass]
+    status: verified
+    confirmed: https://fargond.gov/
+    checked: '2026-12-23'
+  - name: Fargo Police
+    type: police
+    platform: facebook
+    url: https://www.facebook.com/fargopolicedepartment
+    counties: [Cass]
+    status: verified
+    confirmed: https://fargond.gov/city-government/departments/police
+    checked: '2026-12-23'
+  - name: Fargo Police
+    type: police
+    platform: x
+    url: https://x.com/FargoPolice
+    counties: [Cass]
+    status: verified
+    confirmed: https://fargond.gov/city-government/departments/police
+    checked: '2026-12-23'
+  - name: City of West Fargo
+    type: city
+    platform: facebook
+    url: https://www.facebook.com/CityofWestFargo
+    counties: [Cass]
+    status: verified
+    confirmed: https://www.westfargond.gov/
+    checked: '2026-12-23'
+  - name: City of West Fargo
+    type: city
+    platform: rss
+    url: https://www.westfargond.gov/RSSFeed.aspx?ModID=1&CID=All-newsflash.xml
+    counties: [Cass]
+    status: verified
+    confirmed: https://www.westfargond.gov/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-08.'
+  - name: West Fargo Police
+    type: police
+    platform: facebook
+    url: https://www.facebook.com/WESTFARGOPOLICE
+    counties: [Cass]
+    status: verified
+    confirmed: https://www.westfargond.gov/1386/Police
+    checked: '2026-12-23'
+  - name: West Fargo Police
+    type: police
+    platform: x
+    url: https://x.com/WestFargoPolice
+    counties: [Cass]
+    status: verified
+    confirmed: https://www.westfargond.gov/1386/Police
+    checked: '2026-12-23'
+  - name: West Fargo Fire
+    type: fire
+    platform: facebook
+    url: https://www.facebook.com/WestFargoFire
+    counties: [Cass]
+    status: verified
+    confirmed: https://www.westfargond.gov/1385/Fire-Department
+    checked: '2026-12-23'
+  - name: West Fargo Fire
+    type: fire
+    platform: x
+    url: https://x.com/WestFargoFire
+    counties: [Cass]
+    status: verified
+    confirmed: https://www.westfargond.gov/1385/Fire-Department
+    checked: '2026-12-23'
+  - name: Bowbells Fire Department
+    type: fire
+    platform: facebook
+    url: https://www.facebook.com/BowbellsFireDepartment
+    counties: [Burke]
+    status: verified
+    confirmed: https://www.burkecountynd.com/fire-and-ambulance-departments
+    checked: '2026-12-23'
+  - name: Portal International Fire Department
+    type: fire
+    platform: facebook
+    url: https://www.facebook.com/portalinternationalfd
+    counties: [Burke]
+    status: verified
+    confirmed: https://www.burkecountynd.com/fire-and-ambulance-departments
+    checked: '2026-12-23'
+  - name: Columbus Volunteer Fire Department
+    type: fire
+    platform: facebook
+    url: https://www.facebook.com/columbusvolunteerfiredepartment
+    counties: [Burke]
+    status: verified
+    confirmed: https://www.burkecountynd.com/fire-and-ambulance-departments
+    checked: '2026-12-23'
+  - name: Nodak Electric Cooperative
+    type: power
+    platform: facebook
+    url: https://www.facebook.com/nodakelectriccooperative
+    counties: [Grand Forks, Nelson, Walsh, Pembina, Ramsey]
+    status: verified
+    confirmed: https://www.nodakelectric.com/
+    checked: '2026-12-23'
+    note: Its area is wider than the counties listed.
+  - name: Cass County Electric Cooperative
+    type: power
+    platform: facebook
+    url: https://www.facebook.com/CassCountyElectric
+    counties: [Cass]
+    status: verified
+    confirmed: https://casscountyelectric.com/
+    checked: '2026-12-23'
+  - {name: Otter Tail Power, type: power, platform: facebook, url: 'https://www.facebook.com/OtterTailPowerCo', status: verified, confirmed: 'https://www.otpco.com/', checked: '2026-12-23'}
+  - name: Minnkota Power Cooperative
+    type: power
+    platform: facebook
+    url: https://www.facebook.com/minnkotapower
+    counties: [Grand Forks]
+    radius_miles: 100
+    status: verified
+    confirmed: https://www.minnkota.com/
+    checked: '2026-12-23'
+  - name: Minnkota Power Cooperative
+    type: power
+    platform: x
+    url: https://x.com/minnkotapower
+    counties: [Grand Forks]
+    radius_miles: 100
+    status: verified
+    confirmed: https://www.minnkota.com/
+    checked: '2026-12-23'
+  - name: Montana-Dakota Utilities
+    type: power
+    platform: facebook
+    url: https://www.facebook.com/MontanaDakotaUtilities
+    towns: [Bismarck]
+    radius_miles: 170
+    status: verified
+    confirmed: https://www.montana-dakota.com/
+    checked: '2026-12-23'
+  - name: Montana-Dakota Utilities
+    type: power
+    platform: x
+    url: https://x.com/montanadakota
+    towns: [Bismarck]
+    radius_miles: 170
+    status: verified
+    confirmed: https://www.montana-dakota.com/
+    checked: '2026-12-23'
+  - name: Capital Electric Cooperative
+    type: power
+    platform: facebook
+    url: https://www.facebook.com/capitalelectricnd
+    counties: [Burleigh]
+    status: verified
+    confirmed: https://capitalelec.com/
+    checked: '2026-12-23'
+  - name: Verendrye Electric Cooperative
+    type: power
+    platform: facebook
+    url: https://www.facebook.com/VerendryeElectricCooperative
+    counties: [Ward, McHenry]
+    status: verified
+    confirmed: https://verendrye.com/
+    checked: '2026-12-23'
+  - name: Grand Forks Herald
+    type: paper
+    platform: rss
+    url: https://www.grandforksherald.com/index.rss
+    counties: [Grand Forks]
+    radius_miles: 70
+    status: verified
+    confirmed: https://www.grandforksherald.com/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-23.'
+  - name: Grand Forks Herald
+    type: paper
+    platform: x
+    url: https://x.com/gfherald
+    counties: [Grand Forks]
+    radius_miles: 70
+    status: verified
+    confirmed: https://www.grandforksherald.com/
+    checked: '2026-12-23'
+  - name: Grand Forks Herald
+    type: paper
+    platform: facebook
+    url: https://www.facebook.com/GrandForksHerald
+    counties: [Grand Forks]
+    radius_miles: 70
+    status: verified
+    confirmed: https://www.grandforksherald.com/
+    checked: '2026-12-23'
+  - name: KNOX Radio
+    type: radio
+    platform: facebook
+    url: https://www.facebook.com/knoxradiograndforks
+    counties: [Grand Forks]
+    radius_miles: 60
+    status: verified
+    confirmed: https://knoxradio.com/
+    checked: '2026-12-23'
+  - name: KNOX Radio
+    type: radio
+    platform: x
+    url: https://x.com/1310knox
+    counties: [Grand Forks]
+    radius_miles: 60
+    status: verified
+    confirmed: https://knoxradio.com/
+    checked: '2026-12-23'
+  - name: WDAY
+    type: tv
+    platform: facebook
+    url: https://www.facebook.com/wdaytv
+    counties: [Cass]
+    radius_miles: 110
+    status: verified
+    confirmed: https://www.wday.com/
+    checked: '2026-12-23'
+  - name: WDAY
+    type: tv
+    platform: x
+    url: https://x.com/WDAYnews
+    counties: [Cass]
+    radius_miles: 110
+    status: verified
+    confirmed: https://www.wday.com/
+    checked: '2026-12-23'
+  - name: The Forum (InForum)
+    type: paper
+    platform: rss
+    url: https://www.inforum.com/latest.rss
+    counties: [Cass]
+    radius_miles: 70
+    status: verified
+    confirmed: https://www.wday.com/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-23.'
+  - name: Valley News Live
+    type: tv
+    platform: facebook
+    url: https://www.facebook.com/ValleyNewsLive
+    counties: [Cass]
+    radius_miles: 110
+    status: verified
+    confirmed: https://www.valleynewslive.com/
+    checked: '2026-12-23'
+  - name: Valley News Live
+    type: tv
+    platform: x
+    url: https://x.com/ValleyNewsLive
+    counties: [Cass]
+    radius_miles: 110
+    status: verified
+    confirmed: https://www.valleynewslive.com/
+    checked: '2026-12-23'
+  - name: KFYR-TV
+    type: tv
+    platform: facebook
+    url: https://www.facebook.com/KFYRTV
+    counties: [Burleigh]
+    radius_miles: 170
+    status: verified
+    confirmed: https://www.kfyrtv.com/
+    checked: '2026-12-23'
+  - name: KFYR-TV
+    type: tv
+    platform: x
+    url: https://x.com/KFYRTV
+    counties: [Burleigh]
+    radius_miles: 170
+    status: verified
+    confirmed: https://www.kfyrtv.com/
+    checked: '2026-12-23'
+  - name: KFYR-TV
+    type: tv
+    platform: bluesky
+    url: https://bsky.app/profile/kfyrtv.com
+    counties: [Burleigh]
+    radius_miles: 170
+    status: verified
+    confirmed: https://bsky.app/profile/kfyrtv.com
+    checked: '2026-12-23'
+    note: The Bluesky name is the station's own web domain, which only its owner can set.
+  - {name: North Dakota Monitor, type: paper, platform: bluesky, url: 'https://bsky.app/profile/northdakotamonitor.com', status: verified, confirmed: 'https://bsky.app/profile/northdakotamonitor.com', checked: '2026-12-23', note: 'The Bluesky name is the station''s own web domain, which only its owner can set.'}

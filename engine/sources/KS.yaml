@@ -1,0 +1,10 @@
+# Kansas (statewide only): trusted sources for the engine (spec 26).
+# Every link was seen on the page in `confirmed` on the day in `checked`. Agencies, businesses, media and public
+# scanner accounts only, never private people. To add one: copy an entry, change it, set status: verified once you've
+# seen the link on the agency's own site (or status: unverified, which is kept here but never used).
+# Then run "Check Sources.bat".
+state: KS
+
+sources:
+  - {name: Kansas Highway Patrol, type: patrol, platform: facebook, url: 'https://www.facebook.com/kshighwayPatrol', status: verified, confirmed: 'https://kansashighwaypatrol.gov/', checked: '2026-12-23'}
+  - {name: Kansas Highway Patrol, type: patrol, platform: rss, url: 'https://kansashighwaypatrol.gov/feed/', status: verified, confirmed: 'https://kansashighwaypatrol.gov/', checked: '2026-12-23', note: 'Newest entry when checked: 2026-12-17.'}
