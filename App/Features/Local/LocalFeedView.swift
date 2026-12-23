@@ -222,7 +222,7 @@ struct LocalClusterRow: View {
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                     Spacer(minLength: 4)
-                    Text(cluster.isTimeUnknown ? "time unknown" : cluster.lastAt.ago).font(.caption).foregroundStyle(.secondary)
+                    Text(cluster.isTimeUnknown ? "time unknown" : cluster.shownAt.ago).font(.caption).foregroundStyle(.secondary)
                 }
                 Text(r.text)
                     .font(glance ? .title3 : .body)
@@ -278,10 +278,9 @@ struct LocalTrustLines: View {
         VStack(alignment: .leading, spacing: 3) {
             Label(cluster.trustLine, systemImage: cluster.trust.systemImage)
                 .foregroundStyle(cluster.trust == .official ? Color.green : cluster.trust == .known ? Color.blue : Color.secondary)
-            if let line = cluster.roadLine {
-                Label(line, systemImage: cluster.road?.status != .reopened ? "nosign" : cluster.trust == .unconfirmed ? "questionmark.circle" : "road.lanes")
-            }
-            if let conflict = cluster.roadConflict { Label(conflict, systemImage: "exclamationmark.circle").foregroundStyle(.orange) }
+            let off511 = cluster.isOff511(road511, wasListed: LocalStore.shared.listed511[cluster.id])
+            if let line = cluster.closureLine(off511: off511) { Label(line, systemImage: off511 ? "questionmark.circle" : "nosign") }
+            if let line = cluster.reopenLine(road511) { Label(line, systemImage: "exclamationmark.circle").foregroundStyle(.orange) }
             if let m = road511 { Label(m.text, systemImage: "signpost.right") }
             if let d = cluster.damage { Label(d.line, systemImage: "house") }
             if cluster.stayClear {

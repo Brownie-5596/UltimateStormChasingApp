@@ -74,13 +74,13 @@ def is_open(it: Item) -> bool:
 
 
 def road_word(items: list[Item]) -> Item | None:
-    """The post whose road status counts. A closure always counts; a reopening only replaces it when it comes from an
-    equally or more trusted source. Posts with no readable time never replace a dated one. The app does the same
-    (LocalCore Trust.swift)."""
+    """The road post that's shown: the newest closure from the most trusted source. A post that says the road reopened
+    never replaces a closure, whoever wrote it; 511 decides that in the app. Posts with no readable time never replace a
+    dated one. The app does the same (LocalCore Trust.swift `roadReport`)."""
+    roads = [i for i in items if i.road and not i.old]
     word: Item | None = None
-    for it in sorted((i for i in items if i.road and not i.old), key=lambda i: (not i.time_unknown, i.posted_at)):
-        rank, before = TRUST_ORDER.get(it.trust, 0), TRUST_ORDER.get(word.trust, 0) if word else 0
-        if word is None or rank >= before or is_open(word) and not is_open(it):
+    for it in sorted([i for i in roads if not is_open(i)] or roads, key=lambda i: (not i.time_unknown, i.posted_at)):
+        if word is None or TRUST_ORDER.get(it.trust, 0) >= TRUST_ORDER.get(word.trust, 0):
             word = it
     return word
 

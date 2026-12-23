@@ -36,10 +36,20 @@ async def test_a_stranger_cannot_reopen_an_official_closure(eng):  # noqa: F811
     assert road_word([dot, guy, tv]) is dot
     again = x(4, "iowadot", "I-29 has reopened between Sloan and Onawa.", 1)
     await eng.ingest(eng.sources[0], [again])
-    assert road_word([dot, guy, tv, again]) is again
+    assert road_word([dot, guy, tv, again]) is dot, "not even the DOT's own post clears it: 511 does"
     worse = x(5, "random_guy", "I-29 is closed between Sloan and Onawa, big crash", 0)
     await eng.ingest(eng.sources[0], [worse])
-    assert road_word([dot, guy, tv, again, worse]) is worse, "not sure it's open: closed"
+    assert road_word([dot, guy, tv, again, worse]) is dot
+
+
+async def test_a_reopening_never_pings(eng):  # noqa: F811
+    eng.positions.update(Position(41.26, -96.05, utcnow(), True, "app"))
+    it = x(1, "iowadot", "I-80 is open again at Omaha, NE")
+    await eng.ingest(eng.sources[0], [it])
+    assert it.road["status"] == "reopened"
+    it.urgency, it.from_list = 3, True
+    await eng._consider_ping(it)
+    assert not eng.ntfy.sent
 
 
 # ---- S2: only the site's own repost carries the first account's label ----

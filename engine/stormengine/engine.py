@@ -14,7 +14,7 @@ from . import __version__
 from .browser import BrowserManager
 from .config import Config, load_config
 from .dedupe import Deduper
-from .events import EXACT, damage_events, find_event, sides
+from .events import EXACT, damage_events, find_event, is_open, sides
 from .extract import plain
 from .extract import read as read_post
 from .geocode import Gazetteer, GeoHint
@@ -427,7 +427,9 @@ class Engine:
         return miles_between(pos.lat, pos.lon, place.lat, place.lon)
 
     async def _consider_ping(self, it: Item) -> None:
-        closed = bool(it.road and it.road["status"] != "reopened")
+        if is_open(it):
+            return   # a post that says a road reopened never pings
+        closed = bool(it.road)
         if (it.urgency < 2 and not (it.from_list and closed)) or it.old or it.time_unknown:
             return
         max_age = float(self.cfg.get("pings", "max_age_minutes", default=60))

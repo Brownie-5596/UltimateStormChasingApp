@@ -44,16 +44,22 @@ public struct LocalCluster: Identifiable, Hashable, Sendable {
         return out
     }
 
+    /// Where it is, from the closure's own posts when others say it reopened.
+    private var placed: [LocalReport] {
+        let own = disagreeing.isEmpty ? [] : supporting
+        return own.contains { $0.place != nil } ? own : reports
+    }
+
     /// The best-known place: the most exact one.
     public var place: LocalPlace? {
         let ranked: [LocalPlacePrecision] = [.exact, .town, .county, .area, .state, .unknown]
-        return reports.compactMap(\.place).min { a, b in
+        return placed.compactMap(\.place).min { a, b in
             (ranked.firstIndex(of: a.precision ?? .unknown) ?? 5, a.point == nil ? 1 : 0)
                 < (ranked.firstIndex(of: b.precision ?? .unknown) ?? 5, b.point == nil ? 1 : 0)
         }
     }
 
-    public var point: GeoPoint? { place?.point ?? reports.lazy.compactMap(\.point).first }
+    public var point: GeoPoint? { place?.point ?? placed.lazy.compactMap(\.point).first }
     public var hasPhoto: Bool { reports.contains(where: \.hasPhoto) }
     public var hasVideo: Bool { reports.contains(where: \.hasVideo) }
 }

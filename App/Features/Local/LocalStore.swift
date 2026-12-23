@@ -30,6 +30,9 @@ final class LocalStore: ObservableObject {
     @Published private(set) var lastRefresh: Date?
 
     let history = LocalHistory(directory: Storage.support.appendingPathComponent("LocalReports", isDirectory: true))
+    /// Groups whose closure a state's 511 has listed since the app started, and which state, so "no longer listed" can be told from
+    /// "never was".
+    private(set) var listed511: [String: String] = [:]
     private var spoken: Set<String> = []
     private var lastFetch: [String: Date] = [:]
     private var mergeSettings: LocalMergeSettings?
@@ -165,6 +168,15 @@ final class LocalStore: ObservableObject {
     func applyVotes(_ ids: [String]) {
         for id in ids where reports[id] != nil { reports[id]?.verdict = EngineConnection.shared.votes[id] }
         remerge(settings: ChaseServices.shared.chase.module(LocalSettings.self))
+    }
+
+    /// Remembers which closures 511 lists right now.
+    func note511(_ roads: Official511) {
+        let ids = Set(clusters.map(\.id))
+        listed511 = listed511.filter { ids.contains($0.key) }
+        for c in clusters {
+            if case .listed(let o)? = roads.match(c), !o.noTravel { listed511[c.id] = o.state }
+        }
     }
 
     /// Merges again (when reports or the merge / keyword settings changed).

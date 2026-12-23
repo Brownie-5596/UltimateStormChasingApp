@@ -93,8 +93,8 @@ public extension LocalMapLayer {
     }
 
     /// The pin's icon: the report type's icon, else urgency, else the source.
-    static func icon(_ c: LocalCluster) -> String {
-        if let road = c.road { return road.status != .reopened ? "nosign" : c.trust == .unconfirmed ? "exclamationmark.circle" : "road.lanes" }
+    static func icon(_ c: LocalCluster, off511: Bool = false) -> String {
+        if c.road != nil { return c.isOnlyReopening || off511 ? "exclamationmark.circle" : "nosign" }
         if c.damage != nil { return "house" }
         if let cat = c.reports.lazy.compactMap(\.category).first { return MapColors.reportIcon(cat) }
         switch c.urgency.level {
@@ -107,7 +107,7 @@ public extension LocalMapLayer {
     /// Every icon a pin can have (the map draws them once per style).
     static var allIcons: [String] {
         var out: [String] = []
-        let all = ReportCategory.allCases.map(MapColors.reportIcon) + ["exclamationmark.triangle.fill", "exclamationmark.circle", "road.lanes", "nosign", "house"]
+        let all = ReportCategory.allCases.map(MapColors.reportIcon) + ["exclamationmark.triangle.fill", "exclamationmark.circle", "nosign", "house"]
             + LocalSourceKind.allCases.map(\.systemImage)
         for i in all where !out.contains(i) { out.append(i) }
         return out
@@ -116,26 +116,29 @@ public extension LocalMapLayer {
     static func imageName(_ icon: String) -> String { "local.reports.icon." + icon }
 
     /// The groups as map features (one point per group with a place), newest and most urgent on top.
-    static func builder(_ clusters: [LocalCluster], roads: Official511? = nil) -> GeoJSONBuilder {
+    static func builder(_ clusters: [LocalCluster], roads: Official511? = nil, wasListed: [String: String] = [:],
+                        now: Date = Date()) -> GeoJSONBuilder {
         var b = GeoJSONBuilder()
         // Old posts going around again aren't happening now, so they aren't on the map.
         for c in clusters where !c.isOld && c.verdict != "false" {
             guard let p = c.point else { continue }
             let r = c.primary
-            let icon = icon(c)
+            let match = roads?.match(c)
+            let off511 = c.isOff511(match, wasListed: wasListed[c.id])
+            let icon = icon(c, off511: off511)
             var props: [String: JSONValue] = [
                 "id": .string(c.id), "title": .string(c.place?.label ?? r.source), "text": .string(r.text),
                 "source": .string(r.source), "count": .int(c.reports.count), "urgency": .int(c.urgency.level.rawValue),
-                "lastAt": .string(ISO8601.string(c.lastAt)), "color": .string(color(c.urgency.level)),
+                "lastAt": .string(ISO8601.string(c.shownAt)), "color": .string(color(c.urgency.level)),
                 "icon": .string(imageName(icon)), "iconName": .string(icon), "place": .string(c.place?.label ?? ""),
                 "sort": .int(c.urgency.level.rawValue),
                 "trust": .string(c.trustLine),
             ]
             if c.isTimeUnknown { props["timeUnknown"] = "yes" }
-            let about = [c.roadLine ?? c.damage?.line, c.roadConflict].compactMap { $0 }.joined(separator: ". ")
+            let about = [c.closureLine(off511: off511) ?? (c.isOnlyReopening ? nil : c.damage?.line), c.reopenLine(match, now: now)].compactMap { $0 }.joined(separator: ". ")
             if !about.isEmpty { props["about"] = .string(c.stayClear ? about + ". Stay clear." : about) }
             else if c.stayClear { props["about"] = "Stay clear" }
-            if let m = roads?.match(c) { props["official"] = .string(m.text) }
+            if let m = match { props["official"] = .string(m.text) }
             if let u = r.link { props["url"] = .string(u.absoluteString) }
             b.point(p, id: c.id, properties: props)
         }

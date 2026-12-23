@@ -72,7 +72,7 @@ public struct LocalRoad: Codable, Hashable, Sendable {
             case .noTravel: return "No travel advised"
             case .water: return "Water over road"
             case .lines: return "Power lines down"
-            case .reopened: return "Reopened"
+            case .reopened: return "Said to be reopened"
             case .other: return "Road report"
             }
         }
@@ -103,7 +103,7 @@ public struct LocalRoad: Codable, Hashable, Sendable {
     /// "US 81: Closed, Grafton to Hoople".
     public var line: String {
         var s = "\(route ?? "Road"): \(status.label)"
-        if partly == true, status != .reopened { s += " (partly reopened)" }
+        if partly == true, status != .reopened { s += " (a post says part of it reopened)" }
         if let from, let to, !from.isEmpty, !to.isEmpty { s += ", \(from) to \(to)" }
         return s
     }
@@ -171,23 +171,28 @@ public extension LocalCluster {
 
     private static func isOpen(_ r: LocalReport) -> Bool { r.road?.status == .reopened }
 
-    /// The post whose road status counts. A closure always counts; a reopening only replaces it when it comes from an
-    /// equally or more trusted source. A post with no readable time never replaces a dated one. The engine does the
-    /// same (events.py `road_word`).
+    /// The road post that's shown: the newest closure from the most trusted source. A post that says the road reopened
+    /// never replaces a closure, whoever wrote it (see `reopenReport`); it's only shown here when there's no closure.
+    /// A post with no readable time never replaces a dated one. The engine does the same (events.py `road_word`).
     var roadReport: LocalReport? {
-        let list = current.filter { $0.road != nil }.sorted {
+        let all = current.filter { $0.road != nil }
+        let closures = all.filter { !Self.isOpen($0) }
+        let list = (closures.isEmpty ? all : closures).sorted {
             $0.isTimeUnknown != $1.isTimeUnknown ? $0.isTimeUnknown : $0.postedAt < $1.postedAt
         }
         return list.reduce(nil as LocalReport?) { word, r in
             guard let word else { return r }
-            return r.trustLevel >= word.trustLevel || (Self.isOpen(word) && !Self.isOpen(r)) ? r : word
+            return r.trustLevel >= word.trustLevel ? r : word
         }
     }
 
-    /// Road posts that say the opposite of what's shown.
+    /// No closure in it, only a post that says the road reopened.
+    var isOnlyReopening: Bool { roadReport.map(Self.isOpen) ?? false }
+
+    /// Posts that say it reopened, when a closure is shown.
     var disagreeing: [LocalReport] {
-        guard let word = roadReport else { return [] }
-        return current.filter { $0.road != nil && Self.isOpen($0) != Self.isOpen(word) }
+        guard let word = roadReport, !Self.isOpen(word) else { return [] }
+        return current.filter(Self.isOpen)
     }
 
     /// Posts that don't contradict what's shown.
@@ -196,21 +201,36 @@ public extension LocalCluster {
         return current.filter { !not.contains($0.id) }
     }
 
-    /// "Someone not confirmed says it's open": a post that came later than the one shown and didn't count, or a more
-    /// trusted one from before the road was reported closed again.
-    var roadConflict: String? {
-        guard let word = roadReport else { return nil }
-        let since = word.isTimeUnknown ? Date.distantPast : word.postedAt
-        return disagreeing
-            .filter { !$0.isTimeUnknown && ($0.postedAt >= since || !Self.isOpen(word) && $0.trustLevel > word.trustLevel) }
+    /// The post that says it reopened, unless it was reported closed again after that. The most trusted, then the newest.
+    var reopenReport: LocalReport? {
+        let since = isOnlyReopening ? nil : supporting.filter { $0.road != nil && !$0.isTimeUnknown }.map(\.postedAt).max()
+        return current.filter { Self.isOpen($0) && (since == nil || !$0.isTimeUnknown && $0.postedAt >= since!) }
             .max { ($0.trustLevel, $0.postedAt) < ($1.trustLevel, $1.postedAt) }
-            .map(Self.says)
     }
 
-    private static func says(_ r: LocalReport) -> String {
-        let who = r.trustLevel == .unconfirmed ? "Someone not confirmed" : "\(r.source) (\(r.trustLevel.label.lowercased()))"
-        return who + (isOpen(r) ? " says it's open" : " says it's closed")
+    /// "A post says I-29 reopened (North Dakota DOT, 12 min ago). ND 511 still lists it closed." Never that it is open.
+    func reopenLine(_ official: Official511.Match?, now: Date = Date()) -> String? {
+        guard let r = reopenReport else { return nil }
+        let who = r.source + (r.trustLevel == .unconfirmed ? ", not confirmed" : "")
+        let when = r.isTimeUnknown ? "time unknown" : LocalMapLayer.ago(r.postedAt, now: now).lowercased()
+        let check: String
+        switch official {
+        case .listed(let c)?, .stillListed(let c)?: check = "\(c.state) 511 still lists it \(c.noTravel ? "as no travel advised" : "closed")"
+        case .listedElsewhere(let c)?: check = "\(c.state) 511 lists it closed, maybe another stretch"
+        default: check = "Check 511"
+        }
+        return "A post says \(r.road?.route ?? road?.route ?? "the road") reopened (\(who), \(when)). \(check)"
     }
+
+    /// The state's 511 listed this closure, no longer does, and a post says it reopened. Only then does the closure stop
+    /// being shown as closed; otherwise it stays until it ages out. `wasListed`: the state whose 511 listed it earlier.
+    func isOff511(_ official: Official511.Match?, wasListed: String?) -> Bool {
+        guard let wasListed, !isOnlyReopening, reopenReport != nil, case .notListed(let state)? = official else { return false }
+        return state == wasListed   // Fargo and Moorhead: the other state not listing it means nothing
+    }
+
+    /// When the news that's shown was last reported. A post that says it reopened doesn't make the closure look newer.
+    var shownAt: Date { supporting.filter { !$0.isTimeUnknown }.map(\.postedAt).max() ?? primary.postedAt }
 
     /// The label of the post that's shown.
     var trust: LocalTrust { primary.trustLevel }
@@ -257,13 +277,11 @@ public extension LocalCluster {
         return r
     }
 
-    /// `road` in words. An unconfirmed reopening is only ever "someone says".
-    var roadLine: String? {
-        guard let road else { return nil }
-        var s = road.status == .reopened && trust == .unconfirmed
-            ? "\(road.route ?? "Road"): Someone says it's open again" : road.line
-        if roadReport?.isTimeUnknown == true { s += " (time unknown)" }
-        return s
+    /// The closure in words. nil when there's only a post that says it reopened (`reopenLine`).
+    func closureLine(off511: Bool = false) -> String? {
+        guard let road, !isOnlyReopening else { return nil }
+        if off511 { return "\(road.route ?? "Road"): Was \(road.status.label.lowercased()), 511 no longer lists it" }
+        return road.line + (roadReport?.isTimeUnknown == true ? " (time unknown)" : "")
     }
 
     /// Everything the group says was damaged.
@@ -313,4 +331,9 @@ public enum LocalTopic: String, Codable, CaseIterable, Hashable, Sendable {
         case .official: return c.trust == .official
         }
     }
+}
+
+public extension LocalReport {
+    /// Reports that can be shown as happening now: not an old post going around again, and with a readable time.
+    static func recentOnly(_ reports: [LocalReport]) -> [LocalReport] { reports.filter { !$0.isOld && !$0.isTimeUnknown } }
 }

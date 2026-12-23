@@ -140,8 +140,8 @@ public struct LocalSpeechPolicy: Sendable {
     public init(settings: LocalSpeechSettings) { self.settings = settings }
 
     public func shouldSpeak(_ c: LocalCluster, alreadySpoken: Set<String>, you: GeoPoint?, now: Date) -> Bool {
-        guard settings.enabled, !c.isOld, !c.isTimeUnknown, c.verdict != "false", c.urgency.level >= settings.minUrgency, !alreadySpoken.contains(c.id) else { return false }
-        guard now.timeIntervalSince(c.lastAt) <= settings.maxAgeMinutes * 60 else { return false }
+        guard settings.enabled, !c.isOld, !c.isTimeUnknown, !c.isOnlyReopening, c.verdict != "false", c.urgency.level >= settings.minUrgency, !alreadySpoken.contains(c.id) else { return false }
+        guard now.timeIntervalSince(c.shownAt) <= settings.maxAgeMinutes * 60 else { return false }
         if settings.maxMiles > 0 {
             guard let you, let p = c.point else { return false }
             return Geo.distanceMiles(you, p) <= settings.maxMiles
@@ -151,8 +151,12 @@ public struct LocalSpeechPolicy: Sendable {
 
     /// "Local report from Omaha Scanner, 12 miles southwest, near Bennington: people trapped in a rollover on
     /// Highway 36." Plain words for speech (no links, handles or emoji).
-    public func spokenText(_ c: LocalCluster, you: GeoPoint?) -> String {
+    public func spokenText(_ c: LocalCluster, you: GeoPoint?, now: Date = Date()) -> String {
         let r = c.primary
+        // Only when you tap Read aloud: `shouldSpeak` never says yes to these.
+        if c.isOnlyReopening, let line = c.reopenLine(nil, now: now) {
+            return LocalText.speakable(line.replacingOccurrences(of: "Check 511", with: "Check 5 1 1")) + "."
+        }
         var s = c.independentSources > 1 && c.disagreeing.isEmpty && c.sources.count > 1 ? "Local report from \(c.sources.count) sources" : "Local report from \(LocalText.speakable(r.source))"
         if c.trust == .unconfirmed { s = c.independentSources > 1 ? s : "Not confirmed. " + s }
         let rough = c.place?.precision?.isRough == true
@@ -167,7 +171,6 @@ public struct LocalSpeechPolicy: Sendable {
         if c.isTimeUnknown { s += ", time unknown" }
         var body = LocalText.speakable(r.text)
         if body.count > 280 { body = Spoken.firstSentence(body) }
-        if let conflict = c.roadConflict { body += (body.last.map { ".!?".contains($0) } == true ? " " : ". ") + conflict + "." }
         return s + ": " + body
     }
 
