@@ -8,6 +8,9 @@ so the owner can go look, document and help, and later compare with the NWS surv
 ## Inputs
 - MRMS rotation tracks (low-level and mid-level, 30 min–24 h) and MESH hail tracks.
 - Radar velocity: strongest near-surface inbound/outbound along the tracks (Level II, Py-ART or similar).
+- **Debris signatures** from spec 25's output file, when it exists. A possible debris signature ranks near the top, but
+  a missing one never lowers a spot's rank.
+- **Damage events** from the PC engine's damage watch (spec 26), with their trust level and links.
 - Clusters of storm reports (LSR, SpotterNetwork, mPING) and local reports from the engine.
 - Power outage clusters if a free source exists.
 - Satellite change detection in the days after: Sentinel-2 (optical) and Sentinel-1 (radar) for tornado scars;
