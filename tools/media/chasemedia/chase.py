@@ -1,11 +1,11 @@
 """Reading chase exports: times, GPX tracks and marks.
 
-The app's chase export (spec 06) isn't final yet, so this reads anything reasonable:
+The app's own export (spec 06) is recognized, and each chase is read from one of its files. Otherwise this reads anything reasonable:
 - GPX files: track points become the track, waypoints become marks.
 - JSON: {"marks": [...], "track": [...]} or a plain list of marks. Each item needs a time and
   may have lat, lon, heading, label and note (several spellings accepted).
 - CSV: a header row with a time column, plus any of lat, lon, heading, label, note.
-- A folder: every .gpx, .json and .csv inside it.
+- A folder: the .gpx, .json and .csv files inside it.
 """
 
 from __future__ import annotations
@@ -277,8 +277,81 @@ class ChaseExport:
     files: list[Path]
 
 
+# The app writes one chase as a .json (everything), a .gpx (track and marks) and a .csv per table, all with the same name.
+_APP_NAME = re.compile(r"(chase-\d{4}-\d{2}-\d{2}.*?)(?:-(track|marks|warnings|reports|costs|kestrel|journal|recoveries|signal))?")
+_SEASON_NAME = re.compile(r"chase-season-\d{4}(-chases)?")
+_COPY = re.compile(r"\s*\(\d+\)$")  # "name (1)", from downloading or copying a file twice
+
+
+@dataclass
+class _AppChase:
+    """One copy of a chase the app exported, and the files to read it from."""
+
+    name: str
+    files: list[Path]
+    rank: int  # 0: the .json, 1: the .gpx, 2: the tables
+    id: str = ""
+    exported: str = ""
+
+    def same_as(self, other: "_AppChase") -> bool:
+        return self.id == other.id if self.id and other.id else self.name == other.name
+
+
+def _load_json(f: Path):
+    try:
+        return json.loads(f.read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError) as e:
+        raise SystemExit(f"Could not read {f}: {e}")
+
+
+def _sort_files(files: list[Path]) -> tuple[list[_AppChase], list[Path], list[Path]]:
+    """(chases the app exported, its season files, any other files)."""
+    chases: list[_AppChase] = []
+    seasons: list[Path] = []
+    others: list[Path] = []
+    tables: dict[tuple[Path, str], list[tuple[Path, str]]] = {}
+    for f in files:
+        ext, stem = f.suffix.lower(), _COPY.sub("", f.stem)
+        data = _load_json(f) if ext == ".json" else None
+        fmt = data.get("format") if isinstance(data, dict) else None
+        if fmt == "ultimate-chase-season" or (ext != ".json" and _SEASON_NAME.fullmatch(stem)):
+            seasons.append(f)
+        elif fmt == "ultimate-chase-export":
+            log = (data.get("extras") or {}).get("chaselog") or {}
+            chases.append(_AppChase(stem, [f], 0, str((log.get("chase") or {}).get("id") or ""), str(data.get("exportedAt") or "")))
+        elif ext == ".gpx" and _APP_NAME.fullmatch(stem):
+            tables.setdefault((f.parent, stem), []).append((f, "gpx"))
+        elif ext == ".csv" and (m := _APP_NAME.fullmatch(stem)) and m[2]:
+            tables.setdefault((f.parent, m[1]), []).append((f, m[2]))
+        else:
+            others.append(f)
+    for (_, name), found in tables.items():
+        if gpx := [f for f, kind in found if kind == "gpx"]:
+            chases.append(_AppChase(name, gpx[:1], 1))
+        else:  # the other tables (costs, Kestrel readings, ...) have times in them too, but they aren't marks
+            chases.append(_AppChase(name, [f for f, kind in found if kind in ("track", "marks")], 2))
+    return chases, seasons, others
+
+
+def _pick_chase(chases: list[_AppChase]) -> list[Path]:
+    """The one best source of the chase. Stops when the files are from different chases."""
+    different: list[_AppChase] = []
+    # Newest .json first, then .gpx, then tables, so what's kept is the most complete copy.
+    for c in sorted(sorted(chases, key=lambda c: c.exported, reverse=True), key=lambda c: c.rank):
+        if not any(c.same_as(d) for d in different):
+            different.append(c)
+    if len(different) > 1:
+        names = "\n".join(f"  {d.files[0] if d.files else d.name}" for d in sorted(different, key=lambda d: d.name))
+        raise SystemExit(f"These files are from {len(different)} different chases:\n{names}\nUse one chase at a time: its .json file is enough.")
+    return different[0].files if different else []
+
+
 def read_export(paths: list[Path] | Path, tz: str | None = None) -> ChaseExport:
-    """Read marks and track from files or folders of a chase export."""
+    """Read marks and track from files or folders of a chase export.
+
+    The app's own export holds the same chase several times over (.json, .gpx and tables), so only the best one is read.
+    Files from anywhere else are added together.
+    """
     if isinstance(paths, Path):
         paths = [paths]
     files: list[Path] = []
@@ -291,6 +364,11 @@ def read_export(paths: list[Path] | Path, tz: str | None = None) -> ChaseExport:
             )
         elif p.is_file():
             files.append(p)
+    files = list({f.resolve(): f for f in files}.values())  # a file dragged along with its folder
+    chases, seasons, others = _sort_files(files)
+    files = _pick_chase(chases) + others
+    if seasons and not files:
+        raise SystemExit(f"{seasons[0].name} has a whole season in it. Use the export of one chase: its chase-....json file.")
     points: list[Point] = []
     marks: list[Mark] = []
     for f in files:
