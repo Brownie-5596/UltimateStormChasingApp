@@ -73,10 +73,13 @@ public struct TrackedStorm: Identifiable, Hashable, Sendable {
     public enum Motion: Hashable, Sendable { case moving, nearlyParked, unknown }
 
     public var motion: Motion {
-        guard let v = speedMPH else { return .unknown }
+        guard let v = speedMPH, v <= Self.fastest else { return .unknown }
         if v < 3 { return .nearlyParked }
         return towardDegrees == nil ? .unknown : .moving
     }
+
+    /// No storm moves faster. NOAA's radar file gives hundreds of miles an hour now and then, likely when storms split or merge.
+    public static let fastest = 100.0
 
     /// Its warned area still counts then.
     func isWarned(at date: Date) -> Bool { polygon != nil && (expires ?? .distantFuture) > date }

@@ -155,6 +155,19 @@ final class SafetyCheckTests: XCTestCase {
 
     // MARK: Always: on a made-up grid
 
+    /// NOAA's file had these on April 26, 2024. Believing the speed threw the storm hundreds of miles around the map.
+    func testImpossibleSpeedsArentBelieved() throws {
+        let odd = try Fixtures.outlines("storm-outlines-2024-04-26.json").flatMap(\.storms).filter { ($0.speedMPH ?? 0) > 100 }
+        XCTAssertEqual(odd.count, 7)
+        for s in odd {
+            XCTAssertEqual(s.motion, .unknown)
+            XCTAssertEqual(s.positions(at: s.time.addingTimeInterval(1800)), s.points)
+        }
+        let near = OtherStorms(storms: [odd[0]], warnings: odd[0].time, radar: odd[0].time).near(odd[0].points[0], except: Grid.storm(0, 0, toward: 90, mph: 30), now: odd[0].time)
+        XCTAssertEqual(near.storms.count, 1)
+        XCTAssertTrue(near.gaps.contains { $0.contains("Not known: which way 1 other storm is moving") }, "\(near.gaps)")
+    }
+
     /// Real outlines moved onto the grid, one after the other, coming at you or past you.
     func testGridRealOutlines() throws {
         let router = Grid(size: 45).router()
@@ -397,6 +410,34 @@ final class SafetyCheckTests: XCTestCase {
         let c = EscapeCheck.run(from: you, storm: s, router: router, now: Self.spring)
         XCTAssertTrue(c.cautions.contains { $0.contains("either side") }, "\(c.cautions)")
         XCTAssertTrue(c.options.allSatisfy { $0.route.starts.hasPrefix("Starts ") })
+    }
+
+    /// The same pieces found another way, without the app's own search for copies: the same way between the same two
+    /// junctions, in both files. (Within one file that's the two halves of a loop street, and only one of them is closed.)
+    func testAMarkClosesTheSamePieceInBothFiles() throws {
+        for (states, seed) in [(["MN", "ND"], seeds[0]), (["IA", "NE"], seeds[0]), (["MN", "ND"], seeds[2])] {
+            let net = try load(states)
+            var by: [[Int]: [Int]] = [:], g = Seeded(s: seed)
+            for e in 0..<net.edgeCount where net.miles(edge: e) > 0.02 {
+                let x = net.ends(edge: e)
+                by[[min(x.a, x.b), max(x.a, x.b), Int(net.way(edge: e))], default: []].append(e)
+            }
+            let twice = by.values.filter { $0.count > 1 && Set($0.map { net.file($0) }).count > 1 }.sorted { $0[0] < $1[0] }
+            let loops = by.values.filter { $0.count > 1 && Set($0.map { net.file($0) }).count == 1 }.count
+            var open = 0, bad: [String] = []
+            let some = Array(twice.shuffled(using: &g).prefix(300))
+            for t in some {
+                let e = t[0], at = Router.part(net.line(edge: e), from: 0.5, to: 1)[0]
+                let mark = RoadHazards.Item(id: "m", kind: .closures, effect: .blocks, title: "Closed", point: at, wayID: net.way(edge: e))
+                let c = RoadConditions(network: net, hazards: .init(items: [mark]), now: Self.spring)
+                // A loop cut in both files: only the half that's marked.
+                let same = t.filter { RoadAhead(line: net.line(edge: $0)).nearest(at).map { $0.off < 0.005 } ?? false }
+                if same.count < 2 || same.contains(where: { c.blocked(net, $0) == nil }) { open += 1; bad.append("\(net.name(edge: e)) \(at.lat),\(at.lon) \(t.count) \(same.count)") }
+            }
+            print("SAFETY same piece in both files \(states) seed \(seed): \(twice.count) pieces (and \(loops) loops inside one file), \(some.count) tried, \(open) left a copy open \(bad.prefix(5))")
+            XCTAssertGreaterThan(some.count, 50)
+            XCTAssertEqual(open, 0)
+        }
     }
 
     func testAMarkClosesEveryCopy() throws {
