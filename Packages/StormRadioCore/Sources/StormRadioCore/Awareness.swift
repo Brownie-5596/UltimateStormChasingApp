@@ -35,7 +35,8 @@ public struct ConnectionWatch: Sendable {
     /// The title and spoken text when alerts stop arriving.
     public static func lostMessage(minutes: Int, problem: AlertDownloadProblem?, onBackup: Bool) -> (String, String) {
         let span = "\(minutes) minute\(minutes == 1 ? "" : "s")"
-        let backup = "Warnings are coming from the backup source, the Iowa Environmental Mesonet, until it's back."
+        let backup = "Tornado, severe thunderstorm, flash flood and snow squall warnings are coming from the backup source, "
+            + "the Iowa Environmental Mesonet. New blizzard, winter storm and other county-wide alerts won't come in until it's back."
         let missing = "You may not hear new warnings until it's back."
         switch problem {
         case .noInternet:

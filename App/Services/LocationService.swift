@@ -1,5 +1,6 @@
 import CoreLocation
 import Combine
+import UIKit
 
 /// Wraps CLLocationManager. Continuous background updates also keep the app running while you drive.
 @MainActor
@@ -37,9 +38,16 @@ final class LocationService: NSObject, ObservableObject {
         if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
     }
 
-    /// One location fix without starting continuous updates (used when not monitoring).
+    /// One location fix now. While updates already run, iOS only reports movement, so a parked iPad would never answer:
+    /// starting them again makes it report at once (only with the app on screen, so background updates are never cut).
     func requestOnce() {
         guard manager.authorizationStatus == .authorizedAlways || manager.authorizationStatus == .authorizedWhenInUse else { return }
+        if running {
+            guard UIApplication.shared.applicationState == .active else { return }
+            manager.stopUpdatingLocation()
+            manager.startUpdatingLocation()
+            return
+        }
         manager.requestLocation()
     }
 

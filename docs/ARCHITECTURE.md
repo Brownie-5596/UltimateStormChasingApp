@@ -241,6 +241,8 @@ and helpers; `App/Map` has the map view, layer menu, cards, driving alerts and t
        }
    }
    ```
+   Each alert id is shown once and said once per 15 minutes. One that has to wait (another goes first, or the radio
+   has something playing or queued) is shown or said later, as long as your `drivingAlerts` still returns it (`DrivingAlertGate`).
 4. Register it from your `AppModule.start(services:)`: `MapLayerCenter.shared.register(RailroadsLayer())`.
 5. Live data (anything not in a downloaded file): use `MapSource.liveGeoJSON("roads.closures")` and push data whenever it
    changes: `MapLayerCenter.shared.setGeoJSON(builder, source: "roads.closures")` (`GeoJSONBuilder` has `point`, `line`,
@@ -370,7 +372,7 @@ New announcement types live in `AnnouncementCategory` (StormRadioCore): `.stormT
 - **"Ahead and to your left":** `RelativeDirection.phrase(bearing:heading:)` (StormRadioCore). The heading comes from GPS
   course while moving (`RadioPlusCenter.heading`); nil when stopped, so fall back to compass words. Warnings get it
   through the `.relativeDirection` phrase block (off by default; Settings › Chasing › Radio additions turns it on).
-- **Quiet hours:** below the chosen priority, messages become silent feed entries (`QuietHours.apply`); a summary is
+- **Quiet hours:** new warnings always play (`QuietHours.isNewWarning`); below the chosen priority, other messages become silent feed entries (`QuietHours.apply`); a summary is
   spoken when they end. `speakNow` (things you tap) is never held.
 - **Widget and Live Activity:** the `UltimateChaseWidgets` app extension (`Widgets/`, in `project.yml`). The app writes
   `RadioSnapshot` (`RadioPlusShared`) to the App Group folder when the sideloader gave it one (`RadioSharedContainer`,
