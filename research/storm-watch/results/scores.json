@@ -1,0 +1,800 @@
+{
+ "settings": {
+  "turn": {
+   "degrees": 20,
+   "each": 10,
+   "methods": 2,
+   "recent_min": 12,
+   "before_min": 40,
+   "hold": 3,
+   "speed_min": 5.0,
+   "sure": 1.0,
+   "fit_km": 4.0,
+   "quiet_min": 30.0,
+   "label_guard_min": 15,
+   "peers": 0
+  },
+  "rotation": {
+   "alone": 60,
+   "floor": 10,
+   "extra": "shear",
+   "amount": 1.0,
+   "hold": 2,
+   "off_min": 10.0,
+   "again_min": 30.0
+  },
+  "debris": {
+   "cc_max": 0.7,
+   "dbz_min": 30.0,
+   "shear_min": 0.008,
+   "vrot_min": 10.0,
+   "couplet_km": 2.5,
+   "area_min_km2": 0.8,
+   "gates_min": 5,
+   "area_max_km2": 60.0,
+   "ring_low_max": 0.35,
+   "zdr_max": 3.5,
+   "fixed_max": 0.2,
+   "streak_max": 6.0,
+   "rays_min": 2,
+   "rain_min": 0.25,
+   "line_max_km2": 40.0,
+   "noise_max": 6.0,
+   "range_min": 8.0,
+   "range_max": 120.0,
+   "turbines_max": 2,
+   "link_km": 6.0
+  }
+ },
+ "turns": {
+  "Tuning": {
+   "right": {
+    "turns": 20,
+    "caught": 12,
+    "calls": 22,
+    "true": 15,
+    "small": 4,
+    "false": 0,
+    "cannot_tell": 3,
+    "share_caught": 0.6,
+    "share_true": 0.79,
+    "delay_min": 15.5,
+    "false_per_100_storm_hours": 0.0
+   },
+   "left": {
+    "turns": 18,
+    "caught": 8,
+    "calls": 18,
+    "true": 9,
+    "small": 6,
+    "false": 1,
+    "cannot_tell": 2,
+    "share_caught": 0.44,
+    "share_true": 0.56,
+    "delay_min": 18.5,
+    "false_per_100_storm_hours": 0.3
+   },
+   "yardstick_right": {
+    "turns": 20,
+    "caught": 13,
+    "calls": 254,
+    "true": 18,
+    "small": 54,
+    "false": 57,
+    "cannot_tell": 125,
+    "share_caught": 0.65,
+    "share_true": 0.14,
+    "delay_min": 8.5,
+    "false_per_100_storm_hours": 14.8
+   },
+   "yardstick_left": {
+    "turns": 18,
+    "caught": 9,
+    "calls": 209,
+    "true": 11,
+    "small": 30,
+    "false": 46,
+    "cannot_tell": 122,
+    "share_caught": 0.5,
+    "share_true": 0.13,
+    "delay_min": 14.6,
+    "false_per_100_storm_hours": 12.0
+   },
+   "storm_hours": 384,
+   "by_day": {
+    "2023-06-29-DVN": {
+     "group": "tornado-turned",
+     "true_turns": 3,
+     "caught": 2,
+     "cannot tell": 1,
+     "small": 1,
+     "true": 3
+    },
+    "2024-04-16-FSD": {
+     "group": "tornado-turned",
+     "true_turns": 1,
+     "caught": 0,
+     "cannot tell": 1
+    },
+    "2022-03-05-DMX": {
+     "group": "tornado-straight",
+     "true_turns": 0,
+     "caught": 0
+    },
+    "2022-05-30-DLH": {
+     "group": "tornado-straight",
+     "true_turns": 0,
+     "caught": 0
+    },
+    "2024-04-27-ICT": {
+     "group": "split",
+     "true_turns": 5,
+     "caught": 3,
+     "true": 3,
+     "small": 1
+    },
+    "2024-05-24-DVN": {
+     "group": "squall-line",
+     "true_turns": 2,
+     "caught": 1,
+     "true": 1,
+     "small": 1
+    },
+    "2023-07-28-ARX": {
+     "group": "hail-no-tornado",
+     "true_turns": 9,
+     "caught": 6,
+     "true": 8,
+     "small": 1,
+     "cannot tell": 1
+    }
+   },
+   "forecast_30min": {
+    "ours": {
+     "n": 27,
+     "new_better": 15,
+     "old_miss_km": 10.9,
+     "new_miss_km": 8.8
+    },
+    "yardstick": {
+     "n": 213,
+     "new_better": 117,
+     "old_miss_km": 14.7,
+     "new_miss_km": 13.7
+    }
+   },
+   "forecasters": {
+    "n": 15,
+    "same_way_10": 3,
+    "opposite_10": 3,
+    "pairs": [
+     [
+      40,
+      0
+     ],
+     [
+      -26,
+      -9
+     ],
+     [
+      22,
+      0
+     ],
+     [
+      22,
+      7
+     ],
+     [
+      32,
+      -14
+     ],
+     [
+      -39,
+      -5
+     ],
+     [
+      -22,
+      -2
+     ],
+     [
+      44,
+      8
+     ],
+     [
+      -32,
+      11
+     ],
+     [
+      35,
+      28
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      24,
+      33
+     ],
+     [
+      -26,
+      2
+     ],
+     [
+      29,
+      50
+     ],
+     [
+      42,
+      -62
+     ]
+    ]
+   },
+   "strict_share_true": 0.58,
+   "by_confidence": {
+    "low cannot tell": 4,
+    "low small": 7,
+    "medium true": 11,
+    "low true": 10,
+    "low false": 1,
+    "medium small": 3,
+    "high true": 3,
+    "medium cannot tell": 1
+   }
+  },
+  "Scoring": {
+   "right": {
+    "turns": 43,
+    "caught": 17,
+    "calls": 34,
+    "true": 18,
+    "small": 8,
+    "false": 2,
+    "cannot_tell": 6,
+    "share_caught": 0.4,
+    "share_true": 0.64,
+    "delay_min": 22.3,
+    "false_per_100_storm_hours": 0.4
+   },
+   "left": {
+    "turns": 35,
+    "caught": 9,
+    "calls": 26,
+    "true": 10,
+    "small": 6,
+    "false": 2,
+    "cannot_tell": 8,
+    "share_caught": 0.26,
+    "share_true": 0.56,
+    "delay_min": 20.4,
+    "false_per_100_storm_hours": 0.4
+   },
+   "yardstick_right": {
+    "turns": 43,
+    "caught": 15,
+    "calls": 229,
+    "true": 17,
+    "small": 51,
+    "false": 52,
+    "cannot_tell": 109,
+    "share_caught": 0.35,
+    "share_true": 0.14,
+    "delay_min": 10.9,
+    "false_per_100_storm_hours": 11.1
+   },
+   "yardstick_left": {
+    "turns": 35,
+    "caught": 9,
+    "calls": 232,
+    "true": 9,
+    "small": 46,
+    "false": 58,
+    "cannot_tell": 119,
+    "share_caught": 0.26,
+    "share_true": 0.08,
+    "delay_min": 10.5,
+    "false_per_100_storm_hours": 12.4
+   },
+   "storm_hours": 468,
+   "by_day": {
+    "2026-04-23-DMX": {
+     "group": "tornado-turned",
+     "true_turns": 3,
+     "caught": 0,
+     "cannot tell": 1
+    },
+    "2024-04-26-OAX": {
+     "group": "tornado-turned",
+     "true_turns": 6,
+     "caught": 3,
+     "small": 2,
+     "true": 3
+    },
+    "2022-06-07-TOP": {
+     "group": "tornado-turned",
+     "true_turns": 2,
+     "caught": 2,
+     "true": 2,
+     "cannot tell": 1
+    },
+    "2026-08-12-OAX": {
+     "group": "tornado-straight",
+     "true_turns": 0,
+     "caught": 0,
+     "false": 1,
+     "small": 3
+    },
+    "2025-04-28-MPX": {
+     "group": "tornado-straight",
+     "true_turns": 4,
+     "caught": 0,
+     "cannot tell": 1
+    },
+    "2026-06-05-OAX": {
+     "group": "split",
+     "true_turns": 8,
+     "caught": 2,
+     "true": 2,
+     "small": 1,
+     "cannot tell": 1
+    },
+    "2023-05-09-TOP": {
+     "group": "split",
+     "true_turns": 3,
+     "caught": 0
+    },
+    "2026-06-09-GID": {
+     "group": "squall-line",
+     "true_turns": 6,
+     "caught": 4,
+     "true": 4,
+     "cannot tell": 1
+    },
+    "2026-06-29-FSD": {
+     "group": "squall-line",
+     "true_turns": 2,
+     "caught": 0,
+     "true": 1,
+     "small": 2,
+     "cannot tell": 1
+    },
+    "2026-09-01-OAX": {
+     "group": "hail-no-tornado",
+     "true_turns": 2,
+     "caught": 1,
+     "false": 1,
+     "true": 1
+    },
+    "2023-07-22-GID": {
+     "group": "hail-no-tornado",
+     "true_turns": 7,
+     "caught": 5,
+     "true": 5
+    }
+   },
+   "forecast_30min": {
+    "ours": {
+     "n": 40,
+     "new_better": 16,
+     "old_miss_km": 8.0,
+     "new_miss_km": 12.5
+    },
+    "yardstick": {
+     "n": 244,
+     "new_better": 128,
+     "old_miss_km": 15.2,
+     "new_miss_km": 13.7
+    }
+   },
+   "forecasters": {
+    "n": 17,
+    "same_way_10": 6,
+    "opposite_10": 2,
+    "pairs": [
+     [
+      23,
+      26
+     ],
+     [
+      25,
+      20
+     ],
+     [
+      38,
+      15
+     ],
+     [
+      -24,
+      19
+     ],
+     [
+      -42,
+      -7
+     ],
+     [
+      -21,
+      -15
+     ],
+     [
+      -23,
+      -3
+     ],
+     [
+      25,
+      -8
+     ],
+     [
+      -22,
+      22
+     ],
+     [
+      23,
+      0
+     ],
+     [
+      22,
+      0
+     ],
+     [
+      -39,
+      -4
+     ],
+     [
+      22,
+      1
+     ],
+     [
+      29,
+      17
+     ],
+     [
+      22,
+      28
+     ],
+     [
+      -23,
+      3
+     ],
+     [
+      -26,
+      0
+     ]
+    ]
+   },
+   "strict_share_true": 0.39,
+   "by_confidence": {
+    "low cannot tell": 6,
+    "medium small": 9,
+    "low small": 5,
+    "high true": 4,
+    "low true": 20,
+    "medium true": 4,
+    "medium cannot tell": 6,
+    "low false": 4,
+    "high cannot tell": 2
+   }
+  },
+  "tradeoff": {
+   "Tuning two sources agree (ours)": {
+    "10": {
+     "turns": 20,
+     "caught": 13,
+     "calls": 31,
+     "true": 16,
+     "small": 10,
+     "false": 2,
+     "cannot_tell": 3,
+     "share_caught": 0.65,
+     "share_true": 0.57,
+     "delay_min": 14.7,
+     "false_per_100_storm_hours": 0.5
+    },
+    "15": {
+     "turns": 20,
+     "caught": 12,
+     "calls": 28,
+     "true": 15,
+     "small": 9,
+     "false": 1,
+     "cannot_tell": 3,
+     "share_caught": 0.6,
+     "share_true": 0.6,
+     "delay_min": 15.5,
+     "false_per_100_storm_hours": 0.3
+    },
+    "20": {
+     "turns": 20,
+     "caught": 12,
+     "calls": 22,
+     "true": 15,
+     "small": 4,
+     "false": 0,
+     "cannot_tell": 3,
+     "share_caught": 0.6,
+     "share_true": 0.79,
+     "delay_min": 15.5,
+     "false_per_100_storm_hours": 0.0
+    },
+    "25": {
+     "turns": 20,
+     "caught": 7,
+     "calls": 16,
+     "true": 9,
+     "small": 4,
+     "false": 0,
+     "cannot_tell": 3,
+     "share_caught": 0.35,
+     "share_true": 0.69,
+     "delay_min": 14.6,
+     "false_per_100_storm_hours": 0.0
+    },
+    "30": {
+     "turns": 20,
+     "caught": 6,
+     "calls": 11,
+     "true": 7,
+     "small": 2,
+     "false": 0,
+     "cannot_tell": 2,
+     "share_caught": 0.3,
+     "share_true": 0.78,
+     "delay_min": 16.5,
+     "false_per_100_storm_hours": 0.0
+    },
+    "35": {
+     "turns": 20,
+     "caught": 4,
+     "calls": 7,
+     "true": 4,
+     "small": 1,
+     "false": 0,
+     "cannot_tell": 2,
+     "share_caught": 0.2,
+     "share_true": 0.8,
+     "delay_min": 22.5,
+     "false_per_100_storm_hours": 0.0
+    }
+   },
+   "Tuning ProbSevere motion alone": {
+    "10": {
+     "turns": 20,
+     "caught": 15,
+     "calls": 382,
+     "true": 17,
+     "small": 77,
+     "false": 93,
+     "cannot_tell": 195,
+     "share_caught": 0.75,
+     "share_true": 0.09,
+     "delay_min": 10.8,
+     "false_per_100_storm_hours": 24.2
+    },
+    "15": {
+     "turns": 20,
+     "caught": 10,
+     "calls": 315,
+     "true": 14,
+     "small": 73,
+     "false": 72,
+     "cannot_tell": 156,
+     "share_caught": 0.5,
+     "share_true": 0.09,
+     "delay_min": 6.5,
+     "false_per_100_storm_hours": 18.7
+    },
+    "20": {
+     "turns": 20,
+     "caught": 13,
+     "calls": 254,
+     "true": 18,
+     "small": 54,
+     "false": 57,
+     "cannot_tell": 125,
+     "share_caught": 0.65,
+     "share_true": 0.14,
+     "delay_min": 8.5,
+     "false_per_100_storm_hours": 14.8
+    },
+    "25": {
+     "turns": 20,
+     "caught": 8,
+     "calls": 205,
+     "true": 9,
+     "small": 41,
+     "false": 49,
+     "cannot_tell": 106,
+     "share_caught": 0.4,
+     "share_true": 0.09,
+     "delay_min": 13.5,
+     "false_per_100_storm_hours": 12.7
+    },
+    "30": {
+     "turns": 20,
+     "caught": 8,
+     "calls": 164,
+     "true": 11,
+     "small": 30,
+     "false": 42,
+     "cannot_tell": 81,
+     "share_caught": 0.4,
+     "share_true": 0.13,
+     "delay_min": 6.8,
+     "false_per_100_storm_hours": 10.9
+    },
+    "35": {
+     "turns": 20,
+     "caught": 8,
+     "calls": 124,
+     "true": 11,
+     "small": 21,
+     "false": 29,
+     "cannot_tell": 63,
+     "share_caught": 0.4,
+     "share_true": 0.18,
+     "delay_min": 6.8,
+     "false_per_100_storm_hours": 7.5
+    }
+   },
+   "Scoring two sources agree (ours)": {
+    "10": {
+     "turns": 43,
+     "caught": 20,
+     "calls": 50,
+     "true": 21,
+     "small": 16,
+     "false": 5,
+     "cannot_tell": 8,
+     "share_caught": 0.47,
+     "share_true": 0.5,
+     "delay_min": 19.3,
+     "false_per_100_storm_hours": 1.1
+    },
+    "15": {
+     "turns": 43,
+     "caught": 19,
+     "calls": 45,
+     "true": 20,
+     "small": 13,
+     "false": 4,
+     "cannot_tell": 8,
+     "share_caught": 0.44,
+     "share_true": 0.54,
+     "delay_min": 20.3,
+     "false_per_100_storm_hours": 0.9
+    },
+    "20": {
+     "turns": 43,
+     "caught": 17,
+     "calls": 34,
+     "true": 18,
+     "small": 8,
+     "false": 2,
+     "cannot_tell": 6,
+     "share_caught": 0.4,
+     "share_true": 0.64,
+     "delay_min": 22.3,
+     "false_per_100_storm_hours": 0.4
+    },
+    "25": {
+     "turns": 43,
+     "caught": 10,
+     "calls": 24,
+     "true": 10,
+     "small": 8,
+     "false": 1,
+     "cannot_tell": 5,
+     "share_caught": 0.23,
+     "share_true": 0.53,
+     "delay_min": 22.3,
+     "false_per_100_storm_hours": 0.2
+    },
+    "30": {
+     "turns": 43,
+     "caught": 8,
+     "calls": 14,
+     "true": 8,
+     "small": 3,
+     "false": 0,
+     "cannot_tell": 3,
+     "share_caught": 0.19,
+     "share_true": 0.73,
+     "delay_min": 20.5,
+     "false_per_100_storm_hours": 0.0
+    },
+    "35": {
+     "turns": 43,
+     "caught": 6,
+     "calls": 12,
+     "true": 6,
+     "small": 3,
+     "false": 0,
+     "cannot_tell": 3,
+     "share_caught": 0.14,
+     "share_true": 0.67,
+     "delay_min": 16.6,
+     "false_per_100_storm_hours": 0.0
+    }
+   },
+   "Scoring ProbSevere motion alone": {
+    "10": {
+     "turns": 43,
+     "caught": 24,
+     "calls": 392,
+     "true": 29,
+     "small": 88,
+     "false": 100,
+     "cannot_tell": 175,
+     "share_caught": 0.56,
+     "share_true": 0.13,
+     "delay_min": 11.5,
+     "false_per_100_storm_hours": 21.4
+    },
+    "15": {
+     "turns": 43,
+     "caught": 19,
+     "calls": 314,
+     "true": 22,
+     "small": 68,
+     "false": 78,
+     "cannot_tell": 146,
+     "share_caught": 0.44,
+     "share_true": 0.13,
+     "delay_min": 14.9,
+     "false_per_100_storm_hours": 16.7
+    },
+    "20": {
+     "turns": 43,
+     "caught": 15,
+     "calls": 229,
+     "true": 17,
+     "small": 51,
+     "false": 52,
+     "cannot_tell": 109,
+     "share_caught": 0.35,
+     "share_true": 0.14,
+     "delay_min": 10.9,
+     "false_per_100_storm_hours": 11.1
+    },
+    "25": {
+     "turns": 43,
+     "caught": 14,
+     "calls": 168,
+     "true": 15,
+     "small": 34,
+     "false": 40,
+     "cannot_tell": 79,
+     "share_caught": 0.33,
+     "share_true": 0.17,
+     "delay_min": 10.7,
+     "false_per_100_storm_hours": 8.6
+    },
+    "30": {
+     "turns": 43,
+     "caught": 10,
+     "calls": 114,
+     "true": 11,
+     "small": 23,
+     "false": 23,
+     "cannot_tell": 57,
+     "share_caught": 0.23,
+     "share_true": 0.19,
+     "delay_min": 10.5,
+     "false_per_100_storm_hours": 4.9
+    },
+    "35": {
+     "turns": 43,
+     "caught": 5,
+     "calls": 83,
+     "true": 6,
+     "small": 22,
+     "false": 13,
+     "cannot_tell": 42,
+     "share_caught": 0.12,
+     "share_true": 0.15,
+     "delay_min": 4.6,
+     "false_per_100_storm_hours": 2.8
+    }
+   }
+  }
+ }
+}

@@ -41,8 +41,8 @@ def hhmm(t):
     return datetime.fromtimestamp(t, timezone.utc).strftime("%H:%M")
 
 
-def save(fig, name):
-    fig.tight_layout()
+def save(fig, name, rect=(0, 0, 1, 1)):
+    fig.tight_layout(rect=rect)
     fig.savefig(OUT / name, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
@@ -60,8 +60,10 @@ def turn_tradeoff(groups):
             table[f"{name} {label}"] = {d: r for d, r in rows}
             x, y = [r["false_per_100_storm_hours"] for _, r in rows], [100 * r["share_caught"] for _, r in rows]
             ax.plot(x, y, "-o", color=color, lw=2, ms=6, label=label, markeredgecolor="white")
-            for i in (0, 2, 5):
+            for i in ((0, 5) if color == BLUE else (0, 2, 5)):
                 ax.annotate(f"{rows[i][0]}°", (x[i], y[i]), textcoords="offset points", xytext=(6, 5), color=SOFT, fontsize=9)
+            if color == BLUE:
+                ax.annotate("20°, in use", (x[2], y[2]), textcoords="offset points", xytext=(12, -14), color=SOFT, fontsize=9)
         n = st.total(cs, lambda c: [])["turns"]
         ax.set_title(f"{name} days ({n} true right turns)")
         ax.set_xlabel("False right-turn calls per 100 storm-hours")
@@ -97,9 +99,9 @@ def turn_map(items, name, title):
     h = [plt.Line2D([], [], color=BLUE, lw=2), plt.Line2D([], [], color=AQUA, lw=2), plt.Line2D([], [], color=BASE, lw=2),
          plt.Line2D([], [], color=SOFT, lw=2, ls=(0, (1.5, 1.5)))]
     fig.legend(h, ["rotation path", "echo core path", "outline path", "dotted: after the call"], loc="upper center",
-               ncol=4, bbox_to_anchor=(0.5, 0.03))
+               ncol=4, bbox_to_anchor=(0.5, 0.06))
     fig.suptitle(title, x=0.01, ha="left", fontweight="bold")
-    save(fig, name)
+    save(fig, name, (0, 0.06, 1, 0.97))
 
 
 def missed_turn_map(items, name, title):
@@ -116,9 +118,9 @@ def missed_turn_map(items, name, title):
         ax.set_title(f"{case.c['id']}  {hhmm(e['time'])} UTC\nreally turned {e['turn']:+.0f}°", fontsize=10)
     axs[0][0].set_ylabel("km north")
     h = [plt.Line2D([], [], color=c, lw=2) for c in (BLUE, AQUA, BASE)]
-    fig.legend(h, ["rotation path", "echo core path", "outline path"], loc="upper center", ncol=3, bbox_to_anchor=(0.5, 0.03))
+    fig.legend(h, ["rotation path", "echo core path", "outline path"], loc="upper center", ncol=3, bbox_to_anchor=(0.5, 0.06))
     fig.suptitle(title, x=0.01, ha="left", fontweight="bold")
-    save(fig, name)
+    save(fig, name, (0, 0.06, 1, 0.97))
 
 
 def turns_part(cache, out):
@@ -145,6 +147,8 @@ def turns_part(cache, out):
         res[g]["forecasters"] = dict(n=len(typed), same_way_10=sum(d * c.turn > 0 and abs(d) >= 10 for c, d in typed),
                                      opposite_10=sum(d * c.turn < 0 and abs(d) >= 10 for c, d in typed),
                                      pairs=[[round(c.turn), round(d)] for c, d in typed])
+        judged = [(k, q) for c in cs for _, k, q in st.match(c, mine(c))[2] if k != "cannot tell"]
+        res[g]["strict_share_true"] = round(sum(q is not None and q >= 20 for _, q in judged) / max(len(judged), 1), 2)
         conf = Counter()
         for c in cs:
             for side in (1, -1):
@@ -157,7 +161,7 @@ def turns_part(cache, out):
     good = sorted((r for r in rows if r[2] == "true"), key=lambda r: -r[1].turn)[:3]
     bad = sorted((r for r in rows if r[2] in ("false", "small")), key=lambda r: r[3])[:3]
     if good:
-        turn_map(good, "turns-hits.png", "Right turns called correctly on scoring days")
+        turn_map(good, "turns-hits.png", "The three biggest right-turn calls that counted as caught, scoring days")
     if bad:
         turn_map(bad, "turns-worst-false.png", "Worst right-turn calls on scoring days")
     miss = [(c, e) for c in cs for ev, found, _ in [st.match(c, mine(c))] for i, e in enumerate(ev) if i not in found]
@@ -260,7 +264,7 @@ def panel(cache, items, name, title):
         row[0].set_title(f"{label}\n{cid} {hhmm(s.time)} UTC, {s.site}, beam {s.beam_agl_km:.1f} km up", fontsize=9)
         row[0].set_ylabel("km")
     fig.suptitle(title, x=0.01, ha="left", fontweight="bold")
-    save(fig, name)
+    save(fig, name, (0, 0, 1, 0.98))
 
 
 def debris_part(cache, out):
