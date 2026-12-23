@@ -20,6 +20,8 @@ The details live in `docs/specs/`, so the prompts stay short.
 | O | Chase Wrapped + HUD overlay | Opus, medium | Covered by SWARM |
 | P–S | PC and cloud projects: initiation detector and timing, damage finder, drift map | P, R, S: Opus, high. Q: Opus, medium | Covered by SWARM |
 | X | Storm watch: turning storms, rotation trend, debris signatures | Opus, high | Covered by SWARM (lane 3F) |
+| Y | Trusted sources, damage watch, PC-to-iPad link (spec 26) | Opus, high | Covered by SWARM (lane 3G) |
+| Z | Core check: hail, echo tops, rotation, ways out (spec 27) | Opus, high | Covered by SWARM (lane 2E) |
 
 New prompts are added here and in the sections below as soon as their spec is written.
 
@@ -356,6 +358,22 @@ Read CLAUDE.md, docs/specs/25-storm-watch.md, docs/specs/16-damage-finder.md and
 build the spec 25 proof of concept in research/storm-watch/: the turn detector, the rotation trend and the debris
 signature finder, verified on at least 15 past Plains days including null cases. Say plainly which parts work and which
 don't. Work on branch feat/25-storm-watch and open a pull request. When the tests pass, merge your pull request
+yourself by following docs/MERGING.md.
+```
+
+### Y. Trusted sources, damage watch, PC-to-iPad link
+```
+Read CLAUDE.md, docs/PLAN.md, docs/ARCHITECTURE.md and docs/specs/26-trusted-sources.md, then build that spec. Extend what's already built.
+Only edit the folders it owns. Work on branch feat/26-trusted-sources, get tests and any iOS build green, and open a pull request.
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
+yourself by following docs/MERGING.md.
+```
+
+### Z. Core check
+```
+Read CLAUDE.md, docs/PLAN.md, docs/ARCHITECTURE.md and docs/specs/27-core-check.md, then build that spec. Extend what's already built.
+Only edit the folders it owns. Work on branch feat/27-core-check, get tests and any iOS build green, and open a pull request.
+Write the iPad test steps the way docs/TEST_STEPS.md says. When the build and tests pass, merge your pull request
 yourself by following docs/MERGING.md.
 ```
 
