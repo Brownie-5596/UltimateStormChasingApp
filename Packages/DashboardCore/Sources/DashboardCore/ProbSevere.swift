@@ -66,14 +66,6 @@ public enum ProbSevere {
                 return GeoPoint(lat: lat, lon: lon)
             }
             guard outline.count >= 3 else { return nil }
-            let center: GeoPoint
-            if let la = num(props["MLAT"]), let lo = num(props["MLON"]) {
-                center = GeoPoint(lat: la, lon: lo)
-            } else {
-                let pts = outline.dropLast(outline.first == outline.last ? 1 : 0)
-                center = GeoPoint(lat: pts.map(\.lat).reduce(0, +) / Double(pts.count),
-                                  lon: pts.map(\.lon).reduce(0, +) / Double(pts.count))
-            }
             var motion: WindVector?
             if let e = num(props["MOTION_EAST"]), let s = num(props["MOTION_SOUTH"]) {
                 motion = WindVector(u: e * WindVector.knotsPerMS, v: -s * WindVector.knotsPerMS)
@@ -84,9 +76,17 @@ public enum ProbSevere {
                                   mesh: num(props["MESH"]), flashRate: num(props["FLASH_RATE"]),
                                   flashDensity: num(props["FLASH_DENSITY"]), mlCAPE: num(props["MLCAPE"]),
                                   srh01: num(props["SRH01KM"]), ebShear: num(props["EBSHEAR"]),
-                                  outline: outline, center: center, motion: motion)
+                                  outline: outline, center: middle(of: outline), motion: motion)
         }
         return ProbSevereSnapshot(valid: valid, cells: cells)
+    }
+
+    /// The middle of a storm's outline, by area. (The file's own MLAT/MLON can't be used: its longitude is cut to whole
+    /// degrees, up to 55 miles off.) A bent storm's middle can fall outside it: then the nearest place on its edge.
+    static func middle(of outline: [GeoPoint]) -> GeoPoint {
+        let shape = GeoShape(ring: outline)
+        guard let c = Geo.centroid(shape) else { return outline[0] }
+        return Geo.distance(from: c, to: shape)?.nearest ?? c
     }
 
     /// A cell's position relative to you.
