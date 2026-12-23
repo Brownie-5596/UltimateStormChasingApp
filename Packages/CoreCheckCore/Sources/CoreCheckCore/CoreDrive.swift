@@ -76,6 +76,8 @@ public struct CoreDrive: Hashable, Sendable {
     public var stopsAt: Spot?
     /// What nobody could check about these roads ("Not checked: road closures.").
     public var gaps: [String]
+    /// Reports on or right by the way through that don't block it ("No travel advised: I 29").
+    public var reported: [String] = []
     /// Points along the part up to a few minutes after the core, for looking at other storms next to it.
     var line: [Spot]
 
@@ -108,7 +110,6 @@ public struct CoreDrive: Hashable, Sendable {
         guard let ahead = network.ahead(from: you, heading: heading, miles: lookMiles), ahead.line.count > 1 else { throw Failure.notOnRoad }
         let pieces = Self.pieces(ahead.line, network)
         guard !pieces.isEmpty else { throw Failure.notOnRoad }
-        let nodes = NodeIndex(network, near: ahead.line)
 
         // Drive it, slower inside the core.
         var spots: [Spot] = [Spot(point: ahead.line[0], miles: 0, seconds: 0)]
@@ -144,7 +145,7 @@ public struct CoreDrive: Hashable, Sendable {
         let used = Set(driven.map(\.edge))
         var exits: [(index: Int, exit: Exit)] = []
         for (k, p) in driven.enumerated() {
-            for e in sideRoads(at: p.end, not: used, network: network, conditions: conditions, nodes: nodes) {
+            for e in sideRoads(at: p.end, not: used, network: network, conditions: conditions) {
                 exits.append((pieceEnd[k], Exit(at: spots[pieceEnd[k]], road: e.road, surface: e.surface, heading: e.heading, behind: false)))
             }
         }
@@ -196,7 +197,8 @@ public struct CoreDrive: Hashable, Sendable {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "America/Chicago") ?? .current
         if [10, 11, 12, 1, 2, 3, 4].contains(cal.component(.month, from: now)) { kinds.append(.winter) }
-        out.gaps = conditions.hazards.gaps(now: now, kinds: kinds)
+        out.gaps = gaps(conditions, now: now, kinds: kinds)
+        out.reported = reported(conditions.hazards.items, along: spots[0...min(max(from, to), spots.count - 1)])
         return out
     }
 
@@ -221,14 +223,14 @@ public struct CoreDrive: Hashable, Sendable {
     /// The nearest turn-off back the way you came that's outside the core.
     private static func behind(_ you: GeoPoint, heading: Double, storm: CoreStorm, network: RoadNetwork, conditions: RoadConditions, now: Date) -> Exit? {
         guard let back = network.ahead(from: you, heading: Geo.normalizeDegrees(heading + 180), miles: behindMiles), back.line.count > 1 else { return nil }
-        let pieces = pieces(back.line, network), used = Set(pieces.map(\.edge)), nodes = NodeIndex(network, near: back.line)
+        let pieces = pieces(back.line, network), used = Set(pieces.map(\.edge))
         var miles = 0.0, seconds = 0.0
         for (k, p) in pieces.enumerated() {
             if k > 0, conditions.blocked(network, p.edge) != nil { return nil }
             miles += p.miles
             seconds += p.miles / conditions.mph(network, p.edge) * 3600
             guard storm.miles(to: p.end, at: now.addingTimeInterval(seconds)) > pad(storm, now: now, seconds: seconds) else { continue }
-            let roads = sideRoads(at: p.end, not: used, network: network, conditions: conditions, nodes: nodes)
+            let roads = sideRoads(at: p.end, not: used, network: network, conditions: conditions)
             if let e = roads.first(where: { $0.surface == .paved }) ?? roads.first(where: { $0.surface == .gravel }) {
                 return Exit(at: Spot(point: p.end, miles: miles, seconds: seconds), road: e.road, surface: e.surface, heading: e.heading, behind: true)
             }
@@ -263,37 +265,44 @@ public struct CoreDrive: Hashable, Sendable {
     private struct SideRoad { var road: String; var surface: RoadSurface; var heading: Double }
 
     /// Roads you could turn onto at a junction and get somewhere by.
-    private static func sideRoads(at p: GeoPoint, not used: Set<Int>, network: RoadNetwork, conditions: RoadConditions, nodes: NodeIndex) -> [SideRoad] {
-        guard let node = nodes.node(at: p) else { return [] }
-        var seen = used, out: [SideRoad] = []
-        while let s = network.snap(p, meters: 3, allow: { !seen.contains($0) }) {
-            seen.insert(s.edge)
-            var line = network.line(edge: s.edge)
-            // Only roads that end here: a road on a bridge overhead doesn't.
-            let from = line.first == p, to = line.last == p
-            guard from != to else { continue }
-            let f = network.flags(edge: s.edge)
-            if from ? f.contains(.onewayBack) : f.contains(.onewayForward) { continue }
-            guard conditions.blocked(network, s.edge) == nil,
-                  !Router(network: network, conditions: conditions).isDeadEnd(edge: s.edge, from: node) else { continue }
-            if to { line.reverse() }
-            out.append(SideRoad(road: name(s.edge, network), surface: network.surface(edge: s.edge), heading: Geo.bearing(from: line[0], to: line[line.count - 1])))
+    private static func sideRoads(at p: GeoPoint, not used: Set<Int>, network: RoadNetwork, conditions: RoadConditions) -> [SideRoad] {
+        guard let node = network.nearestNode(to: p, meters: 3) else { return [] }
+        let router = Router(network: network, conditions: conditions)
+        return network.exits(node: node).filter { x in
+            x.allowed && x.to != node && !used.contains(x.edge) && conditions.blocked(network, x.edge) == nil && !router.isDeadEnd(edge: x.edge, from: node)
+        }.map { SideRoad(road: name($0.edge, network), surface: network.surface(edge: $0.edge), heading: $0.heading) }
+    }
+
+    // MARK: What's reported on the way
+
+    /// What `RoadConditions.gaps` says, without the kinds that don't matter here: mud on a paved road, ice in summer.
+    /// Closures that couldn't be put on a road stay in, wherever they are.
+    static func gaps(_ c: RoadConditions, now: Date, kinds: [RoadHazards.Kind]) -> [String] {
+        let all = Set(c.hazards.gaps(now: c.now, kinds: RoadHazards.Kind.allCases))
+        return c.hazards.gaps(now: now, kinds: kinds) + c.gaps.filter { !all.contains($0) }
+    }
+
+    /// Reports that don't block a road (no travel advised, a crash, ice, a road or ramp closed) within a quarter mile of
+    /// the way through. One on a road that only crosses it is included too.
+    static func reported(_ items: [RoadHazards.Item], along spots: ArraySlice<Spot>) -> [String] {
+        var out: [String] = []
+        for i in items where i.effect != .blocks && !out.contains(i.title) {
+            let lines = i.lines + (i.point.map { [[$0]] } ?? [])
+            if spots.contains(where: { s in lines.contains { miles(s.point, to: $0) <= 0.25 } || i.areas.contains { Geo.contains($0, s.point) } }) { out.append(i.title) }
         }
         return out
     }
-}
 
-/// Finds a junction's number from its place, for the junctions near a line.
-struct NodeIndex {
-    private var at: [GeoPoint: Int] = [:]
-
-    init(_ net: RoadNetwork, near line: [GeoPoint]) {
-        guard let b = Geo.bounds(line) else { return }
-        for i in 0..<net.nodeCount {
-            let p = net.point(node: i)
-            if p.lat >= b.minLat - 0.001, p.lat <= b.maxLat + 0.001, p.lon >= b.minLon - 0.001, p.lon <= b.maxLon + 0.001 { at[p] = i }
+    private static func miles(_ p: GeoPoint, to line: [GeoPoint]) -> Double {
+        let ky = 69.09, kx = ky * cos(p.lat * .pi / 180)
+        let q = line.map { (x: ($0.lon - p.lon) * kx, y: ($0.lat - p.lat) * ky) }
+        guard let first = q.first else { return .infinity }
+        var best = hypot(first.x, first.y)
+        for (a, b) in zip(q, q.dropFirst()) {
+            let dx = b.x - a.x, dy = b.y - a.y, len = dx * dx + dy * dy
+            let t = len > 0 ? max(0, min(1, -(a.x * dx + a.y * dy) / len)) : 0
+            best = min(best, hypot(a.x + t * dx, a.y + t * dy))
         }
+        return best
     }
-
-    func node(at p: GeoPoint) -> Int? { at[p] }
 }

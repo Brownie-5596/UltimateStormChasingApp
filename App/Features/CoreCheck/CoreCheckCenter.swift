@@ -202,25 +202,9 @@ final class CoreCheckCenter: ObservableObject {
         guard let net = tools.store.network else { roads = nil; return }
         if let r = roads, r.network === net, Geo.distanceMiles(r.at, you) < 15, Date().timeIntervalSince(r.time) < 120 { return }
         let now = Date(), rules = tools.store.settings.rules
-        var h = RoadHazards.unknown
-        for source in tools.hazardSources {
-            var slow = RoadHazards()
-            for k in RoadHazards.Kind.allCases { slow.checks[k] = .notChecked(why: "it took too long") }
-            h = h.merged(with: await Self.within(seconds: 5) { await source.roadHazards(near: you, miles: 90, now: now) } ?? slow)
-        }
-        let known = h
+        let known = await tools.hazards(near: you, now: now)
         let c = await Task.detached(priority: .userInitiated) { RoadConditions(network: net, rules: rules, hazards: known, now: now) }.value
         roads = (net, c, you, now)
-    }
-
-    /// The answer, or nil when it takes longer. Doesn't wait for a source that never finishes.
-    private nonisolated static func within<T: Sendable>(seconds: Double, _ work: @escaping @Sendable () async -> T) async -> T? {
-        let (stream, out) = AsyncStream<T?>.makeStream()
-        let a = Task { out.yield(await work()) }
-        let b = Task { try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)); out.yield(nil) }
-        defer { a.cancel(); b.cancel() }
-        for await v in stream { return v }
-        return nil
     }
 
     // MARK: Watching the storms around you
@@ -268,7 +252,7 @@ final class CoreCheckCenter: ObservableObject {
                 lastDataWords = Date()
             }
             let tracked = storm.tracked
-            let esc = await Self.within(seconds: 12) { await MapToolsCenter.shared.escape(from: you, storm: tracked) }
+            let esc = await Deadline.within(seconds: 12) { await MapToolsCenter.shared.escape(from: you, storm: tracked) }
             let text = CoreWatch.spoken(v, place: place, miles: miles, bearing: r.bearing ?? 0, escape: esc)
             model.deliverFromModule([Announcement(date: Date(), category: .stormTrack, title: "Core check: stay out", spokenText: text,
                                                   detailText: v.reasons.map { "\($0.level.title): \($0.text)" }.joined(separator: "\n") + "\n\n" + CoreVerdict.always,

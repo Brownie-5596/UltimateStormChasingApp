@@ -247,6 +247,7 @@ public struct CoreVerdict: Hashable, Sendable {
         else if d.before == nil || d.after == nil {
             add(.high, .road, "exits", d.after == nil ? "No way out found past the core." : "No way out found before the core.", "there's only one way out")
         }
+        for t in d.reported { add(.high, .road, "reported.\(t)", "Reported on or near your road: \(t).", "there's a report on the road through it") }
         for g in d.gaps { add(.high, .data, "gap.\(g)", g, "some road conditions couldn't be checked") }
     }
 

@@ -108,6 +108,7 @@ public enum CoreCard {
             l.append("Way out before it: \(d.before?.text ?? "none found").")
             l.append("Way out past it: \(d.after?.text ?? "none found").")
         }
+        l += d.reported.map { "Reported on or near your road: \($0)." }
         l += d.gaps
         return Section(title: "Way through", systemImage: "road.lanes", lines: l)
     }

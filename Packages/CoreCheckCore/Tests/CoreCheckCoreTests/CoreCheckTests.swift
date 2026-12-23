@@ -283,6 +283,63 @@ final class DriveTests: XCTestCase {
         XCTAssertNotNil(s.stopsAt)
     }
 
+    // MARK: Road reports
+
+    private let allChecked = Dictionary(uniqueKeysWithValues: RoadHazards.Kind.allCases.map { ($0, RoadHazards.Check.current(asOf: now)) })
+    /// Going west with the road through its left (south) edge. Through the middle would come out by the hook side.
+    private let calm = storm(4, 2.8, toward: 270, mph: 10, half: 3)
+
+    private func level(_ h: RoadHazards) throws -> CoreVerdict {
+        let d = try drive(from: (-8.5, 0), storm: calm, hazards: h)
+        return CoreVerdict.check(situation(calm) { $0.drive = d })
+    }
+
+    /// The whole way from reports to verdict: only "all checked, current and clear" can be lower risk.
+    func testNotCheckedNeverLowers() throws {
+        XCTAssertNotNil(try drive(from: (-8.5, 0), storm: storm(4, 0, toward: 270, mph: 10)).hook)
+        let clear = try level(RoadHazards(checks: allChecked))
+        XCTAssertEqual(clear.level, .lower, "\(clear.reasons)")
+        XCTAssertEqual(try level(.unknown).level, .high)
+        XCTAssertEqual(try level(.tooSlow).level, .high)
+        let bad: [RoadHazards.Check] = [.notChecked(why: "no signal"), .old(asOf: now.addingTimeInterval(-7200)), .partial(asOf: now, missing: "Iowa")]
+        // April: ice counts. Mud doesn't on a paved road.
+        for k in [RoadHazards.Kind.closures, .flooding, .winter] {
+            for b in bad {
+                var c = allChecked
+                c[k] = b
+                XCTAssertEqual(try level(RoadHazards(checks: c)).level, .high, "\(k) \(b)")
+            }
+            var none = allChecked
+            none[k] = nil
+            XCTAssertEqual(try level(RoadHazards(checks: none)).level, .high, "\(k) missing")
+        }
+        // A second source that says "checked" doesn't hide the first one's "not checked".
+        XCTAssertEqual(try level(RoadHazards.tooSlow.merged(with: RoadHazards(checks: allChecked))).level, .high)
+    }
+
+    func testReportsRaise() throws {
+        func item(_ e: RoadHazards.Item.Effect, _ line: [GeoPoint], road: RoadHazards.Road? = nil) -> RoadHazards {
+            RoadHazards(checks: allChecked, items: [.init(id: "x", kind: .closures, effect: e, title: "Test report", lines: [line], road: road)])
+        }
+        let on = [Grid.p(-3, 0), Grid.p(2, 0)], far = [Grid.p(-3, 15), Grid.p(2, 15)]
+        let closed = try level(item(.blocks, on))
+        XCTAssertEqual(closed.level, .stayOut)
+        XCTAssertTrue(closed.reasons.contains { $0.id == "closed" }, "\(closed.reasons)")
+        for e in [RoadHazards.Item.Effect.slows(3), .mention] {
+            let v = try level(item(e, on))
+            XCTAssertEqual(v.level, .high)
+            XCTAssertTrue(v.reasons.contains { $0.text.contains("Test report") }, "\(v.reasons)")
+            XCTAssertEqual(try level(item(e, far)).level, .lower)
+        }
+        // A closed highway that isn't on any road here: it could be this one.
+        let lost = item(.blocks, [Grid.p(-3.5, 0.5), Grid.p(-3.5, 0.52)], road: .init(key: "US999"))
+        let net = RoadNetwork([Grid().graph()])
+        XCTAssertEqual(RoadConditions(network: net, rules: RoadRules(), hazards: lost, now: now).unplaced.count, 1)
+        let v = try level(lost)
+        XCTAssertEqual(v.level, .high)
+        XCTAssertTrue(v.reasons.contains { $0.kind == .data && $0.text.contains("Test report") }, "\(v.reasons)")
+    }
+
     func testNoRoads() {
         XCTAssertThrowsError(try drive(from: (300, 300), storm: storm())) { XCTAssertEqual($0 as? CoreDrive.Failure, .noRoads) }
         XCTAssertThrowsError(try drive(from: (0.5, 0.5), storm: storm()))

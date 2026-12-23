@@ -65,6 +65,6 @@ What these numbers don't show:
 - Only reported hail counts. Hail in empty country with nobody there isn't in the reports, so real misses can exist.
 - Neighboring looks at the same storm aren't independent, and days before 2026 don't have the core height data.
 
-Not done: "Lower risk" can't appear until spec 08 adds its closures and flooding to the routing tools (not checked is
-never clear). There's no light live rain-rate source, so rain is a rough guess from the strongest echo and isn't part of
+State road closures and winter reports are used. Not done: nothing checks for flooded roads yet, so "Lower risk" can't
+appear (not checked is never clear). There's no light live rain-rate source, so rain is a rough guess from the strongest echo and isn't part of
 the verdict; flash flood warnings are.
