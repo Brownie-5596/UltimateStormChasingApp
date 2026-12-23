@@ -127,8 +127,13 @@ final class ChaseLog: ObservableObject {
 
     /// Asks for a fix now and waits up to `seconds` for one under a minute old.
     private func freshPoint(seconds: Double) async -> TrackPoint? {
-        AppModel.shared.location.requestPermission()
-        AppModel.shared.location.requestOnce()
+        let location = AppModel.shared.location
+        // Keeps updates on while waiting, even if you leave the screen that wanted them.
+        let key = "fresh-fix-\(UUID().uuidString)"
+        location.requestPermission()
+        location.want(key)
+        defer { location.unwant(key) }
+        location.requestOnce()
         let deadline = Date().addingTimeInterval(seconds)
         while Date() < deadline {
             if let p = currentPoint(maxAge: 60) { return p }
@@ -607,7 +612,8 @@ enum ObservationFetcher {
                 found.append(o)
             } catch {
                 lastError = error
-                if error as? ObservationError == .offline { break }
+                // No signal or a server that hangs: don't wait it out station by station.
+                if let e = error as? ObservationError, e == .offline || e == .http(504) { break }
             }
         }
         guard let best = ObservationChooser.best(found, now: Date()) else { throw lastError }
