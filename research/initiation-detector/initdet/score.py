@@ -56,6 +56,21 @@ class Scorer:
         return 1 / (1 + math.exp(-min(max(z, -30), 30)))
 
 
+# With a handful of days the fit can pick up accidents ("more cap, more storms"). These must have the sign physics gives
+# them, or they are dropped and the rest is fitted again.
+SIGN = {"cooling 15 min": 1, "cooling 5 min": 1, "stands out": 1, "depth trend": 1, "weak echo": 1, "CAPE": 1, "CIN": -1}
+
+
+def fit_sensible(rows, answers, weights, names, ridge: float = 3.0) -> dict:
+    names = list(names)
+    while True:
+        m = fit(rows, answers, weights, names, ridge)
+        wrong = {k: v for k, v in m["weights"].items() if v * SIGN.get(k, 0) < 0}
+        if not wrong:
+            return m
+        names.remove(max(wrong, key=lambda k: abs(wrong[k])))
+
+
 def fit(rows: list[dict], answers: list[bool], weights: list[float], names, ridge: float = 3.0) -> dict:
     """Penalised logistic regression (Newton's method). `weights` lets every tower count once, not every scan."""
     x = np.array([[1.0] + [ingredients(r)[k] for k in names] for r in rows])

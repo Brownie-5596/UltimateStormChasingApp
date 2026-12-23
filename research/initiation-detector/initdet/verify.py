@@ -175,17 +175,18 @@ def cold_top_pings(rows: list[dict], window: dict, limit_k: float = 253.15) -> l
 
 
 def probability_pings(prob: list[RadarFrame], radar: list[RadarFrame], window: dict, percent: float,
-                      flow: tuple[float, float], delay_s: float = 180) -> list[dict]:
+                      flow: tuple[float, float], delay_s: float = 180, near_storms: bool = False) -> list[dict]:
     """NSSL's lightning probability first reaching `percent`, made into pings with the same no-repeat rules.
 
-    Its files show up on AWS about 3 to 4 minutes after their valid time, hence the delay.
+    Its files show up on AWS about 3 to 4 minutes after their valid time, hence the delay. It mostly reacts to storms radar already
+    sees, so `near_storms` turns off the rule that keeps pings away from those.
     """
     out = []
     for ev in radar_events(prob, percent, 4, persist=False):
         now = ev[0] + delay_s
         if not (window["start"] <= now <= window["end"]) or max(abs(ev[1]), abs(ev[2])) > HALF_KM:
             continue
-        if any(len(s) and np.hypot(s[:, 0] - ev[1], s[:, 1] - ev[2]).min() <= NEAR_KM
+        if not near_storms and any(len(s) and np.hypot(s[:, 0] - ev[1], s[:, 1] - ev[2]).min() <= NEAR_KM
                for s in (r.storm_points() for r in radar if r.time + 100 <= now and now - r.time <= QUIET_S)):
             continue
         out.append({"in_hand": now, "time": ev[0], "east": ev[1], "north": ev[2],

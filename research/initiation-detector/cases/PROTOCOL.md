@@ -75,3 +75,9 @@ compared here.
    As first written, a single 35 dBZ pixel minutes before a storm filled out made that storm "not new", so a day with three
    obvious new storms had none. Now only echoes that meet the size rule (and, for events, are still there in the next file)
    count as an earlier storm. In the same way, a lone flash doesn't hide the real first lightning after it.
+2. **One more line for the NSSL lightning probability** (made on the tuning days, before any test day was opened). It
+   mostly reacts to storms radar already has, so our "no ping near an existing storm" rule removes nearly all of its pings.
+   To be fair to it, a second version without that rule is reported too. That matters most in the lightning comparison.
+3. **How the threshold was picked** (this page didn't say). Leaving one tuning day out at a time, take the best CSI counting
+   only storms caught at least 10 minutes ahead, averaged with the neighbouring thresholds. About ten versions of the score
+   were tried on the tuning days before settling.

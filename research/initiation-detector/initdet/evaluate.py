@@ -15,7 +15,8 @@ from .verify import (chance, cold_top_pings, compare, countable, detector_pings,
 
 METHODS = {"detector": "This detector", "infrared": "This detector, infrared only",
            "cold": "Plain rule: top colder than -20 C", "prob25": "NSSL lightning chance reaches 25%",
-           "prob50": "NSSL lightning chance reaches 50%"}
+           "prob50": "NSSL lightning chance reaches 50%",
+           "prob25any": "NSSL 25%, also at storms radar already has"}
 TRUTHS = {"radar": "first 35 dBZ at -10 C", "lightning": "first lightning"}
 
 
@@ -32,7 +33,8 @@ def run_day(day: Day, settings: dict) -> dict:
     pings = {"detector": detector_pings(rows, det.pings), "infrared": detector_pings(rows_ir, det_ir.pings),
              "cold": cold_top_pings(rows, day.window),
              "prob25": probability_pings(day.prob, day.radar, day.window, 25, det.flow),
-             "prob50": probability_pings(day.prob, day.radar, day.window, 50, det.flow)}
+             "prob50": probability_pings(day.prob, day.radar, day.window, 50, det.flow),
+             "prob25any": probability_pings(day.prob, day.radar, day.window, 25, det.flow, near_storms=True)}
     events = {"radar": radar_events(day.radar), "lightning": flash_events(day.flashes)}
     out = {"night": night, "missing": day.meta["missing"], "events": events, "pings": pings, "results": {},
            "chance": {}, "ever_storm": bool(countable(events["radar"], day.window))}
