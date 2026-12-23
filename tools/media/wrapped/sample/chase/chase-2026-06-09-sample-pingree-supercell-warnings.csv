@@ -1,0 +1,4 @@
+event,key,office,first_inside,last_inside,minutes_inside,tornado,max_hail_in,max_wind_mph,damage_tag,pds,emergency
+Severe Thunderstorm Warning,KBIS.SV.W.0101,NWS Bismarck ND,2026-06-09T22:34:00Z,2026-06-09T23:20:00Z,46.1,POSSIBLE,1.75,60,,0,0
+Tornado Warning,KBIS.TO.W.0014,NWS Bismarck ND,2026-06-09T23:14:00Z,2026-06-10T00:00:00Z,46.5,OBSERVED,2.00,,CONSIDERABLE,0,0
+Tornado Warning,KBIS.TO.W.0015,NWS Bismarck ND,2026-06-09T23:56:00Z,2026-06-10T00:34:00Z,38.5,RADAR INDICATED,1.50,,,0,0
