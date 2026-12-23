@@ -35,6 +35,7 @@ public enum RoadText {
         s = removing("\\bno (road |highway |full )?closures?\\b|\\b(possible|potential) (road |highway |full )?closures?\\b", from: s)
         s = removing("\\bclosures? (has |have |was |were |is |are )?(been )?(lifted|removed|cleared|ended|over)\\b", from: s)
         s = removing("\\bclosed (right|left|center|middle|passing|driving|turn) lanes?\\b", from: s)
+        if matches("\\band (the )?mainline" + closedWords, s) { return true }
         // Ramps, also "ramp from I-80 to US 77 is closed".
         s = removing("\\bramps?( (to|from|at|on|onto|off|between|near|for)\\b[^,]{1,80}?)?" + closedWords, from: s)
         // The road itself, whatever else the sentence mentions.
@@ -45,13 +46,14 @@ public enum RoadText {
             || matches("\\bshut ?down\\b|\\bimpass[ai]ble\\b|\\btravel (is )?prohibited\\b|\\bbridge (is )?out\\b|\\bwashed out\\b", s)
             || matches("\\bblocked\\b.*\\bboth directions\\b|^\\s*blocked\\b", s) { return true }
         // Lanes and shoulders, also "left lane from Exit 1 to Exit 3 closed".
-        s = removing("\\b(lanes?|shoulders?)( (to|from|at|on|between|near|in)\\b[^,]{1,80}?)?" + closedWords, from: s)
+        s = removing("\\b(lanes?|shoulders?)( (to|from|at|on|of|between|near|in)\\b[^,]{1,80}?)?" + closedWords, from: s)
         // Rest areas and other places beside the road, unless they only say where the closed part begins or ends
         // ("I-29 from Exit 138 to Exit 161 is closed").
         let place = "(rest areas?|weigh stations?|weigh|scales?|parking( areas?| lots?)?|sidewalks?|trails?|exits?( [0-9]+[A-Z]?)?((,| and|, and| &) (exit )?[0-9]+[A-Z]?)*)( building| facilit[a-z]+| restrooms?)?"
         let notAnEnd = matches("\\bbetween\\b", s) ? "(?<!\\b(to|through|from|between|and) )(?<!\\b(to|through|from|between|and) the )" : "(?<!\\b(to|through|from) )(?<!\\b(to|through|from) the )"
         s = removing(notAnEnd + "\\b" + place + "( (from|at|on|between|near|in)\\b[^,]{1,80}?)?" + closedWords, from: s)
-        return matches("\\bclosed\\b", s)
+        return matches("\\bclosed\\b|\\ball traffic( is)? blocked\\b", s)
+            || matches("\\b(I|US|U\\.S\\.|ND|SD|NE|MN|IA|KS|K)[ -]?[0-9]+[A-Z]?( (north|south|east|west)bound| [NSEW]B| in both directions)?( is)? blocked\\b", s)
     }
 
     public static func saysNoTravel(_ text: String) -> Bool {

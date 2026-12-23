@@ -61,12 +61,13 @@ public struct StateLoader: Sendable {
         let c = try await conditions
         var reports = try SouthDakota.conditions(segments: try await segments.data, conditions: c.data, updated: c.modified)
         var missing: [String] = []
-        // Every one of these is rewritten every few minutes, so the oldest one tells how old the closures are.
+        // The conditions and the closure lines are rewritten every few minutes, so the older of the two tells how old the
+        // closures are. The other files can sit for hours while they're empty.
         var written = [c.modified]
         var details: [Data] = [], undrawn: [String] = []
-        await withTaskGroup(of: HazardReply?.self) { group in
-            for k in SouthDakota.eventKinds { group.addTask { try? await http.fetch(SouthDakota.iconsURL(k)) } }
-            for await d in group { if let d { details.append(d.data); written.append(d.modified) } }
+        await withTaskGroup(of: Data?.self) { group in
+            for k in SouthDakota.eventKinds { group.addTask { try? await http.fetch(SouthDakota.iconsURL(k)).data } }
+            for await d in group { if let d { details.append(d) } }
         }
         if details.count < SouthDakota.eventKinds.count { missing.append("some of the event list") }
         do {
@@ -75,11 +76,9 @@ public struct StateLoader: Sendable {
             written.append(l.modified)
         } catch { missing.append("the closure list") }
         do {
-            let a = try await areas
-            let found = try SouthDakota.areas(a.data)
+            let found = try SouthDakota.areas(try await areas.data)
             reports += found.reports
             undrawn = found.undrawn
-            written.append(a.modified)
         } catch { missing.append("the county no travel list") }
         return StateRoads(state: .sd, reports: reports, checked: now, sourceTime: written.compactMap { $0 }.min(), missing: missing, undrawn: undrawn)
     }

@@ -70,12 +70,12 @@ final class ReviewTests: XCTestCase {
     func testClosedWords() {
         for s in ["All lanes closed.", "Both lanes closed", "All northbound lanes closed", "Northbound lanes are closed", "All lanes are closed due to a crash", "All lanes blocked", "Interstate blocked", "Road closure", "Full closure",
                   "I-29 from Exit 138 to Exit 161 is closed", "Exit 45 to Exit 60 closed", "Between Exit 45 and the rest area the road is closed", "I-29 between Exit 5 and Exit 9 is closed",
-                  "Highway shut down", "Travel prohibited", "Road closed at Exit 45", "Ramp and road closed", "Exit ramp closed. Road closed ahead", "Traffic blocked in both directions",
+                  "Highway shut down", "I-94 blocked", "US 52 is blocked", "I-29 northbound blocked", "All traffic blocked", "I-94 mainline closed", "Ramp at Exit 5 and mainline closed", "Travel prohibited", "Road closed at Exit 45", "Ramp and road closed", "Exit ramp closed. Road closed ahead", "Traffic blocked in both directions",
                   "The road will be closed until further notice", "CLOSED TO ALL TRAFFIC", "Interstate 29 is closed", "Roads are impassible"] {
             XCTAssertTrue(RoadText.saysClosed(s), s)
         }
         for s in ["Exit ramp from I-80 to US 77 is closed", "Ramp to I-29 closed", "Left lane from Exit 1 to Exit 3 closed", "Exit 161 is closed", "Exit 5 and Exit 6 closed",
-                  "Rest area between Exit 5 and Exit 9 is closed", "Hailstone rest area closed for interior remodel", "Weigh station closed", "Right lane blocked", "Lane closure", "No road closures",
+                  "Rest area between Exit 5 and Exit 9 is closed", "Hailstone rest area closed for interior remodel", "Weigh station closed", "Right lane blocked", "Right lane on I-94 blocked", "Exit ramp to US 52 blocked", "Left lane of I-94 mainline closed", "Lane closure", "No road closures",
                   "Lane and shoulder closed", "Northbound left lane closed", "Closure lifted", "Exit ramp partially closed due to road construction work", "The road will be closed Monday", "Exit ramp closure"] {
             XCTAssertFalse(RoadText.saysClosed(s), s)
         }
@@ -130,14 +130,14 @@ final class ReviewTests: XCTestCase {
         let mn = try await StateLoader(http: Fake { HazardReply(data: $0.host == "services.arcgis.com" ? mw : empty) }).load(.mn, now: t)
         XCTAssertTrue(mn.missing.contains("the closure list"))
         XCTAssertFalse(RoadFeedStatus(state: .mn, roads: mn, lastTry: t).summary(now: t).contains("No closures"))
-        func sd(_ frozen: TimeInterval) async throws -> StateRoads {
+        func sd(_ frozen: TimeInterval, others: TimeInterval = 0) async throws -> StateRoads {
             try await StateLoader(http: Fake { u in
                 if u == SouthDakota.segmentsURL { return HazardReply(data: seg, modified: t.addingTimeInterval(-86400)) }
                 if u == SouthDakota.conditionsURL { return HazardReply(data: con, modified: t) }
-                return HazardReply(data: empty, modified: u == SouthDakota.eventLinesURL ? t.addingTimeInterval(-frozen) : t)
+                return HazardReply(data: empty, modified: u == SouthDakota.eventLinesURL ? t.addingTimeInterval(-frozen) : t.addingTimeInterval(-others))
             }).load(.sd, now: t)
         }
-        let fresh = try await sd(60), old = try await sd(36 * 3600)
+        let fresh = try await sd(60, others: 9900), old = try await sd(36 * 3600)
         XCTAssertTrue(RoadFeedStatus(state: .sd, roads: fresh, lastTry: t).isTrustworthy(now: t))
         XCTAssertFalse(RoadFeedStatus(state: .sd, roads: old, lastTry: t).isTrustworthy(now: t))
         let store = HazardStore()
