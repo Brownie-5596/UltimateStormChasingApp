@@ -8,7 +8,8 @@ struct LatestPicture: View {
     let title: String
     let url: URL
     var taken: Date?
-    var maxHeight: CGFloat?
+    /// A set height (a map card), else as tall as the picture needs.
+    var height: CGFloat?
     @State private var image: UIImage?
     @State private var modified: Date?
     @State private var problem: String?
@@ -24,10 +25,11 @@ struct LatestPicture: View {
                 Button { Task { await load() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }.buttonStyle(.borderless).disabled(loading)
             }
             if let image {
-                Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: maxHeight).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                Image(uiImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .frame(maxWidth: .infinity).frame(height: height)
                 TimelineView(.periodic(from: .now, by: 30)) { ctx in age(now: ctx.date) }
             } else if loading {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 160)
+                ProgressView().frame(maxWidth: .infinity).frame(height: height ?? 160)
             }
             if let problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
         }
@@ -70,11 +72,12 @@ struct LatestPicture: View {
 struct MapCardPictures: View {
     let pictures: [MapDetailCard.Picture]
     @State private var index = 0
+    @Environment(\.verticalSizeClass) private var vSize
 
     var body: some View {
         let i = min(index, pictures.count - 1)
         VStack(spacing: 6) {
-            LatestPicture(title: pictures[i].title, url: pictures[i].url, taken: pictures[i].taken, maxHeight: 280)
+            LatestPicture(title: pictures[i].title, url: pictures[i].url, taken: pictures[i].taken, height: vSize == .compact ? 150 : 255)
             if pictures.count > 1 {
                 HStack {
                     step("chevron.left", "Previous picture", i > 0) { index = i - 1 }

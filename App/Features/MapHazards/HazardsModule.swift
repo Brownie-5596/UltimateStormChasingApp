@@ -293,7 +293,7 @@ final class HazardsCenter: ObservableObject {
             }
             var worked: [String: Date] = [:]
             for s in HazardState.allCases {
-                if let c = saved("cameras-\(s.rawValue).json", [RoadCamera].self) { WinterStore.shared.setCameras(c.value, state: s); worked["cameras-\(s.rawValue)"] = c.at }
+                if let c = saved("cameras2-\(s.rawValue).json", [RoadCamera].self) { WinterStore.shared.setCameras(c.value, state: s); worked["cameras-\(s.rawValue)"] = c.at }
                 if let r = saved("rest-\(s.rawValue).json", [Refuge].self) { WinterStore.shared.setRefuges(r.value, key: s.rawValue); worked["rest-\(s.rawValue)"] = r.at }
             }
             if let p = saved("plowed.json", PlowStore.Saved.self) { PlowStore.shared.restore(p.value, now: Date()) }
@@ -364,7 +364,7 @@ final class HazardsCenter: ObservableObject {
                     for r in CameraFeeds.requests(s) { list += try CameraFeeds.parse(try await http.fetch(r.url, json: r.body).data, state: s) }
                     guard !list.isEmpty else { throw HazardFeedError.empty("The camera list") }
                     winter.setCameras(list, state: s)
-                    await Self.keep(list, "cameras-\(s.rawValue).json")
+                    await Self.keep(list, "cameras2-\(s.rawValue).json")
                 }
             }
         }
