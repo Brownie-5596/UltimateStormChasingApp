@@ -37,7 +37,7 @@ final class DrivingAlertMonitor: ObservableObject {
         fixes.removeAll { p.time.timeIntervalSince($0.time) > 180 }
 
         let s = ChaseServices.shared.chase.module(MapSettings.self)
-        guard s.drivingAlerts, let ctx = AheadOfMe.context(from: fixes, lookaheadMiles: s.aheadMiles) else { return }
+        guard s.drivingAlerts, let ctx = AheadOfMe.context(from: fixes, lookaheadMiles: s.aheadMiles, now: Date()) else { return }
         let profile = AppModel.shared.settings.activeProfileID
         var found: [DrivingAlert] = []
         for layer in MapLayerCenter.shared.layers where s.isVisible(layer.info, profile: profile) {

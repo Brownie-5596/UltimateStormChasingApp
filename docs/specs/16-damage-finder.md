@@ -28,4 +28,12 @@ so the owner can go look, document and help, and later compare with the NWS surv
 Works on 3+ past events in the Plains with a written comparison to the NWS surveys.
 
 ## Status
-_Not started._
+Built as a proof of concept in `research/damage-finder/` (README, test rules, written comparison in `REPORT.md`). Tested
+on ten past days picked at random, five of them never tuned on.
+- **Works:** the ranked list near roads with reasons, map file, map picture, biggest-hail list, hail still on the ground.
+- **Result:** on held-out days it found 19 of 26 surveyed tornado paths, the same as storm reports alone but with more
+  empty stops. Its "strong" spots were right 17 of 22 times.
+- **Not good enough yet:** the satellite check (no better than guessing) and the hail list (not proven).
+- **Changed from the research:** ProbSevere storm outlines were added, because rotation tracks alone found 12 of 26.
+  Roads come from the Census Bureau instead of spec 03's files. SAR and power outages were left out, as advised.
+- **Later:** the app map layer; real files from specs 25 and 26; keep a storm report's own place instead of moving it.

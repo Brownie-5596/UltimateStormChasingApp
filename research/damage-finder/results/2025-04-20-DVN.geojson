@@ -1,0 +1,910 @@
+{
+ "type": "FeatureCollection",
+ "title": "2025-04-20-DVN",
+ "experimental": true,
+ "caution": "Ranked guesses from radar and reports, not a survey. Real damage can be missing from this list. Ask before going onto private land, and stay clear of emergency crews and downed power lines.",
+ "windowStart": "2025-04-20T12:00:00Z",
+ "windowEnd": "2025-04-21T12:00:00Z",
+ "generated": "2026-12-23T04:59:28Z",
+ "notes": [
+  "25 storm reports used. 0 written by or quoting a survey were left out, and 0 came after the cutoff time.",
+  "No debris file, so debris signatures were not checked. That says nothing about any spot.",
+  "No damage posts file from the engine, so local posts were not checked.",
+  "Newest rotation file used: 2025-04-21 12:00 UTC."
+ ],
+ "sources": "NOAA MRMS and ProbSevere, NEXRAD Level II, N W S storm reports via Iowa Environmental Mesonet, U.S. Census TIGER roads",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.26249,
+     41.46936
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 1,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 68.7,
+    "time": "2025-04-21T02:10:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 18%",
+     "KDVN saw 30 kt of rotation, 955 ft up",
+     "1 tornado report within 6 km",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 7.0,
+     "tornado chance": 9.0,
+     "radar rotation": 9.4,
+     "tornado reports": 26.1,
+     "wind reports": 17.2
+    },
+    "road": "Poppy Garden Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.21,
+    "radarPeak": [
+     -90.2625,
+     41.4675
+    ],
+    "rotation_per_s": 0.006,
+    "storm_heading": 24,
+    "probtor_pct": 18,
+    "radar": "KDVN",
+    "beam_height_km": 0.3,
+    "vrot_kt": 30,
+    "radar_wind_mph": 55,
+    "tornado_reports": 1,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.56839,
+     40.72251
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 2,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 57.9,
+    "time": "2025-04-21T01:02:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "radar tornado chance (ProbTor) reached 44%",
+     "radar wind up to 80 mph, 4174 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "tornado chance": 22.0,
+     "radar wind": 6.7,
+     "tornado reports": 29.1
+    },
+    "road": "115 St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.08,
+    "radarPeak": [
+     -90.5675,
+     40.7225
+    ],
+    "storm_heading": 59,
+    "probtor_pct": 44,
+    "radar": "KDVN",
+    "beam_height_km": 1.3,
+    "vrot_kt": 17,
+    "radar_wind_mph": 80,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.13285,
+     42.13213
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 3,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 56.8,
+    "time": "2025-04-21T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.019 per second above its surroundings, averaged along 8 km",
+     "KDVN saw 33 kt of rotation, 2907 ft up",
+     "radar wind up to 123 mph, 2907 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 0.5,
+     "radar rotation": 11.2,
+     "radar wind": 10.0
+    },
+    "road": "Edinburgh Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.05,
+    "radarPeak": [
+     -91.1325,
+     42.1325
+    ],
+    "rotation_per_s": 0.0194,
+    "storm_heading": 359,
+    "probtor_pct": 1,
+    "radar": "KDVN",
+    "beam_height_km": 0.9,
+    "vrot_kt": 33,
+    "radar_wind_mph": 123
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.45257,
+     41.20975
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 4,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 54.9,
+    "time": "2025-04-21T01:36:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 23%",
+     "KDVN saw 32 kt of rotation, 1508 ft up",
+     "radar wind up to 78 mph, 1508 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 10.0,
+     "tornado chance": 11.5,
+     "radar rotation": 10.5,
+     "radar wind": 6.4,
+     "wind reports": 16.6
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.31,
+    "radarPeak": [
+     -90.4525,
+     41.2125
+    ],
+    "rotation_per_s": 0.0068,
+    "storm_heading": 9,
+    "probtor_pct": 23,
+    "radar": "KDVN",
+    "beam_height_km": 0.5,
+    "vrot_kt": 32,
+    "radar_wind_mph": 78,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.24669,
+     40.8553
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 5,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 54.2,
+    "time": "2025-04-21T00:14:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "KDVN saw 20 kt of rotation, 4223 ft up",
+     "1 tornado report within 6 km",
+     "3 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "tornado chance": 0.5,
+     "radar rotation": 0.5,
+     "tornado reports": 26.4,
+     "wind reports": 26.8
+    },
+    "road": "Roosevelt St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.25,
+    "radarPeak": [
+     -91.2475,
+     40.8575
+    ],
+    "storm_heading": 38,
+    "probtor_pct": 1,
+    "radar": "KDVN",
+    "beam_height_km": 1.3,
+    "vrot_kt": 20,
+    "radar_wind_mph": 55,
+    "tornado_reports": 1,
+    "wind_reports": 3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.9425,
+     41.98282
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 6,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 48.8,
+    "time": "2025-04-21T01:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 23%",
+     "KDVN saw 42 kt of rotation, 1705 ft up",
+     "radar wind up to 102 mph, 1705 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 8.1,
+     "tornado chance": 11.5,
+     "radar rotation": 19.2,
+     "radar wind": 10.0
+    },
+    "road": "Main St",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.04,
+    "radarPeak": [
+     -90.9425,
+     41.9825
+    ],
+    "rotation_per_s": 0.0063,
+    "storm_heading": 9,
+    "probtor_pct": 23,
+    "radar": "KDVN",
+    "beam_height_km": 0.5,
+    "vrot_kt": 42,
+    "radar_wind_mph": 102
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.416,
+     41.27752
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 7,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 47.6,
+    "time": "2025-04-21T01:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 23%",
+     "KDVN saw 30 kt of rotation, 1242 ft up",
+     "radar wind up to 69 mph, 1242 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 8.9,
+     "tornado chance": 11.5,
+     "radar rotation": 9.3,
+     "radar wind": 3.4,
+     "wind reports": 14.5
+    },
+    "road": "E 100th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.29,
+    "radarPeak": [
+     -90.4125,
+     41.2775
+    ],
+    "rotation_per_s": 0.0065,
+    "storm_heading": 9,
+    "probtor_pct": 23,
+    "radar": "KDVN",
+    "beam_height_km": 0.4,
+    "vrot_kt": 30,
+    "radar_wind_mph": 69,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.09743,
+     42.08751
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 8,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 46.5,
+    "time": "2025-04-21T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.011 per second above its surroundings, averaged along 8 km",
+     "KDVN saw 32 kt of rotation, 2593 ft up",
+     "radar wind up to 126 mph, 2593 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 23.8,
+     "tornado chance": 2.0,
+     "radar rotation": 10.7,
+     "radar wind": 10.0
+    },
+    "road": "State Hwy 38",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.41,
+    "radarPeak": [
+     -91.0925,
+     42.0875
+    ],
+    "rotation_per_s": 0.0108,
+    "storm_heading": 6,
+    "probtor_pct": 4,
+    "radar": "KDVN",
+    "beam_height_km": 0.8,
+    "vrot_kt": 32,
+    "radar_wind_mph": 126
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.4606,
+     40.88936
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 9,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 38.8,
+    "time": "2025-04-21T01:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 21%",
+     "KDVN saw 31 kt of rotation, 3319 ft up",
+     "radar wind up to 110 mph, 3319 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 8.1,
+     "tornado chance": 10.5,
+     "radar rotation": 10.2,
+     "radar wind": 10.0
+    },
+    "road": "170th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.71,
+    "radarPeak": [
+     -90.4525,
+     40.8875
+    ],
+    "rotation_per_s": 0.0063,
+    "storm_heading": 18,
+    "probtor_pct": 21,
+    "radar": "KDVN",
+    "beam_height_km": 1.0,
+    "vrot_kt": 31,
+    "radar_wind_mph": 110
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.64218,
+     40.48346
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 10,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 35.9,
+    "time": "2025-04-21T00:46:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "radar tornado chance (ProbTor) reached 26%",
+     "2 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "tornado chance": 13.0,
+     "wind reports": 22.9
+    },
+    "road": "Hog Ln",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.11,
+    "radarPeak": [
+     -90.6425,
+     40.4825
+    ],
+    "storm_heading": 51,
+    "probtor_pct": 26,
+    "radar": "KILX",
+    "beam_height_km": 1.9,
+    "vrot_kt": 18,
+    "radar_wind_mph": 48,
+    "wind_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.96134,
+     41.93769
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 11,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 39.0,
+    "time": "2025-04-21T01:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 23%",
+     "KDVN saw 31 kt of rotation, 1582 ft up",
+     "radar wind up to 102 mph, 1582 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 7.7,
+     "tornado chance": 11.5,
+     "radar rotation": 9.8,
+     "radar wind": 10.0
+    },
+    "road": "Vermont Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.1,
+    "radarPeak": [
+     -90.9625,
+     41.9375
+    ],
+    "rotation_per_s": 0.0062,
+    "storm_heading": 9,
+    "probtor_pct": 23,
+    "radar": "KDVN",
+    "beam_height_km": 0.5,
+    "vrot_kt": 31,
+    "radar_wind_mph": 102
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.64227,
+     40.78303
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 12,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 38.2,
+    "time": "2025-04-21T01:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 44%",
+     "KDVN saw 28 kt of rotation, 3749 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 9.2,
+     "tornado chance": 22.0,
+     "radar rotation": 6.9
+    },
+    "road": "105th Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.5,
+    "radarPeak": [
+     -90.6425,
+     40.7875
+    ],
+    "rotation_per_s": 0.0066,
+    "storm_heading": 59,
+    "probtor_pct": 44,
+    "radar": "KDVN",
+    "beam_height_km": 1.1,
+    "vrot_kt": 28,
+    "radar_wind_mph": 49
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.98244,
+     41.7938
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 13,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 30.1,
+    "time": "2025-04-21T01:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 19%",
+     "KDVN saw 30 kt of rotation, 1198 ft up",
+     "radar wind up to 59 mph, 1198 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 11.7,
+     "tornado chance": 9.5,
+     "radar rotation": 8.8,
+     "radar wind": 0.2
+    },
+    "road": "205th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.41,
+    "radarPeak": [
+     -90.9825,
+     41.7975
+    ],
+    "rotation_per_s": 0.0073,
+    "storm_heading": 38,
+    "probtor_pct": 19,
+    "radar": "KDVN",
+    "beam_height_km": 0.4,
+    "vrot_kt": 30,
+    "radar_wind_mph": 59
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.0775,
+     41.6699
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 14,
+    "hazard": "rotation",
+    "confidence": "long shot",
+    "points": 26.4,
+    "time": "2025-04-21T01:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.005 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 26%",
+     "KDVN saw 30 kt of rotation, 1430 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 4.3,
+     "tornado chance": 13.0,
+     "radar rotation": 9.0
+    },
+    "road": "Co Hwy F44",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.29,
+    "radarPeak": [
+     -91.0775,
+     41.6725
+    ],
+    "rotation_per_s": 0.0052,
+    "storm_heading": 36,
+    "probtor_pct": 26,
+    "radar": "KDVN",
+    "beam_height_km": 0.4,
+    "vrot_kt": 30,
+    "radar_wind_mph": 51
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.46774,
+     40.45257
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 15,
+    "hazard": "rotation",
+    "confidence": "long shot",
+    "points": 25.6,
+    "time": "2025-04-21T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 26%",
+     "KILX saw 23 kt of rotation, 5074 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 9.9,
+     "tornado chance": 13.0,
+     "radar rotation": 2.6
+    },
+    "road": "Co Rd 1200 N",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.55,
+    "radarPeak": [
+     -90.4675,
+     40.4575
+    ],
+    "rotation_per_s": 0.0068,
+    "storm_heading": 51,
+    "probtor_pct": 26,
+    "radar": "KILX",
+    "beam_height_km": 1.5,
+    "vrot_kt": 23,
+    "radar_wind_mph": 45
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.76093,
+     41.65982
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 16,
+    "hazard": "rotation",
+    "confidence": "long shot",
+    "points": 25.3,
+    "time": "2025-04-21T01:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.005 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 23%",
+     "KDVN saw 31 kt of rotation, 425 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 4.2,
+     "tornado chance": 11.5,
+     "radar rotation": 9.6
+    },
+    "road": "State Hwy 130",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.29,
+    "radarPeak": [
+     -90.7625,
+     41.6575
+    ],
+    "rotation_per_s": 0.0052,
+    "storm_heading": 9,
+    "probtor_pct": 23,
+    "radar": "KDVN",
+    "beam_height_km": 0.1,
+    "vrot_kt": 31,
+    "radar_wind_mph": 48
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.66797,
+     40.34753
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 17,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 25.3,
+    "time": "2025-04-21T00:36:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "radar tornado chance (ProbTor) reached 21%",
+     "KILX saw 20 kt of rotation, 5998 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "tornado chance": 10.5,
+     "radar rotation": 0.3,
+     "wind reports": 14.5
+    },
+    "road": "Co Rd 1250 E",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.46,
+    "radarPeak": [
+     -90.6625,
+     40.3475
+    ],
+    "storm_heading": 40,
+    "probtor_pct": 21,
+    "radar": "KILX",
+    "beam_height_km": 1.8,
+    "vrot_kt": 20,
+    "radar_wind_mph": 49,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.67233,
+     40.8475
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 18,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 27.9,
+    "time": "2025-04-21T01:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.004 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 44%",
+     "KDVN saw 25 kt of rotation, 3378 ft up",
+     "radar wind up to 61 mph, 3378 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 0.2,
+     "tornado chance": 22.0,
+     "radar rotation": 4.7,
+     "radar wind": 1.0
+    },
+    "road": "60th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.01,
+    "radarPeak": [
+     -90.6725,
+     40.8475
+    ],
+    "rotation_per_s": 0.0041,
+    "storm_heading": 59,
+    "probtor_pct": 44,
+    "radar": "KDVN",
+    "beam_height_km": 1.0,
+    "vrot_kt": 25,
+    "radar_wind_mph": 61
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.01319,
+     42.00156
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 19,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 32.8,
+    "time": "2025-04-21T01:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 23%",
+     "KDVN saw 20 kt of rotation, 1975 ft up",
+     "radar wind up to 91 mph, 1975 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 10.6,
+     "tornado chance": 11.5,
+     "radar rotation": 0.7,
+     "radar wind": 10.0
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.12,
+    "radarPeak": [
+     -91.0125,
+     42.0025
+    ],
+    "rotation_per_s": 0.007,
+    "storm_heading": 9,
+    "probtor_pct": 23,
+    "radar": "KDVN",
+    "beam_height_km": 0.6,
+    "vrot_kt": 20,
+    "radar_wind_mph": 91
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.71132,
+     40.81249
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 20,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 27.7,
+    "time": "2025-04-21T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 10%",
+     "KDVN saw 27 kt of rotation, 3858 ft up",
+     "radar wind up to 73 mph, 3858 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 11.2,
+     "tornado chance": 5.0,
+     "radar rotation": 6.7,
+     "radar wind": 4.8
+    },
+    "road": "40th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.1,
+    "radarPeak": [
+     -90.7125,
+     40.8125
+    ],
+    "rotation_per_s": 0.0072,
+    "storm_heading": 36,
+    "probtor_pct": 10,
+    "radar": "KDVN",
+    "beam_height_km": 1.2,
+    "vrot_kt": 27,
+    "radar_wind_mph": 73
+   }
+  }
+ ]
+}

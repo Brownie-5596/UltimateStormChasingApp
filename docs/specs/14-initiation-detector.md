@@ -26,4 +26,11 @@ A report shows lead times on the case days, and the live mode prints alerts for 
 Could later become an AMS student poster.
 
 ## Status
-_Not started._
+**Built and tested on past days (December 23, 2026). Works, but not reliable enough to depend on.** Start with
+`research/initiation-detector/README.md`.
+- Test: 14 afternoons and 3 nights drawn by a rule written beforehand, no-storm days included. In daytime it caught 14 of 62
+  new storms (typical lead 20 minutes), and 45 of 64 pings were false. 9 of the 14 catches were on one day.
+- Changed from the plan: GOES-16 for days before April 7, 2025; places are corrected for cloud height; own tower tracking
+  instead of `tobac`; no 0.5 km visible texture and no overshooting-top detection.
+- Not done: the LightningCast comparison (its download needs a registered login, and there is no public archive). Not tried:
+  pings through a running engine to a phone, and live mode on a real summer storm day.

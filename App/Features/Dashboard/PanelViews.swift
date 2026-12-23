@@ -690,18 +690,12 @@ struct InitiationPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let items = store.initiation?.value, !items.isEmpty {
-                ForEach(items.prefix(compact ? 1 : 5)) { item in
-                    VStack(alignment: .leading, spacing: 4) {
-                        if let t = item.target { Text(t).font(.headline) }
-                        Text(item.summary ?? "No summary").font(compact ? .callout : .title3)
-                        if !compact, let models = item.models {
-                            ForEach(Array(models.enumerated()), id: \.offset) { _, m in
-                                Text("\(m.model ?? "Model") \(m.run ?? ""): storms by \(m.ciTime40dBZ ?? "–")")
-                                    .font(.callout.monospacedDigit())
-                            }
-                        }
-                        if !compact, let s = item.imageURL, let url = URL(string: s) {
-                            AsyncImage(url: url) { img in img.resizable().scaledToFit() } placeholder: { ProgressView() }
+                // Redrawn every minute, so an old forecast turns orange while you're looking at it.
+                TimelineView(.periodic(from: .now, by: 60)) { ctx in
+                    VStack(alignment: .leading, spacing: 16) {
+                        ForEach(items.prefix(compact ? 1 : 5)) { item in
+                            InitiationItemView(item: item, compact: compact,
+                                               reading: InitiationReading(item, now: ctx.date, timeZone: store.timeZone))
                         }
                     }
                 }
@@ -709,9 +703,88 @@ struct InitiationPanel: View {
                 Text("Initiation timing comes from the PC (spec 15) through the background engine's feed once it's running.")
                     .foregroundStyle(.secondary)
             }
-            if let note = store.initiationNote { Text(note).font(.caption).foregroundStyle(.secondary) }
+            if let note = store.initiationNote {
+                let setup = note == DashboardStore.initiationSetupNote      // not a failure, just not set up
+                Label(note, systemImage: setup ? "gearshape" : "exclamationmark.triangle")
+                    .font(.caption).foregroundStyle(setup ? Color.secondary : Color.orange)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct InitiationItemView: View {
+    let item: InitiationTimingItem
+    let compact: Bool
+    let reading: InitiationReading
+
+    private var noAnswer: Bool { reading.kind == .unreadable || reading.kind == .notYet }
+
+    private var icon: String {
+        switch reading.kind {
+        case .storms, .already: return "cloud.bolt"
+        case .quiet: return "sun.max"
+        case .unreadable, .notYet: return "questionmark.circle"
+        case .summaryOnly: return "clock"
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let t = item.target { Text(t).font(.headline) }
+            Text(reading.ageLine).font(.callout.weight(reading.isStale ? .bold : .regular))
+                .foregroundStyle(reading.isStale ? Color.orange : Color.secondary)
+            Label(reading.headline, systemImage: icon).font(compact ? .headline : .title3.weight(.semibold))
+                .foregroundStyle(noAnswer ? Color.orange : reading.isStale ? Color.secondary : Color.primary)
+            ForEach(reading.details, id: \.self) { Text($0).font(.callout).foregroundStyle(.secondary) }
+            if !compact {
+                ForEach(Array(reading.rows.enumerated()), id: \.offset) { _, r in
+                    HStack {
+                        Text(r.run)
+                        Spacer()
+                        Text(r.text).foregroundStyle(r.problem ? Color.orange : reading.isStale ? Color.secondary : Color.primary)
+                    }
+                    .font(.callout.monospacedDigit())
+                }
+                ForEach(reading.problems, id: \.self) { Text($0).font(.caption).foregroundStyle(.orange) }
+                if let s = item.imageURL {
+                    InitiationPicture(source: s).opacity(reading.isStale ? 0.5 : 1)
+                }
+            }
+        }
+    }
+}
+
+/// The timeline picture, unpacked off the main thread.
+private struct InitiationPicture: View {
+    let source: String
+    @State private var picture: UIImage?
+    @State private var failed = false
+
+    var body: some View {
+        Group {
+            if let picture {
+                Image(uiImage: picture).resizable().scaledToFit()
+                    .accessibilityLabel("Timeline of the first storm in each model run")
+            } else if failed {
+                Label("The timeline picture didn't load.", systemImage: "photo").font(.callout).foregroundStyle(.orange)
+            } else {
+                ProgressView()
+            }
+        }
+        .task(id: source) {
+            let source = source
+            let made = await Task.detached(priority: .userInitiated) { () -> UIImage? in
+                var data = InitiationReading.embeddedPicture(source)
+                if data == nil, let url = URL(string: source), url.scheme == "https" {
+                    data = try? await URLSession.shared.data(from: url).0
+                }
+                return data.flatMap(UIImage.init(data:))?.preparingForDisplay()
+            }.value
+            guard !Task.isCancelled else { return }
+            picture = made
+            failed = made == nil
+        }
     }
 }
 

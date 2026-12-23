@@ -1,0 +1,604 @@
+{
+ "type": "FeatureCollection",
+ "title": "2022-06-21-TOP",
+ "experimental": true,
+ "caution": "Ranked guesses from radar and reports, not a survey. Real damage can be missing from this list. Ask before going onto private land, and stay clear of emergency crews and downed power lines.",
+ "windowStart": "2022-06-21T12:00:00Z",
+ "windowEnd": "2022-06-22T12:00:00Z",
+ "generated": "2026-12-23T05:02:30Z",
+ "notes": [
+  "30 storm reports used. 0 written by or quoting a survey were left out, and 0 came after the cutoff time.",
+  "No debris file, so debris signatures were not checked. That says nothing about any spot.",
+  "No damage posts file from the engine, so local posts were not checked.",
+  "Newest rotation file used: 2022-06-22 12:00 UTC."
+ ],
+ "sources": "NOAA MRMS and ProbSevere, NEXRAD Level II, N W S storm reports via Iowa Environmental Mesonet, U.S. Census TIGER roads",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.17294,
+     38.96292
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 1,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 62.9,
+    "time": "2022-06-22T00:51:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.012 per second above its surroundings, averaged along 8 km",
+     "KTWX saw 27 kt of rotation, 3759 ft up",
+     "radar wind up to 64 mph, 3759 ft up",
+     "3 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 27.4,
+     "tornado chance": 1.0,
+     "radar rotation": 6.7,
+     "radar wind": 1.8,
+     "wind reports": 25.9
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.64,
+    "radarPeak": [
+     -97.1775,
+     38.9675
+    ],
+    "rotation_per_s": 0.0118,
+    "storm_heading": 43,
+    "probtor_pct": 2,
+    "radar": "KTWX",
+    "beam_height_km": 1.1,
+    "vrot_kt": 27,
+    "radar_wind_mph": 64,
+    "wind_reports": 3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.37728,
+     39.07752
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 2,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 53.6,
+    "time": "2022-06-22T01:20:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "KTWX saw 51 kt of rotation, 523 ft up",
+     "radar wind up to 73 mph, 523 ft up",
+     "2 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "tornado chance": 0.5,
+     "radar rotation": 25.0,
+     "radar wind": 4.6,
+     "wind reports": 23.5
+    },
+    "road": "Tallgrass Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.45,
+    "radarPeak": [
+     -96.3825,
+     39.0775
+    ],
+    "storm_heading": 45,
+    "probtor_pct": 1,
+    "radar": "KTWX",
+    "beam_height_km": 0.2,
+    "vrot_kt": 51,
+    "radar_wind_mph": 73,
+    "wind_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.38527,
+     38.91051
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 3,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 51.7,
+    "time": "2022-06-22T00:39:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "KTWX saw 41 kt of rotation, 4562 ft up",
+     "radar wind up to 79 mph, 4562 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 6.9,
+     "tornado chance": 2.0,
+     "radar rotation": 18.7,
+     "radar wind": 6.6,
+     "wind reports": 17.6
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.71,
+    "radarPeak": [
+     -97.3925,
+     38.9075
+    ],
+    "rotation_per_s": 0.006,
+    "storm_heading": 41,
+    "probtor_pct": 4,
+    "radar": "KTWX",
+    "beam_height_km": 1.4,
+    "vrot_kt": 41,
+    "radar_wind_mph": 79,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.11168,
+     39.0125
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 4,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 51.7,
+    "time": "2022-06-22T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.016 per second above its surroundings, averaged along 8 km",
+     "KTWX saw 32 kt of rotation, 3439 ft up",
+     "radar wind up to 74 mph, 3439 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 1.0,
+     "radar rotation": 10.7,
+     "radar wind": 5.1
+    },
+    "road": "Mink Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.5,
+    "radarPeak": [
+     -97.1175,
+     39.0125
+    ],
+    "rotation_per_s": 0.0156,
+    "storm_heading": 43,
+    "probtor_pct": 2,
+    "radar": "KTWX",
+    "beam_height_km": 1.0,
+    "vrot_kt": 32,
+    "radar_wind_mph": 74
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.16757,
+     38.81248
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 5,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 43.0,
+    "time": "2022-06-22T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "KTWX saw 50 kt of rotation, 3891 ft up",
+     "radar wind up to 83 mph, 3891 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 9.3,
+     "tornado chance": 1.0,
+     "radar rotation": 25.0,
+     "radar wind": 7.7
+    },
+    "road": "Co Rd 841",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.43,
+    "radarPeak": [
+     -97.1725,
+     38.8125
+    ],
+    "rotation_per_s": 0.0067,
+    "storm_heading": 43,
+    "probtor_pct": 2,
+    "radar": "KTWX",
+    "beam_height_km": 1.2,
+    "vrot_kt": 50,
+    "radar_wind_mph": 83
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.85255,
+     39.01746
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 6,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 28.9,
+    "time": "2022-06-22T01:20:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "KTWX saw 27 kt of rotation, 2039 ft up",
+     "radar wind up to 66 mph, 2039 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "tornado chance": 0.5,
+     "radar rotation": 6.2,
+     "radar wind": 2.5,
+     "wind reports": 19.7
+    },
+    "road": "Bittersweet Dr",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.01,
+    "radarPeak": [
+     -96.8525,
+     39.0175
+    ],
+    "storm_heading": 38,
+    "probtor_pct": 1,
+    "radar": "KTWX",
+    "beam_height_km": 0.6,
+    "vrot_kt": 27,
+    "radar_wind_mph": 66,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.98407,
+     39.12749
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 7,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 25.1,
+    "time": "2022-06-22T01:54:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.005 per second above its surroundings, averaged along 8 km",
+     "KTWX did not see clear rotation there",
+     "2 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 1.0,
+     "tornado chance": 0.5,
+     "wind reports": 23.6
+    },
+    "road": "NW Bailey Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.3,
+    "radarPeak": [
+     -95.9875,
+     39.1275
+    ],
+    "rotation_per_s": 0.0046,
+    "storm_heading": 38,
+    "probtor_pct": 1,
+    "radar": "KTWX",
+    "beam_height_km": 0.3,
+    "vrot_kt": 18,
+    "radar_wind_mph": 44,
+    "wind_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.74718,
+     39.04465
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 8,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 28.4,
+    "time": "2022-06-22T01:21:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.005 per second above its surroundings, averaged along 8 km",
+     "KTWX did not see clear rotation there",
+     "radar wind up to 63 mph, 1739 ft up",
+     "2 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 2.6,
+     "radar wind": 1.7,
+     "wind reports": 24.2
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.24,
+    "radarPeak": [
+     -96.7475,
+     39.0425
+    ],
+    "rotation_per_s": 0.0055,
+    "storm_heading": 31,
+    "radar": "KTWX",
+    "beam_height_km": 0.5,
+    "vrot_kt": 15,
+    "radar_wind_mph": 63,
+    "wind_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.14841,
+     39.09739
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 9,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 32.1,
+    "time": "2022-06-22T01:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.010 per second above its surroundings, averaged along 8 km",
+     "KTWX saw 28 kt of rotation, 3692 ft up",
+     "radar wind up to 66 mph, 3692 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 20.6,
+     "tornado chance": 1.5,
+     "radar rotation": 7.6,
+     "radar wind": 2.5
+    },
+    "road": "Key Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.78,
+    "radarPeak": [
+     -97.1575,
+     39.0975
+    ],
+    "rotation_per_s": 0.0099,
+    "storm_heading": 48,
+    "probtor_pct": 3,
+    "radar": "KTWX",
+    "beam_height_km": 1.1,
+    "vrot_kt": 28,
+    "radar_wind_mph": 66
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.25319,
+     38.92748
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 10,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 34.3,
+    "time": "2022-06-22T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.004 per second above its surroundings, averaged along 8 km",
+     "KTWX saw 24 kt of rotation, 4186 ft up",
+     "4 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 1.3,
+     "tornado chance": 1.0,
+     "radar rotation": 3.5,
+     "wind reports": 28.5
+    },
+    "road": "Portland St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.06,
+    "radarPeak": [
+     -97.2525,
+     38.9275
+    ],
+    "rotation_per_s": 0.0044,
+    "storm_heading": 43,
+    "probtor_pct": 2,
+    "radar": "KTWX",
+    "beam_height_km": 1.3,
+    "vrot_kt": 24,
+    "radar_wind_mph": 51,
+    "wind_reports": 4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.02875,
+     38.94252
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 11,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 26.1,
+    "time": "2022-06-22T01:11:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "KTWX saw 21 kt of rotation, 3027 ft up",
+     "radar wind up to 62 mph, 3027 ft up",
+     "2 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "tornado chance": 0.5,
+     "radar rotation": 1.0,
+     "radar wind": 1.1,
+     "wind reports": 23.4
+    },
+    "road": "Quiet Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.32,
+    "radarPeak": [
+     -97.0325,
+     38.9425
+    ],
+    "storm_heading": 38,
+    "probtor_pct": 1,
+    "radar": "KTWX",
+    "beam_height_km": 0.9,
+    "vrot_kt": 21,
+    "radar_wind_mph": 62,
+    "wind_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.95243,
+     39.12353
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 1,
+    "road": "NW 42nd Ter",
+    "kmFromRadarPeak": 0.28,
+    "radarHailInches": 1.96,
+    "time": "2022-06-22T01:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.1117,
+     38.98498
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 2,
+    "road": "Mink Rd",
+    "kmFromRadarPeak": 0.28,
+    "radarHailInches": 1.85,
+    "time": "2022-06-22T01:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.37804,
+     39.16796
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 3,
+    "road": "",
+    "kmFromRadarPeak": 0.42,
+    "radarHailInches": 1.71,
+    "time": "2022-06-22T01:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.02503,
+     38.96717
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 4,
+    "road": "255 S Ave",
+    "kmFromRadarPeak": 0.24,
+    "radarHailInches": 1.54,
+    "time": "2022-06-22T01:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.50433,
+     39.785
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 5,
+    "road": "",
+    "kmFromRadarPeak": 0.06,
+    "radarHailInches": 1.33,
+    "time": "2022-06-22T00:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  }
+ ]
+}

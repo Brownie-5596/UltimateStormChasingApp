@@ -8,6 +8,7 @@ import HazardsCore
 struct HazardsSettingsView: View {
     @EnvironmentObject var services: ChaseServices
     @ObservedObject private var center = HazardsCenter.shared
+    @ObservedObject private var location = AppModel.shared.location
 
     private var s: Binding<HazardsSettings> { services.binding(HazardsSettings.self) }
     private var map: MapSettings { services.chase.module(MapSettings.self) }
@@ -20,6 +21,7 @@ struct HazardsSettingsView: View {
             optionsSection
         }
         .navigationTitle("Road hazards & 511")
+        .onAppear { center.refreshPosition() }
     }
 
     // MARK: Status
@@ -68,6 +70,14 @@ struct HazardsSettingsView: View {
 
     private var weatherSection: some View {
         Section {
+            TimelineView(.periodic(from: .now, by: 30)) { ctx in
+                if let text = HazardPosition.problemText(center.position, now: ctx.date) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label(text + " More states are checked until it's known.", systemImage: "location.slash").foregroundStyle(.orange)
+                        Button { location.requestPermission(); center.refreshPosition(force: true) } label: { Label("Get my position now", systemImage: "location").padding(.vertical, 6) }.buttonStyle(.bordered)
+                    }
+                }
+            }
             TimelineView(.periodic(from: .now, by: 30)) { ctx in
                 if let t = center.stationsChecked {
                     let age = ctx.date.timeIntervalSince(t)
