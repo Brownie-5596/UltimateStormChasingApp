@@ -25,6 +25,8 @@ packages:
     path: Packages/ChaseLogCore
   RoadsCore:
     path: Packages/RoadsCore
+  PlacesCore:
+    path: Packages/PlacesCore
   DashboardCore:
     path: Packages/DashboardCore
   RadioPlusCore:
@@ -60,6 +62,8 @@ targets:
         product: ChaseLogCore
       - package: RoadsCore
         product: RoadsCore
+      - package: PlacesCore
+        product: PlacesCore
       - package: HazardsCore
         product: HazardsCore
       - package: DashboardCore
