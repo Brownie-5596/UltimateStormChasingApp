@@ -226,7 +226,10 @@ public struct RoadFeedStatus: Hashable, Sendable {
         let ours = max(0, now.timeIntervalSince(roads.checked))
         guard let src = roads.sourceTime else { return ours }
         let theirs = max(0, now.timeIntervalSince(src))
-        return theirs > 90 * 60 ? max(ours, theirs) : ours
+        // South Dakota rewrites its files every few minutes, and so does Iowa for its copies; North Dakota only when
+        // something changes.
+        let normal: TimeInterval = state == .nd && !roads.backup ? 90 * 60 : 40 * 60
+        return theirs > normal ? max(ours, theirs) : ours
     }
 
     public func freshness(now: Date) -> RoadFreshness {

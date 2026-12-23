@@ -88,6 +88,7 @@ final class StatusTests: XCTestCase {
         XCTAssertEqual(text(nil), "Couldn't check. Roads may be closed.")
         // The state's own files can be an hour old on a quiet day.
         XCTAssertTrue(RoadFeedStatus(state: .nd, roads: roads(checked: -60, source: -3600)).isTrustworthy(now: now))
+        XCTAssertFalse(RoadFeedStatus(state: .sd, roads: roads(checked: -60, source: -3600)).isTrustworthy(now: now), "South Dakota's files never stop for an hour")
     }
 
     func testAFailureKeepsTheOldCopyWithItsAge() {
