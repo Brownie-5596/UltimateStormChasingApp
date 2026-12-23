@@ -63,7 +63,7 @@ Debris drifts downwind, so the polygon is an **area to search**, not a tornado t
   and its ProbSevere outline. For each, the last minutes of motion are compared with the half hour before. A turn is
   called only if at least two agree, it holds for several looks, and a split, merge or relabel doesn't explain it.
   When a storm splits, the two pieces are followed as two storms.
-- **Rotation.** ProbTor from ProbSevere.
+- **Rotation.** ProbTor from ProbSevere reaching 40%. Nothing added to it helped in the test. Low-level rotation is listed as information.
 - **Debris.** The lowest radar sweeps are searched for low correlation coefficient with enough echo right at a tight
   rotation couplet. Hail artifacts, insects and dust, wind farms and the melting layer are refused, and each spot is
   looked for again on the next scan or tilt.
@@ -74,7 +74,7 @@ python -m pytest
 python -m verify.select_cases --cache work > cases.json      (picks the same 18 days)
 python -m verify.get_data --cache work                       (hours of downloading, about 1 GB kept)
 python -m verify.get_radar --cache work
-python -m verify.run_tracks --cache work
+python -m verify.run_tracks --cache work --split score
 python -m verify.run_radar --cache work --split score
 python -m verify.report --cache work
 ```

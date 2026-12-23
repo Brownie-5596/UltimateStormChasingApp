@@ -60,4 +60,9 @@ draws them on the map, clearly labeled experimental. The live alerts stay off un
 It runs on a past date and on today, writes the map file, and the report says plainly which of the three parts work.
 
 ## Status
-Not started.
+Built and tested on 18 past days: `research/storm-watch/` (runs on a past date and on the last hour, writes map files).
+See `REPORT.md` there. **No part passed the marks set beforehand.** Turns: 40% caught, and the new direction forecast
+worse than the old one. Rotation: nothing added to ProbTor helped, so ProbTor alone is used. Debris: 8 of 11 likely
+detections real, half of EF2+ tornadoes found; usable as a clue for the damage finder (spec 16).
+Live alerts are not built and stay off. Changed from the spec: debris needs CC below 0.70 and 30 dBZ (0.80 and 20 gave
+too many false ones). Not used: the Iowa State storm-attribute feed.

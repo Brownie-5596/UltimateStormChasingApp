@@ -120,8 +120,14 @@ def fetch_step(slot: datetime, keys: dict[str, str], box, folder: Path) -> list[
     return missing
 
 
+def even(t: datetime) -> datetime:
+    """Down to the even minute the files are sorted by."""
+    return t.replace(minute=t.minute - t.minute % 2, second=0, microsecond=0)
+
+
 def fetch(start: datetime, end: datetime, box, folder: Path, threads=3, log=print) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
+    start = even(start)
     keys = {s: files(s, start, end) for s in (*GRIDS, "probsevere")}
     slots = [start + STEP * i for i in range(int((end - start) / STEP))]
     with ThreadPoolExecutor(threads) as ex:

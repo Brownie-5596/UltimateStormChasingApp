@@ -76,7 +76,10 @@ def run(start: datetime, end: datetime, box, out: Path, work: Path, here=None, l
                         problems.append(f"{key}: {err}")
         except net.SourceDown as err:
             problems.append(f"radar {site}: {err}")
-        used.append(site)
+        if got:
+            used.append(site)
+        else:
+            problems.append(f"radar {site}: no scans yet at the time of the storm, so debris was not checked there")
         log(f"{site}: {got} volumes")
     farms = None
     if used:
@@ -177,7 +180,9 @@ def main(argv=None):
         print(" ", m)
     print(json.dumps({k: v for k, v in r.items() if k != "messages"}, indent=1))
     if not r["storms"]:
-        print("No storms in ProbSevere right now in this area.")
+        print("ProbSevere is missing or incomplete, so this run can't say whether there are storms."
+              if any(p.startswith("probsevere") for p in r["problems"])
+              else "ProbSevere lists no storms in this area at the end of this period. That never means it is safe.")
     print(f"Written to {a.out}. {output.EXPERIMENTAL}")
     return 0
 

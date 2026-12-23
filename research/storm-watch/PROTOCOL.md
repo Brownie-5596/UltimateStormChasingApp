@@ -101,7 +101,7 @@ Picked on the 7 tuning days (`stormwatch/settings.py`). On those days, which fla
   many false alerts as the rule.
 - **Debris:** CC below 0.70 (the spec's start was 0.80), at least 30 dBZ, 0.8 km², 10 m/s rotation. "Likely" in the pass
   mark means rated medium or high: seen on at least two scans or tilts, and not among wind turbines. 5 of 6 tornadoes
-  rated EF2 or stronger found, 1 of 7 detections false. All six strong tornadoes came from one day (March 5, 2022).
+  rated EF2 or stronger found, 1 of 7 detections false. All six came from one day (March 5, 2022).
 - Storm positions come from the middle of each ProbSevere outline, not its MLAT/MLON fields (cut to whole degrees in
   2026 files).
 

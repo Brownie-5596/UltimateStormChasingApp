@@ -85,3 +85,13 @@ def test_warning_update_text_keeps_the_part_still_in_force():
     assert v["end"].hour == 21 and v["end"].minute == 15
     assert version(text.replace(".CON.", ".CAN."), 20, "TO") is None
     assert version(text, 21, "TO") is None
+
+
+def test_a_run_started_on_an_odd_minute_still_lines_up_with_the_files(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from stormwatch import mrms
+    t = datetime(2026, 6, 1, 1, 43, 20, tzinfo=timezone.utc)
+    monkeypatch.setattr(mrms, "files", lambda s, a, b: {mrms.even(a) + mrms.STEP * i: "key" for i in range(40)})
+    monkeypatch.setattr(mrms, "fetch_step", lambda *a: [])
+    share = mrms.fetch(t, t + timedelta(hours=1), (0, 0, 1, 1), tmp_path, log=lambda m: None)
+    assert min(share.values()) == 1
