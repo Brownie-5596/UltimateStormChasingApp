@@ -13,7 +13,7 @@ CACHE = HERE / "cache"
 def place(text: str) -> tuple[float, float]:
     from initdet.cases import TOWNS
     for name, spot in TOWNS.items():
-        if text.lower() in (name.lower(), name[:-3].lower()):
+        if text.strip().lower() in (name.lower(), name[:-3].lower()):
             return spot
     try:
         lat, lon = (float(x) for x in text.split(","))

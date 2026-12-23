@@ -47,6 +47,17 @@ def test_says_when_data_stops():
     assert len(said) == 1                       # said once, not every minute
 
 
+def test_status_line_only_with_fresh_data_and_every_ten_minutes():
+    said = []
+    w = watcher(said)
+    w.status()
+    assert said == []
+    w.det.frames.append((NOW.timestamp() - 240, None, None, None))
+    w.status()
+    w.status()
+    assert len(said) == 1 and "Satellite 4 min old, radar missing." in said[0]
+
+
 def test_old_scans_never_ping(monkeypatch):
     """After a gap, scans over 15 minutes old are only used as history."""
     w = watcher([])

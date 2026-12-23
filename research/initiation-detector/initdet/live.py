@@ -34,6 +34,8 @@ class Live:
         self.env_tried: dict = {}
         self.not_covering: dict[str, datetime] = {}
         self.warned: str | None = None
+        self.last_status = -1e9
+        self.latest: list[dict] = []
 
     # Newest data
 
@@ -107,12 +109,26 @@ class Live:
             self.det.pinger.threshold = self.settings["threshold"]["infrared" if night else "visible"]
             self.det.live = not history
             rows = self.det.step(frame, ready, Environment(self.env_hours) if self.env_hours else None)
+            self.latest = [r for r in rows if r["inside"]]
             newest = ready[-1].time if ready else None
             pings += [{**r, "radar_age_min": (in_hand - newest) / 60 if newest else None} for r in rows if r["ping"]]
         self.check_fresh(problems)
         for p in pings:
             self.announce(p)
+        self.status()
         return pings
+
+    def status(self) -> None:
+        """A line every 10 minutes, so silence can be told apart from a stopped program."""
+        now = self.clock().timestamp()
+        if now - self.last_status < 600 or not self.det.frames or now - self.det.frames[-1][0] > STALE_S:
+            return
+        self.last_status = now
+        radar = max((r.time for r in self.radar.values()), default=None)
+        best = max((r["score"] for r in self.latest if not r["storm_near"]), default=0)
+        self.say(f"{self.clock():%H:%M}Z  Watching {len(self.latest)} cloud tops, highest score {best * 100:.0f} of 100. "
+                 f"Satellite {(now - self.det.frames[-1][0]) / 60:.0f} min old, radar "
+                 + (f"{(now - radar) / 60:.0f} min old." if radar else "missing."))
 
     def check_fresh(self, problems: list[str]) -> None:
         now = self.clock().timestamp()
