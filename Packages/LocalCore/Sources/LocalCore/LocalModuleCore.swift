@@ -155,11 +155,15 @@ public struct LocalSpeechPolicy: Sendable {
         let r = c.primary
         var s = c.sources.count > 1 ? "Local report from \(c.sources.count) sources" : "Local report from \(LocalText.speakable(r.source))"
         if c.trust == .unconfirmed { s = c.independentSources > 1 ? s : "Not confirmed. " + s }
-        if let you, let p = c.point {
+        let rough = c.place?.precision?.isRough == true
+        if !rough, let you, let p = c.point {
             let d = Geo.distanceMiles(you, p)
             s += d < 1 ? ", at your location" : ", \(Spoken.distance(d)) \(Compass.name(for: Geo.bearing(from: you, to: p)))"
         }
-        if let name = c.place?.name, !name.isEmpty { s += ", near \(name)" }
+        if let name = c.place?.name, !name.isEmpty {
+            // Rough: only the area the source covers, so no distance and no claim that it's there.
+            if rough { s += ", exact place not given" } else { s += name.lowercased().hasPrefix("near ") ? ", \(name)" : ", near \(name)" }
+        }
         var body = LocalText.speakable(r.text)
         if body.count > 280 { body = Spoken.firstSentence(body) }
         return s + ": " + body

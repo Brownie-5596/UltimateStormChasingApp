@@ -197,4 +197,16 @@ final class EngineFeedTests: XCTestCase {
             XCTFail("should be refused")
         } catch { XCTAssertEqual(error as? RemoteFeedError, .http(401)) }
     }
+
+    func testRoughPlaceIsNeverSpokenAsADistance() {
+        func say(_ precision: LocalPlacePrecision) -> String {
+            let r = LocalReport(id: "r", source: "KETV", sourceKind: .x, postedAt: Date(), text: "Interstate closed",
+                                place: LocalPlace(name: "near Douglas County, NE", state: "NE", lat: 41.29, lon: -96.15, precision: precision))
+            return LocalSpeechPolicy(settings: LocalSpeechSettings()).spokenText(LocalMerger().merge([r])[0], you: GeoPoint(lat: 41.0, lon: -96.0))
+        }
+        XCTAssertTrue(say(.area).contains("exact place not given"))
+        XCTAssertFalse(say(.area).contains("mile"))
+        XCTAssertFalse(say(.town).contains("near near"))
+        XCTAssertTrue(say(.town).contains("mile"))
+    }
 }
