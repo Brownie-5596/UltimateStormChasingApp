@@ -55,11 +55,59 @@ final class ProbSevereTests: XCTestCase {
         XCTAssertEqual(c.id, "115191")
         XCTAssertEqual(c.probSevere, 13)
         XCTAssertEqual(c.probTor, 3)
-        XCTAssertEqual(c.center, GeoPoint(lat: 29.72, lon: -92))
+        // The file says 29.72, -92 (cut to a whole degree); the outline is around -92.6.
+        XCTAssertEqual(c.center.lat, 29.72, accuracy: 0.05)
+        XCTAssertEqual(c.center.lon, -92.6, accuracy: 0.1)
         // MOTION_EAST 6.8, MOTION_SOUTH −1 → moving east, a little north.
         let heading = try XCTUnwrap(c.headingDegrees)
         XCTAssertEqual(heading, 82, accuracy: 3)
         XCTAssertEqual(try XCTUnwrap(c.speedMph), 15.4, accuracy: 0.5)
+    }
+
+    /// Five storms from a real file (May 17, 2026), nothing changed: two are bent so much that the middle of their area
+    /// is outside them.
+    func testMiddleIsOnTheStorm() throws {
+        let data = try fixture("probsevere-middle.json"), snap = try ProbSevere.parse(data)
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let props = try XCTUnwrap(root["features"] as? [[String: Any]]).compactMap { $0["properties"] as? [String: Any] }
+        XCTAssertEqual(snap.cells.count, 5)
+        var bent = 0
+        for (c, p) in zip(snap.cells, props) {
+            let shape = GeoShape(ring: c.outline), area = try XCTUnwrap(Geo.centroid(shape))
+            XCTAssertLessThan(try XCTUnwrap(Geo.distance(from: c.center, to: shape)).miles, 0.05, c.id)
+            XCTAssertLessThan(Geo.distanceMiles(c.center, area), 5, c.id)
+            if !Geo.contains(shape, area) { bent += 1 }
+            // The file's latitude is good, so the two agree on it.
+            XCTAssertEqual(c.center.lat, try XCTUnwrap(Double(p["MLAT"] as? String ?? "")), accuracy: 0.12, c.id)
+        }
+        XCTAssertEqual(bent, 2)
+        XCTAssertEqual(ProbSevere.middle(of: [GeoPoint(lat: 41, lon: -96), GeoPoint(lat: 41, lon: -96), GeoPoint(lat: 41, lon: -96)]), GeoPoint(lat: 41, lon: -96))
+    }
+
+    /// How far off the file's own middle is. Runs only where PROBSEVERE_FILES names a folder of real files, so not in CI.
+    func testMeasureRealFiles() throws {
+        guard let root = ProcessInfo.processInfo.environment["PROBSEVERE_FILES"] else { throw XCTSkip("no files here") }
+        let files = try XCTUnwrap(FileManager.default.enumerator(atPath: root)).compactMap { $0 as? String }.filter { $0.hasSuffix(".json") }.sorted()
+        var before: [Double] = [], outsideBefore = 0, outsideAfter = 0, bent = 0, moved: [Double] = [], wrongWay = 0
+        for (i, f) in files.enumerated() where i % 12 == 0 {
+            let data = try Data(contentsOf: URL(fileURLWithPath: root).appendingPathComponent(f))
+            guard let snap = try? ProbSevere.parse(data), let r = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let features = r["features"] as? [[String: Any]], features.count == snap.cells.count else { continue }
+            for (c, x) in zip(snap.cells, features) {
+                let p = x["properties"] as? [String: Any]
+                guard let la = Double(p?["MLAT"] as? String ?? ""), let lo = Double(p?["MLON"] as? String ?? "") else { continue }
+                let old = GeoPoint(lat: la, lon: lo), shape = GeoShape(ring: c.outline)
+                before.append(Geo.distanceMiles(old, c.center))
+                if !Geo.contains(shape, old) { outsideBefore += 1 }
+                if Geo.distance(from: c.center, to: shape)!.miles > 0.05 { outsideAfter += 1 }
+                if let a = Geo.centroid(shape), !Geo.contains(shape, a) { bent += 1; moved.append(Geo.distanceMiles(a, c.center)) }
+                // Somebody 20 miles south of the storm: is it said to be somewhere else by 45 degrees or more?
+                let you = Geo.destination(from: c.center, bearingDegrees: 180, miles: 20)
+                if abs(Geo.normalizeDegrees(Geo.bearing(from: you, to: old) + 180) - 180) >= 45 { wrongWay += 1 }
+            }
+        }
+        before.sort(); moved.sort()
+        print("MEASURE \(before.count) storms. Before: median \(before[before.count / 2]) mi off, most \(before.last!), outside their outline \(outsideBefore), direction 45+ degrees off from 20 mi south \(wrongWay). After: outside \(outsideAfter); bent \(bent), moved to the edge by at most \(moved.last ?? 0) mi")
     }
 
     func testListing() {

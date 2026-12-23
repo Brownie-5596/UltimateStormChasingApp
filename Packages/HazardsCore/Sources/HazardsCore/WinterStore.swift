@@ -21,6 +21,7 @@ public final class WinterStore: @unchecked Sendable {
     private var _refuges: [String: [Refuge]] = [:]
     private var _cameras: [HazardState: [RoadCamera]] = [:]
     private var _stuck: [LocalReport] = []
+    private var _position: HazardPosition?
 
     private let roads: HazardStore
     private let bridges: () -> BridgeList
@@ -55,6 +56,18 @@ public final class WinterStore: @unchecked Sendable {
     public var stuck: [LocalReport] {
         get { locked { _stuck } }
         set { locked { _stuck = newValue } }
+    }
+
+    /// Where the map's hazards are worked out from. Cards say so when it's old.
+    public var position: HazardPosition? {
+        get { locked { _position } }
+        set { locked { _position = newValue } }
+    }
+
+    /// Any fresh station with likely ice or very low visibility. An old position only matters on the map then.
+    public func anyIceOrWhiteout(now: Date) -> Bool {
+        let all = obs
+        return !Whiteout.low(all, limit: roads.settings.whiteoutMiles, now: now).isEmpty || all.contains { $0.isFresh(now) && BlackIce.assess($0).risk != .none }
     }
 
     // MARK: Driving alerts
@@ -104,7 +117,7 @@ public final class WinterStore: @unchecked Sendable {
 
     // MARK: Map data
 
-    public func iceGeoJSON(you: GeoPoint?, now: Date) -> Data {
+    public func iceGeoJSON(you: HazardPosition?, now: Date) -> Data {
         var g = GeoJSONBuilder()
         let all = obs.filter { $0.isFresh(now) }
         for o in all {
@@ -116,7 +129,7 @@ public final class WinterStore: @unchecked Sendable {
         }
         // Single bridges only around you: there are 60,000.
         if let you {
-            for b in bridges().near(you, miles: 25) {
+            for b in bridges().near(you.point, miles: you.bridgeMiles(now)) {
                 guard let r = BlackIce.risk(at: b.point, obs: all, now: now) else { continue }
                 g.point(b.point, properties: ["bridge": .string(b.road), "id": .string(r.ob.id), "risk": .int(r.call.risk.rawValue)])
             }
@@ -124,13 +137,13 @@ public final class WinterStore: @unchecked Sendable {
         return g.data
     }
 
-    public func whiteoutGeoJSON(you: GeoPoint?, now: Date) -> Data {
+    public func whiteoutGeoJSON(you: HazardPosition?, now: Date) -> Data {
         var g = GeoJSONBuilder()
         let limit = roads.settings.whiteoutMiles
         for o in Whiteout.low(obs, limit: limit, now: now) {
             g.point(o.point, properties: ["kind": "low", "id": .string(o.id), "label": .string("vis \(Whiteout.shortVisibility(o.visibilityMiles!))")])
         }
-        if let you, let c = whiteout(you: you, now: now) {
+        if let you, let c = whiteout(you: you.point, now: now) {
             for x in c.choices {
                 g.point(x.refuge.point, properties: ["kind": .string(x.refuge.kind.rawValue), "id": .string(x.id), "name": .string(x.refuge.name),
                                                      "note": .string((x.pastClosure ? "Seems to be past a road reported closed. " : "") + (x.refuge.note ?? "")), "label": .string(x.refuge.name)])
