@@ -136,13 +136,14 @@ public enum AlertLifecycle: Sendable {
     /// The event was replaced by another (VTEC UPG), e.g. watch -> warning.
     /// `toEvent` is empty when the replacement isn't known.
     case upgraded(String, toEvent: String)
-    /// Some of its counties were upgraded (`message` lists them); the rest of the event goes on.
-    case partiallyUpgraded(String, message: WeatherAlert, toEvent: String)
+    /// Some of its counties were upgraded (`message` lists them); the rest of the event goes on. `previous` is the
+    /// part that covered you before.
+    case partiallyUpgraded(String, message: WeatherAlert, previous: WeatherAlert, toEvent: String)
 
     public var key: String {
         switch self {
         case .initial(let k), .issued(let k), .ended(let k): return k
-        case .updated(let k, _, _), .partiallyCancelled(let k, _, _, _), .cancelled(let k, _), .expired(let k, _), .upgraded(let k, _), .partiallyUpgraded(let k, _, _): return k
+        case .updated(let k, _, _), .partiallyCancelled(let k, _, _, _), .cancelled(let k, _), .expired(let k, _), .upgraded(let k, _), .partiallyUpgraded(let k, _, _, _): return k
         }
     }
 }
@@ -240,7 +241,7 @@ public final class AlertTracker {
             guard var e = events[k], !e.ended, let m = bestSegment(messages) else { continue }
             let to = Self.upgradeTarget(m, old: e.latest.event, in: actual)
             if (byKey[k] ?? []).contains(where: { !AlertSegments.isEnding($0) }) {
-                out.append(.partiallyUpgraded(k, message: m, toEvent: to))
+                out.append(.partiallyUpgraded(k, message: m, previous: e.latest, toEvent: to))
             } else {
                 e.ended = true
                 e.endedAt = now
@@ -328,6 +329,8 @@ public final class AlertTracker {
         }
 
         // Forget long-ended events and old message ids.
+        // (Winter messages stay in the feed for a day or more: those must stay "seen", or they'd be announced again.)
+        for a in alerts where seen[a.id] != nil { seen[a.id] = now }
         let cutoff = now.addingTimeInterval(-3 * 3600)
         events = events.filter { !$0.value.ended || ($0.value.endedAt ?? now) > now.addingTimeInterval(-1800) }
         seen = seen.filter { $0.value > cutoff }

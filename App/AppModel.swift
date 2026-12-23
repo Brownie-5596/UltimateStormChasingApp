@@ -248,7 +248,8 @@ final class AppModel: ObservableObject {
             // After a server error, try again sooner (5 s, then 15 s), then at the normal interval.
             let problem = await monitor.alertProblem
             alertFailures = problem == nil ? 0 : alertFailures + 1
-            alertRetryAt = AlertRetry.delay(after: problem, failuresInARow: alertFailures).map { Date().addingTimeInterval($0) }
+            let retryProblem = await monitor.alertRetryProblem
+            alertRetryAt = AlertRetry.delay(after: retryProblem, failuresInARow: alertFailures).map { Date().addingTimeInterval($0) }
             alertProblem = problem
             alertSource = await monitor.alertSource
             // Silence shouldn't be mistaken for "all clear": say so when alerts stop arriving.

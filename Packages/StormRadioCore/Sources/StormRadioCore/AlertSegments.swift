@@ -27,8 +27,9 @@ public enum AlertSegments {
             let sent = a.sent ?? .distantPast
             let others = (byKey[AlertTracker.eventKey(for: v)] ?? []).filter { $0.id != a.id && $0.office == v.office }
             let newer = others.filter { $0.sent > sent }
-            // Each update covers the whole event, so a message past its own "good until" time that has a newer one is history.
-            if let e = a.expires, e < now, !newer.isEmpty { return nil }
+            // An update covers the whole event, so a message past its own "good until" time that has a newer one is
+            // history. A newer message that only cancels some counties says nothing about the others.
+            if let e = a.expires, e < now, newer.contains(where: { !$0.ending }) { return nil }
             // Storm-based warnings: the newest polygon is the warning.
             if a.geometry != nil, !a.geometryFromZones, newer.contains(where: { !$0.ending && $0.hasPolygon }) { return nil }
             let replaced = others.filter { $0.sent > sent || ($0.sent == sent && $0.ending) }.reduce(into: Set<String>()) { $0.formUnion($1.ugc) }

@@ -216,11 +216,72 @@ final class WinterAlertsTests: XCTestCase {
         _ = await m.pollAlerts(now: before)
         var p = await m.alertProblem
         XCTAssertEqual(p, .noInternet)
+        // Shown as "no internet", but still retried in 5 seconds, then 15.
+        let r = await m.alertRetryProblem
+        XCTAssertEqual(AlertRetry.delay(after: r, failuresInARow: 1), 5)
+        XCTAssertEqual(AlertRetry.delay(after: r, failuresInARow: 2), 15)
         // The backup answering with an error page still means the internet works.
         f.backup = .failure(HTTPError(status: 500, url: URL(string: "https://mesonet.agron.iastate.edu")!))
         _ = await m.pollAlerts(now: before.addingTimeInterval(60))
         p = await m.alertProblem
         XCTAssertEqual(p, .serverNotAnswering)
+    }
+
+    // MARK: Found in review
+
+    func testCancellingAnotherCountyDoesNotEndYours() async throws {
+        let old = try XCTUnwrap(Fixture.alerts("dmx_winter_1_before.json").first)
+        let m = await monitor(Fetcher(zone: "IAZ004", alerts: Data(#"{"features":[]}"#.utf8)))
+        _ = await m.pollAlerts(now: before)
+        _ = await m.process(alerts: [old], now: before)
+        var c = old
+        c.id = "cancel"
+        c.messageType = "Cancel"
+        c.vtec[0].action = .can
+        c.sent = date("2026-12-22T19:50:00Z")
+        c.ugc = ["IAZ057"]
+        // The old message was "good until" 2 PM CST; it's 2:05 PM.
+        let now = date("2026-12-22T20:05:00Z")
+        let said = await m.process(alerts: [old, c], now: now).map(\.spokenText).joined(separator: " ")
+        XCTAssertFalse(said.contains("has been cancelled"), said)
+        let infos = await m.activeAlertInfos(now: now)
+        XCTAssertEqual(infos.map(\.inside), [true])
+    }
+
+    func testPartialCancellationIsSaidOnce() async throws {
+        let base = try XCTUnwrap(Fixture.alerts("dmx_winter_2_upgrade.json").first { $0.primaryVTEC?.action == .con && $0.ugc.contains("IAZ027") })
+        var old = base, cancel = base, rest = base
+        old.id = "old"
+        old.sent = before
+        cancel.id = "cancel"
+        cancel.messageType = "Cancel"
+        cancel.vtec[0].action = .can
+        cancel.ugc = ["IAZ028"]
+        rest.id = "rest"
+        rest.ugc.removeAll { $0 == "IAZ028" }
+        let m = await monitor(Fetcher(zone: "IAZ027", alerts: Data(#"{"features":[]}"#.utf8)))
+        _ = await m.pollAlerts(now: before)
+        _ = await m.process(alerts: [old], now: before)
+        var said = 0
+        for k in 0...160 { said += await m.process(alerts: [rest, cancel], now: after.addingTimeInterval(Double(k) * 180)).count }
+        XCTAssertEqual(said, 1, "eight hours with the same messages in the feed")
+    }
+
+    func testUpgradeMessageForOtherCountiesStillNamesYourLocation() async throws {
+        // Emmet County (IAZ004) went to a blizzard warning, but the "upgraded" message lists other counties.
+        let m = await monitor(Fetcher(zone: "IAZ004", alerts: Data(#"{"features":[]}"#.utf8)))
+        _ = await m.pollAlerts(now: before)
+        _ = await m.process(alerts: try Fixture.alerts("dmx_winter_1_before.json"), now: before)
+        let said = await m.process(alerts: try Fixture.alerts("dmx_winter_2_upgrade.json"), now: after).map(\.spokenText)
+        XCTAssertEqual(said.first, "The winter storm warning over your location has been upgraded to a blizzard warning.")
+        XCTAssertEqual(said.count, 2, "\(said)")
+    }
+
+    func testScreenTimesShowTheDayWhenNotToday() {
+        let now = date("2026-12-23T01:00:00Z") // 7 PM CST Tuesday
+        XCTAssertEqual(ClockText.short(date("2026-12-23T03:00:00Z"), now: now, timeZone: central), "9:00 PM")
+        XCTAssertEqual(ClockText.short(date("2026-12-24T12:00:00Z"), now: now, timeZone: central), "Thu 6:00 AM")
+        XCTAssertEqual(ClockText.short(date("2027-01-02T18:00:00Z"), now: now, timeZone: central), "Jan 2, 12:00 PM")
     }
 
     func testLostMessageSaysWinterAlertsAreMissing() {

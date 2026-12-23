@@ -367,11 +367,13 @@ public actor StormMonitor {
             alerts = try await client.activeAlerts(states: alertStates())
             markOK("NWS alerts", count: alerts.count)
             alertProblem = nil
+            alertRetryProblem = nil
             alertSource = .nws
         } catch {
             markError("NWS alerts", error)
             let problem = AlertDownloadProblem(error)
             alertProblem = problem
+            alertRetryProblem = problem
             // While api.weather.gov fails (and the internet works), warnings come from the backup source.
             guard problem != .noInternet else { return [] }
             guard let backup = await pollBackupAlerts(now: now) else {
@@ -398,6 +400,9 @@ public actor StormMonitor {
     public private(set) var alertSource: AlertSource = .nws
     /// Why the last NWS alert download failed (nil when it worked).
     public private(set) var alertProblem: AlertDownloadProblem?
+    /// What api.weather.gov itself did, which decides how soon to try again. Differs from `alertProblem` when neither
+    /// server answers: that's shown as "no internet", but is still worth the quick retries.
+    public private(set) var alertRetryProblem: AlertDownloadProblem?
     var lastBackupPoll: Date?
     var lastBackupAlerts: [WeatherAlert]?
     /// The backup server couldn't be reached either (no answer at all, not an error page).
@@ -551,19 +556,37 @@ public actor StormMonitor {
                     out.append(makeAlertAnnouncement(.update, key: l.key, alert: a, text: phraser.upgradedText(a, toEvent: toEvent, ctx),
                                                      now: now, escalation: false, priorityOffset: -1))
                 }
-            case .partiallyUpgraded(_, let msg, let toEvent):
+            case .partiallyUpgraded(_, let msg, let previous, let toEvent):
                 // Only your counties' upgrade matters to you. You haven't "left" the old one, so that isn't said.
                 let mine = zoneMatch(msg) || (e.userInside && !inside)
                 guard mine, !inside else { break }
                 tracker.update(l.key) { $0.inRange = inRange; $0.userInside = false; $0.announced = false }
                 if wasAnnounced && rule.announceUpdates {
-                    let ctx = context(msg, now: now, verb: .updated)
-                    out.append(makeAlertAnnouncement(.update, key: l.key, alert: msg, text: phraser.upgradedText(msg, toEvent: toEvent, ctx),
+                    let coversYou = zoneMatch(msg) || (referencePoint.map { AlertGeo.isInside(msg, $0, zoneMatch: false) } ?? false)
+                    // The upgrade message can list other counties than yours: then talk about the alert you were under,
+                    // and the warning that covers you now.
+                    let subject = coversYou ? msg : previous
+                    let to = coversYou ? toEvent : replacementHere(for: l.key, old: previous.event)
+                    let ctx = context(subject, now: now, verb: .updated)
+                    let text = to.map { phraser.upgradedText(subject, toEvent: $0, ctx) } ?? phraser.endedText(subject, ctx)
+                    out.append(makeAlertAnnouncement(.update, key: l.key, alert: subject, text: text,
                                                      now: now, escalation: false, priorityOffset: -1))
                 }
             }
         }
         return out
+    }
+
+    /// The warning now covering you in place of an older alert, if there is one.
+    private func replacementHere(for key: String, old: String) -> String? {
+        guard let ref = referencePoint else { return nil }
+        return tracker.activeEvents.filter { e in
+            let a = e.current
+            return e.key != key && a.event != old && a.primaryVTEC?.significance == "W"
+                && a.primaryVTEC?.office == tracker.event(key)?.latest.primaryVTEC?.office
+                && !["TO", "SV", "FF", "SQ"].contains(a.primaryVTEC?.phenomena ?? "")
+                && AlertGeo.isInside(a, ref, zoneMatch: zoneMatch(a))
+        }.max { $0.firstSeen < $1.firstSeen }?.latest.event
     }
 
     /// Range, inside/outside and path checks for every active alert against the current reference point.
