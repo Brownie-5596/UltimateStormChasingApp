@@ -1,10 +1,13 @@
 import json
+import re
+import shutil
 import struct
+import subprocess
 
 import pytest
 
 from factory import manifest as mf
-from factory import pmtiles, states
+from factory import pmtiles, states, tiles
 from factory.pipeline import GeoJSONLines, line, point
 
 
@@ -84,5 +87,21 @@ def test_geojson_lines(tmp_path):
         w.add(point(-97.1, 47.9), {"a": 1, "b": None, "c": ""}, minzoom=11)
         w.add(line([(-97, 47), (-96, 48)]), {"x": "y"}, fid=7)
     rows = [json.loads(l) for l in p.read_text().splitlines()]
-    assert rows[0]["properties"] == {"a": 1} and rows[0]["tippecanoe"] == {"minzoom": 11}
+    assert rows[0]["properties"] == {"a": 1, "_minz": 11} and "tippecanoe" not in rows[0]
     assert rows[1]["id"] == 7 and rows[1]["geometry"]["type"] == "LineString"
+
+
+@pytest.mark.skipif(not (shutil.which("tippecanoe") and shutil.which("tippecanoe-decode")), reason="needs tippecanoe")
+def test_every_feature_stays_in_its_tile(tmp_path):
+    """tippecanoe 2.49 kept one feature per tile when features had their own "minzoom"."""
+    src = tmp_path / "a.geojsonl"
+    with GeoJSONLines(src) as w:
+        for i in range(50):
+            w.add(point(-97.03 + i * 0.0002, 47.92), {"n": i}, minzoom=12 if i < 30 else 14)
+    out = tmp_path / "a.pmtiles"
+    tiles.build(out, [tiles.TileLayer("a", src)], tiles.TileOptions(min_zoom=11, max_zoom=14, extra=["--drop-rate=1"]))
+
+    def seen(z):
+        text = subprocess.run(["tippecanoe-decode", f"-Z{z}", f"-z{z}", str(out)], capture_output=True, text=True, check=True).stdout
+        return {int(n) for n in re.findall(r'"n": (\d+)', text)}
+    assert [len(seen(z)) for z in (11, 12, 13, 14)] == [0, 30, 30, 50]

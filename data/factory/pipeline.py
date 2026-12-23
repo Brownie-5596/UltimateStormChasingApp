@@ -49,6 +49,9 @@ class Output:
     notes: str | None = None
 
 
+MINZOOM_KEY = "_minz"      # property holding a feature's first zoom
+
+
 class GeoJSONLines:
     """Writes features one per line (what tippecanoe reads fastest), counting them."""
 
@@ -64,9 +67,11 @@ class GeoJSONLines:
                       "properties": {k: v for k, v in properties.items() if v is not None and v != ""}}
         if fid is not None:
             feat["id"] = fid
-        tc = {}
         if minzoom is not None:
-            tc["minzoom"] = minzoom
+            # Not tippecanoe's own per-feature "minzoom": version 2.49 (Ubuntu's) then keeps one feature per tile.
+            # tiles.build turns this into a filter.
+            feat["properties"][MINZOOM_KEY] = minzoom
+        tc = {}
         if maxzoom is not None:
             tc["maxzoom"] = maxzoom
         if tc:

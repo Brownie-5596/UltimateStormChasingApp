@@ -1,12 +1,14 @@
 """Builds a PMTiles file from GeoJSON layers with tippecanoe (2.x)."""
 from __future__ import annotations
 
+import json
 import logging
 import shutil
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .pipeline import MINZOOM_KEY
 from .pmtiles import Header, read_header
 
 log = logging.getLogger("factory")
@@ -15,8 +17,8 @@ log = logging.getLogger("factory")
 @dataclass
 class TileLayer:
     name: str                 # source-layer name the app's style uses
-    path: Path                # GeoJSON-lines file (one Feature per line). Per-feature zooms go in the feature's
-                              # "tippecanoe": {"minzoom": n} member.
+    path: Path                # GeoJSON-lines file (one Feature per line). Per-feature first zooms go in the
+                              # MINZOOM_KEY property (GeoJSONLines.add(minzoom=…)).
 
 
 @dataclass
@@ -37,6 +39,12 @@ def tippecanoe_path() -> str:
     return exe
 
 
+def zoom_filter(layers: list[TileLayer]) -> str:
+    """Keeps a feature out of the zooms below its MINZOOM_KEY."""
+    f = ["any", ["!has", MINZOOM_KEY]] + [["all", ["==", MINZOOM_KEY, z], [">=", "$zoom", z]] for z in range(0, 25)]
+    return json.dumps({layer.name: f for layer in layers})
+
+
 def build(out: Path, layers: list[TileLayer], opts: TileOptions) -> Header:
     """Runs tippecanoe and checks the result is a PMTiles file MapLibre Native can read (gzip tiles)."""
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -48,7 +56,7 @@ def build(out: Path, layers: list[TileLayer], opts: TileOptions) -> Header:
            "--drop-densest-as-needed", "--extend-zooms-if-still-dropping",
            "--maximum-tile-bytes=1500000", "--simplification=4",
            # Inputs are GeoJSON-lines files (one feature per line), read in parallel.
-           "--read-parallel"]
+           "--read-parallel", "-j", zoom_filter(layers)]
     if opts.name:
         cmd += ["-n", opts.name]
     if opts.attribution:
