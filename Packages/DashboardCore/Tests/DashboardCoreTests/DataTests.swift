@@ -104,6 +104,10 @@ final class OldStationTests: XCTestCase {
         // No signal for hours: everything is equally old, so distance decides and the age is shown.
         XCTAssertEqual(SurfaceObs.nearest([dead], to: here).first?.ob.station, "DEAD")
         let now = utc("2026-12-23T01:00:00Z")
+        // One station with a fast clock doesn't push the working ones out.
+        let fast = ob("FAST", "2026-12-23T04:00:00Z", lat: 48.5)
+        XCTAssertEqual(SurfaceObs.lowVisibility([live, fast], near: here, within: 100, now: now).map(\.ob.station), ["LIVE"])
+        XCTAssertEqual(SurfaceObs.nearest([live, fast], to: here, now: now).first?.ob.station, "LIVE")
         XCTAssertTrue(SurfaceObs.isOld(dead, now: now))
         XCTAssertFalse(SurfaceObs.isOld(live, now: now))
         let r = Glance.readouts(ob: dead, obMiles: 0, kinematics: nil, sbCAPE: nil, nearest: nil, sunset: nil, now: now)
@@ -178,6 +182,22 @@ final class PanelTests: XCTestCase {
         XCTAssertThrowsError(try PanelSources.parseWSSITimes(Data(#"{"error":{"code":500}}"#.utf8)))
         XCTAssertTrue(PanelSources.wssiTimesURL(layer: 24).absoluteString.contains("MapServer/24/query?where=1"))
         XCTAssertTrue(PanelSources.wssiLayers.contains { $0.id == 26 })
+    }
+
+    func testUnreadableWSSITimesAreNotNoImpacts() {
+        XCTAssertThrowsError(try PanelSources.parseWSSITimes(Data(#"{"features":[{"attributes":{"issue_time":"soon"}}]}"#.utf8)))
+        XCTAssertThrowsError(try PanelSources.parseWSSITimes(Data(#"{"features":[{"attributes":{}}]}"#.utf8)))
+    }
+
+    /// Data Saver holds the picture while the times keep refreshing.
+    func testAnOldPictureNeverGetsNewTimes() {
+        let issued = utc("2026-12-23T00:00:00Z"), now = utc("2026-12-23T01:00:00Z")
+        XCTAssertEqual(WSSITimes.match(pictureAt: utc("2026-12-22T14:00:00Z"), timesAt: now, issued: issued), .pictureOlder)
+        XCTAssertEqual(WSSITimes.match(pictureAt: utc("2026-12-22T23:59:00Z"), timesAt: utc("2026-12-23T00:01:00Z"), issued: issued), .pictureOlder)
+        XCTAssertEqual(WSSITimes.match(pictureAt: utc("2026-12-23T00:30:00Z"), timesAt: now, issued: issued), .pictureOlder)
+        XCTAssertEqual(WSSITimes.match(pictureAt: utc("2026-12-22T14:00:00Z"), timesAt: now, issued: nil), .pictureOlder)
+        XCTAssertEqual(WSSITimes.match(pictureAt: now.addingTimeInterval(-60), timesAt: now, issued: issued), .matches)
+        XCTAssertEqual(WSSITimes.match(pictureAt: now, timesAt: utc("2026-12-22T14:00:00Z"), issued: utc("2026-12-22T12:00:00Z")), .timesOlder)
     }
 
     func testPicturesOfOneSquareShareACenter() {

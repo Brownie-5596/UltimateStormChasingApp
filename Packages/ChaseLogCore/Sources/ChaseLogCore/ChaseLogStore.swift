@@ -190,14 +190,14 @@ public final class ChaseLogStore {
     }
 
     /// Before the first save over a file that couldn't be read in full, moves the old one aside
-    /// ("marks.unreadable-20261223-013000.json") so nothing is ever lost. False = it couldn't be moved: don't save over it.
+    /// ("marks.unreadable-20261223-013000-7F3A.json") so nothing is ever lost. False = it couldn't be moved: don't save over it.
     private func setAside(_ url: URL) -> Bool {
         guard damaged.contains(url.path) else { return true }
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.timeZone = TimeZone(identifier: "UTC")
         f.dateFormat = "yyyyMMdd-HHmmss"
-        let name = "\(url.deletingPathExtension().lastPathComponent).unreadable-\(f.string(from: Date())).json"
+        let name = "\(url.deletingPathExtension().lastPathComponent).unreadable-\(f.string(from: Date()))-\(UUID().uuidString.prefix(4)).json"
         do { try fm.moveItem(at: url, to: url.deletingLastPathComponent().appendingPathComponent(name)) } catch { return false }
         damaged.remove(url.path)
         return true

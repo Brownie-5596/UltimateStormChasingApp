@@ -394,16 +394,22 @@ final class ChaseLog: ObservableObject {
     /// radio's listening point; an older position (up to 10 minutes) is used last, and the place says so.
     private func fillPlace(recoveryID: String, from known: TrackPoint?) async {
         var p = known
-        var note = ""
+        var note = ""                 // "position from 6 min earlier"
         if p == nil { p = await freshPoint(seconds: 20) }
         if p == nil, let old = currentPoint(maxAge: 600) {
             p = old
-            note = " (position from \(max(1, Int(-old.time.timeIntervalSinceNow / 60))) min earlier)"
+            note = "position from \(max(1, Int(-old.time.timeIntervalSinceNow / 60))) min earlier"
         }
         guard let p else { return }
-        change(recoveryID) { if $0.lat == nil { $0.lat = p.lat; $0.lon = p.lon } }
+        change(recoveryID) {
+            guard $0.lat == nil else { return }
+            $0.lat = p.lat
+            $0.lon = p.lon
+            // Said in the notes, because a place you typed yourself is left alone.
+            if !note.isEmpty { $0.notes += ($0.notes.isEmpty ? "" : "\n") + Spoken.capitalizeFirst(note) + "." }
+        }
         guard let county = await AppModel.shared.county(at: p.point) else { return }
-        change(recoveryID) { if $0.place.isEmpty { $0.place = county.displayName + note } }
+        change(recoveryID) { if $0.place.isEmpty { $0.place = county.displayName + (note.isEmpty ? "" : " (\(note))") } }
     }
 
     /// Changes the saved copy of a recovery, so two screens can't overwrite each other's changes.
@@ -487,14 +493,15 @@ final class ChaseLog: ObservableObject {
         outsideTasks.forEach { $0.cancel() }
         outsideTasks = []
         guard let plan = outsidePlan else { return }
-        let wcText = state.outsideWindChillF.map { "\(Int($0.rounded()))" } ?? "unknown"
+        let degrees = state.outsideWindChillF.map { "\(Int($0.rounded()))" } ?? "unknown"
+        let cold = state.outsideWindMph == nil ? "The temperature is \(degrees) and no wind was entered" : "Wind chill is \(degrees)"
         var steps: [(String, Double, String)] = []
         if let h = plan.headsUpMinutes {
-            steps.append(("chaselog.outside.headsup", h, "You've been outside \(Int(h.rounded())) minutes. Wind chill is \(wcText). Start heading back to warm up soon."))
+            steps.append(("chaselog.outside.headsup", h, "You've been outside \(Int(h.rounded())) minutes. \(cold). Start heading back to warm up soon."))
         }
         steps.append(("chaselog.outside.warmup", plan.warmUpMinutes,
                       plan.risk.minutesLow != nil
-                        ? "Warm up now. Wind chill is \(wcText), and frostbite is possible on exposed skin."
+                        ? "Warm up now. \(cold), and frostbite is possible on exposed skin."
                         : "You've been outside \(Int(plan.warmUpMinutes.rounded())) minutes. Time to warm up."))
         for (id, minutes, text) in steps {
             let fire = since.addingTimeInterval(minutes * 60)

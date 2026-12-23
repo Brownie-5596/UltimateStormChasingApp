@@ -78,15 +78,40 @@ struct WSSITimesText: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { ctx in
-            let (text, old) = line(now: ctx.date)
-            Text(text).font(.caption.weight(.semibold)).foregroundStyle(old ? Color.orange : Color.primary)
-                .padding(6).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6))
+            if pictureOlder, let img = store.wssiPicture {
+                Button {
+                    Task { await store.loadImage(img, force: true) }
+                } label: {
+                    label("Picture is older than the latest issue: tap to load", old: true).frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            } else {
+                let (text, old) = line(now: ctx.date)
+                label(text, old: old)
+            }
         }
     }
+
+    private func label(_ text: String, old: Bool) -> some View {
+        Text(text).font(.caption.weight(.semibold)).foregroundStyle(old ? Color.orange : Color.primary)
+            .padding(6).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6))
+    }
+
+    /// nil while the picture or its times aren't loaded.
+    private var match: WSSITimes.PictureMatch? {
+        guard let img = store.wssiPicture, let picture = store.images[img.id],
+              let s = store.wssiTimes, s.regionKey == "\(store.wssiLayer)" else { return nil }
+        return WSSITimes.match(pictureAt: picture.fetchedAt, timesAt: s.fetchedAt, issued: s.value?.issued)
+    }
+
+    private var pictureOlder: Bool { match == .pictureOlder && !store.isLoading(.wssi) }
 
     private func line(now: Date) -> (String, Bool) {
         let title = PanelSources.wssiLayers.first { $0.id == store.wssiLayer }?.title ?? "Winter severity"
         guard let s = store.wssiTimes, s.regionKey == "\(store.wssiLayer)" else { return ("\(title) · issue time not loaded", false) }
+        // Never the times of another issue than the picture's.
+        guard let match else { return ("\(title) · map not loaded", false) }
+        guard match == .matches else { return ("\(title) · issue time not loaded", false) }
         guard let t = s.value else { return ("\(title) · no winter impacts on this map", false) }
         let tz = store.timeZone
         var out = "\(title) · issued \(DashFormat.dayClock(t.issued, tz: tz))"

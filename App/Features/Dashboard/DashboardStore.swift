@@ -214,7 +214,7 @@ final class DashboardStore: ObservableObject {
 
     private func loadWSSITimes(force: Bool) async {
         let layer = wssiLayer
-        await loadData(id: "wssi-times", name: "wssi-times-\(layer).json", url: PanelSources.wssiTimesURL(layer: layer),
+        await loadData(id: "wssi-times-\(layer)", name: "wssi-times-\(layer).json", url: PanelSources.wssiTimesURL(layer: layer),
                        maxAge: maxAge(60), force: force, current: wssiTimes, regionKey: "\(layer)",
                        parse: { try PanelSources.parseWSSITimes($0) }, assign: { if self.wssiLayer == layer { self.wssiTimes = $0 } })
     }
@@ -380,6 +380,9 @@ final class DashboardStore: ObservableObject {
     }
 
     /// The box the RealEarth pictures cover (for the "you are here" dot).
+    /// The severity colors now shown (nil until loaded).
+    var wssiPicture: PanelImage? { region.flatMap { images(for: .wssi, region: $0).last } }
+
     func box(for r: DashRegion) -> GeoBox {
         GeoBox.around(r.isGPS ? GeoBox.gridCenter(r.point) : r.point, latSpan: 5, aspect: 4.0 / 3.0)
     }
@@ -408,6 +411,8 @@ final class DashboardStore: ObservableObject {
             images[img.id] = Stamped(value: ui, fetchedAt: Date(), regionKey: "")
             save(data, name: img.id, title: img.id, source: img.url.host ?? "")
             errors[img.id] = nil
+            // The severity map's issue time goes with the picture, also when only the picture was asked for.
+            if img.id.hasPrefix("wssi-"), img.isData { await loadWSSITimes(force: true) }
         } catch {
             errors[img.id] = message(error)
         }

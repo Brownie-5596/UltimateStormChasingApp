@@ -128,6 +128,22 @@ public struct WSSITimes: Codable, Hashable, Sendable {
     public var issued: Date
     public var start: Date?
     public var end: Date?
+
+    /// How the picture on screen goes with the times: they're separate downloads.
+    public enum PictureMatch: Equatable, Sendable {
+        case matches
+        /// The picture is from before the latest issue (or before the times were checked): never label it with them.
+        case pictureOlder
+        /// The picture is newer than the times, so its issue time isn't known.
+        case timesOlder
+    }
+
+    /// Both download together; more than 5 minutes apart they may belong to different issues.
+    public static func match(pictureAt: Date, timesAt: Date, issued: Date?, slack: TimeInterval = 5 * 60) -> PictureMatch {
+        if let issued, pictureAt < issued { return .pictureOlder }
+        let gap = pictureAt.timeIntervalSince(timesAt)
+        return gap < -slack ? .pictureOlder : (gap > slack ? .timesOlder : .matches)
+    }
 }
 
 /// URLs for the picture panels. All public NOAA / university sources, no keys.
@@ -253,6 +269,8 @@ public enum PanelSources {
         let all = features.compactMap { $0["attributes"] as? [String: Any] }.compactMap { a in
             date(a, "issue_time").map { WSSITimes(issued: $0, start: date(a, "start_time"), end: date(a, "end_time")) }
         }
+        // Areas without a readable date must not read as "no winter impacts".
+        if all.isEmpty, !features.isEmpty { throw DashboardParseError.format("winter severity times") }
         return all.max { $0.issued < $1.issued }
     }
 

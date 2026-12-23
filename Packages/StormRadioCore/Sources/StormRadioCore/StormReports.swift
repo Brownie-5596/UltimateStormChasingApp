@@ -75,10 +75,18 @@ public struct StormReport: Codable, Identifiable, Hashable, Sendable {
         return s
     }
 
+    /// Too little to measure (feeds send a trace as 0.0001).
+    public var isTrace: Bool {
+        guard let m = magnitude, !isVisibility else { return false }
+        if category == .snow, typeText.contains("snow") { return m < 0.05 }
+        return (category == .snow || category == .heavyRain) && m < 0.005
+    }
+
     /// The amount with its unit: "6.5 in", "61 mph", "visibility 0.25 mi". nil when the report has no number.
     public var amountText: String? {
         guard let m = magnitude else { return nil }
         if let w = windMph { return "\(Int(w.rounded())) mph" }
+        if isTrace { return "trace" }
         if isVisibility { return "visibility \(Self.number(m)) mi" }
         switch category {
         case .hail, .snow, .heavyRain: return "\(Self.number(m)) in"
@@ -388,6 +396,7 @@ public struct ReportPhraser {
         case .heavyRain, .snow:
             if let m = r.magnitude {
                 if r.isVisibility { return "\(r.typeText) with visibility \(Self.spokenMiles(m))" }
+                if r.isTrace { return "a trace of \(r.typeText)" }
                 return "\(Self.spokenAmount(m)) of \(r.typeText)"
             }
             return r.typeText

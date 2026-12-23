@@ -69,8 +69,8 @@ public enum SurfaceObs {
 
     /// Nearest obs with a temperature, closest first. Airports are preferred over road sensors at similar distance.
     /// Stations that stopped reporting while the others went on come after every working one.
-    public static func nearest(_ obs: [SurfaceOb], to p: GeoPoint, count: Int = 5) -> [(ob: SurfaceOb, miles: Double)] {
-        let cutoff = cutoff(obs)
+    public static func nearest(_ obs: [SurfaceOb], to p: GeoPoint, count: Int = 5, now: Date = Date()) -> [(ob: SurfaceOb, miles: Double)] {
+        let cutoff = cutoff(obs, now: now)
         func rank(_ x: (SurfaceOb, Double)) -> Double { x.1 + (x.0.isRWIS ? 10 : 0) + (x.0.time < cutoff ? 100_000 : 0) }
         return obs.filter { $0.tempF != nil }
             .map { ($0, Geo.distanceMiles(p, $0.point)) }
@@ -78,14 +78,15 @@ public enum SurfaceObs {
             .prefix(count).map { ($0.0, $0.1) }
     }
 
-    private static func cutoff(_ obs: [SurfaceOb]) -> Date {
-        obs.map(\.time).max()?.addingTimeInterval(-freshSeconds) ?? .distantPast
+    /// Never later than 90 minutes before `now`, so one station with a fast clock can't make the others look old.
+    private static func cutoff(_ obs: [SurfaceOb], now: Date) -> Date {
+        obs.map(\.time).max().map { min($0, now).addingTimeInterval(-freshSeconds) } ?? .distantPast
     }
 
     /// Obs within `miles` with visibility at or below `miles` (blizzard / fog hunting in winter mode).
-    public static func lowVisibility(_ obs: [SurfaceOb], near p: GeoPoint, within miles: Double, below vis: Double = 1)
+    public static func lowVisibility(_ obs: [SurfaceOb], near p: GeoPoint, within miles: Double, below vis: Double = 1, now: Date = Date())
         -> [(ob: SurfaceOb, miles: Double)] {
-        let cutoff = cutoff(obs)
+        let cutoff = cutoff(obs, now: now)
         return obs.compactMap { o in
             guard let v = o.visibilityMiles, v <= vis, o.time >= cutoff else { return nil }
             let d = Geo.distanceMiles(p, o.point)

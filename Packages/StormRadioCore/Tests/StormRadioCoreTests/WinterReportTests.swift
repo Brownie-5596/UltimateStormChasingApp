@@ -48,6 +48,16 @@ final class WinterReportTests: XCTestCase {
         XCTAssertEqual(p.title(r, from: nil), "Snow, 1.5 in")
     }
 
+    func testTrace() {
+        var r = StormReport(id: "t", source: .nwsLSR, category: .snow, typeText: "snow", magnitude: 0.0001, unit: "inch",
+                            point: GeoPoint(lat: 47, lon: -97), eventTime: Date())
+        XCTAssertEqual(r.shortTitle, "Snow, trace")
+        XCTAssertEqual(phraser.whatPhrase(r), "a trace of snow")
+        r.typeText = "freezing rain"
+        r.magnitude = 0.03
+        XCTAssertEqual(r.shortTitle, "Freezing rain, 0.03 in", "thin ice still matters")
+    }
+
     func testKnotsBecomeMph() {
         let r = StormReport(id: "k", source: .nwsLSR, category: .windGust, typeText: "marine thunderstorm wind", magnitude: 50, unit: "KTS",
                             point: GeoPoint(lat: 47, lon: -92), eventTime: Date())
