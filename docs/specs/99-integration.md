@@ -27,6 +27,21 @@ they left open and checks the whole app.
 ## Status
 _Run after each wave._
 
+**Wave 3 (December 23, 2026), run by the swarm (spec 24).**
+- Open pull requests: none. Merged: #39, #41 to #50, #53 to #64 (#47 and #61 went in with #55; #57 and #60 with #56).
+- `main` builds and the `latest` release was published from it. Map files for all six states are in `layers-roads`,
+  `layers-routing`, `layers-places` and `layers-hazards`.
+- Tests on Linux: every Swift package passes, plus the Python tests in `data/`, `engine/`, `tools/media/` and `research/`.
+- Whole app, checked by an independent agent in the code and in simulated drives: no new audio session calls; all 428
+  warnings in an overloaded simulation were read to the end; a 0.3.90 settings file and a Storm Radio one load without
+  losing anything; no secrets in the repo.
+- Found and fixed (#64): routes ignored water the owner had marked; map presets turned off some safety alerts; a core check
+  cut off local reports; map files were read several at once after a download.
+- Left as it was: blizzard and snow squall warnings wait for the message being read.
+- Privacy: no file, pull request, issue, comment or commit from this wave has the owner's name. Public place data has a
+  town and a street with the same name; those stay.
+- Restore point: `restore/wave-3-good`. Test checklist: the issue "Wave 3 is ready to test". Nothing was tried on an iPad.
+
 **Wave 2 (December 15, 2026).**
 - Open pull requests: none. Every wave 2 session (specs 03, 11, 12), the wave 1 fixes (20, 21) and the anytime specs
   (22, 23) merged their own pull requests.

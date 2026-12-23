@@ -42,4 +42,5 @@ can't watch well, and pushes pings to his phone and data to the app. Free only.
 - The feed format is documented and the app (spec 04) can read it.
 
 ## Status
-_Not started._
+**Built** in `engine/` (wave 1), with the phone and iPad link and trusted sources added by spec 26. How to set it up is in
+`engine/README.md`. The parts that need a login (X, Facebook) can only be tried on the owner's PC.
