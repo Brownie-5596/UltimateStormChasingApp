@@ -117,6 +117,20 @@ final class EscapeTests: XCTestCase {
         XCTAssertTrue(none.why.contains { $0.contains("Other storms or their warnings") }, "\(none.why)")
     }
 
+    func testBrokenNumbersCountAsUnknownMotion() {
+        let router = Grid(size: 20).router()
+        for (d, v) in [(Double.nan, 40.0), (90, .nan), (90, .infinity), (.infinity, 40), (90, 400)] {
+            for x in [-10.0, -2] {
+                let s = Grid.storm(x, 0, toward: d, mph: v)
+                XCTAssertEqual(s.motion, .unknown)
+                let c = EscapeCheck.run(from: Grid.p(0, 0), storm: s, router: router, now: Grid.now)
+                XCTAssertTrue(c.cautions.contains { $0.contains("motion isn't known") })
+                XCTAssertTrue(c.options.allSatisfy { $0.closestMiles >= 3 })
+            }
+        }
+        XCTAssertEqual(RouteWords.miles(.nan), "an unknown distance")
+    }
+
     func testTornadoPossibleIsNotATornadoWarning() throws {
         var a = try XCTUnwrap(Fixtures.warnings().first { $0.event == "Tornado Warning" && $0.motion != nil })
         XCTAssertEqual(TrackedStorm(alert: a)?.tornado, true)

@@ -37,8 +37,8 @@ public struct TrackedStorm: Identifiable, Hashable, Sendable {
         self.source = source
         self.points = points
         self.time = time
-        self.towardDegrees = towardDegrees.map(Geo.normalizeDegrees)
-        self.speedMPH = speedMPH
+        self.towardDegrees = towardDegrees.flatMap { $0.isFinite ? Geo.normalizeDegrees($0) : nil }
+        self.speedMPH = speedMPH.flatMap { $0.isFinite ? $0 : nil }
         self.polygon = polygon
         self.expires = expires
         self.tornado = tornado
