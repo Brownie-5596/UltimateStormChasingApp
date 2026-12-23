@@ -37,7 +37,7 @@ def main():
     a = ap.parse_args()
     share_file = a.cache / "present.json"
     share = json.loads(share_file.read_text()) if share_file.exists() else {}
-    for c in cases():
+    for c in sorted(cases(), key=lambda c: c["split"] != "tune"):
         if (a.only and c["id"] != a.only) or c["id"] in share:
             continue
         share[c["id"]] = mrms.fetch(iso(c["start"]) - BEFORE, iso(c["end"]) + AFTER, area(c["office"], a.cache),

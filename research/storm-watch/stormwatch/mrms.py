@@ -120,7 +120,7 @@ def fetch_step(slot: datetime, keys: dict[str, str], box, folder: Path) -> list[
     return missing
 
 
-def fetch(start: datetime, end: datetime, box, folder: Path, threads=2, log=print) -> dict:
+def fetch(start: datetime, end: datetime, box, folder: Path, threads=3, log=print) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     keys = {s: files(s, start, end) for s in (*GRIDS, "probsevere")}
     slots = [start + STEP * i for i in range(int((end - start) / STEP))]

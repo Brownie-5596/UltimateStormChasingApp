@@ -1,6 +1,6 @@
 """A small reader for MRMS GRIB2 files (one field, regular lat/lon grid, PNG-packed), so Windows needs no GRIB library.
 
-Checked against eccodes on real files; anything it does not understand raises instead of guessing.
+The same reader as research/damage-finder (each research folder stands on its own). Anything it does not understand raises instead of guessing.
 """
 from __future__ import annotations
 
