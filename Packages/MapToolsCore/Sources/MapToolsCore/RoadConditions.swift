@@ -8,6 +8,8 @@ public struct RoadConditions: Sendable {
     public let now: Date
     /// Mud is known (checked and current).
     let mudKnown: Bool
+    /// Closures and other blocks that couldn't (fully) be put on a road here. They're said with every route.
+    public let unplaced: [RoadHazards.Item]
     /// Edge → what's there. Only edges a hazard touches.
     let touched: [Int32: Touch]
     /// Nov 1 – Apr 30: seasonal roads are taken as closed.
@@ -30,9 +32,11 @@ public struct RoadConditions: Sendable {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "America/Chicago") ?? .current
         seasonalClosed = [11, 12, 1, 2, 3, 4].contains(cal.component(.month, from: now))
-        var t: [Int32: Touch] = [:]
+        var t: [Int32: Touch] = [:], lost: [RoadHazards.Item] = []
         for (i, item) in hazards.items.enumerated() {
-            for e in Self.edges(of: item, in: network) {
+            let found = Self.roads(of: item, in: network)
+            if !found.complete, item.kind == .closures, item.effect != .mention { lost.append(item) }
+            for e in found.edges {
                 var x = t[Int32(e)] ?? Touch()
                 switch item.effect {
                 case .blocks: x.blocked = true
@@ -44,6 +48,7 @@ public struct RoadConditions: Sendable {
             }
         }
         touched = t
+        unplaced = lost
         let (r, known, winter) = (rules, mudKnown, seasonalClosed)
         through = Self.throughNodes(network) { e in
             t[Int32(e)]?.blocked != true && Self.usable(network, e, rules: r, mudKnown: known, seasonalClosed: winter)
@@ -114,8 +119,16 @@ public struct RoadConditions: Sendable {
 
     /// The roads a hazard is about. Lines are followed along the road, so a road that only crosses a closed highway
     /// stays open.
+    static func roads(of item: RoadHazards.Item, in net: RoadNetwork) -> HazardRoads.Found {
+        guard let road = item.road else { return .init(edges: edges(of: item, in: net)) }
+        var out = HazardRoads(net: net).find(item, road: road)
+        if !item.areas.isEmpty { out.edges.formUnion(edges(in: item.areas, of: net)) }
+        return out
+    }
+
+    /// A hazard that doesn't name its road: by place only.
     static func edges(of item: RoadHazards.Item, in net: RoadNetwork) -> Set<Int> {
-        var out = Set<Int>()
+        var out = edges(in: item.areas, of: net)
         for line in item.lines {
             if line.count == 1, let s = net.snap(line[0], meters: 80) { out.insert(s.edge) }
             guard line.count >= 2 else { continue }
@@ -147,12 +160,36 @@ public struct RoadConditions: Sendable {
             let same = item.wayID.flatMap { w in net.snap(p, meters: 250) { net.way(edge: $0) == w } }
             if let s = same ?? net.snap(p, meters: 60) { out.insert(s.edge) }
         }
-        for area in item.areas {
+        return out
+    }
+
+    /// Every road with a part inside. Long straight roads are also looked at between their ends.
+    static func edges(in areas: [GeoPolygon], of net: RoadNetwork) -> Set<Int> {
+        var out = Set<Int>()
+        for area in areas {
             guard let b = Geo.bounds(area.outer) else { continue }
             for e in net.edges(south: b.minLat, west: b.minLon, north: b.maxLat, east: b.maxLon) where !out.contains(e) {
-                if net.line(edge: e).contains(where: { Geo.contains(area, $0) }) { out.insert(e) }
+                let l = net.line(edge: e)
+                var isIn = l.contains { Geo.contains(area, $0) }
+                for (a, b) in zip(l, l.dropFirst()) where !isIn {
+                    let n = Int(Geo.distanceMiles(a, b) / 0.25)
+                    for k in 0..<n where !isIn {
+                        let f = Double(k + 1) / Double(n + 1)
+                        isIn = Geo.contains(area, GeoPoint(lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f))
+                    }
+                }
+                if isIn { out.insert(e) }
             }
         }
+        return out
+    }
+
+    /// What to say wasn't checked: what the sources couldn't check, and closures that aren't on any road here.
+    public var gaps: [String] {
+        var out = hazards.gaps(now: now, kinds: RoadHazards.Kind.allCases)
+        let titles = unplaced.map(\.title).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        for t in titles.prefix(4) { out.append("Reported, but not found on this app's roads, so routes may use it: \(t).") }
+        if titles.count > 4 { out.append("\(titles.count - 4) more closures weren't found on this app's roads.") }
         return out
     }
 

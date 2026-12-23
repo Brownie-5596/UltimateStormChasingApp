@@ -55,9 +55,12 @@ public struct RoadHazards: Hashable, Sendable {
         public var point: GeoPoint?
         /// OpenStreetMap way, when known (your own marks).
         public var wayID: Int64?
+        /// Which road the report is about, when it says. With it, only that road is touched. Nil = whatever road is at
+        /// the place.
+        public var road: Road?
 
         public init(id: String, kind: Kind, effect: Effect, title: String, lines: [[GeoPoint]] = [], areas: [GeoPolygon] = [],
-                    point: GeoPoint? = nil, wayID: Int64? = nil) {
+                    point: GeoPoint? = nil, wayID: Int64? = nil, road: Road? = nil) {
             self.id = id
             self.kind = kind
             self.effect = effect
@@ -66,6 +69,23 @@ public struct RoadHazards: Hashable, Sendable {
             self.areas = areas
             self.point = point
             self.wayID = wayID
+            self.road = road
+        }
+    }
+
+    /// The road a report names.
+    public struct Road: Hashable, Sendable {
+        /// "US77", "NE32" (see `RoadKeys`); nil for streets, county roads and reports without a road.
+        public var key: String?
+        /// As the report writes it.
+        public var name: String?
+        /// The one direction it's about, degrees; nil = both, or not said.
+        public var direction: Double?
+
+        public init(key: String? = nil, name: String? = nil, direction: Double? = nil) {
+            self.key = key
+            self.name = name
+            self.direction = direction
         }
     }
 

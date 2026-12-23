@@ -8,6 +8,7 @@ import RoadsCore
 import RadioPlusCore
 import ChaseLogCore
 import MapToolsCore
+import HazardsCore
 
 /// Spec 10: escape check, intercept calculator, storm-side warnings, chaser traffic and cell signal. Registered in
 /// `App/Modules/AppModules.swift`.
@@ -53,13 +54,34 @@ struct OwnRoadMarks: RoadHazardProviding {
     }
 }
 
+/// The state road reports and black ice of the hazards module (spec 08). Asks for new ones when a state's are old, and
+/// waits a moment for them; what isn't there by then is "not checked".
+struct StateRoadReports: RoadHazardProviding {
+    func roadHazards(near point: GeoPoint, miles: Double, now: Date) async -> RoadHazards {
+        let states = StateRoadHazards.states(near: point, miles: miles), store = HazardStore.shared
+        func due() -> Bool { states.contains { !store.status($0).freshness(now: Date()).isCurrent } }
+        if due() {
+            await MainActor.run {
+                // Not again within 2 minutes of a try, so no signal doesn't mean trying all the time.
+                let tried = states.compactMap { store.status($0).lastTry }.max() ?? .distantPast
+                if Date().timeIntervalSince(tried) > 120 { HazardsCenter.shared.checkRoads(force: true) }
+            }
+            for _ in 0..<12 where due() {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                if await MainActor.run(body: { HazardsCenter.shared.checking.isEmpty }) { break }
+            }
+        }
+        return await StateRoadHazards().roadHazards(near: point, miles: miles, now: Date())
+    }
+}
+
 @MainActor
 final class MapToolsCenter: ObservableObject {
     static let shared = MapToolsCenter()
 
     let store = MapToolsStore()
-    /// Closures, mud, flooding and winter roads. Spec 08's module adds itself here from its `start(services:)`.
-    var hazardSources: [any RoadHazardProviding] = [OwnRoadMarks()]
+    /// Closures, mud, flooding and winter roads. A module that knows about one adds itself here from its `start(services:)`.
+    var hazardSources: [any RoadHazardProviding] = [OwnRoadMarks(), StateRoadReports()]
 
     /// Storms the tools can use, nearest first: warnings with a position, then radar storms.
     @Published private(set) var storms: [TrackedStorm] = []
@@ -181,24 +203,13 @@ final class MapToolsCenter: ObservableObject {
         await t.value
     }
 
-    private func hazards(near p: GeoPoint, now: Date) async -> RoadHazards {
-        var out = RoadHazards.unknown
-        for source in hazardSources {
-            let h = await withTaskGroup(of: RoadHazards?.self) { g -> RoadHazards? in
-                g.addTask { await source.roadHazards(near: p, miles: 90, now: now) }
-                g.addTask { try? await Task.sleep(nanoseconds: 5_000_000_000); return nil }
-                let first = await g.next() ?? nil
-                g.cancelAll()
-                return first
-            }
-            var slow = RoadHazards()
-            for k in RoadHazards.Kind.allCases { slow.checks[k] = .notChecked(why: "it took too long") }
-            out = out.merged(with: h ?? slow)
-        }
-        return out
+    /// What's known about bad roads around a place, from every source. One that takes over 5 seconds counts as "not checked".
+    func hazards(near p: GeoPoint, now: Date = Date()) async -> RoadHazards {
+        await RoadHazards.gather(from: hazardSources, near: p, now: now)
     }
 
-    private func router(near p: GeoPoint, now: Date) async -> Router {
+    /// The roads around a place with what's known about them, ready for routes.
+    func router(near p: GeoPoint, now: Date = Date()) async -> Router {
         await loadRoads(near: p)
         let h = await hazards(near: p, now: now), rules = store.settings.rules, net = store.network ?? RoadNetwork([])
         return await Task.detached(priority: .userInitiated) { Router(network: net, rules: rules, hazards: h, now: now) }.value

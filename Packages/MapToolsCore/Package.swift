@@ -13,12 +13,14 @@ let package = Package(
         .package(path: "../ChaseKit"),
         .package(path: "../StormRadioCore"),
         .package(path: "../MapCore"),
+        .package(path: "../HazardsCore"),
     ],
     targets: [
         .target(name: "MapToolsCore", dependencies: [
             .product(name: "ChaseKit", package: "ChaseKit"),
             .product(name: "StormRadioCore", package: "StormRadioCore"),
             .product(name: "MapCore", package: "MapCore"),
+            .product(name: "HazardsCore", package: "HazardsCore"),
         ]),
         .testTarget(name: "MapToolsCoreTests", dependencies: ["MapToolsCore"], resources: [.copy("Fixtures")]),
     ]
