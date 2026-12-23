@@ -5,9 +5,9 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 
 | Lane | Branch | State | Next | Blocked on |
 |---|---|---|---|---|
-| 1A-1 alerts and radio | feat/24-1a-radio-winter | PR #41 MERGED (8d7b3f3) | build on main must pass, else revert | Mac machines queued |
-| 1A-2 dashboard, chase, reports | feat/24-1a-chase-winter | PR #44: review fixes, merging main | green build, then merge next | – |
-| 1B winter hazards, 511 | feat/08-winter-hazards | PR #43: fixing 8 serious findings | re-review by 1D, merge after #44 | – |
+| 1A-1 alerts and radio | feat/24-1a-radio-winter | DONE: PR #41 merged, published in 0.3.66 | – | – |
+| 1A-2 dashboard, chase, reports | feat/24-1a-chase-winter | PR #44 MERGED (874ba4a) | build on main must pass, comment on the PR | – |
+| 1B winter hazards, 511 | feat/08-winter-hazards | PR #43 re-checked good; final SD age fix and merge of main | green build, merge, then Stage 1 done steps | – |
 | 1C road files | fix/24-1c-tiles | PR #46: ND and NE test builds good; publishing all 6 states from the branch | re-run states that Geofabrik refuses, check tile contents, merge with [skip data] after #44 and #43 | – |
 | 1D independent review | – (wt-1d, wt-1d2) | #41, #43, #44 reviewed once | re-check #43 | fixes |
 | 2A rest of spec 08 | feat/08b-map-hazards | waiting | start after 1B merges | 1B |
@@ -36,3 +36,4 @@ shared two-slot queue so lanes don't overload the machine.
 - Note: road builds go red at random when a GitHub machine can't reach download.geofabrik.de. Re-run the failed job. Use [skip data] when merging main into a branch.
 - After #43 and #47 merge: write the adapter from hazards to `RoadHazardProviding` (`MapToolsCenter.shared.hazardSources`), or every route says "Not checked" for closures.
 - 8:45 PM: #43 and #44 review fixes pushed and being re-checked; storm builds waiting for GitHub Mac machines.
+- 8:50 PM: 0.3.66 published (alerts and radio). #44 merged. After #43: publish check, branch restore/storm-ready, issue "Storm test: December 23", tell the owner.
