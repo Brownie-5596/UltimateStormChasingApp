@@ -187,12 +187,17 @@ public enum MetarParser {
         return URL(string: "https://aviationweather.gov/api/data/metar?bbox=\(box)&format=json")!
     }
 
-    /// The closest report with a temperature.
-    public static func nearest(_ data: Data, to p: GeoPoint) throws -> StationObservation {
+    /// The best report near `p` (see `ObservationChooser`): the closest recent one with a temperature and wind.
+    public static func nearest(_ data: Data, to p: GeoPoint, now: Date = Date()) throws -> StationObservation {
         let list = try JSONDecoder().decode([Metar].self, from: data)
-        let best = list.filter { $0.temp != nil && $0.lat != nil && $0.lon != nil && $0.icaoId != nil }
-            .min { Geo.distanceMiles(GeoPoint(lat: $0.lat!, lon: $0.lon!), p) < Geo.distanceMiles(GeoPoint(lat: $1.lat!, lon: $1.lon!), p) }
-        guard let m = best else { throw ObservationError.noData }
+        let sorted = list.filter { $0.temp != nil && $0.lat != nil && $0.lon != nil && $0.icaoId != nil }
+            .sorted { Geo.distanceMiles(GeoPoint(lat: $0.lat!, lon: $0.lon!), p) < Geo.distanceMiles(GeoPoint(lat: $1.lat!, lon: $1.lon!), p) }
+            .map(observation)
+        guard let best = ObservationChooser.best(sorted, now: now) else { throw ObservationError.noData }
+        return best
+    }
+
+    private static func observation(_ m: Metar) -> StationObservation {
         var o = StationObservation(stationID: m.icaoId!, stationName: m.name.map(cleanName))
         o.time = m.obsTime.map { Date(timeIntervalSince1970: $0) }
         o.tempF = m.temp.map(WeatherMath.cToF)
@@ -210,6 +215,44 @@ public enum MetarParser {
     /// "Crookston Muni, MN, US" → "Crookston Muni, MN".
     static func cleanName(_ s: String) -> String {
         s.hasSuffix(", US") ? String(s.dropLast(4)) : s
+    }
+}
+
+/// Picks which station to trust for the wind chill. A station that stopped reporting hours ago, or one whose wind
+/// sensor is iced up, is passed over for the next one.
+public enum ObservationChooser {
+    /// Stations report about once an hour; older than this is old.
+    public static let freshSeconds: TimeInterval = 90 * 60
+
+    public static func isFresh(_ o: StationObservation, now: Date) -> Bool {
+        guard let t = o.time else { return false }
+        return now.timeIntervalSince(t) <= freshSeconds
+    }
+
+    /// Recent, with both temperature and wind: no need to look further.
+    public static func isComplete(_ o: StationObservation, now: Date) -> Bool {
+        isFresh(o, now: now) && o.tempF != nil && o.windMph != nil
+    }
+
+    /// The best of `list` (nearest first): the nearest recent one with wind, then the nearest recent one without,
+    /// and if nothing is recent, the same among the newest there are (the screen shows how old it is).
+    public static func best(_ list: [StationObservation], now: Date) -> StationObservation? {
+        let usable = list.filter { $0.tempF != nil }
+        var pool = usable.filter { isFresh($0, now: now) }
+        if pool.isEmpty {
+            let newest = usable.compactMap(\.time).max()
+            pool = usable.filter { o in newest.map { n in o.time.map { n.timeIntervalSince($0) <= freshSeconds } ?? false } ?? true }
+        }
+        return pool.first { $0.windMph != nil } ?? pool.first
+    }
+
+    /// Minutes since the station reported, and whether that's too old to trust ("Reported 3 hr ago").
+    public static func age(_ o: StationObservation, now: Date) -> (text: String, old: Bool) {
+        guard let t = o.time else { return ("The station didn't say when it reported.", true) }
+        let m = max(0, Int(now.timeIntervalSince(t) / 60))
+        let old = !isFresh(o, now: now)
+        let ago = m < 1 ? "just now" : m < 90 ? "\(m) min ago" : m < 48 * 60 ? "\(Int((Double(m) / 60).rounded())) hr ago" : "\(m / 1440) days ago"
+        return (old ? "Old report: \(ago). It may be colder or windier now." : "Reported \(ago).", old)
     }
 }
 
@@ -235,7 +278,7 @@ public enum StationText {
             head += ", at \(f.string(from: t))"
         }
         let temp = o.tempF.map { "\(Int($0.rounded()))°F" } ?? "no temperature"
-        var wind = "wind calm"
+        var wind = o.windMph == nil ? "wind not reported" : "wind calm"
         if let w = o.windMph, w >= 1 {
             wind = "wind \(Int(w.rounded()))" + (o.gustMph.map { " gusting \(Int($0.rounded()))" } ?? "") + " mph"
         }

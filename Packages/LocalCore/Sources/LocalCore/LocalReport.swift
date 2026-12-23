@@ -242,8 +242,9 @@ public extension LocalReport {
         if let m = r.magnitude {
             if r.category == .hail {
                 text += String(format: " %.2f in", m)
-            } else if let unit = r.unit, !unit.isEmpty {
-                text += " \(Int(m.rounded())) \(unit.lowercased())"
+            } else if let amount = r.amountText, r.windMph != nil || r.unit?.isEmpty == false {
+                // Decimals kept: "Snow 0.3 in", "Freezing rain 0.25 in".
+                text += r.isVisibility ? ", \(amount)" : " \(amount)"
             }
         }
         if let rep = r.reporter, r.source == .nwsLSR, !rep.isEmpty { text += " (\(Spoken.sentenceCase(rep)))" }

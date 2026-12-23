@@ -241,6 +241,8 @@ and helpers; `App/Map` has the map view, layer menu, cards, driving alerts and t
        }
    }
    ```
+   Each alert id is shown once and said once per 15 minutes. One that has to wait (another goes first, or the radio
+   has something playing or queued) is shown or said later, as long as your `drivingAlerts` still returns it (`DrivingAlertGate`).
 4. Register it from your `AppModule.start(services:)`: `MapLayerCenter.shared.register(RailroadsLayer())`.
 5. Live data (anything not in a downloaded file): use `MapSource.liveGeoJSON("roads.closures")` and push data whenever it
    changes: `MapLayerCenter.shared.setGeoJSON(builder, source: "roads.closures")` (`GeoJSONBuilder` has `point`, `line`,

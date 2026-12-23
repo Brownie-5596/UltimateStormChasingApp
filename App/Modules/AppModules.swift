@@ -13,5 +13,6 @@ enum AppModules {
         MapToolsModule(),
         DashboardModule(),
         RadioPlusModule(),
+        MapHazardsModule(),
     ]
 }

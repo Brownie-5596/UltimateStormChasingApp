@@ -120,6 +120,18 @@ public struct ChaseMark: Codable, Hashable, Identifiable, Sendable {
         return GeoPoint(lat: lat, lon: lon)
     }
 
+    /// Where the mark is and how good that position is: "47.9000, -97.0000 · ±80 m · position from 4 min earlier".
+    public var positionText: String? {
+        guard let lat, let lon else { return nil }
+        var parts = [String(format: "%.4f, %.4f", lat, lon)]
+        if let a = accuracy, a > 25 { parts.append(a >= 1000 ? String(format: "±%.1f km", a / 1000) : "±\(Int(a.rounded())) m") }
+        if let d = positionDelaySeconds, abs(d) >= 30 {
+            let much = abs(d) < 90 ? "\(Int(abs(d).rounded())) s" : "\(Int((abs(d) / 60).rounded())) min"
+            parts.append("position from \(much) \(d < 0 ? "earlier" : "later")")
+        }
+        return parts.joined(separator: " · ")
+    }
+
     /// Fills in position, speed and heading from a GPS point.
     public mutating func locate(_ p: TrackPoint) {
         lat = p.lat
@@ -129,6 +141,10 @@ public struct ChaseMark: Codable, Hashable, Identifiable, Sendable {
         heading = p.course
         let delay = p.time.timeIntervalSince(time)
         positionDelaySeconds = abs(delay) >= 1 ? delay : nil
+        if abs(delay) > 60 {         // a minute off: the place is still useful, the speed and heading aren't
+            speed = nil
+            heading = nil
+        }
     }
 
     public var exportMark: ExportMark {
