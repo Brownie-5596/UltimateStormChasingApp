@@ -151,6 +151,21 @@ public struct ToolRoutesLayer: MapLayerModule {
         return b
     }
 
+    /// Tapping a storm (inside its warning, or near a radar storm's middle): ways out and places ahead of it.
+    public func cards(at point: GeoPoint, zoom: Double) -> [MapDetailCard] { card(at: point, now: Date()).map { [$0] } ?? [] }
+
+    func card(at point: GeoPoint, now: Date) -> MapDetailCard? {
+        var best: (storm: TrackedStorm, miles: Double)?
+        for s in store.storms where s.age(now: now) <= TrackedStorm.uselessAfter {
+            let miles = s.positions(at: now).map { Geo.distanceMiles($0, point) }.min() ?? .infinity
+            guard miles <= 4 || s.polygon.map({ Geo.contains($0, point) }) ?? false else { continue }
+            if miles < best?.miles ?? .infinity { best = (s, miles) }
+        }
+        guard let s = best?.storm else { return nil }
+        return MapDetailCard(id: "maptools.storm.\(s.id)", title: s.title, subtitle: s.motionText(now: now), systemImage: "arrow.triangle.turn.up.right.diamond",
+                             color: "#FF3B30", actions: [.init("Escape or intercept", systemImage: "arrow.triangle.turn.up.right.diamond", .route("\(MapToolsInfo.moduleID):\(s.id)"))])
+    }
+
     // MARK: Driving alerts
 
     /// Storm data older than this isn't used while driving.

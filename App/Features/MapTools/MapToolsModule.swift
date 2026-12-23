@@ -70,6 +70,10 @@ final class MapToolsCenter: ObservableObject {
     @Published private(set) var loading = false
     @Published private(set) var trafficTime: Date?
 
+    /// A route from Escape or Intercept is drawn on the map.
+    @Published private(set) var onMap = false
+
+    private var clearTask: Task<Void, Never>?
     private var services: ChaseServices?
     private var cancellables = Set<AnyCancellable>()
     private var loadedKey = ""
@@ -84,6 +88,7 @@ final class MapToolsCenter: ObservableObject {
             MapLayerCenter.shared.register(l)
         }
         LayerDownloadCenter.shared.register(MapToolsInfo.package)
+        MapLayerCenter.shared.registerRoute(prefix: MapToolsInfo.moduleID) { id in AnyView(EscapeInterceptContent(stormID: id)) }
         services.$chase.map { $0.module(MapToolsSettings.self) }.removeDuplicates()
             .sink { [store] s in store.settings = s }
             .store(in: &cancellables)
@@ -244,13 +249,24 @@ final class MapToolsCenter: ObservableObject {
         MapLayerCenter.shared.setGeoJSON(ToolRoutesLayer.geoJSON(route: route, storm: storm, network: store.network, now: Date()),
                                          source: ToolRoutesLayer.source)
         MapLayerCenter.shared.show(layer: MapToolsInfo.routes)
+        onMap = true
+        // Half an hour later neither the route nor the storm's area is right any more.
+        clearTask?.cancel()
+        clearTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 1_800_000_000_000)
+            if !Task.isCancelled { self?.clearMap() }
+        }
         var points = route?.line ?? []
         if let s = storm { points += s.positions(at: Date()) }
         MapLayerCenter.shared.focus(points)
         model.open(.map)
     }
 
-    func clearMap() { MapLayerCenter.shared.setGeoJSON(GeoJSONBuilder(), source: ToolRoutesLayer.source) }
+    func clearMap() {
+        clearTask?.cancel()
+        onMap = false
+        MapLayerCenter.shared.setGeoJSON(GeoJSONBuilder(), source: ToolRoutesLayer.source)
+    }
 
     // MARK: Chaser traffic
 

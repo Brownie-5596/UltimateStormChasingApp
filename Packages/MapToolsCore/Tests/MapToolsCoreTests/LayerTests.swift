@@ -49,6 +49,14 @@ final class LayerTests: XCTestCase {
         XCTAssertNil(MapToolsInfo.state(ofFile: "roads-nd.json"))
     }
 
+    func testTappingAStorm() {
+        let store = MapToolsStore(), layer = ToolRoutesLayer(store: store)
+        store.storms = [Grid.storm(0, 0, toward: 90, mph: 30, age: 600)]
+        // It has moved 5 miles since.
+        XCTAssertNotNil(layer.card(at: Grid.p(5, 1), now: Grid.now))
+        XCTAssertNil(layer.card(at: Grid.p(-2, 0), now: Grid.now))
+    }
+
     func testRouteGeoJSON() throws {
         let r = try Grid(size: 5).router().route(from: Grid.p(0, 0), to: Grid.p(3, 0), depart: Grid.now)
         let storm = Grid.storm(-14, 0, toward: 90, mph: 30)

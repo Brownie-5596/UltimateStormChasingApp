@@ -6,6 +6,11 @@ import MapToolsCore
 
 /// Chase › Escape & intercept.
 struct EscapeInterceptView: View {
+    var body: some View { NavigationStack { EscapeInterceptContent() } }
+}
+
+/// The same page without its own navigation, for the map's storm card.
+struct EscapeInterceptContent: View {
     enum Tool: String, CaseIterable, Identifiable {
         case escape = "Escape", intercept = "Intercept"
         var id: String { rawValue }
@@ -25,47 +30,62 @@ struct EscapeInterceptView: View {
     @State private var gallons: Double?
     @State private var gallonsEstimated = false
     @State private var run = 0
+    @Environment(\.dismiss) private var dismiss
+    private let fromMap: Bool
+
+    init(stormID: String? = nil) {
+        _pickedID = State(initialValue: stormID)
+        fromMap = stormID != nil
+    }
 
     private var storm: TrackedStorm? { center.storms.first { $0.id == pickedID } ?? center.storms.first }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 14) {
-                    Picker("Tool", selection: $tool) { ForEach(Tool.allCases) { Text($0.rawValue).tag($0) } }
-                        .pickerStyle(.segmented)
-                    stormCard
-                    roadsCard
-                    if tool == .intercept { fuelCard }
-                    BigButton(title: tool == .escape ? "Find ways out" : "Find places ahead of it", systemImage: "arrow.triangle.turn.up.right.diamond.fill",
-                              tint: tool == .escape ? .red : .accentColor) { check() }
-                        .disabled(storm == nil || model.youPoint == nil || working)
-                    if model.youPoint == nil {
-                        Text("Waiting for your position.").foregroundStyle(.secondary)
-                    }
-                    if working { ProgressView(center.loading ? "Loading roads…" : "Checking roads…").padding() }
-                    if tool == .escape, let escape { escapeResult(escape) }
-                    if tool == .intercept, let plan { interceptResult(plan) }
+        ScrollView {
+            VStack(spacing: 14) {
+                Picker("Tool", selection: $tool) { ForEach(Tool.allCases) { Text($0.rawValue).tag($0) } }
+                    .pickerStyle(.segmented)
+                stormCard
+                roadsCard
+                if tool == .intercept { fuelCard }
+                BigButton(title: tool == .escape ? "Find ways out" : "Find places ahead of it", systemImage: "arrow.triangle.turn.up.right.diamond.fill",
+                          tint: tool == .escape ? .red : .accentColor) { check() }
+                    .disabled(storm == nil || model.youPoint == nil || working)
+                if model.youPoint == nil {
+                    Text("Waiting for your position.").foregroundStyle(.secondary)
                 }
-                .padding()
-                .frame(maxWidth: 900)
-                .frame(maxWidth: .infinity)
-            }
-            .navigationTitle("Escape & intercept")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink { MapToolsSettingsView() } label: { Image(systemName: "gearshape") }
-                        .accessibilityLabel("Escape and intercept settings")
+                if working { ProgressView(center.loading ? "Loading roads…" : "Checking roads…").padding() }
+                if center.onMap {
+                    Button { center.clearMap() } label: { Label("Take the route off the map", systemImage: "xmark.circle").frame(minHeight: 44) }
                 }
+                if tool == .escape, let escape { escapeResult(escape) }
+                if tool == .intercept, let plan { interceptResult(plan) }
             }
-            .sheet(isPresented: $typing) { TypeStormSheet { center.typed = $0; pickedID = $0.id } }
-            .onAppear { model.location.want("maptools") }
-            .onDisappear { model.location.unwant("maptools") }
-            .task {
-                await center.refreshStorms()
-                if gallons == nil, let g = await center.estimatedGallons() { gallons = g; gallonsEstimated = true }
-                if let you = model.youPoint { await center.loadRoads(near: you) }
+            .padding()
+            .frame(maxWidth: 900)
+            .frame(maxWidth: .infinity)
+        }
+        .navigationTitle("Escape & intercept")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink { MapToolsSettingsView() } label: { Image(systemName: "gearshape") }
+                    .accessibilityLabel("Escape and intercept settings")
             }
+        }
+        .sheet(isPresented: $typing) { TypeStormSheet { center.typed = $0; pickedID = $0.id } }
+        // Another storm: its predecessor's routes must not stay on screen.
+        .onChange(of: storm?.id) {
+            run += 1
+            working = false
+            escape = nil
+            plan = nil
+        }
+        .onAppear { model.location.want("maptools") }
+        .onDisappear { model.location.unwant("maptools") }
+        .task {
+            await center.refreshStorms()
+            if gallons == nil, let g = await center.estimatedGallons() { gallons = g; gallonsEstimated = true }
+            if let you = model.youPoint { await center.loadRoads(near: you) }
         }
     }
 
@@ -91,6 +111,11 @@ struct EscapeInterceptView: View {
             checkedAt = Date()
             working = false
         }
+    }
+
+    private func show(_ route: MapToolsCore.Route) {
+        center.showOnMap(route: route, storm: resultStorm)
+        if fromMap { dismiss() }
     }
 
     // MARK: Inputs
@@ -205,7 +230,7 @@ struct EscapeInterceptView: View {
         case .options(let list):
             ForEach(list) { o in
                 RouteCard(title: "\(Compass.name(for: o.bearing).capitalized): \(RouteWords.minutes(o.route.seconds)), \(RouteWords.miles(o.route.miles))",
-                          subtitle: o.side.title, route: o.route, notes: []) { center.showOnMap(route: o.route, storm: resultStorm) }
+                          subtitle: o.side.title, route: o.route, notes: []) { show(o.route) }
             }
         case .noWayOut:
             Text(EscapeCheck.shelter).font(.title3.bold()).foregroundStyle(.red)
@@ -240,7 +265,7 @@ struct EscapeInterceptView: View {
             ForEach(list) { c in
                 RouteCard(title: "\(RouteWords.minutes(c.route.seconds)), \(RouteWords.miles(c.route.miles)): there \(Int(c.waitMinutes)) min before it",
                           subtitle: "\(RouteWords.miles(c.offsetMiles)) right of its path. Arrive \(time(c.arrive)), storm \(time(c.stormThere)).",
-                          route: c.route, notes: facts(c), cautions: c.cautions) { center.showOnMap(route: c.route, storm: resultStorm) }
+                          route: c.route, notes: facts(c), cautions: c.cautions) { show(c.route) }
             }
         }
         notes("Not checked", p.notChecked, "questionmark.circle", .orange)
