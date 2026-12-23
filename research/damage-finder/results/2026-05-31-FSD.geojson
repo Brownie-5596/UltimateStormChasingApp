@@ -1,0 +1,832 @@
+{
+ "type": "FeatureCollection",
+ "title": "2026-05-31-FSD",
+ "experimental": true,
+ "caution": "Ranked guesses from radar and reports, not a survey. Real damage can be missing from this list. Ask before going onto private land, and stay clear of emergency crews and downed power lines.",
+ "windowStart": "2026-05-31T12:00:00Z",
+ "windowEnd": "2026-06-01T12:00:00Z",
+ "generated": "2026-12-23T04:50:21Z",
+ "notes": [
+  "13 storm reports used. 0 written by or quoting a survey were left out, and 0 came after the cutoff time.",
+  "No debris file, so debris signatures were not checked. That says nothing about any spot.",
+  "No damage posts file from the engine, so local posts were not checked.",
+  "Newest rotation file used: 2026-06-01 12:00 UTC."
+ ],
+ "sources": "NOAA MRMS and ProbSevere, NEXRAD Level II, N W S storm reports via Iowa Environmental Mesonet, U.S. Census TIGER roads",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.48774,
+     43.5675
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 1,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 114.7,
+    "time": "2026-05-31T23:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.016 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 22%",
+     "KFSD saw 47 kt of rotation, 2412 ft up",
+     "radar wind up to 87 mph, 2412 ft up",
+     "1 tornado report within 6 km",
+     "1 funnel cloud report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 11.0,
+     "radar rotation": 23.9,
+     "radar wind": 9.1,
+     "tornado reports": 30.0,
+     "funnel reports": 5.7
+    },
+    "road": "436th Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.02,
+    "radarPeak": [
+     -97.4875,
+     43.5675
+    ],
+    "rotation_per_s": 0.0157,
+    "storm_heading": 73,
+    "probtor_pct": 22,
+    "radar": "KFSD",
+    "beam_height_km": 0.7,
+    "vrot_kt": 47,
+    "radar_wind_mph": 87,
+    "tornado_reports": 1,
+    "funnel_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.86527,
+     43.16751
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 2,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 100.2,
+    "time": "2026-06-01T02:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.013 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 28%",
+     "KFSD saw 41 kt of rotation, 1776 ft up",
+     "radar wind up to 69 mph, 1776 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 32.5,
+     "tornado chance": 14.0,
+     "radar rotation": 18.5,
+     "radar wind": 3.5,
+     "tornado reports": 31.8
+    },
+    "road": "467th Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.18,
+    "radarPeak": [
+     -96.8675,
+     43.1675
+    ],
+    "rotation_per_s": 0.0133,
+    "storm_heading": 112,
+    "probtor_pct": 28,
+    "radar": "KFSD",
+    "beam_height_km": 0.5,
+    "vrot_kt": 41,
+    "radar_wind_mph": 69,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.0025,
+     43.54347
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 3,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 72.9,
+    "time": "2026-06-01T01:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.008 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 14%",
+     "KFSD saw 43 kt of rotation, 671 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 15.0,
+     "tornado chance": 7.0,
+     "radar rotation": 20.1,
+     "tornado reports": 30.8
+    },
+    "road": "State Hwy 42",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.66,
+    "radarPeak": [
+     -97.0025,
+     43.5375
+    ],
+    "rotation_per_s": 0.0083,
+    "storm_heading": 78,
+    "probtor_pct": 14,
+    "radar": "KFSD",
+    "beam_height_km": 0.2,
+    "vrot_kt": 43,
+    "radar_wind_mph": 47,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.52738,
+     42.62638
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 4,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 60.2,
+    "time": "2026-06-01T03:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.013 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 14%",
+     "KFSD saw 43 kt of rotation, 5046 ft up",
+     "radar wind up to 66 mph, 5046 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 30.1,
+     "tornado chance": 7.0,
+     "radar rotation": 20.6,
+     "radar wind": 2.5
+    },
+    "road": "Co Rd 7",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.99,
+    "radarPeak": [
+     -96.5275,
+     42.6175
+    ],
+    "rotation_per_s": 0.0126,
+    "storm_heading": 118,
+    "probtor_pct": 14,
+    "radar": "KFSD",
+    "beam_height_km": 1.5,
+    "vrot_kt": 43,
+    "radar_wind_mph": 66
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.89742,
+     42.93899
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 5,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 47.6,
+    "time": "2026-06-01T02:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.012 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 22%",
+     "KFSD saw 29 kt of rotation, 3051 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 28.1,
+     "tornado chance": 11.0,
+     "radar rotation": 8.5
+    },
+    "road": "307th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.39,
+    "radarPeak": [
+     -96.8975,
+     42.9425
+    ],
+    "rotation_per_s": 0.012,
+    "storm_heading": 106,
+    "probtor_pct": 22,
+    "radar": "KFSD",
+    "beam_height_km": 0.9,
+    "vrot_kt": 29,
+    "radar_wind_mph": 47
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.22814,
+     43.58267
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 6,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 44.4,
+    "time": "2026-06-01T00:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.011 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 30%",
+     "KFSD saw 26 kt of rotation, 1404 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 23.4,
+     "tornado chance": 15.0,
+     "radar rotation": 6.0
+    },
+    "road": "449th Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.45,
+    "radarPeak": [
+     -97.2225,
+     43.5825
+    ],
+    "rotation_per_s": 0.0107,
+    "storm_heading": 92,
+    "probtor_pct": 30,
+    "radar": "KFSD",
+    "beam_height_km": 0.4,
+    "vrot_kt": 26,
+    "radar_wind_mph": 52
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.94352,
+     43.22285
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 7,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 49.8,
+    "time": "2026-06-01T01:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.010 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 13%",
+     "KFSD saw 45 kt of rotation, 1604 ft up",
+     "radar wind up to 61 mph, 1604 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 20.8,
+     "tornado chance": 6.5,
+     "radar rotation": 21.7,
+     "radar wind": 0.8
+    },
+    "road": "463rd Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.32,
+    "radarPeak": [
+     -96.9475,
+     43.2225
+    ],
+    "rotation_per_s": 0.0099,
+    "storm_heading": 90,
+    "probtor_pct": 13,
+    "radar": "KFSD",
+    "beam_height_km": 0.5,
+    "vrot_kt": 45,
+    "radar_wind_mph": 61
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.66247,
+     42.85119
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 8,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 39.7,
+    "time": "2026-06-01T02:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.012 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 15%",
+     "KFSD saw 24 kt of rotation, 3410 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 28.0,
+     "tornado chance": 7.5,
+     "radar rotation": 4.2
+    },
+    "road": "State Hwy 48",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.15,
+    "radarPeak": [
+     -96.6625,
+     42.8525
+    ],
+    "rotation_per_s": 0.012,
+    "storm_heading": 90,
+    "probtor_pct": 15,
+    "radar": "KFSD",
+    "beam_height_km": 1.0,
+    "vrot_kt": 24,
+    "radar_wind_mph": 43
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.0825,
+     43.6162
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 9,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 41.2,
+    "time": "2026-06-01T00:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 30%",
+     "KFSD saw 43 kt of rotation, 869 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 5.8,
+     "tornado chance": 15.0,
+     "radar rotation": 20.4
+    },
+    "road": "260th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.14,
+    "radarPeak": [
+     -97.0825,
+     43.6175
+    ],
+    "rotation_per_s": 0.0057,
+    "storm_heading": 92,
+    "probtor_pct": 30,
+    "radar": "KFSD",
+    "beam_height_km": 0.3,
+    "vrot_kt": 43,
+    "radar_wind_mph": 55
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.49021,
+     43.46909
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 10,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 34.2,
+    "time": "2026-06-01T02:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.010 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 19%",
+     "KFSD saw 24 kt of rotation, 692 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 20.9,
+     "tornado chance": 9.5,
+     "radar rotation": 3.8
+    },
+    "road": "State Hwy 9",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.26,
+    "radarPeak": [
+     -96.4925,
+     43.4675
+    ],
+    "rotation_per_s": 0.01,
+    "storm_heading": 90,
+    "probtor_pct": 19,
+    "radar": "KFSD",
+    "beam_height_km": 0.2,
+    "vrot_kt": 24,
+    "radar_wind_mph": 54
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.56255,
+     42.8222
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 11,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 38.2,
+    "time": "2026-06-01T03:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.011 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 14%",
+     "KFSD saw 27 kt of rotation, 3602 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 24.8,
+     "tornado chance": 7.0,
+     "radar rotation": 6.4
+    },
+    "road": "Plymouth Dr",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.03,
+    "radarPeak": [
+     -96.5625,
+     42.8225
+    ],
+    "rotation_per_s": 0.0111,
+    "storm_heading": 97,
+    "probtor_pct": 14,
+    "radar": "KFSD",
+    "beam_height_km": 1.1,
+    "vrot_kt": 27,
+    "radar_wind_mph": 39
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.80553,
+     42.91744
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 12,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 43.2,
+    "time": "2026-06-01T02:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.012 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 22%",
+     "KFSD saw 26 kt of rotation, 3153 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 26.6,
+     "tornado chance": 11.0,
+     "radar rotation": 5.6
+    },
+    "road": "470th Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.57,
+    "radarPeak": [
+     -96.8125,
+     42.9175
+    ],
+    "rotation_per_s": 0.0116,
+    "storm_heading": 106,
+    "probtor_pct": 22,
+    "radar": "KFSD",
+    "beam_height_km": 1.0,
+    "vrot_kt": 26,
+    "radar_wind_mph": 40
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.9775,
+     43.61614
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 13,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 31.5,
+    "time": "2026-06-01T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 21%",
+     "KFSD saw 32 kt of rotation, 643 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 10.4,
+     "tornado chance": 10.5,
+     "radar rotation": 10.6
+    },
+    "road": "260th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.71,
+    "radarPeak": [
+     -96.9775,
+     43.6225
+    ],
+    "rotation_per_s": 0.007,
+    "storm_heading": 76,
+    "probtor_pct": 21,
+    "radar": "KFSD",
+    "beam_height_km": 0.2,
+    "vrot_kt": 32,
+    "radar_wind_mph": 48
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.74604,
+     42.93256
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 14,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 26.2,
+    "time": "2026-06-01T02:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.008 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 16%",
+     "KFSD saw 25 kt of rotation, 3043 ft up",
+     "radar wind up to 60 mph, 3043 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 12.5,
+     "tornado chance": 8.0,
+     "radar rotation": 4.9,
+     "radar wind": 0.7
+    },
+    "road": "473rd Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.53,
+    "radarPeak": [
+     -96.7525,
+     42.9325
+    ],
+    "rotation_per_s": 0.0076,
+    "storm_heading": 95,
+    "probtor_pct": 16,
+    "radar": "KFSD",
+    "beam_height_km": 0.9,
+    "vrot_kt": 25,
+    "radar_wind_mph": 60
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.08179,
+     43.215
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 1,
+    "road": "456th Ave",
+    "kmFromRadarPeak": 0.55,
+    "radarHailInches": 2.53,
+    "time": "2026-06-01T00:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.89525,
+     42.73567
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 2,
+    "road": "",
+    "kmFromRadarPeak": 0.08,
+    "radarHailInches": 2.45,
+    "time": "2026-06-01T03:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.89498,
+     42.86634
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 3,
+    "road": "312th St",
+    "kmFromRadarPeak": 0.15,
+    "radarHailInches": 2.39,
+    "time": "2026-06-01T02:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.10936,
+     43.635
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 4,
+    "road": "455th Ave",
+    "kmFromRadarPeak": 0.45,
+    "radarHailInches": 2.09,
+    "time": "2026-06-01T00:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.26758,
+     43.63497
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 5,
+    "road": "447th Ave",
+    "kmFromRadarPeak": 0.21,
+    "radarHailInches": 1.98,
+    "time": "2026-05-31T23:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.50501,
+     43.61569
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 6,
+    "road": "260th St",
+    "kmFromRadarPeak": 0.08,
+    "radarHailInches": 1.87,
+    "time": "2026-05-31T23:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.93493,
+     43.24301
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 7,
+    "road": "286th St",
+    "kmFromRadarPeak": 0.22,
+    "radarHailInches": 1.82,
+    "time": "2026-06-01T01:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.42946,
+     42.635
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 8,
+    "road": "S Ridge Rd",
+    "kmFromRadarPeak": 0.45,
+    "radarHailInches": 1.78,
+    "time": "2026-06-01T04:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.17185,
+     42.35614
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 9,
+    "road": "Old Hwy 141",
+    "kmFromRadarPeak": 0.29,
+    "radarHailInches": 1.77,
+    "time": "2026-06-01T05:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.08523,
+     42.29995
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 10,
+    "road": "280th St",
+    "kmFromRadarPeak": 0.56,
+    "radarHailInches": 1.76,
+    "time": "2026-06-01T05:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  }
+ ]
+}
