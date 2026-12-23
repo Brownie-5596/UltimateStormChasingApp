@@ -15,9 +15,10 @@ The details live in `docs/specs/`, so the prompts stay short.
 | Integration | Wave 2 checklist and restore point | Opus, high | ✅ Done: restore point `restore/wave-2-good`, issue "Wave 2 is ready to test" |
 | V | Nebraska road surfaces from NDOT county maps | Opus, high | ✅ Done: stopped after the proof (the maps are pictures, not lines) |
 | W | State and county borders | Opus, medium | ✅ Done |
-| L–N | Wave 3: map hazards; places, viewpoints, chaseability; map tools | Opus, high | ⏳ Next, after you test Wave 2 on the iPad |
-| O | Chase Wrapped + HUD overlay | Opus, medium | Not started (anytime) |
-| P–S | PC and cloud projects: initiation detector and timing, damage finder, drift map | P, R, S: Opus, high. Q: Opus, medium | Not started (anytime) |
+| **SWARM** | One prompt: storm-ready build, then L–S all together | Opus, high | ⏳ Next |
+| L–N | Wave 3: map hazards; places, viewpoints, chaseability; map tools | Opus, high | Covered by SWARM |
+| O | Chase Wrapped + HUD overlay | Opus, medium | Covered by SWARM |
+| P–S | PC and cloud projects: initiation detector and timing, damage finder, drift map | P, R, S: Opus, high. Q: Opus, medium | Covered by SWARM |
 
 New prompts are added here and in the sections below as soon as their spec is written.
 
@@ -237,7 +238,21 @@ request yourself by following docs/MERGING.md.
 
 ---
 
-## Wave 3 (next, after the Wave 2 Integration)
+## SWARM: everything that's left, in one session (Opus, effort high)
+```
+Read CLAUDE.md, docs/MERGING.md, docs/TEST_STEPS.md, docs/PLAN.md, docs/ARCHITECTURE.md and docs/specs/24-swarm.md.
+You are the lead. I'm explicitly asking you to use subagents: run spec 24 as a swarm, with as many in parallel as are
+useful, each in its own git worktree and branch. A winter storm hits tomorrow, December 23, so finish Stage 1 (the
+storm-ready build) first and tell me the moment it's published. Then keep going through Stages 2 and 3 and the Finish
+steps. Only you merge, one pull request at a time, following docs/MERGING.md. Don't stop to ask me questions: choose
+the sensible option and write it down, unless it can't be undone or needs a password, key or payment. If earlier swarm
+work exists, continue it instead of starting over. Privacy check: my first name is <TYPE YOUR FIRST NAME HERE>. Never
+write it anywhere on GitHub, and tell every subagent the same.
+```
+
+---
+
+## Wave 3 (covered by SWARM; use these only to run one piece by itself)
 
 ### L. Map hazards
 ```
