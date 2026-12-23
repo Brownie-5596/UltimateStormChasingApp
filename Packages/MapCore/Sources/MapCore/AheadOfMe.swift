@@ -62,9 +62,14 @@ public enum AheadOfMe {
         return nil
     }
 
-    /// The context for the newest point, or nil when the heading can't be told (parked, no track).
+    /// Older positions than this never count as "ahead of me" (iOS often hands out a saved one first).
+    public static let maxFixAge: TimeInterval = 30
+
+    /// The context for the newest point, or nil when the heading can't be told (parked, no track). With `now`, also nil
+    /// when that point is old.
     public static func context(from points: [TrackPoint], lookaheadMiles: Double = 2, corridorMiles: Double = 0.12,
-                               minimumMPH: Double = 5) -> AheadContext? {
+                               minimumMPH: Double = 5, now: Date? = nil) -> AheadContext? {
+        if let now, let last = points.last, now.timeIntervalSince(last.time) > maxFixAge { return nil }
         guard let last = points.last, let m = motion(from: points), m.speedMPH >= minimumMPH else { return nil }
         return AheadContext(position: last.point, heading: m.heading, speedMPH: m.speedMPH, lookaheadMiles: lookaheadMiles,
                             corridorMiles: corridorMiles, time: last.time)
