@@ -62,9 +62,14 @@ FIELDS = {
 
 
 @lru_cache(maxsize=512)
+def _index_file(url: str) -> tuple[bytes, datetime | None]:
+    return fetch(url + ".idx")
+
+
+@lru_cache(maxsize=512)
 def index(url: str) -> list[tuple[int, int | None, str]]:
     """The file's records as (first byte, last byte, description)."""
-    lines = [ln for ln in fetch(url + ".idx")[0].decode().splitlines() if ln.count(":") >= 3]
+    lines = [ln for ln in _index_file(url)[0].decode().splitlines() if ln.count(":") >= 3]
     starts = [int(ln.split(":")[1]) for ln in lines]
     out = []
     for k, ln in enumerate(lines):
@@ -76,7 +81,8 @@ def index(url: str) -> list[tuple[int, int | None, str]]:
 def find_record(records, field: str, minutes: int | None = None):
     for pattern in FIELDS[field]:
         for first, last, line in records:
-            if re.search(pattern, line) and (minutes is None or f":{minutes} min fcst:" in line):
+            wanted = f":{minutes} min fcst:" in line if minutes else " min fcst:" not in line
+            if wanted and re.search(pattern, line):
                 return first, last
     return None
 
@@ -119,7 +125,14 @@ class ModelData:
                 part, uploaded = z["part"], float(z["uploaded"])
         else:
             url = (model.quarter if quarter else model.path)(run, fh)
-            rec = find_record(index(url), field, minutes if quarter else None)
+            try:
+                records = index(url)
+            except NotThere:
+                if quarter or not model.quarter:
+                    raise
+                url = model.quarter(run, fh)    # RRFS runs outside 00, 03, 06... Z only have the 15-minute files
+                records = index(url)
+            rec = find_record(records, field, minutes if quarter else None)
             if rec is None:
                 raise NotThere(f"{url} has no {field}")
             data, stamp = fetch(url, start=rec[0], end=rec[1])
@@ -134,13 +147,15 @@ class ModelData:
         return part
 
     def has(self, model: Model, run: datetime, valid: datetime) -> bool:
-        """Is the run's file for this hour up?"""
-        fh = round((valid - run) / HOUR)
-        try:
-            index(model.path(run, fh))
-            return True
-        except NotThere:
-            return False
+        """Is the run's file for this hour up (and was it, by the deadline)?"""
+        for path in (model.path, model.quarter):
+            try:
+                stamp = path and _index_file(path(run, round((valid - run) / HOUR)))[1]
+            except NotThere:
+                continue
+            if path:
+                return not (self.deadline and stamp and stamp > self.deadline)
+        return False
 
 
 class Radar:

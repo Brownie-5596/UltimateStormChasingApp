@@ -35,7 +35,7 @@ def png(item: dict, dpi: int = 110) -> bytes:
         ax.axhline(k, color=GRID, lw=1, zorder=1)
         if r["cap_break_time"]:
             t = x(parse(r["cap_break_time"]))
-            handles["Cap weak from here on"] = ax.barh(k, width - t, left=t, height=0.5, color=CAP, zorder=1.5)
+            handles["Cap weak from here on"] = ax.barh(k, width - t, left=t, height=0.3, color=CAP, zorder=1.5)
         for key, mark, color, size, label in [("ci_time_40dbz", "o", STORM, 90, "First storm (40 dBZ)"),
                                               ("ci_time_kain", "|", COLD_MARK, 190, "First storm at -10 C (35 dBZ)"),
                                               ("uh_time", "^", ROTATION, 80, "First rotation")]:
@@ -71,7 +71,7 @@ def png(item: dict, dpi: int = 110) -> bytes:
         sub = "No HRRR run could be used"
     at = dict(xy=(0, 1), xycoords="axes fraction", textcoords="offset points", va="bottom", annotation_clip=False)
     ax.annotate(head, xytext=(0, 30), fontsize=14, fontweight="bold", color=INK, **at)
-    ax.annotate(f"{sub}. Checked {made:%a %I:%M %p %Z}.".replace(" 0", " "), xytext=(0, 11), fontsize=10.5, color=SOFT, **at)
+    ax.annotate(f"{sub}. Checked {made:%a} {made.hour % 12 or 12}:{made:%M %p %Z}.", xytext=(0, 11), fontsize=10.5, color=SOFT, **at)
     if handles:
         ax.legend(handles.values(), handles.keys(), loc="upper center", bbox_to_anchor=(0.5, -0.45 / (fig.get_figheight() * 0.62)),
                   ncol=len(handles), frameon=False, fontsize=9.5, labelcolor=INK)

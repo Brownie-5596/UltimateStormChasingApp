@@ -89,3 +89,8 @@ The main comparison is our forecast against number 2 on the `test` set.
    output, like the radar rule; at a run's last hour that can't be checked, so it counts. When a run has 15-minute output,
    the start is narrowed down to 15 minutes; otherwise the middle of the hour before the first hourly hit is used.
 2. **Replacements made** (from the 14:30 to 15:00Z radar and the HRRR file lists only): see `replaced` in `cases.json`.
+3. **Bug found after the held-back sets were run, `rrfs` set only.** RRFS runs outside 00, 03, 06... Z have no hourly file, only
+   the 15-minute one, so the 11Z run was counted as missing on all ten days. It's now read from the 15-minute file. Only
+   "HRRR plus RRFS" changed: cost 1.44 before, 1.31 after (100 km box), 2.41 before, 2.38 after (200 km box).
+4. **Not as planned:** the public archive of RRFS ensemble members starts on Sep 9, 2026, so seven of the ten `rrfs` days have
+   no members. They count as missing there, never as quiet.

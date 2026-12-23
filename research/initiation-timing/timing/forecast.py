@@ -68,8 +68,8 @@ def trend_words(hours: float | None) -> str:
     if hours is None:
         return ""
     if abs(hours) < TREND_HOURS:
-        return "holding steady"
-    return f"trending {'later' if hours > 0 else 'earlier'} by about {abs(hours):.0f} h"
+        return "held steady"
+    return f"moved {'later' if hours > 0 else 'earlier'} by about {abs(hours):.0f} h"
 
 
 def _z(t: datetime) -> str:
@@ -115,7 +115,7 @@ def summary(f: Forecast, end: datetime, trend: float | None, checked: datetime, 
         text = f"No run puts a storm in the box through {clock(end)} ({f.runs} runs)."
     words = trend_words(trend)
     if words and f.storm:
-        text += f" HRRR is {words}."
+        text += f" Over the last runs HRRR has {words}."
     return text + (f" Newest run {newest:%H}Z." if newest else "") + f" Checked {checked.astimezone(CENTRAL):%a} {clock(checked)}."
 
 

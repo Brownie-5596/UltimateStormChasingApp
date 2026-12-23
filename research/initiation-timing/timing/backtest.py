@@ -82,7 +82,8 @@ def run_case(case: dict, cache: Path, rules: list[Rule]) -> dict:
                 key = f"{model.name} {h}Z|{rule.name}|{rule.pixels}|{box}"
                 hours = min(end, start.replace(hour=h) + model.length(start.replace(hour=h)) * HOUR) - start
                 if len(got.missing) > 0.1 * (hours / HOUR + 1):
-                    out["gaps"].append(f"{model.name} {h}Z: {len(got.missing)} hours missing")
+                    gap = f"{model.name} {h}Z: {len(got.missing)} hours missing"
+                    out["gaps"] += [gap] * (gap not in out["gaps"])
                     out["runs"][key] = "missing"
                 else:
                     out["runs"][key] = _iso(got.time)

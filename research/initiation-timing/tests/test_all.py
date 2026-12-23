@@ -62,6 +62,7 @@ def test_index_parsing(monkeypatch):
     text = "1:0:d=1:A:x:1 hour fcst:\n2:100:d=1:B:x:1 hour fcst:\n3:100:d=1:C:x:1 hour fcst:\n4:250:d=1:D:x:1 hour fcst:\n"
     monkeypatch.setattr(sources, "fetch", lambda url: (text.encode(), None))
     sources.index.cache_clear()
+    sources._index_file.cache_clear()
     assert [r[:2] for r in sources.index("u")] == [(0, 99), (100, 249), (100, 249), (250, None)]
 
 
@@ -152,9 +153,9 @@ def test_combine():
 
 def test_trend():
     runs = [(T(10), T(20)), (T(11), None), (T(12), T(21)), (T(13), T(22))]
-    assert trend_hours(runs) == 2 and trend_words(2) == "trending later by about 2 h"
+    assert trend_hours(runs) == 2 and trend_words(2) == "moved later by about 2 h"
     assert trend_hours(runs[:2]) is None and trend_words(None) == ""
-    assert trend_words(-1.5).startswith("trending earlier") and trend_words(0.5) == "holding steady"
+    assert trend_words(-1.5).startswith("moved earlier") and trend_words(0.5) == "held steady"
 
 
 def test_times_are_said_in_both_clocks():
@@ -209,6 +210,12 @@ def test_check_builds_what_the_dashboard_reads(monkeypatch, tmp_path):
     assert feed["items"][0]["image_url"].startswith("data:image/png;base64,")
 
 
+def test_window_shown_stays_inside_the_hours_checked(monkeypatch, tmp_path):
+    monkeypatch.setattr(live, "ModelData", FakeData)
+    f = live.check("x", 42.03, -97.42, 100, date(2026, 7, 15), T(19, 20), tmp_path, Settings(widen_hours=9))["forecast"]
+    assert f["early"] == "2026-07-15T19:00:00Z" and f["late"] == "2026-07-16T04:00:00Z"
+
+
 def test_no_connection_is_never_a_quiet_day(monkeypatch, tmp_path):
     class Down(FakeData):
         def has(self, *a):
@@ -250,3 +257,33 @@ def test_late_files_are_refused(tmp_path):
         else:
             with pytest.raises(NotThere):
                 data.field(HRRR, T(13), T(20), "refc")
+
+
+def test_replays_skip_runs_that_were_not_up_yet(monkeypatch):
+    monkeypatch.setattr(sources, "fetch", lambda url: (b"1:0:d=1:A:x:1 hour fcst:", T(15, 28)))
+    sources._index_file.cache_clear()
+    w = geo.ModelWindow(42.03, -97.42)
+    assert sources.ModelData(w).has(HRRR, T(14), T(4, d=16))
+    assert not sources.ModelData(w, deadline=T(15)).has(HRRR, T(14), T(4, d=16))
+    sources._index_file.cache_clear()
+
+
+def test_rrfs_runs_with_only_15_minute_files(monkeypatch):
+    line = b"1:0:d=1:REFC:entire atmosphere:375 min fcst:\n2:50:d=1:REFC:entire atmosphere:7 hour fcst:"
+    asked = []
+
+    def fake(url, params=None, start=None, end=None):
+        if ".subh." not in url:
+            raise NotThere(url)
+        if start is None:
+            return line, T(12)
+        asked.append(start)
+        return b"", T(12)
+    monkeypatch.setattr(sources, "fetch", fake)
+    monkeypatch.setattr(sources, "_values", lambda *a: np.zeros((geo.NY, geo.NX)))
+    sources._index_file.cache_clear(), sources.index.cache_clear()
+    data = sources.ModelData(geo.ModelWindow(42.03, -97.42))
+    assert data.has(sources.RRFS, T(11), T(18))
+    data.field(sources.RRFS, T(11), T(18), "refc")
+    assert asked == [50]
+    sources._index_file.cache_clear(), sources.index.cache_clear()
