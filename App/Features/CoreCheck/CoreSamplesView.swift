@@ -78,7 +78,7 @@ struct CoreSamplesView: View {
                 if center.mayBeMoving {
                     Text("Stop first, then add a sample.").foregroundStyle(.secondary)
                 } else {
-                    BigButton(title: "Add a sample", systemImage: "plus") { editing = CoreSample(time: Date(), point: model.livePoint, hailInches: 0) }
+                    BigButton(title: "Add a sample", systemImage: "plus") { editing = CoreSample(time: Date(), point: center.goodPoint, hailInches: 0) }
                 }
                 if let p = samples.problem { Text(p).foregroundStyle(.orange) }
             } footer: { Text("Wait until the storm has passed before you get out to measure.") }
@@ -172,7 +172,7 @@ private struct SampleSheet: View {
                     if let p = sample.point {
                         LabeledContent("Position", value: String(format: "%.3f, %.3f", p.lat, p.lon))
                     } else { Text("No position saved. Radar can't be compared without one.").foregroundStyle(.secondary) }
-                    if let you = model.livePoint {
+                    if let you = CoreCheckCenter.shared.goodPoint {
                         Button { sample.point = you } label: { Label("Use where I am now", systemImage: "location").frame(minHeight: 44) }
                     }
                 }

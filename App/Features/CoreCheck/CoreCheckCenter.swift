@@ -217,6 +217,9 @@ final class CoreCheckCenter: ObservableObject {
         return nil
     }
 
+    /// Your position if it's new enough to use, without asking for one.
+    var goodPoint: GeoPoint? { positionProblem(Date()) == nil ? MapToolsCenter.shared.fix?.point : nil }
+
     /// Your position now, asked for again when it's old. Nil when there's none good enough.
     private func here() async -> GeoPoint? {
         // Waiting for one takes 8 seconds: not for every storm in a row when there's none to be had.
@@ -310,7 +313,8 @@ final class CoreCheckCenter: ObservableObject {
         // A position without a speed counts as moving; no position at all isn't a drive.
         if motion == .moving || motion == .unknown && fixes.last.map({ $0.age(now: now) < 300 }) ?? false { lastMoved = now }
         opened = opened.filter { now.timeIntervalSince($0.value) < 3600 }
-        let near = model.livePoint.map { y in (scan?.storms ?? []).contains { $0.miles(to: y, at: now) <= 40 } } ?? false
+        // Only decides whether to download: an old position is fine here.
+        let near = MapToolsCenter.shared.fix.map { y in (scan?.storms ?? []).contains { $0.miles(to: y.point, at: now) <= 40 } } ?? false
         if out {
             if near || now.timeIntervalSince(lastTry) >= 600 { await refresh() }
         } else if model.selectedTab == .map, UIApplication.shared.applicationState == .active,
