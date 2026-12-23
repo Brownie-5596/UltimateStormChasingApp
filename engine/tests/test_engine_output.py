@@ -24,7 +24,6 @@ OUT = FIXTURES / "engine_output"
 KEY = "abcd-efgh-jkmn-pqrs-tuvw"
 CFG = """
 home: {places: ["Omaha, NE"]}
-trusted_sources: {on: false}
 publish: {min_seconds_between_ntfy: 0}
 sources:
   - {kind: bluesky, name: KTIV News 4, accounts: [ktiv.com], trust: known, area: {near: "Sioux City, IA"}}

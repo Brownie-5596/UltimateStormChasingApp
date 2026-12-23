@@ -231,7 +231,7 @@ public enum LocalTopic: String, Codable, CaseIterable, Hashable, Sendable {
 
     public var label: String {
         switch self {
-        case .all: return "Everything"
+        case .all: return "All"
         case .important: return "Urgent"
         case .roads: return "Roads"
         case .damage: return "Damage"

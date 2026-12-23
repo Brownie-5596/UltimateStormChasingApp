@@ -65,6 +65,7 @@ public struct LocalReportsLayer: MapLayerModule {
         rows.append(.init("Source", (f.string("source") ?? "Unknown") + (count > 1 ? " (+\(count - 1) more)" : "")))
         if let t = f.string("trust"), !t.isEmpty { rows.append(.init("Trust", t)) }
         if let a = f.string("about"), !a.isEmpty { rows.append(.init("About", a)) }
+        if let o = f.string("official"), !o.isEmpty { rows.append(.init("511", o)) }
         if let t = f.string("lastAt").flatMap(ISO8601.parse) { rows.append(.init("When", LocalMapLayer.ago(t))) }
         if let p = f.location, let d = MapYou.shared.distanceText(to: p) { rows.append(.init("From you", d)) }
         if let place = f.string("place"), !place.isEmpty { rows.append(.init("Place", place)) }
@@ -114,7 +115,7 @@ public extension LocalMapLayer {
     static func imageName(_ icon: String) -> String { "local.reports.icon." + icon }
 
     /// The groups as map features (one point per group with a place), newest and most urgent on top.
-    static func builder(_ clusters: [LocalCluster]) -> GeoJSONBuilder {
+    static func builder(_ clusters: [LocalCluster], roads: Official511? = nil) -> GeoJSONBuilder {
         var b = GeoJSONBuilder()
         // Old posts going around again aren't happening now, so they aren't on the map.
         for c in clusters where !c.isOld && c.verdict != "false" {
@@ -132,6 +133,7 @@ public extension LocalMapLayer {
             let about = c.road?.line ?? c.damage?.line ?? ""
             if !about.isEmpty { props["about"] = .string(c.stayClear ? about + ". Stay clear." : about) }
             else if c.stayClear { props["about"] = "Stay clear" }
+            if let m = roads?.match(c) { props["official"] = .string(m.text) }
             if let u = r.link { props["url"] = .string(u.absoluteString) }
             b.point(p, id: c.id, properties: props)
         }

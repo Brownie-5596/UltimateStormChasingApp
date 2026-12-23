@@ -20,6 +20,9 @@ struct LocalModule: AppModule {
             await LocalStore.shared.refresh(services: services, model: AppModel.shared)
         case LocalInfo.historyJob:
             LocalStore.shared.history.prune(keepDays: services.chase.module(LocalSettings.self).keepHistoryDays)
+        case LocalInfo.positionJob:
+            await EngineConnection.shared.sendPosition(model: AppModel.shared, services: services)
+            await EngineConnection.shared.sendVotes()
         default:
             break
         }
@@ -29,5 +32,6 @@ struct LocalModule: AppModule {
         LocalStore.shared.loadRecentHistory()
         // The "Local reports" layer on the main Map (spec 20).
         LocalMapFeeder.shared.start()
+        EngineConnection.shared.watchSpeech(AppModel.shared.speech)
     }
 }

@@ -10,6 +10,7 @@ public enum LocalInfo {
     public static let mapLayer = "local.reports"
     public static let pollJob = "local.poll"
     public static let historyJob = "local.history-prune"
+    public static let positionJob = "local.engine-position"
 
     public static let manifest = ModuleManifest(
         id: moduleID, name: "Local reports",
@@ -21,6 +22,9 @@ public enum LocalInfo {
             // Small JSON downloads; Data Saver doubles the interval. Urgent items still arrive within a few minutes.
             BackgroundJob(id: pollJob, title: "Check local report sources", everySeconds: 90, dataUse: .light),
             BackgroundJob(id: historyJob, title: "Tidy old local report history", everySeconds: 6 * 3600, dataUse: .none,
+                          onlyWhileMonitoring: false),
+            // Under 1 KB each, and only while a chase is open.
+            BackgroundJob(id: positionJob, title: "Tell your PC roughly where you are", everySeconds: 300, dataUse: .none,
                           onlyWhileMonitoring: false),
         ])
 }

@@ -8,8 +8,10 @@ import LocalCore
 struct LocalFeedView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var services: ChaseServices
+    @Environment(\.horizontalSizeClass) private var width
     @ObservedObject private var store = LocalStore.shared
-    @State private var onlyImportant = false
+    @ObservedObject private var engine = EngineConnection.shared
+    @State private var topic = LocalTopic.all
     @State private var showWhoToCall = false
     @State private var showFormatter = false
 
@@ -18,17 +20,18 @@ struct LocalFeedView: View {
 
     var body: some View {
         let all = store.visible(settings: settings, model: model)
-        let important = all.filter { $0.urgency.level >= .notable }
-        let shown = glance ? Array(important.prefix(6)) : (onlyImportant ? important : all)
+        let shown = glance ? Array(all.filter(LocalTopic.important.matches).prefix(6)) : all.filter(topic.matches)
+        let roads = Official511.now()
         List {
             Section {
                 LocalActionBar(showWhoToCall: $showWhoToCall, showFormatter: $showFormatter)
                     .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
                 statusLine(total: all.count)
                 if !glance {
-                    Picker("Show", selection: $onlyImportant) {
-                        Text("Everything (\(all.count))").tag(false)
-                        Text("Urgent & notable (\(important.count))").tag(true)
+                    Picker("Show", selection: $topic) {
+                        ForEach(LocalTopic.allCases, id: \.self) { t in
+                            Text(width == .compact ? t.label : "\(t.label) (\(all.filter(t.matches).count))").tag(t)
+                        }
                     }
                     .pickerStyle(.segmented)
                 }
@@ -41,7 +44,7 @@ struct LocalFeedView: View {
                         NavigationLink {
                             LocalClusterDetailView(clusterID: c.id)
                         } label: {
-                            LocalClusterRow(cluster: c, you: model.youPoint, glance: glance)
+                            LocalClusterRow(cluster: c, you: model.youPoint, glance: glance, road511: roads.match(c), buttons: !glance)
                         }
                         .swipeActions(edge: .trailing) {
                             Button {
@@ -92,6 +95,11 @@ struct LocalFeedView: View {
         HStack(spacing: 8) {
             if store.loading { ProgressView().controlSize(.small) }
             VStack(alignment: .leading, spacing: 2) {
+                TimelineView(.periodic(from: .now, by: 10)) { t in
+                    Label(engine.line(now: t.date), systemImage: engine.icon)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(engine.color)
+                }
                 Text(store.lastRefresh.map { "Checked \($0.ago)" } ?? "Not checked yet")
                     .font(.subheadline)
                 Text("\(settings.scope.label)\(settings.scope == .withinMiles ? " (\(Int(settings.radiusMiles)) mi)" : "")"
@@ -194,6 +202,10 @@ struct LocalClusterRow: View {
     let cluster: LocalCluster
     let you: GeoPoint?
     var glance = false
+    /// What the state's own road reports say about it.
+    var road511: Official511.Match?
+    /// Open the post, True and False under the text.
+    var buttons = false
 
     var body: some View {
         let r = cluster.primary
@@ -204,7 +216,8 @@ struct LocalClusterRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     IconImage(LocalStyle.icon(cluster)).foregroundStyle(color)
-                    if cluster.urgency.level >= .notable { Pill(text: cluster.urgency.level.label, color: color) }
+                    if cluster.isOld { Pill(text: "Old post", color: .gray) }
+                    else if cluster.urgency.level >= .notable { Pill(text: cluster.urgency.level.label, color: color) }
                     Text(cluster.sources.count > 1 ? "\(r.source) +\(cluster.sources.count - 1)" : r.source)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
@@ -214,6 +227,8 @@ struct LocalClusterRow: View {
                 Text(r.text)
                     .font(glance ? .title3 : .body)
                     .lineLimit(glance ? 3 : 4)
+                    .foregroundStyle(cluster.isOld || cluster.verdict == "false" ? .secondary : .primary)
+                LocalTrustLines(cluster: cluster, road511: road511)
                 HStack(spacing: 8) {
                     if let place = cluster.place, !place.label.isEmpty {
                         Label(place.label, systemImage: "mappin.and.ellipse").lineLimit(1)
@@ -225,12 +240,83 @@ struct LocalClusterRow: View {
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                if buttons { LocalAnswerButtons(cluster: cluster) }
             }
         }
         .padding(.leading, 18)
         .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 6) }
         .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: buttons ? .contain : .combine)
+    }
+}
+
+extension EngineConnection {
+    var icon: String {
+        switch state() {
+        case .connected: return "checkmark.circle.fill"
+        case .backup: return "arrow.triangle.branch"
+        case .waiting, .notSetUp: return "desktopcomputer"
+        case .unreachable: return "wifi.slash"
+        }
+    }
+
+    var color: Color {
+        switch state() {
+        case .connected: return .green
+        case .backup, .unreachable: return .orange
+        case .waiting, .notSetUp: return .secondary
+        }
+    }
+}
+
+/// Who says so, what it's about, what 511 says, and any caution.
+struct LocalTrustLines: View {
+    let cluster: LocalCluster
+    var road511: Official511.Match?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Label(cluster.trustLine, systemImage: cluster.trust.systemImage)
+                .foregroundStyle(cluster.trust == .official ? Color.green : cluster.trust == .known ? Color.blue : Color.secondary)
+            if let road = cluster.road { Label(road.line, systemImage: road.status == .reopened ? "road.lanes" : "nosign") }
+            if let m = road511 { Label(m.text, systemImage: "signpost.right") }
+            if let d = cluster.damage { Label(d.line, systemImage: "house") }
+            if cluster.stayClear {
+                Label("Stay clear: rescue or closed area", systemImage: "hand.raised.fill").foregroundStyle(.red)
+            }
+            if let why = cluster.oldWhy { Label(why, systemImage: "clock.arrow.circlepath").foregroundStyle(.orange) }
+            if cluster.verdict == "true" { Label("You marked it true", systemImage: "hand.thumbsup") }
+            if cluster.verdict == "false" { Label("You marked it false", systemImage: "hand.thumbsdown") }
+        }
+        .font(.subheadline)
+    }
+}
+
+/// **Open the post**, **True**, **False**.
+struct LocalAnswerButtons: View {
+    @ObservedObject private var engine = EngineConnection.shared
+    let cluster: LocalCluster
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let url = cluster.primary.link {
+                Button { UIApplication.shared.open(url) } label: {
+                    Label("Open the post", systemImage: "arrow.up.forward.square").frame(minHeight: 36)
+                }
+            }
+            answer("True", "hand.thumbsup", .right)
+            answer("False", "hand.thumbsdown", .wrong)
+        }
+        .font(.subheadline)
+        .buttonStyle(.bordered)
+    }
+
+    private func answer(_ title: String, _ icon: String, _ v: EngineLink.Verdict) -> some View {
+        let on = cluster.verdict == v.rawValue
+        return Button { engine.vote(cluster, v) } label: {
+            Label(title, systemImage: on ? icon + ".fill" : icon).frame(minHeight: 36)
+        }
+        .tint(on ? (v == .right ? .green : .red) : .secondary)
     }
 }
 
@@ -246,6 +332,7 @@ struct LocalClusterDetailView: View {
 
     var body: some View {
         if let c = store.clusters.first(where: { $0.id == clusterID }) {
+            let match = Official511.now().match(c)
             List {
                 Section {
                     HStack {
@@ -260,6 +347,16 @@ struct LocalClusterDetailView: View {
                             LabeledContent("From you", value: d)
                         }
                     }
+                    LocalTrustLines(cluster: c, road511: match)
+                    LocalAnswerButtons(cluster: c)
+                    if match != nil, let site = Official511.website(c.place?.state) {
+                        Link(destination: site) { Label("Open the state's road page", systemImage: "signpost.right") }
+                    }
+                    // Broadcastify's feeds for that county, played in the app like everywhere else.
+                    if let county = c.place?.resolvedCounty, c.place?.precision?.isRough != true {
+                        CountyScannerRow(county: county, detail: "Listen to scanners here")
+                    }
+                    LabeledContent("First said by", value: c.firstSource)
                     LabeledContent("First reported", value: c.firstAt.formatted(date: .omitted, time: .shortened) + " (\(c.firstAt.ago))")
                     if c.point != nil {
                         Button { LocalMapFeeder.shared.showOnMap(clusterID: c.id) } label: { Label("Show on map", systemImage: "map") }
@@ -277,12 +374,13 @@ struct LocalClusterDetailView: View {
                         HStack {
                             Label(r.sourceKind.label, systemImage: r.sourceKind.systemImage)
                             Spacer()
-                            Text(r.postedAt.formatted(date: .omitted, time: .shortened))
+                            Text((r.timeApproximate == true ? "about " : "") + r.postedAt.formatted(date: .abbreviated, time: .shortened))
                         }
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        LocalReportOrigin(report: r)
                         if let url = r.link {
-                            Link(destination: url) { Label("Open the original", systemImage: "arrow.up.forward.square") }
+                            Link(destination: url) { Label("Open the post", systemImage: "arrow.up.forward.square") }
                         }
                         Button {
                             var s = settings
@@ -330,6 +428,25 @@ struct LocalClusterDetailView: View {
         } else {
             ContentUnavailableView("This item is gone", systemImage: "tray", description: Text("It's older than a day or was merged."))
         }
+    }
+}
+
+/// One report's label, where a repost really comes from, and the source's record.
+struct LocalReportOrigin: View {
+    let report: LocalReport
+
+    var body: some View {
+        Label(report.trustLevel.label, systemImage: report.trustLevel.systemImage).font(.subheadline)
+        if let o = report.origin {
+            let when = o.postedAt.map { " · " + $0.formatted(date: .abbreviated, time: .shortened) } ?? ""
+            if let u = o.url.flatMap(URL.init(string:)), u.scheme == "https" {
+                Link(destination: u) { Label("First posted by \(o.source ?? "someone else")\(when)", systemImage: "arrow.2.squarepath") }
+            } else {
+                Label("First posted by \(o.source ?? "someone else")\(when)", systemImage: "arrow.2.squarepath")
+            }
+        }
+        if report.isOld { Label(report.oldWhy ?? "Old post", systemImage: "clock.arrow.circlepath").foregroundStyle(.orange) }
+        if let t = report.trackRecord { Label(t.line, systemImage: "chart.bar").font(.caption).foregroundStyle(.secondary) }
     }
 }
 
