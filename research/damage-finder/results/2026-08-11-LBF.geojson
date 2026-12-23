@@ -1,0 +1,915 @@
+{
+ "type": "FeatureCollection",
+ "title": "2026-08-11-LBF",
+ "experimental": true,
+ "caution": "Ranked guesses from radar and reports, not a survey. Real damage can be missing from this list. Ask before going onto private land, and stay clear of emergency crews and downed power lines.",
+ "windowStart": "2026-08-11T12:00:00Z",
+ "windowEnd": "2026-08-12T12:00:00Z",
+ "generated": "2026-12-23T04:54:14Z",
+ "notes": [
+  "33 storm reports used. 0 written by or quoting a survey were left out, and 0 came after the cutoff time.",
+  "No debris file, so debris signatures were not checked. That says nothing about any spot.",
+  "No damage posts file from the engine, so local posts were not checked.",
+  "Newest rotation file used: 2026-08-12 12:00 UTC.",
+  "1 places had no public road within 3 km and are listed separately."
+ ],
+ "sources": "NOAA MRMS and ProbSevere, NEXRAD Level II, N W S storm reports via Iowa Environmental Mesonet, U.S. Census TIGER roads",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.33804,
+     41.2575
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 1,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 65.7,
+    "time": "2026-08-12T01:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.013 per second above its surroundings, averaged along 8 km",
+     "KUEX saw 48 kt of rotation, 6387 ft up",
+     "radar wind up to 105 mph, 6387 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 30.3,
+     "tornado chance": 0.5,
+     "radar rotation": 24.9,
+     "radar wind": 10.0
+    },
+    "road": "Rd 455",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.04,
+    "radarPeak": [
+     -99.3375,
+     41.2575
+    ],
+    "rotation_per_s": 0.0127,
+    "storm_heading": 104,
+    "probtor_pct": 1,
+    "radar": "KUEX",
+    "beam_height_km": 1.9,
+    "vrot_kt": 48,
+    "radar_wind_mph": 105
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.22533,
+     41.15258
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 2,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 60.8,
+    "time": "2026-08-12T01:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.011 per second above its surroundings, averaged along 8 km",
+     "KUEX saw 97 kt of rotation, 5306 ft up",
+     "radar wind up to 154 mph, 5306 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 25.8,
+     "radar rotation": 25.0,
+     "radar wind": 10.0
+    },
+    "road": "Rd 461",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.24,
+    "radarPeak": [
+     -99.2225,
+     41.1525
+    ],
+    "rotation_per_s": 0.0114,
+    "storm_heading": 104,
+    "radar": "KUEX",
+    "beam_height_km": 1.6,
+    "vrot_kt": 97,
+    "radar_wind_mph": 154
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.5525,
+     42.8825
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 3,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 45.8,
+    "time": "2026-08-12T05:37:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 15%",
+     "KLNX saw 34 kt of rotation, 4629 ft up",
+     "radar wind up to 65 mph, 4629 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 5.8,
+     "tornado chance": 7.5,
+     "radar rotation": 12.8,
+     "radar wind": 2.2,
+     "wind reports": 17.4
+    },
+    "road": "N Cherry St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.0,
+    "radarPeak": [
+     -100.5525,
+     42.8825
+    ],
+    "rotation_per_s": 0.0056,
+    "storm_heading": 123,
+    "probtor_pct": 15,
+    "radar": "KLNX",
+    "beam_height_km": 1.4,
+    "vrot_kt": 34,
+    "radar_wind_mph": 65,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.2575,
+     42.9623
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 4,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 43.9,
+    "time": "2026-08-12T05:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.005 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 15%",
+     "KLNX saw 34 kt of rotation, 5422 ft up",
+     "radar wind up to 77 mph, 5422 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 2.7,
+     "tornado chance": 7.5,
+     "radar rotation": 12.5,
+     "radar wind": 6.0,
+     "wind reports": 15.2
+    },
+    "road": "Sparks North Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.41,
+    "radarPeak": [
+     -100.2625,
+     42.9625
+    ],
+    "rotation_per_s": 0.0048,
+    "storm_heading": 123,
+    "probtor_pct": 15,
+    "radar": "KLNX",
+    "beam_height_km": 1.7,
+    "vrot_kt": 34,
+    "radar_wind_mph": 77,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -102.00153,
+     42.40401
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 5,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 36.4,
+    "time": "2026-08-12T02:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.010 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 21%",
+     "KLNX saw 27 kt of rotation, 6262 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 19.3,
+     "tornado chance": 10.5,
+     "radar rotation": 6.7
+    },
+    "road": "Runner Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 1.16,
+    "radarPeak": [
+     -101.9875,
+     42.4025
+    ],
+    "rotation_per_s": 0.0095,
+    "storm_heading": 139,
+    "probtor_pct": 21,
+    "radar": "KLNX",
+    "beam_height_km": 1.9,
+    "vrot_kt": 27,
+    "radar_wind_mph": 37
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.91748,
+     42.81323
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 6,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 35.9,
+    "time": "2026-08-12T06:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.010 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 14%",
+     "KLNX saw 25 kt of rotation, 4388 ft up",
+     "radar wind up to 71 mph, 4388 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 20.4,
+     "tornado chance": 7.0,
+     "radar rotation": 4.4,
+     "radar wind": 4.1
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.08,
+    "radarPeak": [
+     -100.9175,
+     42.8125
+    ],
+    "rotation_per_s": 0.0098,
+    "storm_heading": 102,
+    "probtor_pct": 14,
+    "radar": "KLNX",
+    "beam_height_km": 1.3,
+    "vrot_kt": 25,
+    "radar_wind_mph": 71
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.80237,
+     42.82411
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 7,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 34.7,
+    "time": "2026-08-12T06:12:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "radar tornado chance (ProbTor) reached 17%",
+     "2 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "tornado chance": 8.5,
+     "wind reports": 26.2
+    },
+    "road": "State Hwy 12",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.38,
+    "radarPeak": [
+     -99.8025,
+     42.8275
+    ],
+    "storm_heading": 110,
+    "probtor_pct": 17,
+    "radar": "KLNX",
+    "beam_height_km": 1.7,
+    "vrot_kt": 16,
+    "radar_wind_mph": 29,
+    "wind_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.41558,
+     42.97752
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 8,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 39.6,
+    "time": "2026-08-12T05:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 20%",
+     "KLNX saw 30 kt of rotation, 5393 ft up",
+     "radar wind up to 162 mph, 5393 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 10.3,
+     "tornado chance": 10.0,
+     "radar rotation": 9.2,
+     "radar wind": 10.0
+    },
+    "road": "Hidden Timber",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.66,
+    "radarPeak": [
+     -100.4075,
+     42.9775
+    ],
+    "rotation_per_s": 0.0069,
+    "storm_heading": 116,
+    "probtor_pct": 20,
+    "radar": "KLNX",
+    "beam_height_km": 1.6,
+    "vrot_kt": 30,
+    "radar_wind_mph": 162
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.76846,
+     42.9627
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 9,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 32.0,
+    "time": "2026-08-12T06:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.005 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 17%",
+     "2 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 3.0,
+     "tornado chance": 8.5,
+     "wind reports": 20.5
+    },
+    "road": "US Hwy 183",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 1.3,
+    "radarPeak": [
+     -99.7525,
+     42.9625
+    ],
+    "rotation_per_s": 0.0049,
+    "storm_heading": 110,
+    "probtor_pct": 17,
+    "radar": "KLNX",
+    "beam_height_km": 2.0,
+    "vrot_kt": 10,
+    "radar_wind_mph": 57,
+    "wind_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.61639,
+     42.96909
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 10,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 36.9,
+    "time": "2026-08-12T05:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 20%",
+     "KLNX saw 36 kt of rotation, 5224 ft up",
+     "radar wind up to 67 mph, 5224 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 10.1,
+     "tornado chance": 10.0,
+     "radar rotation": 14.0,
+     "radar wind": 2.8
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.74,
+    "radarPeak": [
+     -100.6175,
+     42.9625
+    ],
+    "rotation_per_s": 0.0069,
+    "storm_heading": 116,
+    "probtor_pct": 20,
+    "radar": "KLNX",
+    "beam_height_km": 1.6,
+    "vrot_kt": 36,
+    "radar_wind_mph": 67
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.18817,
+     42.81342
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 11,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 29.6,
+    "time": "2026-08-12T07:12:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 9.4,
+     "tornado chance": 4.0,
+     "wind reports": 16.2
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.12,
+    "radarPeak": [
+     -99.1875,
+     42.8125
+    ],
+    "rotation_per_s": 0.0067,
+    "storm_heading": 105,
+    "probtor_pct": 8,
+    "radar": "KLNX",
+    "beam_height_km": 2.4,
+    "vrot_kt": 28,
+    "radar_wind_mph": 66,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.4885,
+     42.91556
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 12,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 28.1,
+    "time": "2026-08-12T06:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.005 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 17%",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 2.4,
+     "tornado chance": 8.5,
+     "wind reports": 17.1
+    },
+    "road": "State Hwy 12",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.6,
+    "radarPeak": [
+     -99.4825,
+     42.9125
+    ],
+    "rotation_per_s": 0.0047,
+    "storm_heading": 110,
+    "probtor_pct": 17,
+    "radar": "KLNX",
+    "beam_height_km": 2.3,
+    "vrot_kt": 29,
+    "radar_wind_mph": 59,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -102.51673,
+     42.84281
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 13,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 26.3,
+    "time": "2026-08-12T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.009 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 17%"
+    ],
+    "pointsBy": {
+     "rotation": 17.8,
+     "tornado chance": 8.5
+    },
+    "road": "State Hwy 87",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.07,
+    "radarPeak": [
+     -102.5175,
+     42.8425
+    ],
+    "rotation_per_s": 0.0091,
+    "storm_heading": 152,
+    "probtor_pct": 17,
+    "radar": "KUDX",
+    "beam_height_km": 2.5,
+    "vrot_kt": 36,
+    "radar_wind_mph": 134
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.84658,
+     42.7986
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 14,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 29.7,
+    "time": "2026-08-12T06:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.008 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 14%",
+     "KLNX saw 26 kt of rotation, 4166 ft up",
+     "radar wind up to 70 mph, 4166 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 13.0,
+     "tornado chance": 7.0,
+     "radar rotation": 5.8,
+     "radar wind": 3.8
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.83,
+    "radarPeak": [
+     -100.8525,
+     42.7925
+    ],
+    "rotation_per_s": 0.0077,
+    "storm_heading": 102,
+    "probtor_pct": 14,
+    "radar": "KLNX",
+    "beam_height_km": 1.3,
+    "vrot_kt": 26,
+    "radar_wind_mph": 70
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.98408,
+     42.83875
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 15,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 28.3,
+    "time": "2026-08-12T05:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.008 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 17%",
+     "KLNX saw 26 kt of rotation, 4662 ft up",
+     "radar wind up to 60 mph, 4662 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 13.8,
+     "tornado chance": 8.5,
+     "radar rotation": 5.4,
+     "radar wind": 0.6
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.19,
+    "radarPeak": [
+     -100.9825,
+     42.8375
+    ],
+    "rotation_per_s": 0.0079,
+    "storm_heading": 122,
+    "probtor_pct": 17,
+    "radar": "KLNX",
+    "beam_height_km": 1.4,
+    "vrot_kt": 26,
+    "radar_wind_mph": 60
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.1975,
+     42.9625
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot-no-road",
+    "rank": null,
+    "hazard": "tornado",
+    "confidence": "long shot",
+    "points": 41.0,
+    "time": "2026-08-12T05:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.010 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 15%",
+     "KLNX saw 34 kt of rotation, 6000 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 20.7,
+     "tornado chance": 7.5,
+     "radar rotation": 12.8
+    },
+    "road": null,
+    "roadKind": null,
+    "kmFromRadarPeak": null,
+    "radarPeak": [
+     -101.1975,
+     42.9625
+    ],
+    "rotation_per_s": 0.0099,
+    "storm_heading": 123,
+    "probtor_pct": 15,
+    "radar": "KLNX",
+    "beam_height_km": 1.8,
+    "vrot_kt": 34,
+    "radar_wind_mph": 48
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -102.50058,
+     42.88806
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 1,
+    "road": "",
+    "kmFromRadarPeak": 0.57,
+    "radarHailInches": 2.61,
+    "time": "2026-08-12T00:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.29073,
+     41.44497
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 2,
+    "road": "Diamond Bar Rd",
+    "kmFromRadarPeak": 0.36,
+    "radarHailInches": 2.49,
+    "time": "2026-08-11T21:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -102.18475,
+     42.69633
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 3,
+    "road": "",
+    "kmFromRadarPeak": 1.26,
+    "radarHailInches": 2.43,
+    "time": "2026-08-12T01:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -102.34494,
+     42.84338
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 4,
+    "road": "680th Rd",
+    "kmFromRadarPeak": 0.18,
+    "radarHailInches": 2.34,
+    "time": "2026-08-12T00:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.95607,
+     42.77733
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 5,
+    "road": "",
+    "kmFromRadarPeak": 0.86,
+    "radarHailInches": 2.27,
+    "time": "2026-08-12T06:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.81812,
+     42.74507
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 6,
+    "road": "",
+    "kmFromRadarPeak": 0.56,
+    "radarHailInches": 2.13,
+    "time": "2026-08-12T06:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.06266,
+     42.87189
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 7,
+    "road": "Lehrman Rd",
+    "kmFromRadarPeak": 1.48,
+    "radarHailInches": 1.97,
+    "time": "2026-08-12T05:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.21588,
+     42.99872
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 8,
+    "road": "",
+    "kmFromRadarPeak": 0.42,
+    "radarHailInches": 1.87,
+    "time": "2026-08-12T05:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -102.28341,
+     42.745
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 9,
+    "road": "",
+    "kmFromRadarPeak": 0.13,
+    "radarHailInches": 1.81,
+    "time": "2026-08-12T01:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.76828,
+     42.97495
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 10,
+    "road": "US Hwy 183",
+    "kmFromRadarPeak": 0.55,
+    "radarHailInches": 1.78,
+    "time": "2026-08-12T06:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  }
+ ]
+}

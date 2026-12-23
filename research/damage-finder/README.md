@@ -3,7 +3,10 @@
 After storms, this makes a ranked list and a map of places where damage is most likely, moved to the nearest public
 road, with the reasons for each. It runs on a PC (Windows or Linux), not on the iPad. It's a proof of concept.
 
-**How well it works:** see [REPORT.md](REPORT.md). In short, it's a list of good guesses. It is not a survey, it misses
+It looks for thunderstorm damage only: tornadoes, wind and hail. It does nothing for snow or ice.
+
+**How well it works:** see [REPORT.md](REPORT.md). In short, it finds about as many surveyed tornado paths as following
+the storm reports does, and some that nobody reported. It is not a survey, it misses
 weak and short tornadoes, and a place that isn't on the list can still have damage.
 
 ## Setting it up (once)
@@ -50,7 +53,8 @@ pip install -r requirements-satellite.txt
 python -m damagefinder satellite --spots out/spots.geojson
 ```
 Looks for a fresh streak of lost green near each spot, using free Sentinel-2 pictures from before and after. It adds a
-note to the file and never changes the ranking. Read what REPORT.md says about it before trusting it.
+note to the file and never changes the ranking. **In the test it couldn't tell tornado paths from other places**, so
+don't decide anything by it.
 
 ## What the ranking uses
 | Evidence | From | Most points |
@@ -127,5 +131,6 @@ The file also carries `caution` and `notes`. Show both wherever the spots are sh
 python -m verify.select_events --cache work > results/events.json
 python -m verify.evaluate --cache work --split tuning
 python -m verify.evaluate --cache work --split held-out
+python -m verify.summary
 python -m pytest
 ```

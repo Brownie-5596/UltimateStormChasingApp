@@ -63,3 +63,5 @@ The settings and code were frozen in the commit named "Damage finder: settings f
 After the held-out days were run (settings and ranking code unchanged; the first run's scores and the rerun's match):
 - **"Radar only" comparison added:** the finder with storm reports switched off, to see what each part brings.
 - Distances per track are now kept for every list, and the maps draw the survey on top of the spots so it can be seen.
+- A debris area now counts for its whole time span, and roads without a name carry a warning. Neither touches the
+  scores: no debris file was used.

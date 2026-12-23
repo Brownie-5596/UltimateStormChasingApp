@@ -81,7 +81,7 @@ def main(argv=None) -> int:
             t = min(a.at or now, now) if a.at else now - timedelta(minutes=2)
             rows, notes = hail.on_the_ground(area, t, a.cache, roads, log=say)
             lines = [f"Big hail that may still be on the ground at {output.clock(t)}", ""]
-            lines += [f"{r['rank']}. {r['lat']:.4f}, {r['lon']:.4f}, {r['road'] or 'unnamed road'}: radar said {r['radarHailInches']:.2f} in, "
+            lines += [f"{r['rank']}. {r['lat']:.4f}, {r['lon']:.4f}, {r['road'] or output.NO_NAME}: radar said {r['radarHailInches']:.2f} in, "
                       f"{r['minutesSincePeak']} minutes ago, {r['surfaceTempF']} F. Rough guess left: {r['roughGuessInchesLeft']:.2f} in" for r in rows]
             lines += [] if rows else ["Nothing big enough in the last 90 minutes."]
             txt = "\n".join(lines + [""] + [f"Note: {n}" for n in notes]) + "\n"

@@ -1,0 +1,1132 @@
+{
+ "type": "FeatureCollection",
+ "title": "2023-05-12-OAX",
+ "experimental": true,
+ "caution": "Ranked guesses from radar and reports, not a survey. Real damage can be missing from this list. Ask before going onto private land, and stay clear of emergency crews and downed power lines.",
+ "windowStart": "2023-05-12T12:00:00Z",
+ "windowEnd": "2023-05-13T12:00:00Z",
+ "generated": "2026-12-23T04:58:03Z",
+ "notes": [
+  "75 storm reports used. 0 written by or quoting a survey were left out, and 0 came after the cutoff time.",
+  "No debris file, so debris signatures were not checked. That says nothing about any spot.",
+  "No damage posts file from the engine, so local posts were not checked.",
+  "Newest rotation file used: 2023-05-13 12:00 UTC."
+ ],
+ "sources": "NOAA MRMS and ProbSevere, NEXRAD Level II, N W S storm reports via Iowa Environmental Mesonet, U.S. Census TIGER roads",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.61468,
+     41.63248
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 1,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 144.9,
+    "time": "2023-05-12T22:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.020 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 80%",
+     "KOAX saw 68 kt of rotation, 1530 ft up",
+     "radar wind up to 91 mph, 1530 ft up",
+     "4 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 25.0,
+     "radar wind": 10.0,
+     "tornado reports": 49.9
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.18,
+    "radarPeak": [
+     -96.6125,
+     41.6325
+    ],
+    "rotation_per_s": 0.0202,
+    "storm_heading": 27,
+    "probtor_pct": 80,
+    "radar": "KOAX",
+    "beam_height_km": 0.5,
+    "vrot_kt": 68,
+    "radar_wind_mph": 91,
+    "tornado_reports": 4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.5375,
+     41.80006
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 2,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 142.1,
+    "time": "2023-05-12T23:28:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.021 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 84%",
+     "KOAX saw 67 kt of rotation, 2241 ft up",
+     "radar wind up to 94 mph, 2241 ft up",
+     "3 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 25.0,
+     "radar wind": 10.0,
+     "tornado reports": 47.1
+    },
+    "road": "Co Rd I",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.28,
+    "radarPeak": [
+     -96.5375,
+     41.7975
+    ],
+    "rotation_per_s": 0.0209,
+    "storm_heading": 17,
+    "probtor_pct": 84,
+    "radar": "KOAX",
+    "beam_height_km": 0.7,
+    "vrot_kt": 67,
+    "radar_wind_mph": 94,
+    "tornado_reports": 3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.69326,
+     41.47249
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 3,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 129.7,
+    "time": "2023-05-12T22:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.015 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 81%",
+     "KOAX saw 47 kt of rotation, 1179 ft up",
+     "3 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 23.2,
+     "tornado reports": 46.5
+    },
+    "road": "Co Rd 12",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.35,
+    "radarPeak": [
+     -96.6975,
+     41.4725
+    ],
+    "rotation_per_s": 0.0149,
+    "storm_heading": 16,
+    "probtor_pct": 81,
+    "radar": "KOAX",
+    "beam_height_km": 0.4,
+    "vrot_kt": 47,
+    "radar_wind_mph": 50,
+    "tornado_reports": 3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.13223,
+     40.12386
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 4,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 111.3,
+    "time": "2023-05-12T21:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.012 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 46%",
+     "2 tornado reports within 6 km",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 28.6,
+     "tornado chance": 23.0,
+     "tornado reports": 42.9,
+     "wind reports": 16.8
+    },
+    "road": "710th Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.41,
+    "radarPeak": [
+     -96.1325,
+     40.1275
+    ],
+    "rotation_per_s": 0.0122,
+    "storm_heading": 4,
+    "probtor_pct": 46,
+    "radar": "KTWX",
+    "beam_height_km": 2.1,
+    "vrot_kt": 35,
+    "radar_wind_mph": 152,
+    "tornado_reports": 2,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.19459,
+     41.72251
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 5,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 110.1,
+    "time": "2023-05-12T22:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.018 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 54%",
+     "KOAX saw 39 kt of rotation, 3555 ft up",
+     "radar wind up to 64 mph, 3555 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 16.6,
+     "radar wind": 2.0,
+     "tornado reports": 31.5
+    },
+    "road": "Co Rd 4",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.17,
+    "radarPeak": [
+     -97.1925,
+     41.7225
+    ],
+    "rotation_per_s": 0.0181,
+    "storm_heading": 12,
+    "probtor_pct": 54,
+    "radar": "KOAX",
+    "beam_height_km": 1.1,
+    "vrot_kt": 39,
+    "radar_wind_mph": 64,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.52161,
+     41.86747
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 6,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 127.4,
+    "time": "2023-05-12T23:36:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.018 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 77%",
+     "KOAX saw 48 kt of rotation, 2630 ft up",
+     "radar wind up to 67 mph, 2630 ft up",
+     "2 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 24.3,
+     "radar wind": 2.7,
+     "tornado reports": 40.4
+    },
+    "road": "Co Rd 5",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.49,
+    "radarPeak": [
+     -96.5275,
+     41.8675
+    ],
+    "rotation_per_s": 0.018,
+    "storm_heading": 23,
+    "probtor_pct": 77,
+    "radar": "KOAX",
+    "beam_height_km": 0.8,
+    "vrot_kt": 48,
+    "radar_wind_mph": 67,
+    "tornado_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.57251,
+     41.72711
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 7,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 141.4,
+    "time": "2023-05-12T23:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.026 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 84%",
+     "KOAX saw 55 kt of rotation, 1746 ft up",
+     "radar wind up to 85 mph, 1746 ft up",
+     "3 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 25.0,
+     "radar wind": 8.4,
+     "tornado reports": 48.0
+    },
+    "road": "Co Rd B",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.04,
+    "radarPeak": [
+     -96.5725,
+     41.7275
+    ],
+    "rotation_per_s": 0.0265,
+    "storm_heading": 17,
+    "probtor_pct": 84,
+    "radar": "KOAX",
+    "beam_height_km": 0.5,
+    "vrot_kt": 55,
+    "radar_wind_mph": 85,
+    "tornado_reports": 3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.2675,
+     41.98955
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 8,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 99.2,
+    "time": "2023-05-12T22:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.013 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 52%",
+     "KOAX saw 43 kt of rotation, 5325 ft up",
+     "2 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 31.5,
+     "tornado chance": 25.0,
+     "radar rotation": 20.5,
+     "wind reports": 22.1
+    },
+    "road": "839th Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.23,
+    "radarPeak": [
+     -97.2675,
+     41.9875
+    ],
+    "rotation_per_s": 0.013,
+    "storm_heading": 25,
+    "probtor_pct": 52,
+    "radar": "KOAX",
+    "beam_height_km": 1.6,
+    "vrot_kt": 43,
+    "radar_wind_mph": 49,
+    "wind_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.02912,
+     40.1975
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 9,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 108.1,
+    "time": "2023-05-12T21:41:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.012 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 55%",
+     "KOAX saw 31 kt of rotation, 6512 ft up",
+     "radar wind up to 63 mph, 6512 ft up",
+     "2 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 29.1,
+     "tornado chance": 25.0,
+     "radar rotation": 10.2,
+     "radar wind": 1.7,
+     "tornado reports": 42.1
+    },
+    "road": "629th Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.14,
+    "radarPeak": [
+     -96.0275,
+     40.1975
+    ],
+    "rotation_per_s": 0.0123,
+    "storm_heading": 22,
+    "probtor_pct": 55,
+    "radar": "KOAX",
+    "beam_height_km": 2.0,
+    "vrot_kt": 31,
+    "radar_wind_mph": 63,
+    "tornado_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.07783,
+     41.83746
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 10,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 75.4,
+    "time": "2023-05-12T22:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.014 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 52%",
+     "KOAX saw 35 kt of rotation, 3785 ft up",
+     "radar wind up to 66 mph, 3785 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 34.7,
+     "tornado chance": 25.0,
+     "radar rotation": 13.3,
+     "radar wind": 2.5
+    },
+    "road": "573rd Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.44,
+    "radarPeak": [
+     -97.0725,
+     41.8375
+    ],
+    "rotation_per_s": 0.0139,
+    "storm_heading": 25,
+    "probtor_pct": 52,
+    "radar": "KOAX",
+    "beam_height_km": 1.2,
+    "vrot_kt": 35,
+    "radar_wind_mph": 66
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.08743,
+     41.98219
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 11,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 78.7,
+    "time": "2023-05-12T22:55:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.008 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 52%",
+     "KOAX saw 35 kt of rotation, 4576 ft up",
+     "radar wind up to 63 mph, 4576 ft up",
+     "3 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 12.7,
+     "tornado chance": 25.0,
+     "radar rotation": 13.2,
+     "radar wind": 1.4,
+     "wind reports": 26.4
+    },
+    "road": "838th Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.52,
+    "radarPeak": [
+     -97.0875,
+     41.9775
+    ],
+    "rotation_per_s": 0.0076,
+    "storm_heading": 25,
+    "probtor_pct": 52,
+    "radar": "KOAX",
+    "beam_height_km": 1.4,
+    "vrot_kt": 35,
+    "radar_wind_mph": 63,
+    "wind_reports": 3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.20752,
+     41.77069
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 12,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 65.1,
+    "time": "2023-05-13T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.008 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 16%",
+     "KOAX saw 39 kt of rotation, 2092 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 15.3,
+     "tornado chance": 8.0,
+     "radar rotation": 16.5,
+     "tornado reports": 25.3
+    },
+    "road": "Co Rd G",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.2,
+    "radarPeak": [
+     -96.2075,
+     41.7725
+    ],
+    "rotation_per_s": 0.0084,
+    "storm_heading": 21,
+    "probtor_pct": 16,
+    "radar": "KOAX",
+    "beam_height_km": 0.6,
+    "vrot_kt": 39,
+    "radar_wind_mph": 43,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.54253,
+     39.97561
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 13,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 62.3,
+    "time": "2023-05-13T00:24:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.008 per second above its surroundings, averaged along 8 km",
+     "2 tornado reports within 6 km",
+     "1 funnel cloud report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 13.7,
+     "tornado chance": 4.0,
+     "tornado reports": 40.2,
+     "funnel reports": 4.3
+    },
+    "road": "322nd St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.21,
+    "radarPeak": [
+     -95.5425,
+     39.9775
+    ],
+    "rotation_per_s": 0.0079,
+    "storm_heading": 38,
+    "probtor_pct": 8,
+    "radar": "KTWX",
+    "beam_height_km": 2.0,
+    "vrot_kt": 13,
+    "radar_wind_mph": 39,
+    "tornado_reports": 2,
+    "funnel_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.28324,
+     41.93252
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 14,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 71.8,
+    "time": "2023-05-12T22:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.013 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 54%",
+     "KOAX saw 38 kt of rotation, 5096 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 31.0,
+     "tornado chance": 25.0,
+     "radar rotation": 15.8
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.06,
+    "radarPeak": [
+     -97.2825,
+     41.9325
+    ],
+    "rotation_per_s": 0.0129,
+    "storm_heading": 12,
+    "probtor_pct": 54,
+    "radar": "KOAX",
+    "beam_height_km": 1.6,
+    "vrot_kt": 38,
+    "radar_wind_mph": 57
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.30245,
+     41.48218
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 15,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 58.8,
+    "time": "2023-05-12T21:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.011 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 55%",
+     "KOAX saw 29 kt of rotation, 3650 ft up",
+     "radar wind up to 59 mph, 3650 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 25.1,
+     "tornado chance": 25.0,
+     "radar rotation": 8.5,
+     "radar wind": 0.3
+    },
+    "road": "E 68th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.52,
+    "radarPeak": [
+     -97.3025,
+     41.4775
+    ],
+    "rotation_per_s": 0.0112,
+    "storm_heading": 353,
+    "probtor_pct": 55,
+    "radar": "KOAX",
+    "beam_height_km": 1.1,
+    "vrot_kt": 29,
+    "radar_wind_mph": 59
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.69244,
+     41.67091
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 16,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 55.9,
+    "time": "2023-05-12T21:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 11%",
+     "KOAX saw 24 kt of rotation, 6173 ft up",
+     "2 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 6.4,
+     "tornado chance": 5.5,
+     "radar rotation": 3.6,
+     "tornado reports": 40.4
+    },
+    "road": "445 St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.38,
+    "radarPeak": [
+     -97.6925,
+     41.6675
+    ],
+    "rotation_per_s": 0.0058,
+    "storm_heading": 350,
+    "probtor_pct": 11,
+    "radar": "KOAX",
+    "beam_height_km": 1.9,
+    "vrot_kt": 24,
+    "radar_wind_mph": 55,
+    "tornado_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.91044,
+     41.86751
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 17,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 54.5,
+    "time": "2023-05-12T21:19:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 11%",
+     "2 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 8.0,
+     "tornado chance": 5.5,
+     "tornado reports": 41.0
+    },
+    "road": "300th Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.17,
+    "radarPeak": [
+     -97.9125,
+     41.8675
+    ],
+    "rotation_per_s": 0.0063,
+    "storm_heading": 350,
+    "probtor_pct": 11,
+    "radar": "KOAX",
+    "beam_height_km": 2.5,
+    "vrot_kt": 26,
+    "radar_wind_mph": 49,
+    "tornado_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.72496,
+     40.41248
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 18,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 54.5,
+    "time": "2023-05-12T23:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.009 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 46%",
+     "KOAX saw 36 kt of rotation, 5979 ft up",
+     "radar wind up to 60 mph, 5979 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 17.0,
+     "tornado chance": 23.0,
+     "radar rotation": 14.0,
+     "radar wind": 0.5
+    },
+    "road": "State Hwy 67",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.21,
+    "radarPeak": [
+     -95.7275,
+     40.4125
+    ],
+    "rotation_per_s": 0.0088,
+    "storm_heading": 46,
+    "probtor_pct": 46,
+    "radar": "KOAX",
+    "beam_height_km": 1.8,
+    "vrot_kt": 36,
+    "radar_wind_mph": 60
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.46347,
+     41.70747
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 19,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 70.5,
+    "time": "2023-05-12T23:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 77%",
+     "KOAX saw 23 kt of rotation, 1689 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 10.7,
+     "tornado chance": 25.0,
+     "radar rotation": 3.1,
+     "tornado reports": 31.7
+    },
+    "road": "Co Rd 24",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.5,
+    "radarPeak": [
+     -96.4575,
+     41.7075
+    ],
+    "rotation_per_s": 0.0071,
+    "storm_heading": 23,
+    "probtor_pct": 77,
+    "radar": "KOAX",
+    "beam_height_km": 0.5,
+    "vrot_kt": 23,
+    "radar_wind_mph": 32,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.69818,
+     41.30249
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 20,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 47.3,
+    "time": "2023-05-12T23:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.008 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 78%",
+     "KOAX saw 28 kt of rotation, 1001 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 15.2,
+     "tornado chance": 25.0,
+     "radar rotation": 7.1
+    },
+    "road": "Co Rd 21",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.36,
+    "radarPeak": [
+     -96.7025,
+     41.3025
+    ],
+    "rotation_per_s": 0.0083,
+    "storm_heading": 11,
+    "probtor_pct": 78,
+    "radar": "KOAX",
+    "beam_height_km": 0.3,
+    "vrot_kt": 28,
+    "radar_wind_mph": 51
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.07497,
+     40.2035
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 1,
+    "road": "716 Rd",
+    "kmFromRadarPeak": 0.17,
+    "radarHailInches": 2.24,
+    "time": "2023-05-12T21:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.98493,
+     40.26141
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 2,
+    "road": "720 Rd",
+    "kmFromRadarPeak": 0.4,
+    "radarHailInches": 2.03,
+    "time": "2023-05-12T22:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.76486,
+     41.37971
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 3,
+    "road": "Co Rd W",
+    "kmFromRadarPeak": 0.59,
+    "radarHailInches": 1.87,
+    "time": "2023-05-12T22:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.21393,
+     41.705
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 4,
+    "road": "Rd 3",
+    "kmFromRadarPeak": 0.09,
+    "radarHailInches": 1.85,
+    "time": "2023-05-12T22:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.91484,
+     41.73252
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 5,
+    "road": "190th St",
+    "kmFromRadarPeak": 0.28,
+    "radarHailInches": 1.76,
+    "time": "2023-05-13T03:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.34723,
+     41.82496
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 6,
+    "road": "Co Rd 23",
+    "kmFromRadarPeak": 0.18,
+    "radarHailInches": 1.76,
+    "time": "2023-05-13T00:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.445,
+     41.5402
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 7,
+    "road": "310th St",
+    "kmFromRadarPeak": 0.53,
+    "radarHailInches": 1.74,
+    "time": "2023-05-12T21:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.83332,
+     41.29493
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 8,
+    "road": "Co Rd 28",
+    "kmFromRadarPeak": 0.14,
+    "radarHailInches": 1.72,
+    "time": "2023-05-12T22:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.6742,
+     41.44849
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 9,
+    "road": "",
+    "kmFromRadarPeak": 0.39,
+    "radarHailInches": 1.66,
+    "time": "2023-05-12T23:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.76497,
+     40.4073
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 10,
+    "road": "",
+    "kmFromRadarPeak": 0.26,
+    "radarHailInches": 1.64,
+    "time": "2023-05-12T23:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  }
+ ]
+}
