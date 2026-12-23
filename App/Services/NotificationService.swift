@@ -27,6 +27,18 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         UNUserNotificationCenter.current().add(req)
     }
 
+    static let graphicsThread = "nws-graphics"
+
+    /// A new graphic from an NWS office. It never makes a sound over the radio while the app is open.
+    func post(graphic s: WeatherStory) {
+        let content = UNMutableNotificationContent()
+        content.title = "NWS \(s.officeName): \(s.title)"
+        content.body = s.summary
+        content.threadIdentifier = Self.graphicsThread
+        content.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: s.id, content: content, trigger: nil))
+    }
+
     func clearDelivered() {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }
@@ -34,13 +46,18 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
     // Show only in the list while the app is open (the radio is already speaking).
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler([.list])
+        completionHandler(notification.request.content.threadIdentifier == Self.graphicsThread ? [.banner, .list] : [.list])
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         if let id = response.notification.request.content.userInfo["announcementID"] as? String {
             DispatchQueue.main.async { self.onOpen?(id) }
+        } else if response.notification.request.content.threadIdentifier == Self.graphicsThread {
+            DispatchQueue.main.async {
+                WeatherStoryCenter.shared.openRequested = true
+                AppModel.shared.selectedTab = .feed
+            }
         }
         completionHandler()
     }

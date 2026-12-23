@@ -45,6 +45,7 @@ final class HazardsCenter: ObservableObject {
     let store = HazardStore.shared
     let winter = WinterStore.shared
     let ground = GroundStore.shared
+    let plows = PlowStore.shared
     let marks = HazardMarks(url: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("Hazards/marks.json"))
     /// Problems with the downloaded mud, low water and deer files, by file name.
     @Published private(set) var fileProblems: [String: String] = [:]
@@ -67,7 +68,7 @@ final class HazardsCenter: ObservableObject {
         guard self.services == nil else { return }
         self.services = services
         let layers: [any MapLayerModule] = [ConditionsLayer(), ClosuresLayer(), IncidentsLayer(HazardsInfo.incidents), IncidentsLayer(HazardsInfo.stuck),
-                                            DriftingLayer(), IceLayer(), CamerasLayer(), WhiteoutLayer(),
+                                            DriftingLayer(), IceLayer(), CamerasLayer(), PlowsLayer(), PlowedLayer(), WhiteoutLayer(),
                                             MudLayer(), WaterLayer(), HydroLayer(), DeerLayer()]
         for l in layers { MapLayerCenter.shared.register(l) }
 
@@ -292,9 +293,10 @@ final class HazardsCenter: ObservableObject {
             }
             var worked: [String: Date] = [:]
             for s in HazardState.allCases {
-                if let c = saved("cameras-\(s.rawValue).json", [RoadCamera].self) { WinterStore.shared.setCameras(c.value, state: s); worked["cameras-\(s.rawValue)"] = c.at }
+                if let c = saved("cameras2-\(s.rawValue).json", [RoadCamera].self) { WinterStore.shared.setCameras(c.value, state: s); worked["cameras-\(s.rawValue)"] = c.at }
                 if let r = saved("rest-\(s.rawValue).json", [Refuge].self) { WinterStore.shared.setRefuges(r.value, key: s.rawValue); worked["rest-\(s.rawValue)"] = r.at }
             }
+            if let p = saved("plowed.json", PlowStore.Saved.self) { PlowStore.shared.restore(p.value, now: Date()) }
             if let d = saved("drift.json", [DriftArea].self) { WinterStore.shared.drift = d; worked["drift"] = d.at }
             if let r = saved("rain.json", RainGrid.self) { GroundStore.shared.rain = r.value; worked["rain"] = r.at }
             if let g = saved("ground.json", [GroundPoint].self) { GroundStore.shared.ground = g.value; worked["ground"] = g.at }
@@ -355,17 +357,48 @@ final class HazardsCenter: ObservableObject {
         }
         // Only the list of cameras. Pictures are downloaded when you open one.
         if isOn(HazardsInfo.cameras), mapOpen {
-            for s in states {
+            // The nearby states first, then the rest, so every camera is on the map.
+            for s in states + (saving ? [] : HazardState.allCases.filter { !states.contains($0) && !store.settings.statesOff.contains($0) }) {
                 run("cameras-\(s.rawValue)", every: saving ? 3 * 86400 : 86400) {
                     var list: [RoadCamera] = []
                     for r in CameraFeeds.requests(s) { list += try CameraFeeds.parse(try await http.fetch(r.url, json: r.body).data, state: s) }
                     guard !list.isEmpty else { throw HazardFeedError.empty("The camera list") }
                     winter.setCameras(list, state: s)
-                    await Self.keep(list, "cameras-\(s.rawValue).json")
+                    await Self.keep(list, "cameras2-\(s.rawValue).json")
                 }
             }
         }
+        checkPlows(states: states, mapOpen: mapOpen, saving: saving)
         push()
+    }
+
+    /// Plow positions: only while a plow layer is on and you drive or look at the map. Every check also adds to "last
+    /// plowed", and so does your PC if the engine is set up.
+    private func checkPlows(states: [HazardState], mapOpen: Bool, saving: Bool) {
+        let showPlowed = isOn(HazardsInfo.plowed)
+        guard isOn(HazardsInfo.plows) || showPlowed, mapOpen || driving else { return }
+        let plows = self.plows, roads = self.store, http = self.http, you = position?.point
+        for s in states where PlowFeeds.states.contains(s) {
+            run("plows-\(s.rawValue)", every: saving ? 600 : 240) {
+                var list: [Plow] = []
+                for r in PlowFeeds.requests(s, near: you) { list += try PlowFeeds.parse(try await http.fetch(r.url, json: r.body).data, state: s) }
+                // Two lists can hold the same truck: the one with the older news first.
+                list.sort { ($0.last?.at ?? .distantPast) < ($1.last?.at ?? .distantPast) }
+                plows.add(list, state: s, roads: roads.status(s).roads, now: Date())
+                if showPlowed { await Self.keep(plows.saved, "plowed.json") }
+            }
+        }
+        if showPlowed, let url = plowLogURL(near: you) {
+            run("plow-log", every: saving ? 900 : 300) { plows.set(pc: try PlowStore.parsePC(try await PlowLogRequest.data(url), now: Date())) }
+        } else { plows.set(pc: nil) }
+    }
+
+    /// The engine's list, only for around you. Your place is rounded to about 7 miles, and only sent if you share it with your PC.
+    private func plowLogURL(near you: GeoPoint?) -> URL? {
+        guard let f = services?.chase.remoteFeeds, let base = RemoteFeedClient.feedsURL(f.baseURL),
+              var c = URLComponents(url: base.appendingPathComponent("plow-log.json"), resolvingAgainstBaseURL: false) else { return nil }
+        if f.sharePosition, let you { c.queryItems = [.init(name: "near", value: String(format: "%.1f,%.1f", you.lat, you.lon)), .init(name: "miles", value: "150")] }
+        return c.url
     }
 
     /// Runs one download off the main thread if it's due. A failed one is tried again after 5 minutes.
@@ -402,14 +435,15 @@ final class HazardsCenter: ObservableObject {
     /// Redraws the layers (built off the main thread; the map ignores data that didn't change).
     private func push() {
         pushTask?.cancel()
-        let store = self.store, winter = self.winter, ground = self.ground
+        let store = self.store, winter = self.winter, plows = self.plows
+        let showPlows = isOn(HazardsInfo.plows), showPlowed = isOn(HazardsInfo.plowed)
         let you = position
         winter.position = you
         pushTask = Task.detached(priority: .utility) {
             let now = Date()
             let shown = store.shown(now: now)
             let normal = store.settings.showNormal
-            let data = [(ClosuresLayer.source, RoadGeoJSON.closures(shown, now: now)),
+            var data = [(ClosuresLayer.source, RoadGeoJSON.closures(shown, now: now)),
                         (ConditionsLayer.source, RoadGeoJSON.conditions(shown, now: now, showNormal: normal)),
                         ("\(HazardsInfo.incidents).live", RoadGeoJSON.incidents(shown, now: now)),
                         ("\(HazardsInfo.stuck).live", winter.stuckGeoJSON(shown: shown, now: now)),
@@ -417,8 +451,11 @@ final class HazardsCenter: ObservableObject {
                         (WhiteoutLayer.source, winter.whiteoutGeoJSON(you: you, now: now)),
                         (DriftingLayer.source, winter.driftGeoJSON(shown: shown, now: now)),
                         (CamerasLayer.source, winter.cameraGeoJSON())]
+            if showPlows { data.append((PlowsLayer.source, plows.plowGeoJSON(now: now))) }
+            if showPlowed { data.append((PlowedLayer.source, plows.plowedGeoJSON(now: now))) }
+            let all = data
             guard !Task.isCancelled else { return }
-            await MainActor.run { for (source, d) in data { MapLayerCenter.shared.setGeoJSON(data: d, source: source) } }
+            await MainActor.run { for (source, d) in all { MapLayerCenter.shared.setGeoJSON(data: d, source: source) } }
         }
         pushGround()
     }

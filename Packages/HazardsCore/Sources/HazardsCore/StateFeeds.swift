@@ -302,10 +302,10 @@ public enum CastleRock {
     /// The hidden lines of suggested detours (Nebraska and Kansas, then Iowa). They are open road, so they must never be drawn or announced as closed.
     static let detourColors: Set<String> = ["#4287f5", "#0000ff"]
 
-    public static func request(_ s: HazardState, layers: [String]) -> Data {
-        let query = "query MapFeatures($input: MapFeaturesArgs!){ mapFeaturesQuery(input:$input){ mapFeatures{ title tooltip uri __typename "
+    public static func request(_ s: HazardState, layers: [String], query other: String? = nil) -> Data {
+        let query = other ?? "query MapFeatures($input: MapFeaturesArgs!){ mapFeaturesQuery(input:$input){ mapFeatures{ title tooltip uri __typename "
             + "features{ id geometry properties type } ... on Event { priority description isWazeEvent lastUpdated{ timestamp } beginTime{ timestamp } } "
-            + "... on Camera { active views(limit:5){ uri ... on CameraView { title url } } } } error{ message type } } }"
+            + "... on Camera { active views(limit:12){ uri ... on CameraView { title url } } } } error{ message type } } }"
         // Zoom 14: below that the site groups nearby reports and leaves out what they say.
         let b = s.box
         let input: [String: Any] = ["north": b.north + 0.1, "south": b.south - 0.1, "east": b.east + 0.1, "west": b.west - 0.1,

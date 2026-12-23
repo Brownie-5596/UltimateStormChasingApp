@@ -51,6 +51,7 @@ struct FeedView: View {
                 if let a = model.feed.first(where: { $0.id == id }) { AnnouncementDetailView(a: a) } else { Text("Removed") }
             }
             .navigationDestination(for: OfficeProductRoute.self) { r in OfficeProductDetailView(id: r.id) }
+            .navigationDestination(for: WeatherStory.self) { WeatherStoryView(story: $0) }
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     // On the iPad the floating tab bar uses the middle of this row: the switch goes below it there.
@@ -79,6 +80,12 @@ struct FeedView: View {
                     OfficeFeedSettingsView()
                         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { officeSettings = false } } }
                 }
+            }
+            .onReceive(WeatherStoryCenter.shared.$openRequested.receive(on: RunLoop.main)) { open in
+                guard open else { return }
+                section = .nws
+                path = NavigationPath()
+                WeatherStoryCenter.shared.openRequested = false
             }
             .onChange(of: model.openAnnouncementID) { _, id in
                 guard let id else { return }

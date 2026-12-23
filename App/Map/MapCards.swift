@@ -13,6 +13,7 @@ struct MapCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if showHeader { MapCardHeader(card: card) }
+            if !card.pictures.isEmpty { MapCardPictures(pictures: card.pictures).id(card.id) }
             if !card.rows.isEmpty {
                 // Label and value side by side, not at opposite edges of the screen.
                 Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 2) {
@@ -121,11 +122,20 @@ struct MapTapSheet: View {
     static let rowInsets = EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 12)
 
     private var reports: [MapDetailCard] { result.cards.filter(MapTapOrder.isReport) }
-    private var others: [MapDetailCard] { result.cards.filter { !MapTapOrder.isReport($0) } }
+    /// Cameras and plows: you tapped them for the picture, so they come first, also inside a warning.
+    private var pictures: [MapDetailCard] { result.cards.filter { !$0.pictures.isEmpty } }
+    private var others: [MapDetailCard] { result.cards.filter { !MapTapOrder.isReport($0) && $0.pictures.isEmpty } }
 
     var body: some View {
         NavigationStack {
             List {
+                if !pictures.isEmpty {
+                    Section("Pictures") {
+                        ForEach(pictures) { card in
+                            MapTapRow(card: card, startsOpen: card.id == pictures.first?.id) { handle($0, card: card) }
+                        }
+                    }
+                }
                 if !reports.isEmpty {
                     Section("Reports") {
                         ForEach(reports) { card in
@@ -148,7 +158,7 @@ struct MapTapSheet: View {
                 if !others.isEmpty {
                     Section(reports.isEmpty && !result.hasAlerts ? "What's here" : "Also here") {
                         ForEach(others) { card in
-                            MapTapRow(card: card, startsOpen: reports.isEmpty && card.id == others.first?.id) { handle($0, card: card) }
+                            MapTapRow(card: card, startsOpen: reports.isEmpty && pictures.isEmpty && card.id == others.first?.id) { handle($0, card: card) }
                         }
                     }
                 }
