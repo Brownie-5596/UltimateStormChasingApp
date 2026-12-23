@@ -79,6 +79,7 @@ class PlowSource(Source):
 
     async def _trucks(self, state: str) -> Trucks:
         if state == "ND":
+            # Their servers hand out copies up to about 20 minutes old; the trails in it fill in the time between.
             return parse_nd(await self._json(ND + "trucks/trucks_trails.json"))
         if state == "MN":
             return parse_mn(await self._json(MN + "avl/map-features"))

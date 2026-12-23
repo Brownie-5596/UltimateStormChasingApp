@@ -23,6 +23,7 @@ log = logging.getLogger("engine.plows")
 
 KEEP = 72 * 3600            # seconds a pass is kept
 GAP = 20 * 60               # not recorded for longer than this = a gap
+FRESH = 30 * 60             # a truck that moved this lately counts as working (the lists run up to 20 minutes behind)
 MAX_STEP = 15 * 60          # positions further apart in time aren't connected
 MIN_MOVE = 0.15             # miles
 NO_ROUTE = "?"              # the state names routes, and this truck isn't on one
@@ -442,12 +443,12 @@ class PlowLog:
                     row = st["passes"].setdefault(p.key, {"r": p.route, "l": p.line, "p": {}})
                     row["p"][side] = max(t, row["p"].get(side, 0))
                     found += 1
-                moved += far >= MIN_MOVE and now - f.t < GAP
+                moved += far >= MIN_MOVE and now - f.t < FRESH
                 last = f
             if last:
                 st["last"][name] = last
                 seen += now - last.t < 3600
-                moved += (last.speed or 0) >= 5 and now - last.t < GAP
+                moved += (last.speed or 0) >= 5 and now - last.t < FRESH
         st["trucks"] = seen
         self._prune(st, now)
         self.save(state)

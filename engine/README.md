@@ -213,6 +213,8 @@ shows it. It keeps the last 72 hours, also after a restart. It's on by itself; t
 - **Only while the PC runs.** It can't look back, except a little when it starts: about half an hour in Minnesota, a
   quarter of an hour in North Dakota, and up to an hour of plow photos in Iowa. Leave the PC on before and during a
   storm. The app is told about the times nothing was recorded.
+- **It runs a little behind:** the states' lists are 5 to 20 minutes old when they arrive. The time shown is when the plow
+  was there, not when the engine heard about it.
 - **"A plow drove here" isn't "this road is clear".** No state says if the blade was down or if it was spreading salt, and
   snow can blow right back.
 - **No time shown doesn't mean it wasn't plowed.** When it isn't sure which road a plow was on (two roads side by side, a
