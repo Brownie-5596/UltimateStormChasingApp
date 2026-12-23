@@ -14,7 +14,11 @@ final class CoreSamples: ObservableObject {
     @Published private(set) var looking: Set<String> = []
     @Published var problem: String?
 
-    private init() { list = store.load() }
+    private init() {
+        let l = store.load()
+        list = l.samples
+        problem = l.problem
+    }
 
     private func save() {
         do { try store.save(list); problem = nil } catch { problem = "The sample log couldn't be saved. \(error.localizedDescription)" }
@@ -71,7 +75,7 @@ struct CoreSamplesView: View {
     var body: some View {
         List {
             Section {
-                if center.moving {
+                if center.mayBeMoving {
                     Text("Stop first, then add a sample.").foregroundStyle(.secondary)
                 } else {
                     BigButton(title: "Add a sample", systemImage: "plus") { editing = CoreSample(time: Date(), point: model.livePoint, hailInches: 0) }

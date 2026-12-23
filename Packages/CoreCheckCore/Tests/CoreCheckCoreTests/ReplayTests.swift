@@ -4,7 +4,7 @@ import MapToolsCore
 @testable import CoreCheckCore
 
 /// The card on past storm days. Runs only where CORE_REPLAY names a folder with one folder per day: ProbSevere files
-/// (yyyyMMdd_HHmmss.json, about every 5 minutes), `sbw.geojson` (warnings) and `lsr.geojson` (reports) from the Iowa
+/// (yyyyMMdd_HHmmss.json, about every 5 minutes), `warnings.geojson` (every version of each warning) and `lsr.geojson` (reports) from the Iowa
 /// Environmental Mesonet. Not in CI. The numbers are in docs/decisions/2E.md.
 final class ReplayTests: XCTestCase {
     private struct Count { var storms = 0, lower = 0, high = 0, out = 0
@@ -51,6 +51,13 @@ final class ReplayTests: XCTestCase {
         XCTAssertEqual(all.counts["tornado-warned"]?.lower ?? 0, 0)
     }
 
+    /// Every version of each warning, made from the original bulletins (the Mesonet's vtec_event). Its dated polygon feed
+    /// (`sbw.geojson`) only has the first version of each.
+    static func warningsFile(_ day: URL) -> URL {
+        let all = day.appendingPathComponent("warnings.geojson")
+        return FileManager.default.fileExists(atPath: all.path) ? all : day.appendingPathComponent("sbw.geojson")
+    }
+
     private func json(_ u: URL) throws -> [[String: Any]] {
         try XCTUnwrap((JSONSerialization.jsonObject(with: Data(contentsOf: u)) as? [String: Any])?["features"] as? [[String: Any]])
     }
@@ -58,7 +65,7 @@ final class ReplayTests: XCTestCase {
     private func day(_ dir: URL) throws -> (counts: [String: Count], missed: [String]) {
         let iso = ISO8601DateFormatter()
         func date(_ v: Any?) -> Date? { (v as? String).flatMap { iso.date(from: $0) } }
-        let warnings: [WeatherAlert] = try json(dir.appendingPathComponent("sbw.geojson")).compactMap { f in
+        let warnings: [WeatherAlert] = try json(Self.warningsFile(dir)).compactMap { f in
             guard let p = f["properties"] as? [String: Any], p["significance"] as? String == "W",
                   let event = ["TO": "Tornado Warning", "SV": "Severe Thunderstorm Warning", "FF": "Flash Flood Warning"][p["phenomena"] as? String ?? ""],
                   let polys = (f["geometry"] as? [String: Any])?["coordinates"] as? [[[[Double]]]] else { return nil }

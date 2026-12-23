@@ -14,7 +14,7 @@ final class RoadReplayTests: XCTestCase {
 
     private func days() throws -> [URL] {
         guard let root = ProcessInfo.processInfo.environment["CORE_REPLAY"] else { throw XCTSkip("no storm days here") }
-        return try list(URL(fileURLWithPath: root)).filter(\.hasDirectoryPath)
+        return try list(URL(fileURLWithPath: root)).filter { $0.pathExtension.isEmpty }.map { $0.resolvingSymlinksInPath() }
     }
     private func list(_ d: URL) throws -> [URL] {
         try FileManager.default.contentsOfDirectory(at: d, includingPropertiesForKeys: nil).filter { $0.lastPathComponent.hasPrefix("20") }.sorted { $0.path < $1.path }
@@ -116,11 +116,12 @@ final class RoadReplayTests: XCTestCase {
         var vanished = 0, went = 0, far = 0, joined = 0, wrong = 0, soon: [CoreVerdict.Level: Int] = [:], up: [CoreVerdict.Level: Int] = [:], all: [CoreVerdict.Level: Int] = [:]
         let iso = ISO8601DateFormatter()
         for day in try days() {
-            let raw = try JSONSerialization.jsonObject(with: Data(contentsOf: day.appendingPathComponent("sbw.geojson"))) as? [String: Any]
-            let tornado: [(GeoShape, Date)] = (raw?["features"] as? [[String: Any]] ?? []).compactMap { f in
-                guard let p = f["properties"] as? [String: Any], p["phenomena"] as? String == "TO", p["significance"] as? String == "W", let b = (p["polygon_begin"] as? String).flatMap({ iso.date(from: $0) }),
+            let raw = try JSONSerialization.jsonObject(with: Data(contentsOf: ReplayTests.warningsFile(day))) as? [String: Any]
+            let tornado: [(area: GeoShape, from: Date, to: Date, new: Bool)] = (raw?["features"] as? [[String: Any]] ?? []).compactMap { f in
+                guard let p = f["properties"] as? [String: Any], p["phenomena"] as? String == "TO", p["significance"] as? String == "W",
+                      let b = (p["polygon_begin"] as? String).flatMap({ iso.date(from: $0) }), let x = (p["expire"] as? String).flatMap({ iso.date(from: $0) }),
                       let g = (f["geometry"] as? [String: Any])?["coordinates"] as? [[[[Double]]]] else { return nil }
-                return (GeoShape(polygons: g.compactMap { $0.first.map { GeoPolygon(outer: $0.map { GeoPoint(lat: $0[1], lon: $0[0]) }) } }), b)
+                return (GeoShape(polygons: g.compactMap { $0.first.map { GeoPolygon(outer: $0.map { GeoPoint(lat: $0[1], lon: $0[0]) }) } }), b, x, p["status"] as? String == "NEW")
             }
             let scans = try list(day).filter { $0.pathExtension == "json" }.map { try CoreFeed.parse(Data(contentsOf: $0)) }
             var h = CoreHistory()
@@ -143,10 +144,10 @@ final class RoadReplayTests: XCTestCase {
                         joined += 1
                         if b.miles(to: Geo.moved(a, b.time), at: b.time) > 5 { wrong += 1 }
                     }
-                    let warned = tornado.contains { $0.1 <= now && $0.1 > now.addingTimeInterval(-2700) && Geo.intersects($0.0, c.shape) }
+                    let warned = tornado.contains { $0.from <= now && $0.to > now && Geo.intersects($0.area, c.shape) }
                     let v = Self.level(c, h, scan.storms, now)
                     all[v, default: 0] += 1
-                    if !warned, tornado.contains(where: { $0.1 > now && $0.1 <= now.addingTimeInterval(900) && Geo.intersects($0.0, GeoShape(ring: c.moved(to: $0.1).outline)) }) { soon[v, default: 0] += 1 }
+                    if !warned, tornado.contains(where: { $0.new && $0.from > now && $0.from <= now.addingTimeInterval(900) && Geo.intersects($0.area, GeoShape(ring: c.moved(to: $0.from).outline)) }) { soon[v, default: 0] += 1 }
                     if (c.mesh ?? 0) < 1.75, let m = scans[(k + 1)...].prefix(while: { $0.time.timeIntervalSince(scan.time) <= 960 }).compactMap({ s in s.storms.first { $0.id == c.id }?.mesh }).max(), m >= 1.75 { up[v, default: 0] += 1 }
                 }
             }

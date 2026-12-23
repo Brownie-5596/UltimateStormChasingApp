@@ -48,6 +48,8 @@ public struct CoreWatch: Codable, Hashable, Sendable {
 
     // MARK: Words
 
+    public static let gone = "Core check. The storm you had open is gone from the radar data. It may have merged with another storm, split, or died. Stay out until you've picked a storm again."
+
     /// "Core check. Stay out of the storm 4 miles west. It has a tornado warning, and radar estimates 2 inch hail. …"
     /// `new`: what to say first. `old`: how old your position is, when it's too old for directions.
     public static func spoken(_ v: CoreVerdict, new: [String] = [], place: Place, miles: Double, bearing: Double, escape: EscapeCheck?, old: TimeInterval? = nil) -> String {

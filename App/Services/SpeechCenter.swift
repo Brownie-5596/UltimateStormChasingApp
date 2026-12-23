@@ -95,10 +95,17 @@ final class SpeechCenter: NSObject, ObservableObject {
             a = routed
         }
         guard a.mode != .off, a.mode != .notifyOnly else { return }
-        if let cur = current, shouldInterrupt(cur, with: a) {
-            interruptCurrent(requeue: interrupts.resumeInterrupted)
+        if let cur = current, cur.givesWay, a.isAboutAlert {
+            // Spec 27: the core check starts over after the alert.
+            interruptCurrent(requeue: false)
+            insert(a)
+            insert(cur)
+        } else {
+            if let cur = current, shouldInterrupt(cur, with: a) {
+                interruptCurrent(requeue: interrupts.resumeInterrupted)
+            }
+            insert(a)
         }
-        insert(a)
         if current == nil { playNext() }
     }
 
@@ -166,8 +173,7 @@ final class SpeechCenter: NSObject, ObservableObject {
     }
 
     private func insert(_ a: Announcement) {
-        let i = queue.firstIndex(where: { $0.priority < a.priority }) ?? queue.endIndex
-        queue.insert(a, at: i)
+        queue.insert(a, at: Announcement.place(of: a, in: queue))
     }
 
     private func shouldInterrupt(_ cur: Announcement, with new: Announcement) -> Bool {

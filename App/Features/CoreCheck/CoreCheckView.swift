@@ -47,6 +47,15 @@ struct CoreCheckView: View {
         return "Hail \(hail). Tornado chance \(tornado)."
     }
 
+    /// What the distances in the list are measured from, when it isn't where you are now.
+    private func from(_ now: Date) -> String? {
+        guard let l = model.location.location, l.horizontalAccuracy >= 0 else {
+            return model.youPoint == nil ? nil : "Your position isn't known. Distances are from the radio's listening point, not from you."
+        }
+        let age = now.timeIntervalSince(l.timestamp)
+        return age > PositionFix.parkedFor || age > PositionFix.freshFor && center.motion != .parked ? "Distances are from where you were \(RouteWords.ago(age))." : nil
+    }
+
     private func content(now: Date) -> some View {
         List {
             Section {
@@ -54,6 +63,7 @@ struct CoreCheckView: View {
             }
             Section {
                 if let p = center.problem { Label("The last download failed. \(p)", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
+                if let t = from(now) { Label(t, systemImage: "location.slash").foregroundStyle(.orange) }
                 let list = rows(now: now)
                 if model.youPoint == nil { Text("Waiting for your position.").foregroundStyle(.secondary) }
                 else if center.scan == nil { Text(center.refreshing ? "Loading storms…" : "No radar data yet.").foregroundStyle(.secondary) }
@@ -61,7 +71,7 @@ struct CoreCheckView: View {
                 ForEach(list.prefix(40)) { r in
                     NavigationLink { CoreCheckCardView(stormID: r.id) } label: {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(r.miles <= 0 ? "You're in it" : "\(Int(r.miles.rounded(.up))) mi \(Compass.name(for: r.bearing))").font(.headline)
+                            Text(r.miles <= 0 ? (from(now) == nil ? "You're in it" : "Over that place") : "\(Int(r.miles.rounded(.up))) mi \(Compass.name(for: r.bearing))").font(.headline)
                             Text(facts(r.storm))
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
@@ -86,6 +96,7 @@ struct CoreCheckCardView: View {
     @State private var result: CoreCheckCenter.Result?
     @State private var heading: Double?
     @State private var run = 0
+    @State private var renumbered = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 5)) { t in
@@ -112,17 +123,34 @@ struct CoreCheckCardView: View {
                 try? await Task.sleep(nanoseconds: 15_000_000_000)
             }
         }
+        // Warnings and storms come in separately: neither waits for the other.
+        .onChange(of: center.news) { _, _ in Task { await update() } }
     }
 
     private func update() async {
-        // The same storm in the newest scan, even when NOAA gave it a new number; else the last one seen, which gets old.
+        // The same storm in the newest scan. NOAA sometimes gives it a new number: then only the storm that clearly covers
+        // it. Else the last one seen, which says it's gone.
         guard let s = center.history.follow(storm?.id ?? stormID) ?? storm else { return }
         run += 1
         let mine = run
+        if s.id != storm?.id ?? stormID { renumbered = true }
         storm = s
         center.open(s)
         let r = await center.check(s, heading: heading)
-        if mine == run, !Task.isCancelled { result = r }
+        guard mine == run, !Task.isCancelled else { return }
+        result = r
+        if r.situation.gone { center.sayGone(s, miles: r.miles) }
+    }
+
+    private func position(_ r: CoreCheckCenter.Result, _ now: Date) -> some View {
+        let age = r.positionTime.map { "Your position is from \(RouteWords.ago(now.timeIntervalSince($0)))." }
+        // Checked again every 15 seconds; when that stops working this turns orange by itself.
+        let old = r.positionProblem == nil && r.positionTime.map { now.timeIntervalSince($0) > (center.motion == .parked ? 300 : 90) } ?? false
+        return Group {
+            if let p = r.positionProblem { note(p + " The road and your way out can't be checked from it.") }
+            else if old, let age { note(age + " You may have moved since.") }
+            else if let age { Text(age).font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading) }
+        }
     }
 
     @ViewBuilder
@@ -136,7 +164,9 @@ struct CoreCheckCardView: View {
             Text("Radar from \(RouteWords.ago(now.timeIntervalSince(s.storm.time)))")
         }
         .font(.headline)
-        if r.gone { note("This storm isn't in the newest radar data. This is the last it was seen.") }
+        position(r, now)
+        if s.gone { note("This storm is gone from the newest radar data. It may have merged with another storm, split, or died. Below is the last that was seen of it. Go back and pick a storm again.") }
+        else if renumbered { note("NOAA gave this storm a new number. This is the storm that now covers it.") }
         if let p = center.problem { note("The last download failed. \(p)") }
         ChaseCard(title: "Why", systemImage: "list.bullet") {
             if v.reasons.isEmpty { Text("Small hail estimate, no signs of rotation, a paved road and ways out on both sides.") }
@@ -144,13 +174,13 @@ struct CoreCheckCardView: View {
                 Label { Text(x.text) } icon: { Image(systemName: x.kind == .data ? "questionmark.circle.fill" : "exclamationmark.triangle.fill").foregroundStyle(color(x.level)) }
             }
         }
-        if !center.moving { headingCard }
+        if center.motion == .parked { headingCard }
         ForEach(CoreCard.sections(s)) { x in
             ChaseCard(title: x.title, systemImage: x.systemImage) {
                 ForEach(Array(x.lines.enumerated()), id: \.offset) { Text($0.element) }
             }
         }
-        if !center.moving {
+        if center.motion == .parked {
             NavigationLink { CoreSamplesView() } label: { Label("Core samples", systemImage: "ruler").frame(maxWidth: .infinity, minHeight: 56) }.buttonStyle(.bordered)
         }
         Text(CoreVerdict.always).font(.subheadline).foregroundStyle(.secondary)
@@ -194,7 +224,7 @@ struct CoreCheckCardView: View {
                         .tint(heading == d ? Color.accentColor : Color.secondary)
                 }
             }
-            Text("Only checks the road you're on. While you drive, it uses your GPS direction.").font(.subheadline).foregroundStyle(.secondary)
+            Text("Only checks the road you're on. While you drive, it uses the way you're going.").font(.subheadline).foregroundStyle(.secondary)
         }
     }
 }

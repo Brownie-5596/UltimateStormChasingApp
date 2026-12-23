@@ -20,6 +20,9 @@ final class CoreCheckCenter: ObservableObject {
     @Published private(set) var problem: String?
     @Published private(set) var refreshing = false
 
+    /// Goes up when warnings, storms or reports arrive, each on its own: an open card is worked out again right away.
+    @Published private(set) var news = 0
+
     private var warnings: [WeatherAlert]?
     private var warningsAsOf: Date?
     private var reports: [StormReport]?
@@ -36,6 +39,14 @@ final class CoreCheckCenter: ObservableObject {
     private var lastMoved: Date?
     private var lastDataWords = Date.distantPast
     private var watching = false
+    /// Checking the storms around you now, and something new came in meanwhile.
+    private var looking = false, lookAgain = false
+    /// This device's positions of the last 5 minutes.
+    private var fixes: [PositionFix] = []
+    /// When waiting for a position last failed.
+    private var noPosition = Date.distantPast
+    /// Storm numbers whose end was said.
+    private var saidGone: Set<String> = []
 
     private var services: ChaseServices?
     private var cancellables = Set<AnyCancellable>()
@@ -54,6 +65,9 @@ final class CoreCheckCenter: ObservableObject {
         MapLayerCenter.shared.registerRoute(prefix: CoreCheckInfo.moduleID) { id in AnyView(CoreCheckCardView(stormID: id)) }
         // The last download, so there's something (with its age) without a signal.
         if let c = services.offline.cached(module: CoreCheckInfo.moduleID, name: "storms.json"), let s = try? CoreFeed.parse(c.data) { take([s]) }
+        model.location.$location.compactMap { $0 }
+            .sink { [weak self] l in self?.take(l) }
+            .store(in: &cancellables)
         services.$chase.map { $0.module(CoreCheckSettings.self) }.removeDuplicates().dropFirst()
             .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
             .sink { [weak self] _ in self?.drawCores() }
@@ -83,28 +97,32 @@ final class CoreCheckCenter: ObservableObject {
     private func loadStorms() async {
         let fetcher = fetcher, have = history.scans.map(\.time)
         do {
-            let new = try await Task.detached(priority: .userInitiated) { () -> [(scan: CoreScan, data: Data)] in
+            let urls = try await Task.detached(priority: .userInitiated) { () -> [(url: URL, newest: Bool)] in
                 let files = CoreFeed.files(inListing: try await fetcher.get(CoreFeed.listingURL, headers: Self.headers))
                 guard !files.isEmpty else { throw CoreFeed.ReadError.notStorms }
-                var out: [(scan: CoreScan, data: Data)] = []
-                for (i, u) in CoreFeed.wanted(files, have: have).enumerated() {
+                return CoreFeed.wanted(files, have: have).map { (url: $0, newest: $0 == files[files.count - 1].url) }
+            }.value
+            for (u, isNewest) in urls {
+                let got = await Task.detached(priority: .userInitiated) { () -> Swift.Result<(scan: CoreScan, data: Data), Error> in
                     do {
                         let d = try await fetcher.get(u, headers: Self.headers)
-                        out.append((try CoreFeed.parse(d), d))
-                    } catch {
-                        // Older scans only add the trend. The newest one matters.
-                        if i == 0, !have.contains(files[files.count - 1].time) { throw error }
-                    }
+                        return .success((try CoreFeed.parse(d), d))
+                    } catch { return .failure(error) }
+                }.value
+                switch got {
+                case .success(let n):
+                    // The newest file comes first and is used right away; the older ones add the trend.
+                    let newest = scan.map { $0.time < n.scan.time } ?? true
+                    take([n.scan])
+                    guard newest else { continue }
+                    _ = try? services?.offline.save(n.data, module: CoreCheckInfo.moduleID, name: "storms.json",
+                                                    meta: OfflineMeta(title: "Storm cores", source: "NOAA ProbSevere", downloadedAt: Date()))
+                case .failure(let e):
+                    if isNewest { throw e }
                 }
-                return out
-            }.value
+            }
             failures = 0
             problem = nil
-            take(new.map(\.scan))
-            if let n = new.max(by: { $0.scan.time < $1.scan.time }), n.scan.time == scan?.time {
-                _ = try? services?.offline.save(n.data, module: CoreCheckInfo.moduleID, name: "storms.json",
-                                                meta: OfflineMeta(title: "Storm cores", source: "NOAA ProbSevere", downloadedAt: Date()))
-            }
         } catch {
             failures += 1
             problem = error.localizedDescription
@@ -119,6 +137,13 @@ final class CoreCheckCenter: ObservableObject {
         scan = h.latest
         store.scan = h.latest
         drawCores()
+        changed()
+    }
+
+    /// Something new: open cards and the watch look again without waiting for the other downloads.
+    private func changed() {
+        news += 1
+        if watching { Task { await look() } }
     }
 
     private func drawCores() {
@@ -135,6 +160,7 @@ final class CoreCheckCenter: ObservableObject {
         guard let got else { return }
         warnings = got
         warningsAsOf = Date()
+        changed()
     }
 
     private func loadReports() async {
@@ -144,6 +170,7 @@ final class CoreCheckCenter: ObservableObject {
         guard let r = try? await WeatherClient(fetcher: fetcher).localStormReports(hours: 1) else { return }
         reports = r
         reportsAsOf = Date()
+        changed()
     }
 
     /// Downloads work. One failed try with a connection isn't "no signal" yet; two in a row are.
@@ -153,46 +180,96 @@ final class CoreCheckCenter: ObservableObject {
 
     struct Result {
         var situation: CoreSituation
-        /// The storm isn't in the newest radar data any more.
-        var gone: Bool
         /// Miles from you to its edge now, and the direction from you to its middle. Nil without your position.
         var miles: Double?
         var bearing: Double?
         var checkedAt: Date
+        /// When your position was measured, and why it couldn't be used.
+        var positionTime: Date?
+        var positionProblem: String?
     }
 
-    var moving: Bool {
-        guard let l = model.location.location, abs(l.timestamp.timeIntervalSinceNow) < 60 else { return false }
-        return l.speed > 2
+    private func take(_ l: CLLocation) {
+        guard let f = PositionFix(point: GeoPoint(lat: l.coordinate.latitude, lon: l.coordinate.longitude), time: l.timestamp, accuracyMeters: l.horizontalAccuracy,
+                                  speedMPH: l.speed >= 0 ? l.speed * 2.23694 : nil), fixes.last.map({ f.time > $0.time }) ?? true else { return }
+        fixes.append(f)
+        fixes.removeAll { f.time.timeIntervalSince($0.time) > 300 }
+    }
+
+    /// Unknown speed is never "parked".
+    var motion: CoreMotion { CoreMotion.state(fixes, now: Date()) }
+
+    /// For the sample log: you're moving, or you were a few minutes ago and your speed isn't known now.
+    var mayBeMoving: Bool {
+        switch motion {
+        case .parked: return false
+        case .moving: return true
+        case .unknown: return lastMoved.map { Date().timeIntervalSince($0) < 600 } ?? false
+        }
+    }
+
+    /// Why your position can't be used now, or nil. Both checks the app has must agree: no more than a minute old while you
+    /// move, and no more than 5 minutes ever (`HazardPosition`, the same as the list of places to stop).
+    private func positionProblem(_ now: Date) -> String? {
+        if let p = MapToolsCenter.shared.positionProblem(now: now) { return p }
+        guard let h = HazardsCenter.shared.position, h.isCurrent(now) else { return "Your position is too old to use." }
+        return nil
+    }
+
+    /// Your position now, asked for again when it's old. Nil when there's none good enough.
+    private func here() async -> GeoPoint? {
+        // Waiting for one takes 8 seconds: not for every storm in a row when there's none to be had.
+        if positionProblem(Date()) == nil || Date().timeIntervalSince(noPosition) > 40 {
+            if positionProblem(Date()) != nil { HazardsCenter.shared.refreshPosition(force: true) }
+            _ = await MapToolsCenter.shared.freshPosition()
+            if positionProblem(Date()) != nil { noPosition = Date() }
+        }
+        return positionProblem(Date()) == nil ? MapToolsCenter.shared.fix?.point : nil
+    }
+
+    /// The way you're going: the GPS course, or worked out from your last positions when the device gives no course.
+    private var heading: Double? {
+        if let h = MapToolsCenter.shared.heading { return h }
+        guard let last = fixes.last, last.age(now: Date()) <= PositionFix.freshFor, motion != .parked else { return nil }
+        // Well past what the accuracy could make up.
+        for f in fixes.dropLast().reversed() where last.time.timeIntervalSince(f.time) <= 120 {
+            if Geo.distanceMiles(f.point, last.point) * 1609.344 > max(100, 3 * max(f.accuracyMeters, last.accuracyMeters)) { return Geo.bearing(from: f.point, to: last.point) }
+        }
+        return nil
+    }
+
+    private func near(_ storm: CoreStorm, _ you: GeoPoint?) -> [CoreStorm] {
+        (scan?.storms ?? []).filter { o in
+            o.id != storm.id && (Geo.distanceMiles(o.center, storm.center) <= 60 || you.map { Geo.distanceMiles(o.center, $0) <= 60 } ?? false)
+        }
     }
 
     /// `heading`: the way you'd drive, when you're parked and picked one.
     func check(_ storm: CoreStorm, heading picked: Double?) async -> Result {
-        let now = Date(), you = model.livePoint
-        let heading = MapToolsCenter.shared.heading ?? (moving ? nil : picked)
+        // The roads can take seconds to load: the position is read again after that.
+        if let p = await here(), Geo.distanceMiles(p, storm.center) <= 80 { await loadRoads(near: p) }
+        let now = Date(), bad = positionProblem(now), you = bad == nil ? MapToolsCenter.shared.fix?.point : nil
+        let way = heading ?? (motion == .parked ? picked : nil), others = near(storm, you)
         var drive: CoreDrive?, why: String?
-        if let you, let heading {
-            if Geo.distanceMiles(you, storm.center) > 80 { why = "It's too far away to check the road." } else {
-                await loadRoads(near: you)
-                if let r = roads {
-                    let got = await Task.detached(priority: .userInitiated) {
-                        Swift.Result { try CoreDrive.check(from: you, heading: heading, storm: storm, network: r.network, conditions: r.conditions, now: now) }
-                    }.value
-                    switch got {
-                    case .success(let d): drive = d
-                    case .failure(let e): why = e.localizedDescription
-                    }
-                } else { why = CoreDrive.Failure.noRoads.localizedDescription }
-            }
-        } else { why = you == nil ? "Your position isn't known." : "The way you're heading isn't known." }
-        let near = (scan?.storms ?? []).filter { o in
-            o.id != storm.id && (Geo.distanceMiles(o.center, storm.center) <= 60 || you.map { Geo.distanceMiles(o.center, $0) <= 40 } ?? false)
-        }
+        if let you, let way {
+            if Geo.distanceMiles(you, storm.center) > 80 { why = "It's too far away to check the road." } else if let r = roads {
+                let got = await Task.detached(priority: .userInitiated) {
+                    Swift.Result { try CoreDrive.check(from: you, heading: way, storm: storm, others: others, network: r.network, conditions: r.conditions, now: now) }
+                }.value
+                switch got {
+                case .success(let d): drive = d
+                case .failure(let e): why = e.localizedDescription
+                }
+            } else { why = CoreDrive.Failure.noRoads.localizedDescription }
+        } else { why = you == nil ? bad : "The way you're heading isn't known." }
+        let h = history
+        let trends = await Task.detached(priority: .userInitiated) { Dictionary(uniqueKeysWithValues: others.compactMap { o in h.trend(o).map { (o.id, $0) } }) }.value
         // The app's own reports (spotters too) on top: more reports can only raise the risk.
-        let s = CoreSituation(storm: storm, trend: history.trend(storm), others: near, now: now, online: online, warnings: warnings, warningsAsOf: warningsAsOf,
+        var s = CoreSituation(storm: storm, trend: h.trend(storm), others: others, trends: trends, now: now, online: online, warnings: warnings, warningsAsOf: warningsAsOf,
                               reports: reports.map { $0 + model.reports }, reportsAsOf: reportsAsOf, drive: drive, driveProblem: why)
-        return Result(situation: s, gone: scan.map { !$0.storms.contains { $0.id == storm.id } } ?? true,
-                      miles: you.map { storm.miles(to: $0, at: now) }, bearing: you.map { Geo.bearing(from: $0, to: storm.moved(to: now).center) }, checkedAt: now)
+        s.gone = scan.map { !$0.storms.contains { $0.id == storm.id } } ?? true
+        return Result(situation: s, miles: you.map { storm.miles(to: $0, at: now) }, bearing: you.map { Geo.bearing(from: $0, to: storm.moved(to: now).center) }, checkedAt: now,
+                      positionTime: MapToolsCenter.shared.fix?.time, positionProblem: bad)
     }
 
     /// The roads around you and what's known about them, at most 2 minutes old.
@@ -213,6 +290,15 @@ final class CoreCheckCenter: ObservableObject {
         for id in history.ids(storm) { opened[id] = Date() }
     }
 
+    /// An open card's storm left the radar data and no other one clearly took its place: said once.
+    func sayGone(_ storm: CoreStorm, miles: Double?) {
+        guard settings.speak, !saidGone.contains(storm.id) else { return }
+        saidGone.insert(storm.id)
+        model.deliverFromModule([Announcement(date: Date(), category: .stormTrack, title: "Core check: storm gone", spokenText: CoreWatch.gone,
+                                              detailText: "It may have merged with another storm, split, or died. Pick a storm again under Chase, Core check.",
+                                              mode: .speak, priority: 5, canInterrupt: false, kind: Announcement.coreCheckKind, point: storm.center)])
+    }
+
     /// Every minute. Downloads only while you're out: you moved in the last 3 hours or have a card open, or the Map is
     /// on screen with storm cores on.
     func watchNearby() async {
@@ -220,11 +306,10 @@ final class CoreCheckCenter: ObservableObject {
         watching = true
         defer { watching = false }
         let now = Date()
-        if moving { lastMoved = now }
+        // A position without a speed counts as moving; no position at all isn't a drive.
+        if motion == .moving || motion == .unknown && fixes.last.map({ $0.age(now: now) < 300 }) ?? false { lastMoved = now }
         opened = opened.filter { now.timeIntervalSince($0.value) < 3600 }
-        let out = !opened.isEmpty || lastMoved.map { now.timeIntervalSince($0) < 3 * 3600 } ?? false
-        let you = model.livePoint
-        let near = you.map { y in (scan?.storms ?? []).contains { $0.miles(to: y, at: now) <= 40 } } ?? false
+        let near = model.livePoint.map { y in (scan?.storms ?? []).contains { $0.miles(to: y, at: now) <= 40 } } ?? false
         if out {
             if near || now.timeIntervalSince(lastTry) >= 600 { await refresh() }
         } else if model.selectedTab == .map, UIApplication.shared.applicationState == .active,
@@ -232,33 +317,76 @@ final class CoreCheckCenter: ObservableObject {
                   now.timeIntervalSince(lastTry) >= (model.savingData ? 600 : 240) { await refresh() }
         // Old cores change color, then leave the map.
         drawCores()
-        // Only from a live position: with location updates off, the last one can be miles away.
-        guard out, model.location.running, let you, let scan else { return }
+        await look()
+    }
 
+    /// You moved in the last 3 hours or have a card open.
+    private var out: Bool { !opened.isEmpty || lastMoved.map { Date().timeIntervalSince($0) < 3 * 3600 } ?? false }
+
+    /// Checks the storms around you and speaks up. Once more when something new came in meanwhile.
+    private func look() async {
+        guard !looking else { lookAgain = true; return }
+        looking = true
+        defer { looking = false }
+        repeat {
+            lookAgain = false
+            await lookOnce()
+        } while lookAgain
+    }
+
+    private func lookOnce() async {
+        guard out, model.location.running, let scan else { return }
+        _ = await here()
+        // An old position still counts for "near": a danger isn't dropped because the GPS is. It gives no directions then.
+        guard let fix = MapToolsCenter.shared.fix, fix.age(now: Date()) <= 900 else { return }
+        let start = Date(), reach = positionProblem(start) == nil ? 0 : fix.age(now: start) / 3600 * 80 + min(5, fix.accuracyMeters / 1609.344)
         var list: [(storm: CoreStorm, miles: Double)] = []
-        for s in scan.storms {
-            let m = s.miles(to: you, at: now)
-            if m <= 15 { list.append((storm: s, miles: m)) }
+        for s in scan.storms where s.age(now: start) <= 3600 {
+            let m = s.miles(to: fix.point, at: start) - reach
+            // 30 miles: a storm and a truck coming at each other cover up to 23 in 10 minutes.
+            if m <= 30 { list.append((storm: s, miles: m)) }
         }
         list.sort { $0.miles < $1.miles }
-        for (storm, miles) in list.prefix(4) {
-            let r = await check(storm, heading: nil)
+        for (storm, _) in list.prefix(8) {
+            let r = await check(storm, heading: nil), now = Date()
             let v = CoreVerdict.check(r.situation, limits: settings.limits), ids = history.ids(storm)
-            let place = CoreWatch.Place(milesFromCore: miles, drive: r.situation.drive)
-            guard watch.update(ids: ids, verdict: v, place: place, opened: ids.contains { opened[$0] != nil }, now: Date()), settings.speak else { continue }
+            let old = r.positionProblem == nil ? nil : fix.age(now: now)
+            let miles = r.miles ?? storm.miles(to: fix.point, at: now)
+            let place = CoreWatch.Place(milesFromCore: old == nil ? miles : max(0.1, miles - reach), drive: r.situation.drive)
+            let new = watch.update(ids: ids, verdict: v, place: place, opened: ids.contains { opened[$0] != nil }, now: now)
+            guard !new.isEmpty, settings.speak else { continue }
             if !v.reasons.contains(where: { $0.level == .stayOut && $0.kind != .data }) {
                 // The same missing data for every storm around: once is enough.
                 guard Date().timeIntervalSince(lastDataWords) > 1800 else { continue }
                 lastDataWords = Date()
             }
-            let tracked = storm.tracked
-            let esc = await Deadline.within(seconds: 12) { await MapToolsCenter.shared.escape(from: you, storm: tracked) }
-            let text = CoreWatch.spoken(v, place: place, miles: miles, bearing: r.bearing ?? 0, escape: esc)
-            model.deliverFromModule([Announcement(date: Date(), category: .stormTrack, title: "Core check: stay out", spokenText: text,
-                                                  detailText: v.reasons.map { "\($0.level.title): \($0.text)" }.joined(separator: "\n") + "\n\n" + CoreVerdict.always,
-                                                  mode: .toneThenSpeak, tone: .tripleBeep, priority: 8, canInterrupt: false, kind: "Core check", point: storm.center)])
+            await say(v, new: new, storm: storm, place: place, old: old, last: fix.point)
             // One at a time: the next storm gets its turn a minute later.
             return
         }
+    }
+
+    private func say(_ v: CoreVerdict, new: [String], storm: CoreStorm, place: CoreWatch.Place, old: TimeInterval?, last: GeoPoint) async {
+        var esc: EscapeCheck?, you = last
+        if old == nil {
+            let tools = MapToolsCenter.shared, tracked = storm.tracked
+            _ = await Deadline.within(seconds: 4) { await tools.refreshStorms() }
+            // From where you are now, not from before the downloads. Once more if you've passed its start meanwhile.
+            for _ in 0..<2 {
+                guard positionProblem(Date()) == nil, let p = tools.fix?.point else { esc = nil; break }
+                you = p
+                esc = await Deadline.within(seconds: 10) { await tools.escape(from: p, storm: tracked) }
+                let q = tools.fix?.point ?? p
+                if Geo.distanceMiles(p, q) <= 0.3 { break }
+                esc = nil
+                you = q
+            }
+        }
+        let now = Date()
+        let text = CoreWatch.spoken(v, new: new, place: place, miles: storm.miles(to: you, at: now), bearing: Geo.bearing(from: you, to: storm.moved(to: now).center), escape: esc, old: old)
+        // N W S alerts always go before this one and stop it (`Announcement.givesWay`).
+        model.deliverFromModule([Announcement(date: now, category: .stormTrack, title: "Core check: stay out", spokenText: text,
+                                              detailText: v.reasons.map { "\($0.level.title): \($0.text)" }.joined(separator: "\n") + "\n\n" + CoreVerdict.always,
+                                              mode: .toneThenSpeak, tone: .tripleBeep, priority: 7, canInterrupt: false, kind: Announcement.coreCheckKind, point: storm.center)])
     }
 }

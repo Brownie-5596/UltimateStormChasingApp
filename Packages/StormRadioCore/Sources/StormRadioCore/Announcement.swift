@@ -86,6 +86,27 @@ public struct Announcement: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+// MARK: - Order in the queue
+
+public extension Announcement {
+    /// Spec 27 (core check): a message of this kind never delays anything about an N W S alert.
+    static let coreCheckKind = "Core check"
+
+    /// It lets N W S alerts go first, whatever the priorities say, and stops talking when one comes in.
+    var givesWay: Bool { kind == Self.coreCheckKind }
+    /// About an N W S warning, watch or other alert: new, changed, ending, or you entering or leaving it.
+    var isAboutAlert: Bool { [.warning, .update, .location, .path].contains(category) }
+
+    /// Where `new` goes in the queue: after everything of the same or higher priority.
+    static func place(of new: Announcement, in queue: [Announcement]) -> Int {
+        // Alerts go before a message that gives way; that one goes after every alert.
+        if new.isAboutAlert, let i = queue.firstIndex(where: { $0.priority < new.priority || $0.givesWay }) { return i }
+        let i = queue.firstIndex { $0.priority < new.priority } ?? queue.endIndex
+        guard new.givesWay, let last = queue.lastIndex(where: \.isAboutAlert) else { return i }
+        return max(i, last + 1)
+    }
+}
+
 // MARK: - Update / lifecycle wording
 
 public extension AlertPhraser {
