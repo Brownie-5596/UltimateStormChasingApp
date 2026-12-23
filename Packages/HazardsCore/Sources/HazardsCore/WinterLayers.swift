@@ -102,7 +102,7 @@ public final class WhiteoutLayer: MapLayerModule {
         }
         guard let p = f.location, let k = Refuge.Kind(rawValue: kind) else { return nil }
         var rows: [MapDetailCard.Row] = []
-        if let d = MapYou.shared.distanceText(to: p) { rows.append(.init("From you", d)) }
+        if let d = store.position?.distanceRow(to: p, now: Date()) { rows.append(.init(d.label, d.value)) }
         if let n = f.string("note"), !n.isEmpty { rows.append(.init("Details", n)) }
         return MapDetailCard(id: "\(info.id).\(id)", title: f.string("name") ?? k.label, subtitle: k.label, systemImage: k.symbol, color: "#1E8E3E", rows: rows,
                              text: k == .town ? "A small town may have nothing open. Distance is in a straight line; the real way there isn't checked."

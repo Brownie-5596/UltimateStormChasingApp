@@ -1,0 +1,108 @@
+{
+ "models": {
+  "visible": {
+   "constant": -3.5459,
+   "weights": {
+    "cold": -1.2295,
+    "cooling 15 min": 0.3419,
+    "cooling 5 min": 0.6979,
+    "stands out": 0.2197,
+    "moist column": 0.4561,
+    "depth trend": 0.2821,
+    "weak echo": 0.6883,
+    "CAPE": 0.5282,
+    "bright": 1.0295,
+    "ice": -1.9819
+   }
+  },
+  "infrared": {
+   "constant": -5.6732,
+   "weights": {
+    "cold": -1.0863,
+    "cooling 15 min": 0.302,
+    "cooling 5 min": 0.7523,
+    "stands out": 0.2203,
+    "moist column": 0.9,
+    "depth trend": 0.4281,
+    "weak echo": 0.9595,
+    "CAPE": 0.4887
+   }
+  }
+ },
+ "threshold": {
+  "visible": 0.275,
+  "infrared": 0.25
+ },
+ "tuning": {
+  "visible": {
+   "events": 41,
+   "hits": 20,
+   "misses": 21,
+   "pings": 67,
+   "good": 20,
+   "false": 46,
+   "late": 1,
+   "pod": 0.488,
+   "far": 0.697,
+   "csi": 0.23,
+   "leads": [
+    0.5,
+    1.5,
+    1.6,
+    1.6,
+    3.6,
+    3.6,
+    4.6,
+    5.6,
+    6.6,
+    9.5,
+    10.6,
+    13.5,
+    13.6,
+    14.6,
+    16.5,
+    17.6,
+    22.6,
+    25.6,
+    37.6,
+    59.6
+   ],
+   "median_lead": 10.05
+  },
+  "infrared": {
+   "events": 41,
+   "hits": 20,
+   "misses": 21,
+   "pings": 72,
+   "good": 21,
+   "false": 49,
+   "late": 2,
+   "pod": 0.488,
+   "far": 0.7,
+   "csi": 0.228,
+   "leads": [
+    0.5,
+    1.5,
+    1.6,
+    1.6,
+    2.5,
+    2.6,
+    3.6,
+    3.6,
+    5.6,
+    6.6,
+    10.6,
+    13.5,
+    13.6,
+    14.5,
+    14.6,
+    16.5,
+    17.6,
+    25.6,
+    37.6,
+    59.6
+   ],
+   "median_lead": 8.6
+  }
+ }
+}

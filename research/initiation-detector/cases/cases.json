@@ -1,0 +1,213 @@
+{
+ "seed": "initiation-detector-v1",
+ "replaced": [],
+ "cases": [
+  {
+   "id": "tune-2023-05-05-kearney",
+   "set": "tune",
+   "group": "A",
+   "day": "2023-05-05",
+   "town": "Kearney NE",
+   "lat": 40.7,
+   "lon": -99.08
+  },
+  {
+   "id": "tune-2023-08-01-grand",
+   "set": "tune",
+   "group": "A",
+   "day": "2023-08-01",
+   "town": "Grand Forks ND",
+   "lat": 47.92,
+   "lon": -97.03
+  },
+  {
+   "id": "tune-2023-08-11-omaha",
+   "set": "tune",
+   "group": "A",
+   "day": "2023-08-11",
+   "town": "Omaha NE",
+   "lat": 41.26,
+   "lon": -95.94
+  },
+  {
+   "id": "tune-2023-06-23-omaha",
+   "set": "tune",
+   "group": "B",
+   "day": "2023-06-23",
+   "town": "Omaha NE",
+   "lat": 41.26,
+   "lon": -95.94
+  },
+  {
+   "id": "tune-2023-07-18-grand",
+   "set": "tune",
+   "group": "B",
+   "day": "2023-07-18",
+   "town": "Grand Forks ND",
+   "lat": 47.92,
+   "lon": -97.03
+  },
+  {
+   "id": "tune-2023-08-24-omaha",
+   "set": "tune",
+   "group": "C",
+   "day": "2023-08-24",
+   "town": "Omaha NE",
+   "lat": 41.26,
+   "lon": -95.94
+  },
+  {
+   "id": "test-2025-07-07-omaha",
+   "set": "test",
+   "group": "A",
+   "day": "2025-07-07",
+   "town": "Omaha NE",
+   "lat": 41.26,
+   "lon": -95.94
+  },
+  {
+   "id": "test-2024-05-25-omaha",
+   "set": "test",
+   "group": "A",
+   "day": "2024-05-25",
+   "town": "Omaha NE",
+   "lat": 41.26,
+   "lon": -95.94
+  },
+  {
+   "id": "test-2024-07-01-omaha",
+   "set": "test",
+   "group": "A",
+   "day": "2024-07-01",
+   "town": "Omaha NE",
+   "lat": 41.26,
+   "lon": -95.94
+  },
+  {
+   "id": "test-2024-07-06-kearney",
+   "set": "test",
+   "group": "A",
+   "day": "2024-07-06",
+   "town": "Kearney NE",
+   "lat": 40.7,
+   "lon": -99.08
+  },
+  {
+   "id": "test-2024-08-25-huron",
+   "set": "test",
+   "group": "A",
+   "day": "2024-08-25",
+   "town": "Huron SD",
+   "lat": 44.36,
+   "lon": -98.21
+  },
+  {
+   "id": "test-2026-07-03-huron",
+   "set": "test",
+   "group": "A",
+   "day": "2026-07-03",
+   "town": "Huron SD",
+   "lat": 44.36,
+   "lon": -98.21
+  },
+  {
+   "id": "test-2026-08-19-kearney",
+   "set": "test",
+   "group": "B",
+   "day": "2026-08-19",
+   "town": "Kearney NE",
+   "lat": 40.7,
+   "lon": -99.08
+  },
+  {
+   "id": "test-2026-07-26-grand",
+   "set": "test",
+   "group": "B",
+   "day": "2026-07-26",
+   "town": "Grand Forks ND",
+   "lat": 47.92,
+   "lon": -97.03
+  },
+  {
+   "id": "test-2024-05-21-kearney",
+   "set": "test",
+   "group": "B",
+   "day": "2024-05-21",
+   "town": "Kearney NE",
+   "lat": 40.7,
+   "lon": -99.08
+  },
+  {
+   "id": "test-2024-07-12-kearney",
+   "set": "test",
+   "group": "B",
+   "day": "2024-07-12",
+   "town": "Kearney NE",
+   "lat": 40.7,
+   "lon": -99.08
+  },
+  {
+   "id": "test-2024-06-08-grand",
+   "set": "test",
+   "group": "C",
+   "day": "2024-06-08",
+   "town": "Grand Forks ND",
+   "lat": 47.92,
+   "lon": -97.03
+  },
+  {
+   "id": "test-2026-07-14-omaha",
+   "set": "test",
+   "group": "C",
+   "day": "2026-07-14",
+   "town": "Omaha NE",
+   "lat": 41.26,
+   "lon": -95.94
+  },
+  {
+   "id": "test-2024-05-07-omaha",
+   "set": "test",
+   "group": "C",
+   "day": "2024-05-07",
+   "town": "Omaha NE",
+   "lat": 41.26,
+   "lon": -95.94
+  },
+  {
+   "id": "test-2025-08-15-kearney",
+   "set": "test",
+   "group": "C",
+   "day": "2025-08-15",
+   "town": "Kearney NE",
+   "lat": 40.7,
+   "lon": -99.08
+  },
+  {
+   "id": "night-2026-05-25-kearney",
+   "set": "night",
+   "group": "B",
+   "day": "2026-05-25",
+   "town": "Kearney NE",
+   "lat": 40.7,
+   "lon": -99.08
+  },
+  {
+   "id": "night-2026-06-23-grand",
+   "set": "night",
+   "group": "B",
+   "day": "2026-06-23",
+   "town": "Grand Forks ND",
+   "lat": 47.92,
+   "lon": -97.03
+  },
+  {
+   "id": "night-2024-08-07-kearney",
+   "set": "night",
+   "group": "B",
+   "day": "2024-08-07",
+   "town": "Kearney NE",
+   "lat": 40.7,
+   "lon": -99.08
+  }
+ ]
+}

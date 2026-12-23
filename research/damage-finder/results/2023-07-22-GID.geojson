@@ -1,0 +1,193 @@
+{
+ "type": "FeatureCollection",
+ "title": "2023-07-22-GID",
+ "experimental": true,
+ "caution": "Ranked guesses from radar and reports, not a survey. Real damage can be missing from this list. Ask before going onto private land, and stay clear of emergency crews and downed power lines.",
+ "windowStart": "2023-07-22T12:00:00Z",
+ "windowEnd": "2023-07-23T12:00:00Z",
+ "generated": "2026-12-23T04:52:26Z",
+ "notes": [
+  "37 storm reports used. 0 written by or quoting a survey were left out, and 0 came after the cutoff time.",
+  "No debris file, so debris signatures were not checked. That says nothing about any spot.",
+  "No damage posts file from the engine, so local posts were not checked.",
+  "Newest rotation file used: 2023-07-23 12:00 UTC."
+ ],
+ "sources": "NOAA MRMS and ProbSevere, NEXRAD Level II, N W S storm reports via Iowa Environmental Mesonet, U.S. Census TIGER roads",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.01753,
+     40.24924
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 1,
+    "hazard": "rotation",
+    "confidence": "long shot",
+    "points": 27.1,
+    "time": "2023-07-22T22:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "KUEX saw 39 kt of rotation, 1373 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 8.5,
+     "tornado chance": 2.0,
+     "radar rotation": 16.7
+    },
+    "road": "Rd T",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.36,
+    "radarPeak": [
+     -98.0175,
+     40.2525
+    ],
+    "rotation_per_s": 0.0064,
+    "storm_heading": 170,
+    "probtor_pct": 4,
+    "radar": "KUEX",
+    "beam_height_km": 0.4,
+    "vrot_kt": 39,
+    "radar_wind_mph": 27
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.9146,
+     40.27441
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 1,
+    "road": "Rd 721",
+    "kmFromRadarPeak": 1.05,
+    "radarHailInches": 2.7,
+    "time": "2023-07-22T20:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.28498,
+     40.65692
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 2,
+    "road": "747 Rd",
+    "kmFromRadarPeak": 0.21,
+    "radarHailInches": 2.12,
+    "time": "2023-07-22T21:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.84643,
+     40.13502
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 3,
+    "road": "Dr 426",
+    "kmFromRadarPeak": 0.12,
+    "radarHailInches": 2.12,
+    "time": "2023-07-22T20:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.02501,
+     40.23475
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 4,
+    "road": "Rd S",
+    "kmFromRadarPeak": 0.03,
+    "radarHailInches": 1.96,
+    "time": "2023-07-22T22:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.03307,
+     40.355
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 5,
+    "road": "Rd O",
+    "kmFromRadarPeak": 0.16,
+    "radarHailInches": 1.79,
+    "time": "2023-07-22T21:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.83663,
+     40.92024
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 6,
+    "road": "",
+    "kmFromRadarPeak": 0.55,
+    "radarHailInches": 1.55,
+    "time": "2023-07-22T21:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.9649,
+     40.38729
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 7,
+    "road": "Drive 728",
+    "kmFromRadarPeak": 0.25,
+    "radarHailInches": 1.37,
+    "time": "2023-07-22T19:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  }
+ ]
+}
