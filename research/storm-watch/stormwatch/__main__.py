@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import debris, geo, mrms, net, output, radars, rotation, sounding, track, turns
+from . import debris, geo, mrms, net, output, radars, rotation, sounding, track, turns, windfarm
 from .settings import DEBRIS, RISE, TURN
 
 UTC = timezone.utc
@@ -78,6 +78,12 @@ def run(start: datetime, end: datetime, box, out: Path, work: Path, here=None, l
             problems.append(f"radar {site}: {err}")
         used.append(site)
         log(f"{site}: {got} volumes")
+    farms = None
+    if used:
+        try:
+            farms = windfarm.turbines(box, end.year)
+        except net.SourceDown as err:
+            problems.append(f"wind turbine list: {err}. Wind farms may show up as debris")
     clutter, spots, couplets = debris.Clutter(), [], []
     for f in radars.saved(work / "radar"):
         p = radars.unpack(f)
@@ -85,7 +91,7 @@ def run(start: datetime, end: datetime, box, out: Path, work: Path, here=None, l
             continue
         both = debris.rotation_field(p)
         couplets += debris.couplets(p, *both) if p.elev < 0.75 else []
-        spots += debris.find(p, DEBRIS, clutter, snd and snd["freezing_km"], both)
+        spots += debris.find(p, DEBRIS, clutter, snd and snd["freezing_km"], both, farms)
 
     def motion(lat, lon, t):
         best, (x, y) = None, map(float, flat.xy(lon, lat))

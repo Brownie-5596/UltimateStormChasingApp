@@ -30,8 +30,13 @@ class DebrisSettings:
     zdr_max: float = 3.5
     fixed_max: float = 0.35        # share of earlier scans with low CC at the same gates (wind farms, clutter)
     streak_max: float = 6.0        # a long thin spoke away from the radar is a hail artifact
+    rays_min: int = 2              # one ray alone is interference
+    rain_min: float = 0.25         # share of the surroundings that is good rain or hail echo (high CC)
+    line_max_km2: float = 40.0     # tight shear covering more than this is a gust front, not a couplet
+    noise_max: float = 6.0         # typical jump between neighboring gates, m/s
     range_min: float = 8.0
     range_max: float = 120.0
+    turbines_max: int = 2          # more wind turbines than this within 2 km: never rated above low
     link_km: float = 6.0           # next-scan match after allowing for storm motion
 
 
@@ -58,7 +63,7 @@ def wind_fit(p: Pair):
 def unfold(p: Pair) -> np.ndarray:
     """Velocity with folding removed: each gate is moved to the fold nearest its surroundings' average."""
     k = math.pi / p.nyquist
-    ok = np.isfinite(p.vel)
+    ok = np.isfinite(p.vel) & (np.nan_to_num(p.dbz, nan=-30) >= 10)  # clear-air velocity is noise at storm edges
     z = np.where(ok, np.exp(1j * k * np.nan_to_num(p.vel)), 0)
     r = p.range_km
     smooth = np.zeros_like(z)
@@ -155,6 +160,11 @@ class Spot:
     ring_low: float
     fixed: float
     streak: float
+    rays: int
+    rain: float
+    line_km2: float
+    noise: float
+    turbines: int = 0
     reject: str = ""
     confidence: str = ""
     matches: int = 0
@@ -229,7 +239,7 @@ def rotation_field(p: Pair):
 
 
 def find(p: Pair, st: DebrisSettings, clutter: Clutter | None = None, freezing_km: float | None = None,
-         field2=None) -> list[Spot]:
+         field2=None, farms=None) -> list[Spot]:
     """All low-CC clusters at couplets, with a reason in .reject when something other than debris explains one."""
     v, shear = field2 or rotation_field(p)
     low = (p.cc < st.cc_max) & (p.dbz >= st.dbz_min)
@@ -272,13 +282,23 @@ def find(p: Pair, st: DebrisSettings, clutter: Clutter | None = None, freezing_k
         echo = zz >= 10
         ring_low = float((cc[echo] < st.cc_max + 0.05).mean()) if echo.sum() > 30 else 1.0
         along, across = (np.ptp(cols) + 1) * GATE_KM, (np.ptp(rows) + 1) * rng * math.radians(0.5)
+        whole = p.dbz[np.ix_(rr, gg)], p.cc[np.ix_(rr, gg)]
+        rain = float((ring & (np.nan_to_num(whole[0], nan=-30) >= 20) & (np.nan_to_num(whole[1]) >= 0.9)).sum() / ring.sum())
+        r5, g5, in5 = _disk(cr, cg, 5.0)
+        s5 = np.where(in5, np.nan_to_num(shear[np.ix_(r5, g5)]), 0)
+        line = float(((s5 >= max(0.5 * s, 0.004)) * cell[g5]).sum())
+        r2, g2, in2 = _disk(cr, cg, st.couplet_km)
+        jump = np.abs(np.diff(v[np.ix_(r2, g2)], axis=1))[in2[:, 1:]]
+        noise = float(np.nanmedian(jump)) if np.isfinite(jump).sum() > 10 else 99.0
         lon, lat = flat.lonlat(x, y)
         agl = float(beam_height_km(rng, p.elev))
         d = Spot(p.time, p.ready, p.site, round(p.elev, 2), float(x), float(y), float(lat), float(lon), rng,
                  agl + p.height_m / 1000, agl, area, len(rows), float(np.nanmin(p.cc[rn % RAYS, cn])),
                  float(np.nanmedian(p.cc[rn % RAYS, cn])), float(np.nanmax(p.dbz[rn % RAYS, cn])),
                  float(np.nanmedian(p.zdr[rn % RAYS, cn])) if np.isfinite(p.zdr[rn % RAYS, cn]).any() else float("nan"),
-                 s, vr, ring_low, float(share[rn % RAYS, cn].mean()), along / max(across, 0.3))
+                 s, vr, ring_low, float(share[rn % RAYS, cn].mean()), float(along / max(across, 0.3)),
+                 len(np.unique(rn)), rain, line, noise)
+        d.turbines = farms.near(d.lat, d.lon) if farms else 0
         d.reject = reason(d, st, freezing_km)
         out.append(d)
     return out
@@ -330,6 +350,14 @@ def reason(d: Spot, st: DebrisSettings, freezing_km) -> str:
         return "looks like insects or big wet hail (high ZDR)"
     if d.streak > st.streak_max:
         return "long spoke away from the radar (hail artifact)"
+    if d.rays < st.rays_min:
+        return "one ray only (interference)"
+    if d.rain < st.rain_min:
+        return "at the edge of the storm, too little rain echo around it"
+    if d.line_km2 > st.line_max_km2:
+        return "long line of shear (gust front), not a couplet"
+    if d.noise > st.noise_max:
+        return "velocity too noisy"
     if freezing_km is not None and d.beam_km > freezing_km - 0.7:
         return "beam in or near the melting layer"
     return ""
@@ -363,6 +391,8 @@ def follow(spots: list[Spot], motion, st: DebrisSettings, gap_s=720) -> list[Deb
                 x, y = f.xy(s.lon, s.lat)
                 u, v = motion(q.lat, q.lon, q.time)
                 d = math.hypot(x - u * dt, y - v * dt)
+                if math.hypot(u, v) * abs(dt) > 3 and math.hypot(x, y) < d:
+                    continue  # it stayed put while the storm moved on: a wind farm or clutter, not debris
                 if d <= st.link_km and (best is None or d < best[0]):
                     best = d, p
         path = best[1] if best else DebrisPath()
@@ -372,6 +402,8 @@ def follow(spots: list[Spot], motion, st: DebrisSettings, gap_s=720) -> list[Deb
         s.matches = len(path.spots)
         strong = s.shear >= 1.5 * st.shear_min and s.vrot >= 1.4 * st.vrot_min and s.cc_min < st.cc_max - 0.1
         s.confidence = "low" if len(path.spots) == 1 else "high" if strong else "medium"
+        if s.turbines > st.turbines_max:
+            s.confidence = "low"
     return paths
 
 
