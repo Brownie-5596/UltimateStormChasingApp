@@ -30,7 +30,7 @@ outputs are per-state PMTiles in the `layers-places` release.
 All layers for ND and NE at least, with filters, cards and the last-gas warning.
 
 ## Status
-**Built (first version) for ND and NE. Not tried on an iPad yet.** Files are made by `data/pipelines/places/` in the
+**Built (first version) for ND, NE, SD, MN, IA and KS. Not tried on an iPad yet.** Files are made by `data/pipelines/places/` in the
 "Data layers" workflow and go in the release `layers-places`: per state `places-<st>.pmtiles` (viewpoints and
 chaseability hexagons), `-points.json` (gas, cover, buildings, rest areas), `-fuelgraph.json` (main roads with the
 stations on them, for the last-gas warning) and `-views.json` (viewpoints for the nearby list).
@@ -48,7 +48,8 @@ Decisions changed or added (details in `docs/decisions/2B.md`):
 - Driven roads and cell signal are added on the iPad; they are never in the published files.
 
 - **Last gas counts a station down any road ahead**, not only the road you're on, so it stays quiet when you could turn
-  off for gas. `DriveCheckTests` drives 60 real routes on the published files and fails on any false "no gas" warning
+  off for gas. It claims nothing past where the roads in the files end, and stays quiet where they just stop.
+  `DriveCheckTests` drives real routes on the files, across state lines too, and fails on any false "no gas" warning
   (set `PLACES_FILES`; use `-c release -Xswiftc -enable-testing`, or it takes over 10 minutes).
 - Airport, propane, natural-gas, truck-only and on-base pumps, and border, tent and bleacher roofs, are left out.
 
@@ -56,5 +57,8 @@ Not done, or thin:
 - Clearances are almost never in the free map data (one place in NE, none in ND), so most cover says "Unknown".
 - Opening hours are known for about a third of the stations; the rest say so.
 - Overpasses need the Roads download.
-- SD, MN, IA, KS aren't built. The pipeline takes them; run the workflow with those states.
+- Load the neighbor states too: with ND and NE alone, drives near a state line get fewer last-gas warnings.
+- US-385 south from Maverick Junction (SD) to Chadron has 49 miles without gas on the road itself and gets no warning:
+  the app counts gas in Hot Springs and Edgemont, which can be reached by side roads, as ahead.
+- MN has no tree heights for one tile over Lake Superior, so views there are unknown.
 - Rest areas don't show whether they're open. Marking a viewpoint "blocked" isn't there yet.
