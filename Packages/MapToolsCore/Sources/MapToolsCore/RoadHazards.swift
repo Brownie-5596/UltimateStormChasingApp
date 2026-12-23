@@ -91,10 +91,19 @@ public struct RoadHazards: Hashable, Sendable {
 
     public var checks: [Kind: Check]
     public var items: [Item]
+    /// Where was looked. Past it nothing is known, and a route that goes there says so. Nil = the source didn't say.
+    public var area: Area?
 
-    public init(checks: [Kind: Check] = [:], items: [Item] = []) {
+    public struct Area: Hashable, Sendable {
+        public var center: GeoPoint
+        public var miles: Double
+        public init(center: GeoPoint, miles: Double) { self.center = center; self.miles = miles }
+    }
+
+    public init(checks: [Kind: Check] = [:], items: [Item] = [], area: Area? = nil) {
         self.checks = checks
         self.items = items
+        self.area = area
     }
 
     /// Nothing is known (spec 08 isn't there, or nothing downloaded).
@@ -112,7 +121,8 @@ public struct RoadHazards: Hashable, Sendable {
             case .notChecked: return 3
             }
         }
-        return RoadHazards(checks: checks.merging(other.checks) { rank($0) >= rank($1) ? $0 : $1 }, items: items + other.items)
+        return RoadHazards(checks: checks.merging(other.checks) { rank($0) >= rank($1) ? $0 : $1 }, items: items + other.items,
+                           area: area.flatMap { a in other.area.map { a.miles <= $0.miles ? a : $0 } } ?? area ?? other.area)
     }
 
     /// Plain sentences about what couldn't be checked or is old, for the screen. Empty only when everything asked about

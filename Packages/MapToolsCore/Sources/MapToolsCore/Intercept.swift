@@ -80,7 +80,7 @@ public struct InterceptPlan: Sendable {
         }
         let horizon = options.horizonMinutes * 60
         // The storm grows less certain with time; for choosing where to stand, stay out of its own core, not the whole cone.
-        let near = StormThreat(storm: storm, depart: now, coreMiles: StormSide.core)
+        let near = StormThreat(storm: storm, depart: now, coreMiles: StormThreat.middleMiles, hook: false)
         let reach = router.reach(from: origin, depart: now, heading: heading, maxSeconds: horizon, avoiding: near, margin: 300)
         let net = router.network
 
@@ -126,6 +126,18 @@ public struct InterceptPlan: Sendable {
             }
             found.append(Candidate(route: route, arrive: arrive, stormThere: there, offsetMiles: s.right,
                                    beforeSunset: sun.sunset.map { arrive < $0 }, sunset: sun.sunset, fuel: f, waysOut: out, cautions: cautions))
+        }
+        // What a closure or bad road changed.
+        if !found.isEmpty, !router.conditions.touched.isEmpty {
+            let open = router.withoutReports
+            let usual = open.reach(from: origin, depart: now, heading: heading, maxSeconds: horizon, avoiding: near, margin: 300)
+            for i in found.indices {
+                guard let node = reach.node(endingAt: found[i].route) else { continue }
+                found[i].route.avoids = router.left(found[i].route, usual: open.route(usual, to: node))
+            }
+        }
+        if router.isSideUnsure(origin, heading: heading) {
+            out.cautions.append("You may be on either side of \(router.roadName(origin.edge)), and the app can't tell while you're not moving. Check that you can start the way each route says.")
         }
         // Not two that are the same drive a few miles apart: keep the soonest, a middle one and the latest.
         if found.count > 4 { found = [found[0], found[found.count / 3], found[found.count * 2 / 3], found[found.count - 1]] }

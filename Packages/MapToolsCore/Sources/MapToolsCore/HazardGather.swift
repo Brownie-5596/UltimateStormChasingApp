@@ -15,8 +15,18 @@ public extension RoadHazards {
             }
             var all: [(Int, RoadHazards)] = []
             for await r in group { all.append(r) }
-            return all.sorted { $0.0 < $1.0 }.reduce(.unknown) { $0.merged(with: $1.1) }
+            var out = all.sorted { $0.0 < $1.0 }.reduce(RoadHazards.unknown) { $0.merged(with: $1.1) }
+            out.area = .init(center: point, miles: miles)
+            return out
         }
+    }
+
+    /// How far around you to ask for, to cover everywhere a drive of this long can go.
+    static func reach(minutes: Double) -> Double { max(90, minutes / 60 * 80 + 10) }
+
+    /// For a drive to a known place: the whole area between, with room to go around.
+    static func gather(from sources: [any RoadHazardProviding], start: GeoPoint, end: GeoPoint, now: Date, timeout: Double = 5) async -> RoadHazards {
+        await gather(from: sources, near: start, miles: max(90, Geo.distanceMiles(start, end) * 1.25 + 20), now: now, timeout: timeout)
     }
 
     /// What a source that didn't answer in time counts as.

@@ -29,12 +29,67 @@ final class RouterTests: XCTestCase {
                                  (.closed, .paved), (.seasonal, .paved), ([], .minmaint), ([], .trail)] {
             let g = Grid(size: 5, edit: { r in
                 var r = r
-                if r.a == (1, 0), r.b == (2, 0) { r.flags = flags; r.surface = surface }
+                if r.a == (1, 0), r.b == (2, 0) { r.flags = flags; r.surface = surface; r.kind = .unclassified }
                 return r
             })
             let r = try g.router().route(from: Grid.p(0, 0), to: Grid.p(4, 0), depart: Grid.now)
             XCTAssertEqual(r.miles, 6, accuracy: 0.1, "\(flags) \(surface)")
         }
+    }
+
+    func testSnowGatesAreOpenUntilReported() throws {
+        let g = Grid(size: 5, edit: { r in
+            var r = r
+            if r.a == (1, 0), r.b == (2, 0) { r.flags = .gate; r.name = "US 281" }
+            return r
+        })
+        let open = try g.router().route(from: Grid.p(0, 0), to: Grid.p(4, 0), depart: Grid.now)
+        XCTAssertEqual(open.miles, 4, accuracy: 0.1)
+        XCTAssertTrue(open.cautions.contains { $0.contains("Snow gates on US 281") }, "\(open.cautions)")
+        // Closed by a report: around it, and it says why.
+        let shut = RoadHazards(items: [.init(id: "x", kind: .closures, effect: .blocks, title: "Closed: US 281", lines: [[Grid.p(1, 0), Grid.p(2, 0)]])])
+        let around = try g.router(hazards: shut).route(from: Grid.p(0, 0), to: Grid.p(4, 0), depart: Grid.now)
+        XCTAssertEqual(around.miles, 6, accuracy: 0.1)
+        XCTAssertEqual(around.avoids, ["Closed: US 281"])
+        XCTAssertEqual(open.avoids, [])
+        XCTAssertEqual(around.starts, "Starts east on Road 0")
+    }
+
+    func testBothCopiesOfARoadAtAStateLine() throws {
+        // The same road in two states' files, cut into different pieces.
+        let one = Grid.graph([.init(a: (0, 0), b: (4, 0), name: "Line Road"), .init(a: (0, 0), b: (0, 1), name: "A"), .init(a: (4, 0), b: (4, 1), name: "B"), .init(a: (0, 1), b: (4, 1), name: "C")], state: "ND") { _, _ in true }
+        let two = Grid.graph([.init(a: (0, 0), b: (2, 0), name: "Line Road"), .init(a: (2, 0), b: (4, 0), name: "Line Road")], state: "MN") { _, _ in true }
+        let net = RoadNetwork([one, two])
+        XCTAssertEqual(net.withCopies([0]), [0, 4, 5])
+        for item in [RoadHazards.Item(id: "x", kind: .closures, effect: .blocks, title: "You marked it closed", point: Grid.p(1, 0), wayID: 1),
+                     .init(id: "y", kind: .closures, effect: .blocks, title: "Closed", lines: [[Grid.p(0, 0), Grid.p(2, 0)]], road: .init(name: "Line Road"))] {
+            let router = Router(network: net, hazards: .init(items: [item]), now: Grid.now)
+            XCTAssertEqual(try router.route(from: Grid.p(0, 0.5), to: Grid.p(4, 0.5), depart: Grid.now).miles, 5, accuracy: 0.1, item.title)
+        }
+    }
+
+    func testYourSideOfADividedHighway() throws {
+        // Two one-way halves 0.02 mile (30 m) apart would need finer corners than the grid has, so they're a mile apart
+        // here and you're nearer to the wrong one.
+        let net = RoadNetwork([Grid.graph([.init(a: (0, 0), b: (9, 0), flags: .onewayForward, name: "East"), .init(a: (0, 1), b: (9, 1), flags: .onewayBack, name: "West")])])
+        let p = Grid.p(4, 0.6)
+        XCTAssertEqual(net.snap(p, meters: 1700)?.edge, 1)
+        XCTAssertFalse(net.isAgainst(try XCTUnwrap(net.snap(Grid.p(4, 0.5), meters: 1700, driving: 90)), heading: 90))
+        XCTAssertFalse(net.isAgainst(try XCTUnwrap(net.snap(Grid.p(4, 0.5), meters: 1700, driving: 270)), heading: 270))
+    }
+
+    func testPastTheCheckedAreaIsSaid() throws {
+        let far = RoadHazards(checks: [.closures: .current(asOf: Grid.now)], area: .init(center: Grid.p(0, 0), miles: 5))
+        let r = try Grid().router(hazards: far).route(from: Grid.p(0, 0), to: Grid.p(12, 0), depart: Grid.now)
+        XCTAssertTrue(r.cautions.contains { $0.contains("Closures not checked on 7.0 mi") }, "\(r.cautions)")
+        XCTAssertFalse(try Grid().router(hazards: far).route(from: Grid.p(0, 0), to: Grid.p(4, 0), depart: Grid.now).cautions.contains { $0.contains("not checked on") })
+    }
+
+    func testCanadianBorder() {
+        XCTAssertLessThan(CanadaBorder.miles(GeoPoint(lat: 48.995, lon: -97.24)), 1)
+        XCTAssertGreaterThan(CanadaBorder.miles(GeoPoint(lat: 48.9, lon: -97.24)), 5)
+        XCTAssertLessThan(CanadaBorder.miles(GeoPoint(lat: 48.605, lon: -93.41)), 2)
+        XCTAssertEqual(CanadaBorder.miles(GeoPoint(lat: 41, lon: -96)), .infinity)
     }
 
     func testUncheckedDirtIsALastResort() throws {

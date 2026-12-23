@@ -52,7 +52,8 @@ public struct TrackedStorm: Identifiable, Hashable, Sendable {
             mph = m.speedMPH
             if m.speedKnots >= 1 { toward = m.headingDegrees }
         }
-        self.init(id: alert.id, title: alert.event, source: .warning(alert.event), points: points, time: when, towardDegrees: toward,
+        // The event's own number stays the same through its updates, so your pick and your routes stay when it's re-issued.
+        self.init(id: alert.primaryVTEC?.eventKey ?? alert.id, title: alert.event, source: .warning(alert.event), points: points, time: when, towardDegrees: toward,
                   speedMPH: mph, polygon: alert.geometry, expires: alert.endTime,
                   tornado: alert.event == "Tornado Warning" || alert.tornadoDetection != .unknown)
     }
@@ -64,6 +65,9 @@ public struct TrackedStorm: Identifiable, Hashable, Sendable {
         if v < 3 { return .nearlyParked }
         return towardDegrees == nil ? .unknown : .moving
     }
+
+    /// Its warned area still counts then.
+    func isWarned(at date: Date) -> Bool { polygon != nil && (expires ?? .distantFuture) > date }
 
     public func age(now: Date) -> TimeInterval { max(0, now.timeIntervalSince(time)) }
 
@@ -105,10 +109,16 @@ public struct TrackedStorm: Identifiable, Hashable, Sendable {
     }
 }
 
-/// The dangerous area moving through time, in flat miles around `origin`. Time is seconds after `depart`.
+/// The dangerous area moving through time, in flat miles around `origin`. Time is seconds after `depart`. It's a circle
+/// around the storm's marked point plus its hook side (back right). The escape check and the storm side check both use
+/// this one, so they can't disagree about where the danger is.
 public struct StormThreat: Sendable {
     /// The storm's own dangerous size (miles from its marked point).
     public static let coreMiles = 5.0
+    /// Around the marked point nothing leads you closer than this, ever: heavy rain, hail and any tornado.
+    public static let middleMiles = 3.0
+    /// How far the hook side reaches, back and to the right.
+    public static let hookMiles = 7.0
 
     public let storm: TrackedStorm
     public let origin: GeoPoint
@@ -119,8 +129,14 @@ public struct StormThreat: Sendable {
     /// Radius at t = 0 and its growth (miles, miles per second): the farther ahead, the less sure.
     let r0: Double, growth: Double
     private let kx: Double, ky: Double
+    /// The way it moves (length 1), when that's known: without it nobody can say where its hook is.
+    private let ux: Double, uy: Double
+    private let hook: Bool
+    /// What the age of the data adds to every distance (miles).
+    let doubt: Double
 
-    public init(storm: TrackedStorm, depart: Date, coreMiles: Double = StormThreat.coreMiles) {
+    /// `hook: false` leaves the hook side out (for choosing where to stand, which warns about it instead).
+    public init(storm: TrackedStorm, depart: Date, coreMiles: Double = StormThreat.coreMiles, hook: Bool = true) {
         self.storm = storm
         self.depart = depart
         let here = storm.positions(at: depart)
@@ -135,13 +151,17 @@ public struct StormThreat: Sendable {
             vx = v * sin(d * .pi / 180) / 3600
             vy = v * cos(d * .pi / 180) / 3600
             perHour = 0.2 * v + 1
+            ux = sin(d * .pi / 180); uy = cos(d * .pi / 180)
+            self.hook = hook
         } else {
-            vx = 0; vy = 0
+            vx = 0; vy = 0; ux = 0; uy = 0
+            self.hook = false
             perHour = 15
         }
         growth = perHour / 3600
         // Time already gone since the storm was marked adds the same doubt.
-        r0 = coreMiles + growth * storm.age(now: depart)
+        doubt = growth * storm.age(now: depart)
+        r0 = coreMiles + doubt
     }
 
     func xy(_ p: GeoPoint) -> (x: Double, y: Double) { ((p.lon - origin.lon) * kx, (p.lat - origin.lat) * ky) }
@@ -149,7 +169,40 @@ public struct StormThreat: Sendable {
     func radius(_ t: Double) -> Double { r0 + growth * max(0, t) }
 
     /// Miles from the edge of the dangerous area at time t (negative = inside).
-    func clearance(_ x: Double, _ y: Double, _ t: Double) -> Double { distance(x - vx * t, y - vy * t) - radius(t) }
+    func clearance(_ x: Double, _ y: Double, _ t: Double) -> Double {
+        let px = x - vx * t, py = y - vy * t, circle = distance(px, py) - radius(t)
+        guard hook, let d = hookDistance(px, py) else { return circle }
+        return min(circle, d - Self.hookMiles - doubt - growth * max(0, t))
+    }
+
+    /// Never more than `clearance`, now or a little to any side of the place: for skipping roads that are far away.
+    func least(_ x: Double, _ y: Double, _ t: Double) -> Double {
+        distance(x - vx * t, y - vy * t) - max(radius(t), hook ? Self.hookMiles + doubt + growth * max(0, t) : 0)
+    }
+
+    /// Miles from the storm's middle (its marked point or line) at time t.
+    func middle(_ x: Double, _ y: Double, _ t: Double) -> Double { distance(x - vx * t, y - vy * t) }
+
+    public func milesFromMiddle(_ p: GeoPoint, at date: Date) -> Double {
+        let q = xy(p)
+        return middle(q.x, q.y, date.timeIntervalSince(depart))
+    }
+
+    /// In its back right quarter (with a mile of slack across its own line): miles from the nearest marked point.
+    private func hookDistance(_ px: Double, _ py: Double) -> Double? {
+        var best: Double?
+        for p in pts {
+            let dx = px - p.x, dy = py - p.y, along = dx * ux + dy * uy, right = dx * uy - dy * ux
+            if along <= 1 + doubt, right >= -1 - doubt { best = min(best ?? .infinity, hypot(dx, dy)) }
+        }
+        return best
+    }
+
+    /// Is a place in the hook side at time t?
+    func inHook(_ x: Double, _ y: Double, _ t: Double, more: Double = 0) -> Bool {
+        guard ux != 0 || uy != 0, let d = hookDistance(x - vx * t, y - vy * t) else { return false }
+        return d <= Self.hookMiles + more
+    }
 
     public func clearanceMiles(_ p: GeoPoint, at date: Date) -> Double {
         let q = xy(p)
@@ -168,16 +221,16 @@ public struct StormThreat: Sendable {
         return best
     }
 
-    /// The closest the dangerous area comes in the next `horizon` seconds: (miles, when). The distance to a moving
-    /// point is convex in time, so a narrowing search finds the smallest.
-    func closest(_ x: Double, _ y: Double, horizon: Double) -> (miles: Double, at: Double) {
-        var lo = 0.0, hi = horizon
-        for _ in 0..<24 {
-            let a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3
-            if clearance(x, y, a) <= clearance(x, y, b) { hi = b } else { lo = a }
+    /// The closest the dangerous area comes from `start` to `horizon` seconds: (miles, when). Looked at every minute:
+    /// a storm goes a mile or so in that time.
+    func closest(_ x: Double, _ y: Double, from start: Double = 0, horizon: Double) -> (miles: Double, at: Double) {
+        var best = (miles: clearance(x, y, start), at: start), t = start
+        while t < horizon {
+            t = min(horizon, t + 60)
+            let c = clearance(x, y, t)
+            if c < best.miles { best = (c, t) }
         }
-        let t = (lo + hi) / 2
-        return [(clearance(x, y, 0), 0), (clearance(x, y, t), t), (clearance(x, y, horizon), horizon)].min { $0.0 < $1.0 }!
+        return best
     }
 
     /// Is a place dangerous for someone there at time t? Counts the storm from a little before to `margin` seconds

@@ -19,7 +19,10 @@ public final class RoadNetwork: @unchecked Sendable {
     let openEnd: [Bool]
     let edgeA: [Int32], edgeB: [Int32]
     let edgeMeters: [Float]
-    let edgeWay: [UInt32], edgeFlags: [UInt32]
+    let edgeWay: [UInt32]
+    private(set) var edgeFlags: [UInt32]
+    /// Which file a road came from: edges below fileEnds[0] are the first's, and so on.
+    private let fileEnds: [Int]
     let edgeSurface: [UInt8], edgeKind: [UInt8], edgeSpeed: [UInt8]
     private let edgeName: [Int32]
     private let shapeStart: [Int32]
@@ -71,8 +74,10 @@ public final class RoadNetwork: @unchecked Sendable {
                     }
                     joined[k] = Int32(la.count)
                 }
+                // A road into Canada isn't a way on.
+                let goesOn = past && CanadaBorder.miles(GeoPoint(lat: Double(g.nodeLat[i]) / 1e7, lon: Double(g.nodeLon[i]) / 1e7)) > CanadaBorder.near
                 index[i] = Int32(la.count)
-                la.append(g.nodeLat[i]); lo.append(g.nodeLon[i]); open.append(past)
+                la.append(g.nodeLat[i]); lo.append(g.nodeLon[i]); open.append(goesOn)
             }
             let nameBase = Int32(allNames.count), shapeBase = Int32(sLat.count)
             allNames += g.names
@@ -125,6 +130,61 @@ public final class RoadNetwork: @unchecked Sendable {
         }
         pairs.sort { ($0.cell, $0.edge) < ($1.cell, $1.edge) }
         gridCells = pairs.map(\.cell); gridEdges = pairs.map(\.edge)
+        var ends: [Int] = []
+        for g in graphs { ends.append((ends.last ?? 0) + g.edgeCount) }
+        fileEnds = ends
+        // Your own marks are written into each state's file separately.
+        let marks: RoadFlags = [.closed, .impassableWhenWet]
+        if graphs.count > 1 {
+            for e in edgeFlags.indices where edgeFlags[e] & marks.rawValue != 0 {
+                for c in copies(of: e) { edgeFlags[c] |= edgeFlags[e] & marks.rawValue }
+            }
+        }
+    }
+
+    private func file(_ e: Int) -> Int { fileEnds.firstIndex { e < $0 } ?? 0 }
+
+    // MARK: Roads in two files
+
+    /// The same road from another state's file: on the same ground, along it, and the same way if it's one-way. The two
+    /// may be cut into different pieces, so there can be several.
+    func copies(of e: Int) -> [Int] {
+        guard fileEnds.count > 1 else { return [] }
+        let mine = line(edge: e), f = file(e)
+        guard let b = Geo.bounds(mine) else { return [] }
+        let kx = 111_320 * cos(b.minLat * .pi / 180), ky = 110_574.0
+        func samples(_ l: [GeoPoint]) -> [GeoPoint] { [0.1, 0.3, 0.5, 0.7, 0.9].map { Router.part(l, from: $0, to: 1)[0] } }
+        /// Nearest place on a line: meters away, and the line's direction there.
+        func nearest(_ p: GeoPoint, _ l: [GeoPoint]) -> (meters: Double, bearing: Double) {
+            var best = (meters: Double.infinity, bearing: 0.0)
+            for i in 1..<l.count {
+                let ax = (l[i - 1].lon - p.lon) * kx, ay = (l[i - 1].lat - p.lat) * ky
+                let dx = (l[i].lon - l[i - 1].lon) * kx, dy = (l[i].lat - l[i - 1].lat) * ky, l2 = dx * dx + dy * dy
+                guard l2 > 0 else { continue }
+                let t = max(0, min(1, -(ax * dx + ay * dy) / l2)), d = hypot(ax + t * dx, ay + t * dy)
+                if d < best.meters { best = (d, atan2(dx, dy) * 180 / .pi) }
+            }
+            return best
+        }
+        func covers(_ a: [GeoPoint], _ b: [GeoPoint]) -> Bool { samples(b).filter { nearest($0, a).meters < 4 }.count >= 3 }
+        return edges(south: b.minLat, west: b.minLon, north: b.maxLat, east: b.maxLon).filter { o in
+            guard file(o) != f else { return false }
+            let theirs = line(edge: o)
+            guard covers(mine, theirs) || covers(theirs, mine) else { return false }
+            // The two sides of a divided highway are farther apart than that, but be sure.
+            let one: RoadFlags = [.onewayForward, .onewayBack]
+            guard !flags(edge: e).isDisjoint(with: one), !flags(edge: o).isDisjoint(with: one) else { return true }
+            let (short, long, s, l) = miles(edge: e) <= miles(edge: o) ? (mine, theirs, e, o) : (theirs, mine, o, e)
+            let m = Router.part(short, from: 0.5, to: 1), way = Geo.bearing(from: m[0], to: m[1])
+            func turned(_ x: Int, _ b: Double) -> Double { flags(edge: x).contains(.onewayBack) ? b + 180 : b }
+            return cos((turned(s, way) - turned(l, nearest(m[0], long).bearing)) * .pi / 180) > 0
+        }
+    }
+
+    /// These roads and their copies in other states' files.
+    func withCopies(_ edges: Set<Int>) -> Set<Int> {
+        guard fileEnds.count > 1 else { return edges }
+        return edges.reduce(into: edges) { $0.formUnion(copies(of: $1)) }
     }
 
     private static func row(_ v: Int32) -> Int64 { Int64((Double(v) / 1e7 / cell).rounded(.down)) }
@@ -247,9 +307,19 @@ public final class RoadNetwork: @unchecked Sendable {
         return lo
     }
 
+    /// The way cars go at a place on a road (for a two-way road, along its line).
+    func travel(_ s: Snap) -> Double { Geo.normalizeDegrees(flags(edge: s.edge).contains(.onewayBack) ? s.bearing + 180 : s.bearing) }
+
+    /// Is this a one-way road that goes the other way than you're driving?
+    func isAgainst(_ s: Snap, heading: Double) -> Bool {
+        guard !flags(edge: s.edge).isDisjoint(with: [.onewayForward, .onewayBack]) else { return false }
+        return cos((travel(s) - heading) * .pi / 180) < 0
+    }
+
     /// The nearest road within `meters` that passes `allow`. With a heading, a road running that way is preferred over
-    /// a slightly closer one that crosses it.
-    public func snap(_ p: GeoPoint, meters: Double = 400, heading: Double? = nil, allow: (Int) -> Bool = { _ in true }) -> Snap? {
+    /// a slightly closer one that crosses it, whichever way along it. `driving` is the way you're really going: then the
+    /// side of a divided highway that goes the other way counts as wrong too.
+    public func snap(_ p: GeoPoint, meters: Double = 400, heading: Double? = nil, driving: Double? = nil, allow: (Int) -> Bool = { _ in true }) -> Snap? {
         let kx = 111_320 * cos(p.lat * .pi / 180), ky = 110_574.0
         var radius = min(meters, 150)
         while true {
@@ -270,7 +340,13 @@ public final class RoadNetwork: @unchecked Sendable {
                 total = run
                 guard let h = hit, h.d <= radius else { continue }
                 var score = h.d
-                if let heading {
+                if let driving {
+                    let f = flags(edge: e), way = f.contains(.onewayBack) ? h.bearing + 180 : h.bearing
+                    var off = abs((way - driving).truncatingRemainder(dividingBy: 360))
+                    off = min(off, 360 - off)
+                    if f.isDisjoint(with: [.onewayForward, .onewayBack]) { off = min(off, 180 - off) }
+                    score += off / 90 * 40
+                } else if let heading {
                     let off = abs((h.bearing - heading).truncatingRemainder(dividingBy: 180))
                     score += min(off, 180 - off) / 90 * 40
                 }
@@ -287,4 +363,30 @@ public final class RoadNetwork: @unchecked Sendable {
 
     /// Is this place inside the loaded road files (a road within 5 miles)?
     public func covers(_ p: GeoPoint) -> Bool { snap(p, meters: 8000) != nil }
+}
+
+/// The border with Canada along the states this app has roads for: the 49th parallel, and roughly the lakes and rivers
+/// east of it. The road files stop there.
+enum CanadaBorder {
+    /// Closer than this counts as at the border.
+    static let near = 1.0
+
+    private static let east: [GeoPoint] = [(49.0, -95.153), (49.384, -95.153), (49.357, -94.96), (48.88, -94.69), (48.72, -94.6), (48.69, -94.25), (48.61, -93.8),
+                                           (48.63, -93.4), (48.51, -92.65), (48.22, -92.37), (48.35, -92.0), (48.06, -91.4), (48.07, -91.0), (48.24, -90.75),
+                                           (48.1, -90.1), (48.0, -89.57)].map { GeoPoint(lat: $0.0, lon: $0.1) }
+
+    /// Miles from it (0 past the 49th parallel), or infinity when it's far off.
+    static func miles(_ p: GeoPoint) -> Double {
+        guard p.lat > 47.9 else { return .infinity }
+        if p.lon <= -95.153 { return max(0, (49 - p.lat) * 69.05) }
+        let kx = 69.17 * cos(p.lat * .pi / 180), ky = 69.05
+        var best = Double.infinity
+        for i in 1..<east.count {
+            let ax = (east[i - 1].lon - p.lon) * kx, ay = (east[i - 1].lat - p.lat) * ky
+            let dx = (east[i].lon - east[i - 1].lon) * kx, dy = (east[i].lat - east[i - 1].lat) * ky
+            let t = max(0, min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy)))
+            best = min(best, hypot(ax + t * dx, ay + t * dy))
+        }
+        return best
+    }
 }

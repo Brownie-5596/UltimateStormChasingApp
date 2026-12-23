@@ -37,12 +37,78 @@ final class EscapeTests: XCTestCase {
         XCTAssertLessThan(Grid.xy(c.options[0].route.end).y, 0)
     }
 
-    func testInsideTheStormSaysSo() {
-        let s = Grid.storm(-1, 0, toward: 90, mph: 30)
+    func testNoWayOutFromTheMiddle() {
+        // A mile in front of the middle: nothing leads out without going through the core.
+        let c = EscapeCheck.run(from: Grid.p(0, 0), storm: Grid.storm(-1, 0, toward: 90, mph: 30), router: Grid(size: 30).router(), now: Grid.now)
+        XCTAssertEqual(c.situation, .inside)
+        XCTAssertEqual(c.outcome, .noWayOut)
+        XCTAssertTrue(EscapeCheck.shelter.contains("No clear way out was found") && EscapeCheck.shelter.contains("sturdy building"))
+    }
+
+    func testInsideTheEdgeSaysSoAndStaysOutOfTheCore() {
+        // 4.5 miles left of the path, even with the storm: in its danger area, out of its core.
+        let s = Grid.storm(0, -4.5, toward: 90, mph: 20)
         let c = EscapeCheck.run(from: Grid.p(0, 0), storm: s, router: Grid(size: 30).router(), now: Grid.now)
         XCTAssertEqual(c.situation, .inside)
         XCTAssertFalse(c.options.isEmpty)
-        XCTAssertTrue(c.options.allSatisfy { $0.route.cautions.contains { $0.contains("already in this storm") } })
+        XCTAssertTrue(c.cautions.contains { $0.contains("danger area now") }, "\(c.cautions)")
+        XCTAssertTrue(c.options.allSatisfy { $0.closestMiles >= 3 })
+    }
+
+    func testBehindItInTheHookSideLeadsStraightAway() {
+        let s = Grid.storm(6, 0, toward: 90, mph: 30)
+        let c = EscapeCheck.run(from: Grid.p(0, 0), storm: s, router: Grid(size: 30).router(), now: Grid.now)
+        XCTAssertEqual(c.situation, .inside, "the storm side check calls this the hook side too")
+        XCTAssertEqual(StormSide.zone(Grid.p(0, 0), at: Grid.now, threat: StormThreat(storm: s, depart: Grid.now)), .hook)
+        XCTAssertFalse(c.options.isEmpty)
+        for o in c.options { XCTAssertGreaterThan(o.route.miles, 0.5); XCTAssertGreaterThanOrEqual(o.closestMiles, 5.7) }
+    }
+
+    func testOtherStormsAreAvoidedAndSaid() {
+        let router = Grid(size: 30).router(), you = Grid.p(0, 0), s = Grid.storm(-14, 0, toward: 90, mph: 30)
+        let alone = EscapeCheck.run(from: you, storm: s, router: router, now: Grid.now)
+        XCTAssertTrue(alone.notChecked.contains { $0.contains("other storms") })
+        XCTAssertTrue(alone.options.contains { $0.side == .right })
+        // Another storm sits where the right side's ways out end.
+        var other = Grid.storm(-6, -14, toward: 90, mph: 20)
+        other.id = "other"; other.tornado = true
+        let both = EscapeCheck.run(from: you, storm: s, others: .init(storms: [s, other], warnings: Grid.now, radar: Grid.now), router: router, now: Grid.now)
+        XCTAssertFalse(both.options.isEmpty)
+        for o in both.options {
+            for t in stride(from: 0, through: o.route.seconds, by: 10) {
+                let d = Geo.distanceMiles(o.route.position(at: t), other.positions(at: Grid.now.addingTimeInterval(t))[0])
+                XCTAssertGreaterThan(d, 5)
+            }
+        }
+        XCTAssertFalse(both.notChecked.contains { $0.contains("other storms") })
+        let old = EscapeCheck.run(from: you, storm: s, others: .init(storms: [s], warnings: Grid.now.addingTimeInterval(-1500), radar: nil), router: router, now: Grid.now)
+        XCTAssertTrue(old.notChecked.contains { $0.contains("other storms' warnings: 25 min ago") }, "\(old.notChecked)")
+        XCTAssertTrue(old.notChecked.contains { $0.contains("radar storms") })
+        // Its warned area isn't a place to end up either.
+        var warned = Grid.storm(-6, -26, toward: 90, mph: 20, polygon: GeoShape(ring: [Grid.p(-30, -30), Grid.p(30, -30), Grid.p(30, -6), Grid.p(-30, -6)]))
+        warned.id = "warned"; warned.tornado = true
+        let c = EscapeCheck.run(from: you, storm: s, others: .init(storms: [warned], warnings: Grid.now, radar: Grid.now), router: router, now: Grid.now)
+        XCTAssertTrue(c.options.allSatisfy { !Geo.contains(warned.polygon!, $0.route.end) })
+    }
+
+    func testAnUpdateIsTheSameStorm() throws {
+        let all = try Fixtures.warnings().filter { $0.event == "Tornado Warning" && $0.motion != nil && $0.primaryVTEC != nil }
+        let (_, list) = try XCTUnwrap(Dictionary(grouping: all, by: \.eventKey).first { Set($0.value.map(\.id)).count > 1 })
+        XCTAssertEqual(Set(list.compactMap { TrackedStorm(alert: $0)?.id }).count, 1)
+    }
+
+    func testPositionFix() {
+        let now = Grid.now
+        func fix(_ age: Double, _ mph: Double?, _ meters: Double = 10) -> PositionFix { PositionFix(point: Grid.p(0, 0), time: now.addingTimeInterval(-age), accuracyMeters: meters, speedMPH: mph)! }
+        XCTAssertNil(PositionFix(point: Grid.p(0, 0), time: now, accuracyMeters: -1))
+        XCTAssertNil(fix(20, 60).problem(now: now))
+        XCTAssertNotNil(fix(90, 60).problem(now: now))
+        XCTAssertNotNil(fix(90, nil).problem(now: now), "speed not known: it may be moving")
+        XCTAssertNil(fix(300, 0).problem(now: now))
+        XCTAssertTrue(fix(300, 0).notes(now: now).contains { $0.contains("5 min ago") })
+        XCTAssertNotNil(fix(3600, 0).problem(now: now))
+        XCTAssertNotNil(fix(5, 60, 1500).problem(now: now))
+        XCTAssertEqual(fix(5, 60).notes(now: now), [])
     }
 
     func testDeadEndIsNotAWayOut() {
@@ -83,7 +149,7 @@ final class EscapeTests: XCTestCase {
     }
 
     func testUnknownMotionOnlyLeadsAway() {
-        let c = EscapeCheck.run(from: Grid.p(0, 0), storm: Grid.storm(-4, 0, toward: nil, mph: nil), router: Grid(size: 30).router(), now: Grid.now)
+        let c = EscapeCheck.run(from: Grid.p(0, 0), storm: Grid.storm(-7, 0, toward: nil, mph: nil), router: Grid(size: 30).router(), now: Grid.now)
         XCTAssertTrue(c.cautions.contains { $0.contains("motion isn't known") })
         XCTAssertFalse(c.options.isEmpty)
         XCTAssertTrue(c.options.allSatisfy { $0.side == .away })
@@ -109,8 +175,8 @@ final class EscapeTests: XCTestCase {
         // Going east: the hook side is southwest of the middle.
         let s = Grid.storm(0, 0, toward: 90, mph: 30), t = StormThreat(storm: s, depart: Grid.now)
         XCTAssertEqual(StormSide.zone(Grid.p(-3, -3), at: Grid.now, threat: t), .hook)
-        XCTAssertEqual(StormSide.zone(Grid.p(1, 2.5), at: Grid.now, threat: t), .core)
-        XCTAssertEqual(StormSide.zone(Grid.p(4, 0), at: Grid.now, threat: t), .front)
+        XCTAssertEqual(StormSide.zone(Grid.p(1, 4.5), at: Grid.now, threat: t), .core)
+        XCTAssertEqual(StormSide.zone(Grid.p(6, 0), at: Grid.now, threat: StormThreat(storm: Grid.storm(0, 0, toward: 90, mph: 40), depart: Grid.now)), .front)
         XCTAssertNil(StormSide.zone(Grid.p(5, -6), at: Grid.now, threat: t))
         XCTAssertNil(StormSide.zone(Grid.p(-3, 8), at: Grid.now, threat: t))
         // The same place relative to a storm going west is its front left.

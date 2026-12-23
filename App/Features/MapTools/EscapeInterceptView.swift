@@ -27,6 +27,10 @@ struct EscapeInterceptContent: View {
     @State private var plan: InterceptPlan?
     @State private var resultStorm: TrackedStorm?
     @State private var checkedAt: Date?
+    /// Where the shown routes start.
+    @State private var checkedFrom: GeoPoint?
+    /// Why there's no answer: no current position.
+    @State private var noPosition: String?
     @State private var gallons: Double?
     @State private var gallonsEstimated = false
     @State private var run = 0
@@ -50,9 +54,11 @@ struct EscapeInterceptContent: View {
                 if tool == .intercept { fuelCard }
                 BigButton(title: tool == .escape ? "Find ways out" : "Find places ahead of it", systemImage: "arrow.triangle.turn.up.right.diamond.fill",
                           tint: tool == .escape ? Color.red : Color.accentColor) { check() }
-                    .disabled(storm == nil || model.youPoint == nil || working)
-                if model.youPoint == nil {
-                    Text("Waiting for your position.").foregroundStyle(.secondary)
+                    .disabled(storm == nil || working)
+                positionLine
+                if let noPosition {
+                    Text("\(noPosition) No routes are shown, because they'd start from the wrong place. Try again when your position is current. If the storm is close, get to a sturdy building now.")
+                        .font(.title3.bold()).foregroundStyle(.red).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if working { ProgressView(center.loading ? "Loading roads…" : "Checking roads…").padding() }
                 if center.onMap {
@@ -79,23 +85,41 @@ struct EscapeInterceptContent: View {
             working = false
             escape = nil
             plan = nil
+            noPosition = nil
+        }
+        // Opened from the red button: on the warning, not on whatever was picked last.
+        .onChange(of: center.asked, initial: true) { _, id in
+            guard let id else { return }
+            pickedID = id
+            tool = .escape
+            center.asked = nil
         }
         .onAppear { model.location.want("maptools") }
         .onDisappear { model.location.unwant("maptools") }
         .task {
             await center.refreshStorms()
             if gallons == nil, let g = await center.estimatedGallons() { gallons = g; gallonsEstimated = true }
-            if let you = model.youPoint { await center.loadRoads(near: you) }
+            if let you = model.livePoint { await center.loadRoads(near: you) }
         }
     }
 
     private func check() {
-        guard let storm, let you = model.youPoint else { return }
+        guard let storm else { return }
         working = true
+        noPosition = nil
         run += 1
         let mine = run, tool = tool, gallons = gallons
         Task {
             await center.refreshStorms()
+            guard let you = await center.freshPosition() else {
+                guard mine == run else { return }
+                // Old routes don't stay up as if they were an answer.
+                escape = nil
+                plan = nil
+                noPosition = center.positionProblem() ?? PositionFix.missing
+                working = false
+                return
+            }
             // The same storm, with its newest position.
             let s = center.storms.first { $0.id == storm.id } ?? storm
             if tool == .escape {
@@ -109,6 +133,7 @@ struct EscapeInterceptContent: View {
             }
             resultStorm = s
             checkedAt = Date()
+            checkedFrom = you
             working = false
         }
     }
@@ -157,14 +182,27 @@ struct EscapeInterceptContent: View {
     }
 
     private func place(_ s: TrackedStorm) -> String {
-        guard let you = model.youPoint else { return "" }
+        guard center.positionProblem() == nil, let you = center.fix?.point else { return "distance not known without your position" }
         let p = s.positions(at: Date()).min { Geo.distanceMiles(you, $0) < Geo.distanceMiles(you, $1) } ?? you
         return "\(Int(Geo.distanceMiles(you, p).rounded())) mi \(Compass.name(for: Geo.bearing(from: you, to: p))) of you"
     }
 
+    /// How current your position is, all the time.
+    private var positionLine: some View {
+        TimelineView(.periodic(from: .now, by: 5)) { t in
+            if let why = center.positionProblem(now: t.date) {
+                Label(why, systemImage: "location.slash").foregroundStyle(.orange)
+            } else if let f = center.fix {
+                Label("Your position: \(RouteWords.ago(f.age(now: t.date))), good to about \(Int((f.accuracyMeters * 3.28084 / 10).rounded(.up) * 10)) feet", systemImage: "location")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     @ViewBuilder
     private var roadsCard: some View {
-        let missing = model.youPoint.map { center.missingStates(near: $0) } ?? []
+        let missing = model.livePoint.map { center.missingStates(near: $0) } ?? []
         if !missing.isEmpty || !center.loadProblems.isEmpty {
             ChaseCard(title: "Roads", systemImage: "road.lanes") {
                 if !missing.isEmpty {
@@ -211,10 +249,19 @@ struct EscapeInterceptContent: View {
     private var age: some View {
         TimelineView(.periodic(from: .now, by: 15)) { t in
             if let checkedAt {
-                let old = t.date.timeIntervalSince(checkedAt)
-                Label("Checked \(RouteWords.ago(old))" + (old > 180 ? ". Check again: you and the storm have moved." : ""), systemImage: "clock")
-                    .foregroundStyle(old > 180 ? Color.orange : Color.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                let old = t.date.timeIntervalSince(checkedAt), lost = center.positionProblem(now: t.date)
+                let gone = checkedFrom.flatMap { a in center.fix.map { Geo.distanceMiles(a, $0.point) } } ?? 0
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("Checked \(RouteWords.ago(old))" + (old > 180 ? ". Check again: you and the storm have moved." : ""), systemImage: "clock")
+                        .foregroundStyle(old > 180 ? Color.orange : Color.secondary)
+                    if gone > 0.5 {
+                        Label("You're \(RouteWords.miles(gone)) from where these routes start. Check again.", systemImage: "location").foregroundStyle(.orange)
+                    }
+                    if let lost {
+                        Label("Not current: \(lost) These routes start where you were.", systemImage: "location.slash").font(.headline).foregroundStyle(.red)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -230,10 +277,11 @@ struct EscapeInterceptContent: View {
         case .options(let list):
             ForEach(list) { o in
                 RouteCard(title: "\(Compass.name(for: o.bearing).capitalized): \(RouteWords.minutes(o.route.seconds)), \(RouteWords.miles(o.route.miles))",
-                          subtitle: o.side.title, route: o.route, notes: []) { show(o.route) }
+                          subtitle: o.side.title, route: o.route,
+                          notes: ["Closest to the middle of any storm this app has: \(RouteWords.miles(o.closestMiles))."]) { show(o.route) }
             }
         case .noWayOut:
-            Text(EscapeCheck.shelter).font(.title3.bold()).foregroundStyle(.red)
+            Text(EscapeCheck.shelter).font(.title2.bold()).foregroundStyle(.red).frame(maxWidth: .infinity, alignment: .leading)
         case .stormTooOld:
             Text("This storm's position is over an hour old. Pick a newer one.").font(.title3.bold())
         case .failed(let why):
@@ -242,6 +290,7 @@ struct EscapeInterceptContent: View {
                 Text("Without roads this can't pick a route. The storm is moving \(Compass.name(for: t)), so the sides of its path are \(Compass.name(for: t + 90)) and \(Compass.name(for: t - 90)).")
             }
         }
+        notes("Closed or bad roads left out", c.avoids, "road.lanes", .primary)
         notes("Rivers", c.barriers, "water.waves", .primary)
         notes("Not checked", c.notChecked, "questionmark.circle", .orange)
         Text(EscapeCheck.reminder).font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
@@ -307,7 +356,9 @@ private struct RouteCard: View {
         ChaseCard {
             Text(title).font(.title3.bold())
             Text(subtitle).font(.headline).foregroundStyle(.secondary)
+            if !route.starts.isEmpty { Label(route.starts, systemImage: "arrow.up.circle.fill").font(.headline) }
             Text(roads)
+            ForEach(route.avoids, id: \.self) { Label("Goes around: \($0)", systemImage: "arrow.triangle.branch") }
             ForEach(notes, id: \.self) { Text($0) }
             ForEach(cautions ?? route.cautions, id: \.self) { c in
                 Label(c, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
@@ -320,6 +371,7 @@ private struct RouteCard: View {
 /// Type in a storm from what you hear on the radio or see.
 private struct TypeStormSheet: View {
     let done: (TrackedStorm) -> Void
+    @ObservedObject private var center = MapToolsCenter.shared
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var where_ = 225.0
@@ -340,6 +392,9 @@ private struct TypeStormSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                if let why = center.positionProblem() {
+                    Section { Text("\(why) The storm is placed from where you are, so this waits for a current position.").foregroundStyle(.orange) }
+                }
                 Section("Where it is") {
                     direction("Direction from you", $where_)
                     Stepper("\(Int(miles)) miles from you", value: $miles, in: 1...100).frame(minHeight: 44)
@@ -362,13 +417,13 @@ private struct TypeStormSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Use it") {
-                        guard let you = model.youPoint else { return }
+                        guard center.positionProblem() == nil, let you = center.fix?.point else { return }
                         done(TrackedStorm(id: "typed", title: "Storm you typed in", source: .typed,
                                           points: [Geo.destination(from: you, bearingDegrees: where_, miles: miles)], time: Date(),
                                           towardDegrees: known ? toward : nil, speedMPH: known ? mph : nil))
                         dismiss()
                     }
-                    .disabled(model.youPoint == nil)
+                    .disabled(center.positionProblem() != nil)
                 }
             }
         }
@@ -380,8 +435,16 @@ struct EscapeButton: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        if model.activeAlerts.contains(where: { $0.inRange && ["Tornado Warning", "Severe Thunderstorm Warning"].contains($0.alert.event) }) {
+        let near = model.activeAlerts.filter { $0.inRange && ["Tornado Warning", "Severe Thunderstorm Warning"].contains($0.alert.event) }
+        // The one you're inside of, then a tornado warning, then the nearest.
+        let first = near.min { a, b in
+            let x = (a.inside ? 0 : 1, a.alert.event == "Tornado Warning" ? 0 : 1, a.distanceMiles ?? 9999)
+            let y = (b.inside ? 0 : 1, b.alert.event == "Tornado Warning" ? 0 : 1, b.distanceMiles ?? 9999)
+            return x < y
+        }
+        if let first {
             BigButton(title: "Ways out of this storm", systemImage: "arrow.triangle.turn.up.right.diamond.fill", tint: .red) {
+                MapToolsCenter.shared.asked = TrackedStorm(alert: first.alert)?.id
                 model.open(.chase, section: MapToolsInfo.section)
             }
         }

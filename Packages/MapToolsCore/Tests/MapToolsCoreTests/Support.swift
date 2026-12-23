@@ -17,6 +17,7 @@ struct Grid {
         var flags: RoadFlags = []
         var name = ""
         var speed: UInt8 = 55
+        var kind = RoadKind.secondary
     }
 
     var size = 20
@@ -68,7 +69,7 @@ struct Grid {
         put(lat); put(lon); put(nodeFlags); put(a); put(b)
         put(roads.map { UInt32((hypot(Double($0.b.0 - $0.a.0), Double($0.b.1 - $0.a.1)) * 16093.44).rounded()) })
         put(roads.indices.map { UInt32($0 + 1) }); put(roads.map(\.flags.rawValue))
-        put(roads.map(\.surface.rawValue)); put(roads.map { _ in RoadKind.secondary.rawValue }); put(roads.map(\.speed))
+        put(roads.map(\.surface.rawValue)); put(roads.map(\.kind.rawValue)); put(roads.map(\.speed))
         put(roads.indices.map { UInt32($0 + 1) }); put([UInt32](repeating: 0, count: m + 1))
         put(nameStart); put(text + more)
         put(riverName); put(riverStart); put(rLat); put(rLon)

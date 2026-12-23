@@ -42,9 +42,10 @@ public extension RoadNetwork {
     /// Follows the road you're on: the same road name first, else the straightest way on. Stops where the road ends or
     /// turns more than 60 degrees.
     func ahead(from p: GeoPoint, heading: Double, miles want: Double = 10) -> RoadAhead? {
-        guard let s = snap(p, meters: 60, heading: heading) else { return nil }
+        guard let s = snap(p, meters: 60, driving: heading) else { return nil }
         func turn(_ a: Double, _ b: Double) -> Double { let d = abs((a - b).truncatingRemainder(dividingBy: 360)); return min(d, 360 - d) }
-        let forward = turn(heading, s.bearing) <= 90
+        let f0 = flags(edge: s.edge)
+        let forward = f0.contains(.onewayForward) || !f0.contains(.onewayBack) && turn(heading, s.bearing) <= 90
         let name = self.name(edge: s.edge)
         var points = Router.part(line(edge: s.edge), from: s.fraction, to: forward ? 1 : 0)
         var run = miles(edge: s.edge) * (forward ? 1 - s.fraction : s.fraction)
