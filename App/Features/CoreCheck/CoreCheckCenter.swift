@@ -6,6 +6,7 @@ import StormRadioCore
 import ChaseKit
 import MapCore
 import MapToolsCore
+import HazardsCore
 import CoreCheckCore
 
 /// Downloads what the core check needs, runs it, and speaks up when a storm you're near turns to "Stay out".
@@ -263,7 +264,7 @@ final class CoreCheckCenter: ObservableObject {
             } else { why = CoreDrive.Failure.noRoads.localizedDescription }
         } else { why = you == nil ? bad : "The way you're heading isn't known." }
         let h = history
-        let trends = await Task.detached(priority: .userInitiated) { Dictionary(uniqueKeysWithValues: others.compactMap { o in h.trend(o).map { (o.id, $0) } }) }.value
+        let trends = await Task.detached(priority: .userInitiated) { Dictionary(others.compactMap { o in h.trend(o).map { (o.id, $0) } }, uniquingKeysWith: { a, _ in a }) }.value
         // The app's own reports (spotters too) on top: more reports can only raise the risk.
         var s = CoreSituation(storm: storm, trend: h.trend(storm), others: others, trends: trends, now: now, online: online, warnings: warnings, warningsAsOf: warningsAsOf,
                               reports: reports.map { $0 + model.reports }, reportsAsOf: reportsAsOf, drive: drive, driveProblem: why)
