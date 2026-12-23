@@ -148,8 +148,19 @@ struct ProductsView: View {
     }
 
     @ViewBuilder private var reportList: some View {
-        let reports = model.reports
-        if reports.isEmpty { empty("No storm reports in your area in the last 3 hours.") }
+        // With the radio off the list isn't refreshed, so old ones are dropped here too.
+        let reports = model.reports.filter { Date().timeIntervalSince($0.eventTime) < 3 * 3600 }
+        let status = model.sourceStatus["NWS storm reports"]
+        let current = status?.ok == true && Date().timeIntervalSince(status?.lastSuccess ?? .distantPast) < 30 * 60
+        // An empty list means "nothing reported" only when the reports really loaded.
+        if let s = status, !current {
+            Label("Storm reports last loaded \(s.lastSuccess?.ago ?? "never"). This list may be missing newer ones.", systemImage: "exclamationmark.triangle")
+                .font(.subheadline).foregroundStyle(.orange).listRowSeparator(.hidden)
+        }
+        if reports.isEmpty {
+            empty(status == nil ? "Storm reports haven't loaded yet. They load while the radio is on."
+                  : current ? "No storm reports in your area in the last 3 hours." : "No earlier reports to show.")
+        }
         ForEach(reports.prefix(100)) { r in
             NavigationLink { ReportDetailView(report: r) } label: {
                 HStack(alignment: .top, spacing: 10) {
@@ -157,7 +168,7 @@ struct ProductsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(ReportPhraser(settings: model.profile.reports, phrasing: model.profile.phrasing).title(r, from: model.currentReferencePoint))
                             .font(.subheadline.weight(.semibold))
-                        Text("\(r.source.label) · \(r.place ?? "") · \(r.eventTime.formatted(date: .omitted, time: .shortened))")
+                        Text("\(r.source.label) · \(r.place ?? "") · \(r.eventTime.formatted(date: .omitted, time: .shortened)) (\(r.eventTime.ago))")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -463,7 +474,7 @@ struct ReportDetailView: View {
                 Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
                     GridRow { Text("Source").foregroundStyle(.secondary); Text(report.source.label) }
                     GridRow { Text("Type").foregroundStyle(.secondary); Text(report.typeText) }
-                    if let m = report.magnitude { GridRow { Text("Magnitude").foregroundStyle(.secondary); Text("\(String(format: "%g", m)) \(report.unit ?? "")") } }
+                    if let m = report.amountText { GridRow { Text("Amount").foregroundStyle(.secondary); Text(m) } }
                     if let w = report.reporter { GridRow { Text("Reported by").foregroundStyle(.secondary); Text(w) } }
                     if let p = report.place { GridRow { Text("Location").foregroundStyle(.secondary); Text(p) } }
                     GridRow { Text("Happened").foregroundStyle(.secondary); Text(report.eventTime.formatted(date: .omitted, time: .shortened)) }
