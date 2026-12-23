@@ -1,0 +1,639 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.004.2",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.004.2",
+    "areaDesc": "Black Hawk; Tama",
+    "geocode": {
+     "SAME": [
+      "019013",
+      "019171"
+     ],
+     "UGC": [
+      "IAZ039",
+      "IAZ050"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/IAZ039",
+     "https://api.weather.gov/zones/forecast/IAZ050"
+    ],
+    "sent": "2026-12-22T14:25:00-06:00",
+    "effective": "2026-12-22T14:25:00-06:00",
+    "onset": "2026-12-23T00:00:00-06:00",
+    "expires": "2026-12-23T02:00:00-06:00",
+    "ends": "2026-12-24T06:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Storm Warning",
+    "senderName": "NWS Des Moines IA",
+    "headline": "Winter Storm Warning issued December 22 at 2:25PM CST until December 24 at 6:00AM CST by NWS Des Moines IA",
+    "description": "* WHAT...Snow and with a light glaze of ice. Total snow accumulations\nbetween 2 and 5 inches and ice accumulations around a light glaze.\nWinds gusting as high as 35 mph.\n\n* WHERE...Tama and Black Hawk Counties.\n\n* WHEN...From midnight tonight to 6 AM CST Thursday.\n\n* IMPACTS...Travel could be very difficult. The hazardous conditions\nwill impact the Wednesday morning and evening commutes.",
+    "instruction": null,
+    "references": [],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDMX"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING IN EFFECT FROM MIDNIGHT TONIGHT TO 6 AM CST THURSDAY"
+     ],
+     "VTEC": [
+      "/O.EXA.KDMX.WS.W.0002.261223T0600Z-261224T1200Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.002.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.002.1",
+    "areaDesc": "Emmet; Kossuth; Winnebago; Palo Alto; Hancock; Pocahontas; Humboldt; Sac; Calhoun; Webster; Crawford; Carroll; Greene",
+    "geocode": {
+     "SAME": [
+      "019063",
+      "019109",
+      "019189",
+      "019147",
+      "019081",
+      "019151",
+      "019091",
+      "019161",
+      "019025",
+      "019187",
+      "019047",
+      "019027",
+      "019073"
+     ],
+     "UGC": [
+      "IAZ004",
+      "IAZ005",
+      "IAZ006",
+      "IAZ015",
+      "IAZ016",
+      "IAZ023",
+      "IAZ024",
+      "IAZ033",
+      "IAZ034",
+      "IAZ035",
+      "IAZ044",
+      "IAZ045",
+      "IAZ046"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/IAZ004",
+     "https://api.weather.gov/zones/forecast/IAZ005",
+     "https://api.weather.gov/zones/forecast/IAZ006",
+     "https://api.weather.gov/zones/forecast/IAZ015",
+     "https://api.weather.gov/zones/forecast/IAZ016",
+     "https://api.weather.gov/zones/forecast/IAZ023",
+     "https://api.weather.gov/zones/forecast/IAZ024",
+     "https://api.weather.gov/zones/forecast/IAZ033",
+     "https://api.weather.gov/zones/forecast/IAZ034",
+     "https://api.weather.gov/zones/forecast/IAZ035",
+     "https://api.weather.gov/zones/forecast/IAZ044",
+     "https://api.weather.gov/zones/forecast/IAZ045",
+     "https://api.weather.gov/zones/forecast/IAZ046"
+    ],
+    "sent": "2026-12-22T14:25:00-06:00",
+    "effective": "2026-12-22T14:25:00-06:00",
+    "onset": "2026-12-23T03:00:00-06:00",
+    "expires": "2026-12-23T02:00:00-06:00",
+    "ends": "2026-12-24T06:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "severity": "Extreme",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Blizzard Warning",
+    "senderName": "NWS Des Moines IA",
+    "headline": "Blizzard Warning issued December 22 at 2:25PM CST until December 24 at 6:00AM CST by NWS Des Moines IA",
+    "description": "* WHAT...Blizzard conditions expected. Total snow accumulations\nbetween 3 and 6 inches. Winds gusting as high as 45 mph.\n\n* WHERE...Portions of north central, northwest, and west central\nIowa.\n\n* WHEN...From 3 AM Wednesday to 6 AM CST Thursday.\n\n* IMPACTS...Travel could be very difficult. The hazardous conditions\nwill impact the Wednesday morning and evening commutes. Gusty winds\ncould bring down tree branches.",
+    "instruction": null,
+    "references": [],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDMX"
+     ],
+     "NWSheadline": [
+      "BLIZZARD WARNING IN EFFECT FROM 3 AM WEDNESDAY TO 6 AM CST THURSDAY"
+     ],
+     "VTEC": [
+      "/O.NEW.KDMX.BZ.W.0003.261223T0900Z-261224T1200Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.001.2",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.001.2",
+    "areaDesc": "Worth; Cerro Gordo; Wright; Franklin; Hamilton; Hardin; Boone; Story",
+    "geocode": {
+     "SAME": [
+      "019195",
+      "019033",
+      "019197",
+      "019069",
+      "019079",
+      "019083",
+      "019015",
+      "019169"
+     ],
+     "UGC": [
+      "IAZ007",
+      "IAZ017",
+      "IAZ025",
+      "IAZ026",
+      "IAZ036",
+      "IAZ037",
+      "IAZ047",
+      "IAZ048"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/IAZ007",
+     "https://api.weather.gov/zones/forecast/IAZ017",
+     "https://api.weather.gov/zones/forecast/IAZ025",
+     "https://api.weather.gov/zones/forecast/IAZ026",
+     "https://api.weather.gov/zones/forecast/IAZ036",
+     "https://api.weather.gov/zones/forecast/IAZ037",
+     "https://api.weather.gov/zones/forecast/IAZ047",
+     "https://api.weather.gov/zones/forecast/IAZ048"
+    ],
+    "sent": "2026-12-22T14:25:00-06:00",
+    "effective": "2026-12-22T14:25:00-06:00",
+    "onset": "2026-12-23T00:00:00-06:00",
+    "expires": "2026-12-23T02:00:00-06:00",
+    "ends": "2026-12-24T06:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "severity": "Extreme",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Blizzard Warning",
+    "senderName": "NWS Des Moines IA",
+    "headline": "Blizzard Warning issued December 22 at 2:25PM CST until December 24 at 6:00AM CST by NWS Des Moines IA",
+    "description": "* WHAT...Blizzard conditions expected. Total snow accumulations\nbetween 4 and 10 inches. Winds gusting as high as 45 mph.\n\n* WHERE...Portions of central and north central Iowa.\n\n* WHEN...From midnight tonight to 6 AM CST Thursday.\n\n* IMPACTS...Travel could be very difficult. The hazardous conditions\nwill impact the Wednesday morning and evening commutes.",
+    "instruction": null,
+    "references": [],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDMX"
+     ],
+     "NWSheadline": [
+      "BLIZZARD WARNING IN EFFECT FROM MIDNIGHT TONIGHT TO 6 AM CST THURSDAY"
+     ],
+     "VTEC": [
+      "/O.NEW.KDMX.BZ.W.0003.261223T0600Z-261224T1200Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.001.1",
+    "areaDesc": "Worth; Cerro Gordo; Wright; Franklin; Hamilton; Hardin; Boone; Story",
+    "geocode": {
+     "SAME": [
+      "019195",
+      "019033",
+      "019197",
+      "019069",
+      "019079",
+      "019083",
+      "019015",
+      "019169"
+     ],
+     "UGC": [
+      "IAZ007",
+      "IAZ017",
+      "IAZ025",
+      "IAZ026",
+      "IAZ036",
+      "IAZ037",
+      "IAZ047",
+      "IAZ048"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/IAZ007",
+     "https://api.weather.gov/zones/forecast/IAZ017",
+     "https://api.weather.gov/zones/forecast/IAZ025",
+     "https://api.weather.gov/zones/forecast/IAZ026",
+     "https://api.weather.gov/zones/forecast/IAZ036",
+     "https://api.weather.gov/zones/forecast/IAZ037",
+     "https://api.weather.gov/zones/forecast/IAZ047",
+     "https://api.weather.gov/zones/forecast/IAZ048"
+    ],
+    "sent": "2026-12-22T14:25:00-06:00",
+    "effective": "2026-12-22T14:25:00-06:00",
+    "onset": "2026-12-23T00:00:00-06:00",
+    "expires": "2026-12-22T14:41:06-06:00",
+    "ends": "2026-12-24T06:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "severity": "Severe",
+    "certainty": "Observed",
+    "urgency": "Past",
+    "event": "Winter Storm Warning",
+    "senderName": "NWS Des Moines IA",
+    "headline": "The Winter Storm Warning has been replaced. Please see the latest information from NWS Des Moines IA on this developing situation.",
+    "description": "The Winter Storm Warning has been replaced. Please see the latest information from NWS Des Moines IA on this developing situation.",
+    "instruction": null,
+    "references": [],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDMX"
+     ],
+     "NWSheadline": [
+      "BLIZZARD WARNING IN EFFECT FROM MIDNIGHT TONIGHT TO 6 AM CST THURSDAY"
+     ],
+     "VTEC": [
+      "/O.UPG.KDMX.WS.W.0002.261223T0600Z-261224T1200Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.004.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.004.1",
+    "areaDesc": "Black Hawk; Tama",
+    "geocode": {
+     "SAME": [
+      "019013",
+      "019171"
+     ],
+     "UGC": [
+      "IAZ039",
+      "IAZ050"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/IAZ039",
+     "https://api.weather.gov/zones/forecast/IAZ050"
+    ],
+    "sent": "2026-12-22T14:25:00-06:00",
+    "effective": "2026-12-22T14:25:00-06:00",
+    "onset": "2026-12-23T06:00:00-06:00",
+    "expires": "2026-12-22T14:41:06-06:00",
+    "ends": "2026-12-24T06:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "severity": "Moderate",
+    "certainty": "Observed",
+    "urgency": "Past",
+    "event": "Winter Weather Advisory",
+    "senderName": "NWS Des Moines IA",
+    "headline": "The Winter Weather Advisory has been replaced. Please see the latest information from NWS Des Moines IA on this developing situation.",
+    "description": "The Winter Weather Advisory has been replaced. Please see the latest information from NWS Des Moines IA on this developing situation.",
+    "instruction": null,
+    "references": [],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDMX"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING IN EFFECT FROM MIDNIGHT TONIGHT TO 6 AM CST THURSDAY"
+     ],
+     "VTEC": [
+      "/O.UPG.KDMX.WW.Y.0009.261223T1200Z-261224T1200Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.006.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.006.1",
+    "areaDesc": "Poweshiek; Mahaska; Monroe; Wayne; Appanoose",
+    "geocode": {
+     "SAME": [
+      "019157",
+      "019123",
+      "019135",
+      "019185",
+      "019007"
+     ],
+     "UGC": [
+      "IAZ062",
+      "IAZ075",
+      "IAZ085",
+      "IAZ095",
+      "IAZ096"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/IAZ062",
+     "https://api.weather.gov/zones/forecast/IAZ075",
+     "https://api.weather.gov/zones/forecast/IAZ085",
+     "https://api.weather.gov/zones/forecast/IAZ095",
+     "https://api.weather.gov/zones/forecast/IAZ096"
+    ],
+    "sent": "2026-12-22T14:25:00-06:00",
+    "effective": "2026-12-22T14:25:00-06:00",
+    "onset": "2026-12-23T06:00:00-06:00",
+    "expires": "2026-12-23T02:00:00-06:00",
+    "ends": "2026-12-24T06:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Weather Advisory",
+    "senderName": "NWS Des Moines IA",
+    "headline": "Winter Weather Advisory issued December 22 at 2:25PM CST until December 24 at 6:00AM CST by NWS Des Moines IA",
+    "description": "* WHAT...Snow and mixed precipitation expected. Total snow\naccumulations between 1 and 4 inches and ice accumulations around a\nlight glaze. Winds gusting as high as 35 mph.\n\n* WHERE...Poweshiek, Appanoose, Mahaska, Monroe, and Wayne Counties.\n\n* WHEN...From 6 AM Wednesday to 6 AM CST Thursday.\n\n* IMPACTS...Plan on slippery road conditions. The hazardous\nconditions will impact the Wednesday morning and evening commute",
+    "instruction": null,
+    "references": [],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDMX"
+     ],
+     "NWSheadline": [
+      "WINTER WEATHER ADVISORY REMAINS IN EFFECT FROM 6 AM WEDNESDAY TO 6 AM CST THURSDAY"
+     ],
+     "VTEC": [
+      "/O.CON.KDMX.WW.Y.0009.261223T1200Z-261224T1200Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.005.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.005.1",
+    "areaDesc": "Butler; Bremer; Grundy; Marshall; Dallas; Polk; Jasper; Madison; Warren; Marion; Union; Clarke; Lucas; Ringgold; Decatur",
+    "geocode": {
+     "SAME": [
+      "019023",
+      "019017",
+      "019075",
+      "019127",
+      "019049",
+      "019153",
+      "019099",
+      "019121",
+      "019181",
+      "019125",
+      "019175",
+      "019039",
+      "019117",
+      "019159",
+      "019053"
+     ],
+     "UGC": [
+      "IAZ027",
+      "IAZ028",
+      "IAZ038",
+      "IAZ049",
+      "IAZ059",
+      "IAZ060",
+      "IAZ061",
+      "IAZ072",
+      "IAZ073",
+      "IAZ074",
+      "IAZ082",
+      "IAZ083",
+      "IAZ084",
+      "IAZ093",
+      "IAZ094"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/IAZ027",
+     "https://api.weather.gov/zones/forecast/IAZ028",
+     "https://api.weather.gov/zones/forecast/IAZ038",
+     "https://api.weather.gov/zones/forecast/IAZ049",
+     "https://api.weather.gov/zones/forecast/IAZ059",
+     "https://api.weather.gov/zones/forecast/IAZ060",
+     "https://api.weather.gov/zones/forecast/IAZ061",
+     "https://api.weather.gov/zones/forecast/IAZ072",
+     "https://api.weather.gov/zones/forecast/IAZ073",
+     "https://api.weather.gov/zones/forecast/IAZ074",
+     "https://api.weather.gov/zones/forecast/IAZ082",
+     "https://api.weather.gov/zones/forecast/IAZ083",
+     "https://api.weather.gov/zones/forecast/IAZ084",
+     "https://api.weather.gov/zones/forecast/IAZ093",
+     "https://api.weather.gov/zones/forecast/IAZ094"
+    ],
+    "sent": "2026-12-22T14:25:00-06:00",
+    "effective": "2026-12-22T14:25:00-06:00",
+    "onset": "2026-12-23T00:00:00-06:00",
+    "expires": "2026-12-23T02:00:00-06:00",
+    "ends": "2026-12-24T06:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Storm Warning",
+    "senderName": "NWS Des Moines IA",
+    "headline": "Winter Storm Warning issued December 22 at 2:25PM CST until December 24 at 6:00AM CST by NWS Des Moines IA",
+    "description": "* WHAT...Heavy snow expected. Total snow accumulations between 4 and\n8 inches with localized totals up to 10 inches near the I-35\ncorridor. Winds gusting as high as 35 mph.\n\n* WHERE...Portions of central, northern, and south central Iowa.\n\n* WHEN...From midnight tonight to 6 AM CST Thursday.\n\n* IMPACTS...Travel could be very difficult. The hazardous conditions\nwill impact the Wednesday morning and evening commutes.\nV",
+    "instruction": null,
+    "references": [],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDMX"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING REMAINS IN EFFECT FROM MIDNIGHT TONIGHT TO 6 AM CST THURSDAY"
+     ],
+     "VTEC": [
+      "/O.CON.KDMX.WS.W.0002.261223T0600Z-261224T1200Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.003.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.ea6a6935c7a38508ccf27c8fc06cf9500a5219e2.003.1",
+    "areaDesc": "Audubon; Guthrie; Cass; Adair; Adams; Taylor",
+    "geocode": {
+     "SAME": [
+      "019009",
+      "019077",
+      "019029",
+      "019001",
+      "019003",
+      "019173"
+     ],
+     "UGC": [
+      "IAZ057",
+      "IAZ058",
+      "IAZ070",
+      "IAZ071",
+      "IAZ081",
+      "IAZ092"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/IAZ057",
+     "https://api.weather.gov/zones/forecast/IAZ058",
+     "https://api.weather.gov/zones/forecast/IAZ070",
+     "https://api.weather.gov/zones/forecast/IAZ071",
+     "https://api.weather.gov/zones/forecast/IAZ081",
+     "https://api.weather.gov/zones/forecast/IAZ092"
+    ],
+    "sent": "2026-12-22T14:25:00-06:00",
+    "effective": "2026-12-22T14:25:00-06:00",
+    "onset": "2026-12-22T21:00:00-06:00",
+    "expires": "2026-12-23T02:00:00-06:00",
+    "ends": "2026-12-24T06:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Storm Warning",
+    "senderName": "NWS Des Moines IA",
+    "headline": "Winter Storm Warning issued December 22 at 2:25PM CST until December 24 at 6:00AM CST by NWS Des Moines IA",
+    "description": "* WHAT...Heavy snow expected. Total snow accumulations between 4 and\n8 inches. Winds gusting as high as 35 mph.\n\n* WHERE...Portions of southwest and west central Iowa.\n\n* WHEN...From 9 PM this evening to 6 AM CST Thursday.\n\n* IMPACTS...Travel could be very difficult. Areas of blowing snow\ncould significantly reduce visibility. The hazardous conditions\nwill impact the Wednesday morning and evening commutes.",
+    "instruction": null,
+    "references": [],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDMX"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING IN EFFECT FROM 9 PM THIS EVENING TO 6 AM CST THURSDAY"
+     ],
+     "VTEC": [
+      "/O.EXB.KDMX.WS.W.0002.261223T0300Z-261224T1200Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.6871cb44fb97e4a580e887bb40b4137c974bc7dd.002.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.6871cb44fb97e4a580e887bb40b4137c974bc7dd.002.1",
+    "areaDesc": "Emmet; Kossuth; Winnebago; Palo Alto; Hancock; Pocahontas; Humboldt; Sac; Calhoun; Webster; Crawford; Carroll; Greene; Audubon; Guthrie; Cass; Adair; Adams; Taylor",
+    "geocode": {
+     "SAME": [
+      "019063",
+      "019109",
+      "019189",
+      "019147",
+      "019081",
+      "019151",
+      "019091",
+      "019161",
+      "019025",
+      "019187",
+      "019047",
+      "019027",
+      "019073",
+      "019009",
+      "019077",
+      "019029",
+      "019001",
+      "019003",
+      "019173"
+     ],
+     "UGC": [
+      "IAZ004",
+      "IAZ005",
+      "IAZ006",
+      "IAZ015",
+      "IAZ016",
+      "IAZ023",
+      "IAZ024",
+      "IAZ033",
+      "IAZ034",
+      "IAZ035",
+      "IAZ044",
+      "IAZ045",
+      "IAZ046",
+      "IAZ057",
+      "IAZ058",
+      "IAZ070",
+      "IAZ071",
+      "IAZ081",
+      "IAZ092"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/IAZ004",
+     "https://api.weather.gov/zones/forecast/IAZ005",
+     "https://api.weather.gov/zones/forecast/IAZ006",
+     "https://api.weather.gov/zones/forecast/IAZ015",
+     "https://api.weather.gov/zones/forecast/IAZ016",
+     "https://api.weather.gov/zones/forecast/IAZ023",
+     "https://api.weather.gov/zones/forecast/IAZ024",
+     "https://api.weather.gov/zones/forecast/IAZ033",
+     "https://api.weather.gov/zones/forecast/IAZ034",
+     "https://api.weather.gov/zones/forecast/IAZ035",
+     "https://api.weather.gov/zones/forecast/IAZ044",
+     "https://api.weather.gov/zones/forecast/IAZ045",
+     "https://api.weather.gov/zones/forecast/IAZ046",
+     "https://api.weather.gov/zones/forecast/IAZ057",
+     "https://api.weather.gov/zones/forecast/IAZ058",
+     "https://api.weather.gov/zones/forecast/IAZ070",
+     "https://api.weather.gov/zones/forecast/IAZ071",
+     "https://api.weather.gov/zones/forecast/IAZ081",
+     "https://api.weather.gov/zones/forecast/IAZ092"
+    ],
+    "sent": "2026-12-22T03:55:00-06:00",
+    "effective": "2026-12-22T03:55:00-06:00",
+    "onset": "2026-12-22T21:00:00-06:00",
+    "expires": "2026-12-22T14:00:00-06:00",
+    "ends": "2026-12-24T06:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Storm Warning",
+    "senderName": "NWS Des Moines IA",
+    "headline": "Winter Storm Warning issued December 22 at 3:55AM CST until December 24 at 6:00AM CST by NWS Des Moines IA",
+    "description": "* WHAT...Heavy snow expected. Total snow accumulations between 3 and\n7 inches with localized totals up to 10 inches near the highway 169\nto I-35 corridors. Winds gusting as high as 45 mph.\n\n* WHERE...Portions of western, southwestern, northern and central\nIowa.\n\n* WHEN...From 9 PM this evening to 6 AM CST Thursday.\n\n* IMPACTS...Travel could be very difficult. The hazardous conditions\nwill impact the Wednesday morning",
+    "instruction": null,
+    "references": [
+     {
+      "identifier": "urn:oid:2.49.0.1.840.0.64ccce0a72f3019083c63b8bfc23edcbf78f3136.001.1"
+     }
+    ],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDMX"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING REMAINS IN EFFECT FROM 9 PM THIS EVENING TO 6 AM CST THURSDAY"
+     ],
+     "VTEC": [
+      "/O.CON.KDMX.WS.W.0002.261223T0300Z-261224T1200Z/"
+     ]
+    }
+   }
+  }
+ ]
+}

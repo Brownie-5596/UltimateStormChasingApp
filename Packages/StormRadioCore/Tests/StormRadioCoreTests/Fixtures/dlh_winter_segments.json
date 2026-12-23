@@ -1,0 +1,232 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.80ab4ed6f53a2b9692dff3a62e8b819d5b4f1628.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.80ab4ed6f53a2b9692dff3a62e8b819d5b4f1628.001.1",
+    "areaDesc": "North St. Louis; Northern Cook/Northern Lake; Central St. Louis",
+    "geocode": {
+     "SAME": [
+      "027137",
+      "027031",
+      "027075"
+     ],
+     "UGC": [
+      "MNZ011",
+      "MNZ012",
+      "MNZ019"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/MNZ011",
+     "https://api.weather.gov/zones/forecast/MNZ012",
+     "https://api.weather.gov/zones/forecast/MNZ019"
+    ],
+    "sent": "2026-12-22T16:30:00-06:00",
+    "effective": "2026-12-22T16:30:00-06:00",
+    "onset": "2026-12-23T06:00:00-06:00",
+    "expires": "2026-12-23T04:30:00-06:00",
+    "ends": "2026-12-24T18:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Storm Warning",
+    "senderName": "NWS Duluth MN",
+    "headline": "Winter Storm Warning issued December 22 at 4:30PM CST until December 24 at 6:00PM CST by NWS Duluth MN",
+    "description": "* WHAT...For the Winter Weather Advisory, snow. Additional snow\naccumulations up to 3 inches. For the Winter Storm Warning, heavy\nsnow expected. Total snow accumulations between 4 and 12 inches\nexcept between 7 and 10 inches for the higher terrain of the North\nShore. Winds gusting as high as 40 mph.\n\n* WHERE...Central St. Louis, North St. Louis, and Northern Cook and\nLake Counties.\n\n* WHEN...For the Winter Weather Ad",
+    "instruction": null,
+    "references": [
+     {
+      "identifier": "urn:oid:2.49.0.1.840.0.bcf3f3070e480ac708d5ac7b456f1fbbe51de6a3.002.2"
+     },
+     {
+      "identifier": "urn:oid:2.49.0.1.840.0.24e7293f4b97e2f460303b7ecd24bc0163a5b4af.001.1"
+     }
+    ],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDLH"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING REMAINS IN EFFECT FROM 6 AM WEDNESDAY TO 6 PM CST THURSDAY... ...WINTER WEATHER ADVISORY REMAINS IN EFFECT UNTIL 9 PM CST THIS EVENING"
+     ],
+     "VTEC": [
+      "/O.CON.KDLH.WS.W.0009.261223T1200Z-261225T0000Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.80ab4ed6f53a2b9692dff3a62e8b819d5b4f1628.003.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.80ab4ed6f53a2b9692dff3a62e8b819d5b4f1628.003.1",
+    "areaDesc": "Southern Lake/North Shore; Southern Cook/North Shore",
+    "geocode": {
+     "SAME": [
+      "027075",
+      "027137",
+      "027031"
+     ],
+     "UGC": [
+      "MNZ020",
+      "MNZ021"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/MNZ020",
+     "https://api.weather.gov/zones/forecast/MNZ021"
+    ],
+    "sent": "2026-12-22T16:30:00-06:00",
+    "effective": "2026-12-22T16:30:00-06:00",
+    "onset": "2026-12-23T06:00:00-06:00",
+    "expires": "2026-12-23T04:30:00-06:00",
+    "ends": "2026-12-24T18:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Storm Warning",
+    "senderName": "NWS Duluth MN",
+    "headline": "Winter Storm Warning issued December 22 at 4:30PM CST until December 24 at 6:00PM CST by NWS Duluth MN",
+    "description": "* WHAT...Heavy mixed precipitation expected. Total snow accumulations\nbetween 6 and 9 inches and ice accumulations around a light glaze.\nWinds gusting as high as 55 mph.\n\n* WHERE...Southern Cook and Southern Lake Counties.\n\n* WHEN...From 6 AM Wednesday to 6 PM CST Thursday.\n\n* IMPACTS...Travel could be very difficult. The hazardous conditions\nwill impact the Wednesday morning and evening commutes. Strong\nwinds could ",
+    "instruction": null,
+    "references": [
+     {
+      "identifier": "urn:oid:2.49.0.1.840.0.bcf3f3070e480ac708d5ac7b456f1fbbe51de6a3.004.1"
+     },
+     {
+      "identifier": "urn:oid:2.49.0.1.840.0.24e7293f4b97e2f460303b7ecd24bc0163a5b4af.001.1"
+     }
+    ],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDLH"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING REMAINS IN EFFECT FROM 6 AM WEDNESDAY TO 6 PM CST THURSDAY"
+     ],
+     "VTEC": [
+      "/O.CON.KDLH.WS.W.0009.261223T1200Z-261225T0000Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.80ab4ed6f53a2b9692dff3a62e8b819d5b4f1628.004.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.80ab4ed6f53a2b9692dff3a62e8b819d5b4f1628.004.1",
+    "areaDesc": "Pine",
+    "geocode": {
+     "SAME": [
+      "027115"
+     ],
+     "UGC": [
+      "MNZ038"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/MNZ038"
+    ],
+    "sent": "2026-12-22T16:30:00-06:00",
+    "effective": "2026-12-22T16:30:00-06:00",
+    "onset": "2026-12-23T06:00:00-06:00",
+    "expires": "2026-12-23T04:30:00-06:00",
+    "ends": "2026-12-24T15:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Storm Warning",
+    "senderName": "NWS Duluth MN",
+    "headline": "Winter Storm Warning issued December 22 at 4:30PM CST until December 24 at 3:00PM CST by NWS Duluth MN",
+    "description": "* WHAT...Heavy snow expected. Total snow accumulations between 4 and\n7 inches. Winds gusting as high as 40 mph.\n\n* WHERE...Pine County.\n\n* WHEN...From 6 AM Wednesday to 3 PM CST Thursday.\n\n* IMPACTS...Travel could be very difficult. The hazardous conditions\nwill impact the Wednesday morning and evening commutes.\nVisibilities may drop below 1/4 mile due to falling and blowing\nsnow.",
+    "instruction": null,
+    "references": [
+     {
+      "identifier": "urn:oid:2.49.0.1.840.0.bcf3f3070e480ac708d5ac7b456f1fbbe51de6a3.005.1"
+     },
+     {
+      "identifier": "urn:oid:2.49.0.1.840.0.24e7293f4b97e2f460303b7ecd24bc0163a5b4af.002.1"
+     }
+    ],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDLH"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING REMAINS IN EFFECT FROM 6 AM WEDNESDAY TO 3 PM CST THURSDAY"
+     ],
+     "VTEC": [
+      "/O.CON.KDLH.WS.W.0009.261223T1200Z-261224T2100Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.80ab4ed6f53a2b9692dff3a62e8b819d5b4f1628.002.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.80ab4ed6f53a2b9692dff3a62e8b819d5b4f1628.002.1",
+    "areaDesc": "Carlton/South St. Louis",
+    "geocode": {
+     "SAME": [
+      "027017",
+      "027137"
+     ],
+     "UGC": [
+      "MNZ037"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/MNZ037"
+    ],
+    "sent": "2026-12-22T16:30:00-06:00",
+    "effective": "2026-12-22T16:30:00-06:00",
+    "onset": "2026-12-23T06:00:00-06:00",
+    "expires": "2026-12-23T04:30:00-06:00",
+    "ends": "2026-12-24T15:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Storm Warning",
+    "senderName": "NWS Duluth MN",
+    "headline": "Winter Storm Warning issued December 22 at 4:30PM CST until December 24 at 3:00PM CST by NWS Duluth MN",
+    "description": "* WHAT...For the Winter Weather Advisory, snow. Additional snow\naccumulations up to one inch. For the Winter Storm Warning, heavy\nsnow expected. Total snow accumulations between 4 and 7 inches.\nWinds gusting as high as 45 mph.\n\n* WHERE...Carlton and South St. Louis County.\n\n* WHEN...For the Winter Weather Advisory, until 9 PM CST this\nevening. For the Winter Storm Warning, from 6 AM Wednesday to 3 PM\nCST Thursday.\n\n*",
+    "instruction": null,
+    "references": [
+     {
+      "identifier": "urn:oid:2.49.0.1.840.0.bcf3f3070e480ac708d5ac7b456f1fbbe51de6a3.003.2"
+     },
+     {
+      "identifier": "urn:oid:2.49.0.1.840.0.24e7293f4b97e2f460303b7ecd24bc0163a5b4af.002.1"
+     }
+    ],
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWDLH"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING REMAINS IN EFFECT FROM 6 AM WEDNESDAY TO 3 PM CST THURSDAY... ...WINTER WEATHER ADVISORY REMAINS IN EFFECT UNTIL 9 PM CST THIS EVENING"
+     ],
+     "VTEC": [
+      "/O.CON.KDLH.WS.W.0009.261223T1200Z-261224T2100Z/"
+     ]
+    }
+   }
+  }
+ ]
+}

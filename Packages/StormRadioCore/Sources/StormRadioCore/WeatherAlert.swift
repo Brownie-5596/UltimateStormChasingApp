@@ -163,8 +163,12 @@ public struct WeatherAlert: Codable, Identifiable, Hashable, Sendable {
     /// When the event ends: `ends`, VTEC end, then `expires`.
     public var endTime: Date? { ends ?? primaryVTEC?.end ?? expires }
 
-    /// When the event was first issued (VTEC begin if known, else effective/sent).
-    public var issuedTime: Date? { primaryVTEC?.begin ?? onset ?? effective ?? sent }
+    /// When the event was first issued (VTEC begin if known, else effective/sent). Winter products are sent hours before
+    /// they begin; those count from when they were sent.
+    public var issuedTime: Date? {
+        guard let t = primaryVTEC?.begin ?? onset ?? effective else { return sent }
+        return sent.map { min($0, t) } ?? t
+    }
 
     public var officeName: String {
         senderName.replacingOccurrences(of: "NWS ", with: "")

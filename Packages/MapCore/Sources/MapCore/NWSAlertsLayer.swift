@@ -273,6 +273,10 @@ public struct NWSAlertsLayer: MapLayerModule {
         case "Flash Flood Warning": return 35
         case "Tornado Watch": return 30
         case "Severe Thunderstorm Watch": return 25
+        // Overlapping county-wide alerts: the more dangerous one on top.
+        case "Blizzard Warning", "Ice Storm Warning": return 24
+        case "Winter Storm Warning", "Extreme Cold Warning", "High Wind Warning": return 22
+        case "Winter Weather Advisory", "Freezing Rain Advisory": return 14
         default: return 10
         }
     }
@@ -287,9 +291,11 @@ public enum NWSAlertTimes {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.timeZone = timeZone
-        let cal = Calendar.current
+        // The same time zone as the times themselves, or "today" is wrong near midnight.
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = timeZone
         func t(_ d: Date) -> String {
-            f.dateFormat = cal.isDate(d, inSameDayAs: now) ? "h:mm a" : "h:mm a EEE"
+            f.dateFormat = cal.isDate(d, inSameDayAs: now) ? "h:mm a" : abs(d.timeIntervalSince(now)) > 6 * 86_400 ? "h:mm a MMM d" : "h:mm a EEE"
             return f.string(from: d)
         }
         let start = a.onset ?? a.effective
