@@ -120,7 +120,7 @@ public final class WinterStore: @unchecked Sendable {
     public func whiteoutGeoJSON(you: GeoPoint?, now: Date) -> Data {
         var g = GeoJSONBuilder()
         let limit = roads.settings.whiteoutMiles
-        for o in obs where o.isFresh(now) && (o.visibilityMiles.map { $0 <= limit } ?? false) {
+        for o in Whiteout.low(obs, limit: limit, now: now) {
             g.point(o.point, properties: ["kind": "low", "id": .string(o.id), "label": .string("vis \(Whiteout.shortVisibility(o.visibilityMiles!))")])
         }
         if let you, let c = whiteout(you: you, now: now) {

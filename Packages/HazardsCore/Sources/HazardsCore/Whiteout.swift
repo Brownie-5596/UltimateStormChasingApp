@@ -104,9 +104,20 @@ public struct WhiteoutCall: Hashable, Sendable {
 public enum Whiteout {
     public static let stationMiles = 20.0
 
-    /// The nearest fresh station reading low visibility. Fog counts too: you can't see either way.
+    /// Fresh stations reading low visibility. Fog counts too: you can't see either way. A road station's sensor gets
+    /// blocked by snow or dirt, so one that disagrees with every airport within 15 miles (all 5 miles or better) is left out.
+    public static func low(_ obs: [RoadOb], limit: Double, now: Date) -> [RoadOb] {
+        let fresh = obs.filter { $0.isFresh(now) && $0.visibilityMiles != nil }
+        return fresh.filter { o in
+            guard o.visibilityMiles! <= limit else { return false }
+            guard o.roadStation else { return true }
+            let airports = fresh.filter { !$0.roadStation && abs($0.point.lat - o.point.lat) < 0.3 && Geo.distanceMiles($0.point, o.point) <= 15 }
+            return airports.isEmpty || airports.contains { $0.visibilityMiles! < 5 }
+        }
+    }
+
     public static func station(near you: GeoPoint, obs: [RoadOb], limit: Double, now: Date) -> (ob: RoadOb, miles: Double)? {
-        obs.filter { $0.isFresh(now) && ($0.visibilityMiles.map { $0 <= limit } ?? false) }
+        low(obs, limit: limit, now: now)
             .map { (ob: $0, miles: Geo.distanceMiles(you, $0.point)) }
             .filter { $0.miles <= stationMiles }.min { $0.miles < $1.miles }
     }

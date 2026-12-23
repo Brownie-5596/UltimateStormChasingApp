@@ -105,6 +105,14 @@ final class WinterTests: XCTestCase {
         XCTAssertTrue(w.whiteoutAlerts(ctx, now: now, layerID: "x").isEmpty)
     }
 
+    func testBrokenVisibilitySensor() {
+        var road = ob("road", vis: 0.06)
+        road.roadStation = true
+        XCTAssertEqual(Whiteout.low([road], limit: 0.5, now: now).count, 1, "nothing to compare with: believe it")
+        XCTAssertEqual(Whiteout.low([road, ob("airport", vis: 10)], limit: 0.5, now: now).count, 0)
+        XCTAssertEqual(Whiteout.low([road, ob("airport", vis: 2)], limit: 0.5, now: now).count, 1)
+    }
+
     func testBlowingSnowCamerasRestAreas() throws {
         let d = try BlowingSnowIndex.parse(fixture("wssi_day1.json"))
         XCTAssertEqual(Set(d.map(\.name)), ["Minor", "Moderate"])

@@ -98,6 +98,13 @@ final class FeedTests: XCTestCase {
         XCTAssertTrue(ia.allSatisfy { $0.condition == .normal && !$0.ice })
     }
 
+    func testPlannedClosure() throws {
+        let r = try XCTUnwrap(CastleRock.report(id: "x", state: .ia, title: "STARTS JANUARY 11. US 63 in both directions: Road closed.", headline: nil, html: "",
+                                                updated: nil, starts: sampleTime.addingTimeInterval(19 * 86400), lines: [], point: GeoPoint(lat: 42, lon: -92.6)))
+        XCTAssertEqual(r.routeKey, "US63")
+        XCTAssertTrue(r.isPlanned(now: sampleTime))
+    }
+
     func testEmptyOrBrokenIsNotNoClosures() {
         let empty = Data(#"{"data":{"mapFeaturesQuery":{"mapFeatures":[],"error":null}}}"#.utf8)
         XCTAssertThrowsError(try CastleRock.roads(empty, state: .ne, now: sampleTime))

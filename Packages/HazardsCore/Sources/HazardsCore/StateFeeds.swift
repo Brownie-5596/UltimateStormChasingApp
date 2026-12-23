@@ -297,6 +297,8 @@ public enum CastleRock {
     static func report(id: String, state: HazardState, title: String, headline: String?, html: String, updated: Date?, starts: Date?,
                        lines: [[GeoPoint]], point: GeoPoint?) -> RoadReport? {
         guard !lines.isEmpty || point != nil else { return nil }
+        // Planned ones start with "STARTS JANUARY 11. "; the start date is in `starts`.
+        let title = title.replacingOccurrences(of: "^STARTS [A-Z]+ \\d+\\. ", with: "", options: .regularExpression)
         let winter = html.contains("'winterDriving'") || id.contains("SEG-")
         // What it says about the road, without the comment, links and forecast after it.
         let firstPart = html.range(of: "<i>").map { String(html[..<$0.lowerBound]) } ?? html
