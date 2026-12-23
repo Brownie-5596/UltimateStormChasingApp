@@ -5,17 +5,17 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 
 | Lane | Branch | State | Next | Blocked on |
 |---|---|---|---|---|
-| 1A-1 alerts and radio | feat/24-1a-radio-winter | PR #41 reviewed and fixed, build green | merge | road check on GitHub (Geofabrik download) being re-run |
-| 1A-2 dashboard, chase, reports | feat/24-1a-chase-winter | PR #44 reviewed, fixing 1 serious + 7 small | build, merge | – |
-| 1B winter hazards, 511 | feat/08-winter-hazards | PR #43 reviewed, fixing 8 serious | re-review, merge | – |
-| 1C road files | fix/24-1c-tiles | published files hold one road per tile (all states); fix in progress by lane 2B | merge, rebuild and publish all 6 states, check tile contents | fix |
+| 1A-1 alerts and radio | feat/24-1a-radio-winter | PR #41 MERGED (8d7b3f3) | build on main must pass, else revert | Mac machines queued |
+| 1A-2 dashboard, chase, reports | feat/24-1a-chase-winter | PR #44: review fixes, merging main | green build, then merge next | – |
+| 1B winter hazards, 511 | feat/08-winter-hazards | PR #43: fixing 8 serious findings | re-review by 1D, merge after #44 | – |
+| 1C road files | fix/24-1c-tiles | PR #46: ND and NE test build running (run 51227637258), built by lane 2B | check tile contents, merge with [skip data], run Data layers for all 6 states with publish on, check tiles again | – |
 | 1D independent review | – (wt-1d, wt-1d2) | #41, #43, #44 reviewed once | re-check #43 | fixes |
 | 2A rest of spec 08 | feat/08b-map-hazards | waiting | start after 1B merges | 1B |
-| 2B places | feat/09-map-places | running; paused for the 1C tile fix | PR | Stage 1 to merge |
-| 2C tools | feat/10-map-tools | running | routing interface, PR | Stage 1 to merge |
+| 2B places | feat/09-map-places | running; no Mac builds until Stage 1 ships | PR | Stage 1 |
+| 2C tools | feat/10-map-tools | running; no Mac builds until Stage 1 ships | PR | Stage 1 |
 | 2D icons | feat/24-icons | done, PR #39, build green | merge | Stage 1 |
 | 2E core check (spec 27) | feat/27-core-check | not started | after 2C routing interface | 2C |
-| 3A drift map | feat/17-drift-map | PR #45 open | December 23 run, report | – |
+| 3A drift map | feat/17-drift-map | done, PR #45; picture sent to the owner | refresh with 06Z run at 2:15 AM (scheduled), merge after Stage 1 | – |
 | 3B wrapped + HUD | feat/13-wrapped-hud | not started | start when Stage 1 is published | machine and usage |
 | 3C initiation detector | feat/14-initiation-detector | not started | start when Stage 1 is published | machine and usage |
 | 3D initiation timing | feat/15-initiation-timing | not started | start when Stage 1 is published | machine and usage |
@@ -32,3 +32,5 @@ shared two-slot queue so lanes don't overload the machine.
 - 7:35 PM: no earlier swarm work found. NWS had 20 Winter Storm Warnings and 2 Blizzard Warnings in the six states.
 - 8:00 PM: specs 25, 26 and 27 were added to main while the swarm ran; added as lanes 3F, 3G, 2E.
 - 8:35 PM: road map files found broken (one road per tile, since December 12). Iowa retry cancelled until fixed.
+- 8:30 PM: #41 merged. Owner asked whether the radio should speak advisories and watches that are off by default (1A1-5); no answer yet, radio left as is.
+- Note: road builds go red at random when a GitHub machine can't reach download.geofabrik.de. Re-run the failed job. Use [skip data] when merging main into a branch.
