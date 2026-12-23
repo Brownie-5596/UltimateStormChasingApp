@@ -51,6 +51,8 @@ Settings stays a sheet (gear on the Radio tab), as in Storm Radio.
 | 06 | Chase tab | `App/Features/Chase/`, `Packages/ChaseLogCore/` | 00 | 1 |
 | 20 | Fixes from Wave 1 testing (map hookups, all alerts on the map, icons, imagery speed…) | `App/Map/`, `Packages/MapCore/`, `App/Features/Local/`, `Packages/LocalCore/`, `App/Features/Chase/`, `Packages/ChaseLogCore/` | 01, 04, 06 | 1 fixes |
 | 21 | Tow-eye lookup: can you pull with it? (manual research) | `docs/guides/recovery/tow-eye-lookup.*`, `TowEye.swift`, the tow-eye lookup view | 06, 18 | 1 fixes |
+| 27 | Core check: hail, echo tops, rotation and ways out before entering a core | `App/Features/CoreCheck/`, `Packages/CoreCheckCore/` | 03, 08, 10, 11 | anytime |
+| 26 | Trusted sources, damage watch, PC-to-iPad link | `engine/`, `Packages/LocalCore/`, `App/Features/Local/` | 04, 05 | anytime |
 | 25 | Storm watch: turning storms, rotation trend, debris signatures (proof of concept) | `research/storm-watch/` | 16 (feeds it) | anytime |
 | 24 | Swarm plan: storm-ready build, then specs 08–10 and 13–17 | coordinates the specs it lists | all | next |
 | 23 | State and county borders: all states, every zoom, style controls | `App/Map/`, `Packages/MapCore/`, `data/pipelines/borders/` | 01 | anytime |
