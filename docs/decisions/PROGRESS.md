@@ -45,4 +45,4 @@ shared two-slot queue so lanes don't overload the machine.
 - 3G waits for a free slot: the machine is full (load 13 on 4 cores).
 - A push that only merges docs or data doesn't start a Mac build; start it by hand (build-ios.yml dispatch).
 - 10:40 PM: release page moves past 0.3.73; the exact file was sent to the owner in chat. This session can't create releases.
-- 11:40 PM: SAFETY FIX WAITING FOR A MAC: PR #56 (fix/24-stop-position 4dde331, holds #57 too). Merge, check main, tell the owner. Next Mac slot after it: fix/24-storm-center.
+- 11:50 PM: SAFETY FIXES WAITING FOR A MAC: PR #56 (fix/24-stop-position 9299c0a, holds #57 and #60 too). Merge, check main, tell the owner.

@@ -19,3 +19,21 @@
 - **How sure:** high.
 - **What I did:** published all six states from `fix/24-1c-tiles` (PR #46), after ND and NE test builds had every road in them.
 - **To change it:** re-run the Data layers workflow on `main`.
+
+## L-3: Storm messages will be spoken for different storms after a fix
+- **Question:** NOAA's storm file cuts each storm's east-west position to a whole degree, so the app placed radar storms up to 55 miles off. Fixing it changes which storms the radio's storm messages mention. Is that "changing how the radio speaks warnings"?
+- **Options:** (a) stop and ask; (b) fix it now.
+- **What I picked, and why:** (b). No wording, limit or setting changes, and N W S warnings don't use this data. The old messages named the wrong direction and distance.
+- **Assumptions:** nobody relies on the wrong positions.
+- **How sure:** high.
+- **What I did:** merged the fix through PR #56 (details in PR #60).
+- **To change it:** undo PR #60's change, or turn the storm messages off in the radio's settings.
+
+## L-4: Keeping a copy of the storm-ready version
+- **Question:** The release page moves on with every merge. How do you still get exactly 0.3.73?
+- **Options:** (a) stop merging app changes until after the storm; (b) keep a copy somewhere else.
+- **What I picked, and why:** (b). This session isn't allowed to create releases, so the file was sent in the chat, and the code is saved as the branch `restore/storm-ready`.
+- **Assumptions:** you can save the file from the chat.
+- **How sure:** medium.
+- **What I did:** sent the file and said so in the storm test issue.
+- **To change it:** the branch can be built again at any time.
