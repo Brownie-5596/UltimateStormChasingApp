@@ -8,6 +8,7 @@ public struct CoreStorm: Codable, Hashable, Identifiable, Sendable {
     public var id: String
     /// When the radar data is from.
     public var time: Date
+    /// The middle of its outline.
     public var center: GeoPoint
     public var outline: [GeoPoint]
     /// The way it's GOING, degrees, and how fast.
@@ -52,7 +53,31 @@ public struct CoreStorm: Codable, Hashable, Identifiable, Sendable {
     /// For the routing tools (escape check, storm side).
     public var tracked: TrackedStorm {
         TrackedStorm(id: "core-\(id)", title: "Radar storm", source: .radar, points: [center], time: time, towardDegrees: towardDegrees,
-                     speedMPH: speedMPH, tornado: (probTor ?? 0) >= 20)
+                     speedMPH: speedMPH, tornado: (probTor ?? 0) >= 20, outline: outline)
+    }
+
+    /// The middle of an outline by area; for a bent storm whose middle falls outside it, the nearest place on its edge.
+    static func middle(of outline: [GeoPoint]) -> GeoPoint {
+        let shape = GeoShape(ring: outline)
+        guard let c = Geo.centroid(shape) else { return outline[0] }
+        return Geo.distance(from: c, to: shape)?.nearest ?? c
+    }
+
+    /// How much of this storm, moved along to the other's time, the other one covers (0 to 1).
+    func covered(by o: CoreStorm) -> Double {
+        let mine = moved(to: o.time)
+        guard Geo.distanceMiles(mine.center, o.center) < 80 else { return 0 }
+        let a = GeoShape(ring: mine.outline), b = o.shape
+        let lat = mine.outline.map(\.lat), lon = mine.outline.map(\.lon), n = 14
+        guard let s = lat.min(), let t = lat.max(), let w = lon.min(), let e = lon.max(), t > s, e > w else { return 0 }
+        var inside = 0, both = 0
+        for i in 0..<n { for j in 0..<n {
+            let q = GeoPoint(lat: s + (Double(i) + 0.5) / Double(n) * (t - s), lon: w + (Double(j) + 0.5) / Double(n) * (e - w))
+            guard Geo.contains(a, q) else { continue }
+            inside += 1
+            if Geo.contains(b, q) { both += 1 }
+        } }
+        return inside == 0 ? 0 : Double(both) / Double(inside)
     }
 
     /// Where something at `p` now was, or will be, relative to the storm as it stood at `time`: moves the place back
@@ -123,8 +148,8 @@ public enum CoreFeed {
             let n = { (k: String) in number(p[k]) }
             let id = (p["ID"] as? String) ?? n("ID").map { String(Int($0)) }
             guard let id else { return nil }
-            var center = Geo.centroid(GeoShape(ring: outline)) ?? outline[0]
-            if let la = n("MLAT"), let lo = n("MLON") { center = GeoPoint(lat: la, lon: lo) }
+            // The file's own middle (MLAT, MLON) can't be used: its longitude is cut to whole degrees, up to 55 miles off.
+            let center = CoreStorm.middle(of: outline)
             // MOTION_EAST and MOTION_SOUTH are the way it's going, meters per second.
             var toward: Double?, mph: Double?
             if let e = n("MOTION_EAST"), let s = n("MOTION_SOUTH") {
@@ -197,16 +222,23 @@ public struct CoreHistory: Codable, Hashable, Sendable {
         scans.removeAll { newest.timeIntervalSince($0.time) > Self.keep }
     }
 
+    /// A storm with a new number is the same storm only when it covers this much of where the old one should be.
+    static let clearly = 0.4
+    /// Radar misses a storm in a scan now and then. Not longer than this.
+    static let gap: TimeInterval = 6.5 * 60
+
     /// The same storm in earlier scans, oldest first, ending with the newest. NOAA keeps a storm's number, but gives a
-    /// new one when storms split or merge: then the storm that was where this one should have been is used.
+    /// new one when storms split or merge: then the storm that ended there, and that this one now clearly covers, is used.
+    /// A storm that still has its own number is never taken for this one's past.
     public func track(_ storm: CoreStorm) -> [CoreStorm] {
-        var out = [storm], cur = storm
+        var out = [storm], cur = storm, alive = Set(scans.last { $0.time == storm.time }?.storms.map(\.id) ?? [])
         for scan in scans.reversed() where scan.time < storm.time {
+            defer { alive.formUnion(scan.storms.map(\.id)) }
             if let same = scan.storms.first(where: { $0.id == cur.id }) { cur = same } else {
-                let at = cur.moved(to: scan.time).center
-                guard let near = scan.storms.map({ (storm: $0, miles: Geo.distanceMiles($0.center, at)) }).min(by: { $0.miles < $1.miles }),
-                      near.miles <= 5 else { break }
-                cur = near.storm
+                guard cur.time.timeIntervalSince(scan.time) <= Self.gap else { break }
+                let ended = scan.storms.filter { !alive.contains($0.id) }.map { (storm: $0, share: $0.covered(by: cur)) }.filter { $0.share >= Self.clearly }
+                guard let best = ended.max(by: { $0.share < $1.share }) else { continue }
+                cur = best.storm
             }
             out.append(cur)
         }
@@ -218,19 +250,28 @@ public struct CoreHistory: Codable, Hashable, Sendable {
         track(storm).reversed().reduce(into: []) { if !$0.contains($1.id) { $0.append($1.id) } }
     }
 
-    /// The storm in the newest scan that used to have this number. Nil when it can't be found any more.
+    /// The storm in the newest scan that has this number, or that clearly covers where the storm with this number should
+    /// be. Nil when it's gone: never just the nearest one.
     public func follow(_ id: String) -> CoreStorm? {
-        latest?.storms.first { $0.id == id } ?? latest?.storms.first { ids($0).contains(id) }
+        guard let k = scans.lastIndex(where: { $0.storms.contains { $0.id == id } }) else { return nil }
+        var cur = scans[k].storms.first { $0.id == id }!
+        for scan in scans[(k + 1)...] {
+            if let same = scan.storms.first(where: { $0.id == cur.id }) { cur = same; continue }
+            guard scan.time.timeIntervalSince(cur.time) <= Self.gap else { return nil }
+            let all = scan.storms.map { (storm: $0, share: cur.covered(by: $0)) }.filter { $0.share >= Self.clearly }
+            if let best = all.max(by: { $0.share < $1.share }) { cur = best.storm }
+        }
+        return cur.time == latest?.time ? cur : nil
     }
 
     public func trend(_ storm: CoreStorm) -> CoreTrend? { CoreTrend(track(storm)) }
 }
 
-/// How a storm changed over about 15 minutes. Nil parts weren't known at both ends.
+/// How a storm changed over about 15 minutes, and over the last 5. Nil parts weren't known at both ends.
 public struct CoreTrend: Hashable, Sendable {
     public enum Core: String, Sendable { case growing, steady, collapsing }
 
-    /// Minutes the numbers cover.
+    /// Minutes the long numbers cover.
     public var minutes: Double
     /// Inches, km, per second: newest minus oldest.
     public var hail: Double?
@@ -238,29 +279,45 @@ public struct CoreTrend: Hashable, Sendable {
     public var shear: Double?
     /// How far the 50 dBZ top fell from its highest in this time, km.
     public var fall: Double?
+    /// The last 5 minutes or so. Growth that just started is averaged away in the long numbers.
+    public var lateMinutes: Double
+    public var lateHail: Double?
+    public var lateTop: Double?
 
     /// Less than this many minutes says nothing.
     static let least = 8.0
+    static let late = 3.5...7.5
 
     public init?(_ track: [CoreStorm]) {
         guard let new = track.last else { return nil }
-        let used = track.filter { new.time.timeIntervalSince($0.time) <= 17 * 60 }
-        guard let old = used.first, new.time.timeIntervalSince(old.time) >= Self.least * 60 else { return nil }
-        minutes = new.time.timeIntervalSince(old.time) / 60
-        func change(_ v: (CoreStorm) -> Double?) -> Double? { v(new).flatMap { n in v(old).map { n - $0 } } }
-        hail = change(\.mesh)
-        top = change(\.echoTop50)
-        shear = change(\.lowShear)
+        func age(_ c: CoreStorm) -> Double { new.time.timeIntervalSince(c.time) / 60 }
+        let used = track.filter { age($0) <= 17 }
+        let old = used.first.flatMap { age($0) >= Self.least ? $0 : nil }
+        let recent = used.filter { Self.late.contains(age($0)) }.min { abs(age($0) - 5) < abs(age($1) - 5) }
+        guard old != nil || recent != nil else { return nil }
+        func change(_ from: CoreStorm?, _ v: (CoreStorm) -> Double?) -> Double? { v(new).flatMap { n in from.flatMap(v).map { n - $0 } } }
+        minutes = old.map(age) ?? 0
+        hail = change(old, \.mesh)
+        top = change(old, \.echoTop50)
+        shear = change(old, \.lowShear)
         let tops = used.compactMap(\.echoTop50)
-        fall = new.echoTop50.flatMap { n in tops.max().map { $0 - n } }
+        fall = old == nil ? nil : new.echoTop50.flatMap { n in tops.max().map { $0 - n } }
+        lateMinutes = recent.map(age) ?? 0
+        lateHail = change(recent, \.mesh)
+        lateTop = change(recent, \.echoTop50)
     }
 
     public var core: Core? {
         guard let top, let fall else { return nil }
         if fall >= 2.5 { return .collapsing }
-        return top >= 1.5 ? .growing : .steady
+        return max(top, lateTop ?? top) >= 1.5 ? .growing : .steady
     }
 
-    /// Hail size 15 minutes from now if it keeps growing at this rate. Shrinking doesn't count.
-    func hailAhead(from now: Double) -> Double? { hail.map { now + max(0, $0) / minutes * 15 } }
+    /// Hail size 15 minutes from now if it keeps growing as fast as in the last 5 or 15 minutes, whichever is worse.
+    /// Shrinking doesn't count, and neither does a change too small to mean anything.
+    func hailAhead(from now: Double) -> (inches: Double, up: Double, minutes: Double)? {
+        [(hail, minutes), (lateHail, lateMinutes)].compactMap { d, m in
+            d.flatMap { $0 >= 0.25 && m > 0 ? (inches: now + $0 / m * 15, up: $0, minutes: m) : nil }
+        }.max { $0.inches < $1.inches }
+    }
 }

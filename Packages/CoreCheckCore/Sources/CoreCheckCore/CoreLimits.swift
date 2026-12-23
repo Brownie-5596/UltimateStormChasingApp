@@ -45,12 +45,14 @@ public struct CoreLimits: Hashable, Sendable {
     static let windPercent = 70.0
 
     // Any of these is at least "High risk".
-    static let someTornado = 3.0, someShear = 0.008
+    static let someTornado = 3.0, someShear = 0.008, someShear98 = 0.006
     static let someHail = 0.5, someHailPercent = 10.0, someWindPercent = 10.0
     /// kg/m², and km of 50 dBZ echo above freezing: deep cores can drop hail before MESH shows it.
     static let someVIL = 30.0, someTop = 5.0
     /// The lowest beam is this high (thousands of feet): low-level rotation can't be seen.
     static let highBeam = 10.0
+    /// Another storm this close to your road counts like the one you're checking (miles).
+    static let nextTo = 3.0
 
     public var hail: Double, tornado: Double, wind: Double, oldMinutes: Double
     public var neverAtNight: Bool, pavedOnly: Bool

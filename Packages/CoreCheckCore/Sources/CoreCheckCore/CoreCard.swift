@@ -22,6 +22,7 @@ public enum CoreCard {
             let m = Int(t.minutes.rounded())
             l.append(abs(d) < 0.13 ? "About the same as \(m) minutes ago." : "\(d > 0 ? "Up" : "Down") \(HailWords.inches(abs(d))) in \(m) minutes.")
         } else { l.append("Not enough earlier scans to see a trend.") }
+        if let t = s.trend, let d = t.lateHail, abs(d) >= 0.13 { l.append("\(d > 0 ? "Up" : "Down") \(HailWords.inches(abs(d))) in the last \(Int(t.lateMinutes.rounded())) minutes.") }
         l.append(c.probHail.map { "\(Int($0.rounded()))% chance of severe hail (1 inch or bigger)." } ?? "Chance of severe hail not known.")
         let r = CoreVerdict.reports(s.reports ?? [], on: c, now: s.now).filter { $0.report.category == .hail }
         if s.reports == nil { l.append("Hail reports couldn't be checked.") }
@@ -63,6 +64,7 @@ public enum CoreCard {
             if let d = s.trend?.shear { t += d >= 0.003 ? ", getting stronger" : d <= -0.003 ? ", getting weaker" : ", steady" }
             l.append(t + ".")
         } else { l.append("Low-level turning isn't in the data.") }
+        if c.beamKft == nil { l.append("How low the radar can see here isn't in the data.") }
         if let b = c.beamKft, b >= CoreLimits.highBeam { l.append("Too far from the radar to see rotation near the ground.") }
         if s.warnings == nil { l.append("Tornado warnings couldn't be checked.") }
         return Section(title: "Rotation", systemImage: "tornado", lines: l)
@@ -105,8 +107,8 @@ public enum CoreCard {
             if d.meeting == .ahead, let side = d.side { l.append("\(side.title).") }
             let kinds = d.surfaces.filter { $0.value > 0.05 }.sorted { $0.value > $1.value }
             if !kinds.isEmpty { l.append("Road: " + kinds.map { "\($0.key.title.lowercased()) \(RouteWords.miles($0.value))" }.joined(separator: ", ") + ".") }
-            l.append("Way out before it: \(d.before?.text ?? "none found").")
-            l.append("Way out past it: \(d.after?.text ?? "none found").")
+            l.append("Way out before it: \(d.before?.text ?? "none found that stays clear of the hook side and other storms").")
+            l.append("Way out past it: \(d.after?.text ?? "none found that stays clear of the hook side and other storms").")
         }
         l += d.reported.map { "Reported on or near your road: \($0)." }
         l += d.gaps

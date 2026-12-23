@@ -104,8 +104,8 @@ public struct CoreDrive: Hashable, Sendable {
     private struct Piece { var edge: Int; var miles: Double; var line: [GeoPoint]; var end: GeoPoint }
 
     /// Follows the road from `you` in the direction of `heading`. Slow (tens of milliseconds): call it off the main thread.
-    public static func check(from you: GeoPoint, heading: Double, storm: CoreStorm, network: RoadNetwork, conditions: RoadConditions,
-                             now: Date) throws -> CoreDrive {
+    public static func check(from you: GeoPoint, heading: Double, storm: CoreStorm, others: [CoreStorm] = [], network: RoadNetwork,
+                             conditions: RoadConditions, now: Date) throws -> CoreDrive {
         guard network.edgeCount > 0, network.covers(you) else { throw Failure.noRoads }
         guard let ahead = network.ahead(from: you, heading: heading, miles: lookMiles), ahead.line.count > 1 else { throw Failure.notOnRoad }
         let pieces = Self.pieces(ahead.line, network)
@@ -141,20 +141,16 @@ public struct CoreDrive: Hashable, Sendable {
         }
         let driven = pieces.prefix(pieceEnd.count)
 
-        // Side roads at each junction.
-        let used = Set(driven.map(\.edge))
-        var exits: [(index: Int, exit: Exit)] = []
-        for (k, p) in driven.enumerated() {
-            for e in sideRoads(at: p.end, not: used, network: network, conditions: conditions) {
-                exits.append((pieceEnd[k], Exit(at: spots[pieceEnd[k]], road: e.road, surface: e.surface, heading: e.heading, behind: false)))
-            }
+        // Side roads at each junction. One counts as a way out only when the first miles of it stay clear of this core, its
+        // hook side and other storms. Paved first, then gravel: dirt and unknown surfaces don't count.
+        let used = Set(driven.map(\.edge)), clear = Clear(storm: storm, others: others, network: network, conditions: conditions, now: now)
+        func exit(at k: Int) -> Exit? {
+            let at = spots[pieceEnd[k]]
+            return best(sideRoads(at: driven[k].end, not: used, network: network, conditions: conditions), at: at, behind: false, clear)
         }
-        // Paved first, then gravel. Dirt and unknown surfaces don't count as a way out.
-        func best(_ list: [(index: Int, exit: Exit)], last: Bool) -> Exit? {
-            let good = list.filter { $0.exit.surface == .paved || $0.exit.surface == .gravel }
-            guard let i = (last ? good.map(\.index).max() : good.map(\.index).min()) else { return nil }
-            let here = good.filter { $0.index == i }.map(\.exit)
-            return here.first { $0.surface == .paved } ?? here.first
+        func firstExit(_ order: some Sequence<Int>, _ ok: (Int) -> Bool) -> Exit? {
+            for k in order where ok(pieceEnd[k]) { if let e = exit(at: k) { return e } }
+            return nil
         }
 
         let names = driven.map { name($0.edge, network) }
@@ -165,10 +161,10 @@ public struct CoreDrive: Hashable, Sendable {
         if enter == nil, let end = spots.last, end.seconds < lookSeconds { out.stopsAt = end }
         if let enter {
             // A junction within half a mile of the edge isn't out of it.
-            let clear = leave.flatMap { l in spots.indices.first { spots[$0].miles >= spots[l].miles + 0.5 } }
-            out.after = clear.flatMap { c in best(exits.filter { $0.index >= c && spots[$0.index].miles <= spots[c].miles + afterMiles }, last: false) }
-            out.before = best(exits.filter { $0.index < enter && spots[$0.index].miles <= spots[enter].miles - 0.5 }, last: true)
-                ?? behind(you, heading: heading, storm: storm, network: network, conditions: conditions, now: now)
+            let past = leave.flatMap { l in spots.indices.first { spots[$0].miles >= spots[l].miles + 0.5 } }
+            out.after = past.flatMap { c in firstExit(pieceEnd.indices) { $0 >= c && spots[$0].miles <= spots[c].miles + afterMiles } }
+            out.before = firstExit(pieceEnd.indices.reversed()) { $0 < enter && spots[$0].miles <= spots[enter].miles - 0.5 }
+                ?? behind(you, heading: heading, storm: storm, network: network, conditions: conditions, now: now, clear)
             out.endsInCore = leave == nil
             from = out.before.flatMap { b in b.behind ? 0 : spots.firstIndex { $0.miles >= b.at.miles } } ?? 0
             to = out.after.flatMap { a in spots.firstIndex { $0.miles >= a.at.miles } } ?? (leave.map { l in spots.indices.last { spots[$0].miles <= spots[l].miles + 2 } ?? l } ?? spots.count - 1)
@@ -183,13 +179,10 @@ public struct CoreDrive: Hashable, Sendable {
         }
         // The hook side, from now until 5 minutes after the core.
         let until = (leave.map { spots[$0].seconds } ?? lookSeconds) + 300
-        let near = spots.filter { $0.seconds <= until }
+        let near = spots.filter { $0.seconds <= max(until, spots[to].seconds) }
         if storm.tracked.motion == .moving {
-            let threat = StormThreat(storm: storm.tracked, depart: now), v = storm.speedMPH ?? 0
-            for (i, s) in near.enumerated() where i % 2 == 0 || i == near.count - 1 {
-                let more = (0.2 * v + 1) * (max(0, storm.age(now: now)) + s.seconds) / 3600
-                if StormSide.zone(s.point, at: now.addingTimeInterval(s.seconds), threat: threat, more: min(3, more)) == .hook { out.hook = s; break }
-            }
+            let hook = Hook(storm, now: now)
+            for (i, s) in near.enumerated() where (i % 2 == 0 || i == near.count - 1) && s.seconds <= until && hook.has(s.point, s.seconds) { out.hook = s; break }
         }
         out.line = near.enumerated().filter { $0.offset % 5 == 0 || $0.offset == near.count - 1 }.map(\.element)
         var kinds: [RoadHazards.Kind] = [.closures, .flooding]
@@ -221,21 +214,89 @@ public struct CoreDrive: Hashable, Sendable {
     }
 
     /// The nearest turn-off back the way you came that's outside the core.
-    private static func behind(_ you: GeoPoint, heading: Double, storm: CoreStorm, network: RoadNetwork, conditions: RoadConditions, now: Date) -> Exit? {
+    private static func behind(_ you: GeoPoint, heading: Double, storm: CoreStorm, network: RoadNetwork, conditions: RoadConditions, now: Date, _ clear: Clear) -> Exit? {
         guard let back = network.ahead(from: you, heading: Geo.normalizeDegrees(heading + 180), miles: behindMiles), back.line.count > 1 else { return nil }
         let pieces = pieces(back.line, network), used = Set(pieces.map(\.edge))
-        var miles = 0.0, seconds = 0.0
+        var miles = 0.0, seconds = 0.0, wasOut = false
         for (k, p) in pieces.enumerated() {
             if k > 0, conditions.blocked(network, p.edge) != nil { return nil }
             miles += p.miles
             seconds += p.miles / conditions.mph(network, p.edge) * 3600
-            guard storm.miles(to: p.end, at: now.addingTimeInterval(seconds)) > pad(storm, now: now, seconds: seconds) else { continue }
-            let roads = sideRoads(at: p.end, not: used, network: network, conditions: conditions)
-            if let e = roads.first(where: { $0.surface == .paved }) ?? roads.first(where: { $0.surface == .gravel }) {
-                return Exit(at: Spot(point: p.end, miles: miles, seconds: seconds), road: e.road, surface: e.surface, heading: e.heading, behind: true)
+            guard storm.miles(to: p.end, at: now.addingTimeInterval(seconds)) > pad(storm, now: now, seconds: seconds) else {
+                if wasOut { return nil }    // Back into it.
+                continue
+            }
+            wasOut = true
+            // Turning around into the hook side or another storm isn't a way out.
+            guard clear.isClear(p.end, seconds) else { return nil }
+            let at = Spot(point: p.end, miles: miles, seconds: seconds)
+            if let e = best(sideRoads(at: p.end, not: used, network: network, conditions: conditions), at: at, behind: true, clear) { return e }
+        }
+        return nil
+    }
+
+    private static func best(_ roads: [SideRoad], at: Spot, behind: Bool, _ clear: Clear) -> Exit? {
+        for s in [RoadSurface.paved, .gravel] {
+            for e in roads where e.surface == s && clear.isClear(from: at, heading: e.heading) {
+                return Exit(at: at, road: e.road, surface: e.surface, heading: e.heading, behind: behind)
             }
         }
         return nil
+    }
+
+    /// The hook side of a storm: back right, wider the farther ahead in time.
+    struct Hook {
+        let storm: CoreStorm, now: Date, threat: StormThreat
+        init(_ s: CoreStorm, now: Date) { storm = s; self.now = now; threat = StormThreat(storm: s.tracked, depart: now) }
+
+        func has(_ p: GeoPoint, _ seconds: Double) -> Bool {
+            let perHour: Double = 0.2 * (storm.speedMPH ?? 0) + 1, hours: Double = (max(0, storm.age(now: now)) + seconds) / 3600
+            let more: Double = min(3, perHour * hours)
+            return StormSide.zone(p, at: now.addingTimeInterval(seconds), threat: threat, more: more) == .hook
+        }
+    }
+
+    /// Is a place, or the first miles of a road, clear of this core, its hook side and other storms at the time you'd be there?
+    struct Clear {
+        static let exitMiles = 5.0
+        let storm: CoreStorm, others: [CoreStorm], hooks: [Hook]
+        let network: RoadNetwork, conditions: RoadConditions, now: Date
+
+        init(storm: CoreStorm, others: [CoreStorm], network: RoadNetwork, conditions: RoadConditions, now: Date) {
+            self.storm = storm
+            self.others = others.filter { $0.id != storm.id && Self.matters($0) }
+            // Another storm's hook side matters when it shows any rotation.
+            hooks = ([storm] + self.others.filter { CoreVerdict.rotation($0, CoreCheckSettings.defaults.limits).level > .lower || $0.lowShear == nil || $0.probTor == nil })
+                .filter { $0.tracked.motion == .moving }.map { Hook($0, now: now) }
+            self.network = network; self.conditions = conditions; self.now = now
+        }
+
+        /// Every storm except a shower with nothing in it.
+        static func matters(_ c: CoreStorm) -> Bool {
+            CoreVerdict.stormReasons(c, trend: nil, warnings: [], reports: [], now: c.time, limits: CoreCheckSettings.defaults.limits).contains { $0.id != "trend" && $0.id != "beam" }
+        }
+
+        func isClear(_ p: GeoPoint, _ seconds: Double) -> Bool {
+            let at = now.addingTimeInterval(seconds)
+            for c in [storm] + others where c.miles(to: p, at: at) <= CoreDrive.pad(c, now: now, seconds: seconds) { return false }
+            return !hooks.contains { $0.has(p, seconds) }
+        }
+
+        func isClear(from s: Spot, heading: Double) -> Bool {
+            guard isClear(s.point, s.seconds), let ahead = network.ahead(from: s.point, heading: heading, miles: Self.exitMiles) else { return false }
+            var miles = 0.0
+            for (a, b) in zip(ahead.line, ahead.line.dropFirst()) {
+                let d = Geo.distanceMiles(a, b), n = max(1, Int((d / 0.25).rounded(.up)))
+                for j in 1...n {
+                    let f = Double(j) / Double(n), run = miles + d * f
+                    if run > Self.exitMiles { return true }
+                    // 45 mph: slower than most of these roads.
+                    if !isClear(GeoPoint(lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f), s.seconds + run / 45 * 3600) { return false }
+                }
+                miles += d
+            }
+            return true
+        }
     }
 
     /// The network's roads under a line that was made from them.

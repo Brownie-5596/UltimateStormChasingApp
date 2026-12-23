@@ -18,11 +18,13 @@ private func storm(_ x: Double = 0, _ y: Double = 0, toward: Double? = 90, mph: 
 }
 
 private func trend(_ c: CoreStorm, hail: Double = 0, top: Double = 0) -> CoreTrend? {
-    var old = c
-    old.time = c.time.addingTimeInterval(-900)
-    old.mesh = c.mesh.map { $0 - hail }
-    old.echoTop50 = c.echoTop50.map { $0 - top }
-    return CoreTrend([old, c])
+    CoreTrend([3.0, 2, 1, 0].map { k in
+        var o = c
+        o.time = c.time.addingTimeInterval(-300 * k)
+        o.mesh = c.mesh.map { $0 - hail * k / 3 }
+        o.echoTop50 = c.echoTop50.map { $0 - top * k / 3 }
+        return o
+    })
 }
 
 /// Everything checked and nothing wrong: the only kind of core that can be "Lower risk".
@@ -95,6 +97,23 @@ final class FeedTests: XCTestCase {
         XCTAssertEqual(h.ids(h.latest!.storms[0]), ["b", "a"])
         XCTAssertEqual(h.follow("a")?.id, "b")
         XCTAssertNil(h.follow("gone"))
+        // A split: the strong half that covers it, not the first or the nearest in the list.
+        func at(_ id: String, _ x: Double, _ age: Double, half: Double = 2) -> CoreStorm { storm(x, 0, mph: 0.5, age: age, id: id, half: half) }
+        var split = CoreHistory()
+        split.add(CoreScan(time: now.addingTimeInterval(-360), storms: [at("A", 0, 360)]))
+        split.add(CoreScan(time: now.addingTimeInterval(-60), storms: [at("weak", 3.2, 60, half: 1), at("strong", 0.3, 60)]))
+        XCTAssertEqual(split.follow("A")?.id, "strong")
+        // Only a neighbor left: it's gone, and the neighbor doesn't get its past.
+        var gone = CoreHistory()
+        gone.add(CoreScan(time: now.addingTimeInterval(-360), storms: [at("A", 0, 360)]))
+        gone.add(CoreScan(time: now.addingTimeInterval(-60), storms: [at("B", 4.5, 60)]))
+        XCTAssertNil(gone.follow("A"))
+        XCTAssertEqual(gone.ids(gone.latest!.storms[0]), ["B"])
+        // A new storm that covers one that still has its number isn't that one.
+        var both = CoreHistory()
+        both.add(CoreScan(time: now.addingTimeInterval(-360), storms: [at("A", 0, 360)]))
+        both.add(CoreScan(time: now.addingTimeInterval(-60), storms: [at("A", 0, 60, half: 1), at("C", 0, 60)]))
+        XCTAssertEqual(both.ids(both.latest!.storms[1]), ["C"])
         XCTAssertNil(CoreTrend([storm()]))
         var tall = storm(age: 960); tall.echoTop50 = 9
         XCTAssertEqual(CoreTrend([tall, storm()])?.core, .collapsing)
@@ -114,6 +133,52 @@ final class VerdictTests: XCTestCase {
         for l in [CoreVerdict.Level.lower, .high, .stayOut] { XCTAssertFalse(["safe", "go", "ok"].contains(l.title.lowercased())) }
     }
 
+    /// Hail (inches) at 15, 10, 5 and 0 minutes ago.
+    private func hail(_ m: [Double]) -> CoreVerdict {
+        var c = storm(); c.mesh = m.last
+        return check(c) { $0.trend = CoreTrend(m.enumerated().map { i, v in var o = c; o.mesh = v; o.time = c.time.addingTimeInterval(-Double(m.count - 1 - i) * 300); return o }) }
+    }
+
+    func testGrowthThatJustStarted() {
+        for m in [[0.6, 0.6, 0.6, 1.1], [0.2, 0.2, 0.2, 0.9], [1.3, 0.7, 1.0, 1.4], [0.6, 0.8, 1.0, 1.2]] { assertOut(hail(m), "hail.growing") }
+        XCTAssertGreaterThanOrEqual(hail([0, 0, 0, 0.45]).level, .high)
+        XCTAssertEqual(hail([0.2, 0.2, 0.2, 0.2]).level, .lower)
+        XCTAssertEqual(hail([1.2, 1, 0.8, 0.6]).level, .high, "shrinking is no reason by itself")
+        // Without a look 5 minutes back, growth isn't known.
+        var c = storm(); c.time = now.addingTimeInterval(-960)
+        XCTAssertEqual(check { $0.trend = CoreTrend([c, storm()]) }.level, .high)
+    }
+
+    /// Another storm or its warning on your road counts like the one you tapped.
+    func testOtherStormsOnYourRoad() {
+        func road(_ change: (inout CoreSituation) -> Void) -> CoreVerdict {
+            check { $0.drive!.line = (0...20).map { .init(point: Grid.p(Double($0), 0), miles: Double($0), seconds: Double($0) * 65) }; change(&$0) }
+        }
+        XCTAssertEqual(road { _ in }.level, .lower)
+        func other(_ x: Double, _ f: (inout CoreStorm) -> Void) -> CoreVerdict {
+            var o = storm(x, 0, toward: 270, mph: 5, id: "2"); f(&o)
+            return road { $0.others = [o]; $0.trends = ["2": trend(o)!] }
+        }
+        assertOut(other(12) { $0.mesh = 3 }, "next.hail")
+        assertOut(other(12) { $0.probWind = 90 }, "next.wind")
+        assertOut(other(12) { $0.probTor = 30 }, "next.rotation")
+        XCTAssertEqual(other(12) { $0.mesh = 0.8 }.level, .high)
+        XCTAssertEqual(other(12) { $0.mesh = nil }.level, .high)
+        XCTAssertEqual(other(12) { _ in }.level, .lower)
+        XCTAssertEqual(other(40) { $0.mesh = 3 }.level, .lower, "far past your road")
+        assertOut(road { $0.warnings = [warning("Severe Thunderstorm Warning", 15, 0) { $0.maxHailInches = 2.5 }] }, "hail.warned.path")
+        assertOut(road { $0.warnings = [warning("Flash Flood Warning", 15, 0)] }, "flood")
+        assertOut(road { $0.warnings = [warning("Tornado Warning", 15, 7)] }, "tornado.path")
+        XCTAssertEqual(road { $0.warnings = [warning("Severe Thunderstorm Warning", 15, 0)] }.level, .high)
+        XCTAssertEqual(road { $0.warnings = [warning("Severe Thunderstorm Warning", 15, 15) { $0.maxHailInches = 2.5 }] }.level, .lower)
+    }
+
+    func testCloseCallsRaise() {
+        var c = storm(); c.lowShear98 = 0.0079
+        XCTAssertEqual(check(c).level, .high)
+        assertOut(check { $0.gone = true }, "data.gone")
+    }
+
     func testStayOutList() {
         assertOut(check { $0.warnings = [warning("Tornado Warning")] }, "tornado")
         assertOut(check { $0.warnings = [warning("Flash Flood Warning")] }, "flood")
@@ -124,7 +189,7 @@ final class VerdictTests: XCTestCase {
         var c = storm(); c.mesh = 1.75
         assertOut(check(c), "hail")
         c = storm(); c.mesh = 1.2
-        assertOut(check(c) { $0.trend = trend(c, hail: 0.7) }, "hail")
+        assertOut(check(c) { $0.trend = trend(c, hail: 0.7) }, "hail.growing")
         c = storm(); c.probTor = 5
         assertOut(check(c), "rotation")
         c = storm(); c.lowShear = 0.012
@@ -139,7 +204,7 @@ final class VerdictTests: XCTestCase {
         assertOut(check { $0.reports = [report(.hail, 2)] }, "report.hail")
         assertOut(check { $0.reports = [report(.tornado, nil)] }, "report.tornado")
         var next = storm(4, 0, id: "2"); next.probTor = 30
-        assertOut(check { $0.others = [next]; $0.drive = nil }, "rotation.next")
+        assertOut(check { $0.others = [next]; $0.drive = nil }, "next.rotation")
     }
 
     func testRoadList() {
@@ -161,7 +226,7 @@ final class VerdictTests: XCTestCase {
 
     func testEveryMissingPieceRaisesIt() {
         let drop: [(inout CoreStorm) -> Void] = [{ $0.probHail = nil }, { $0.probTor = nil }, { $0.probWind = nil }, { $0.mesh = nil }, { $0.echoTop50 = nil },
-                                                 { $0.top50AboveFreezing = nil }, { $0.vil = nil }, { $0.lowShear = nil }, { $0.beamKft = 12 },
+                                                 { $0.top50AboveFreezing = nil }, { $0.vil = nil }, { $0.lowShear = nil }, { $0.lowShear98 = nil }, { $0.beamKft = 12 }, { $0.beamKft = nil },
                                                  { $0.towardDegrees = nil; $0.speedMPH = nil }]
         for (i, d) in drop.enumerated() {
             var c = storm(); d(&c)
@@ -169,7 +234,9 @@ final class VerdictTests: XCTestCase {
         }
         XCTAssertEqual(check { $0.trend = nil }.level, .high)
         XCTAssertEqual(check { $0.reports = nil }.level, .high)
-        XCTAssertEqual(check { $0.warnings = [warning("Tornado Warning") { $0.geometry = nil }] }.level, .high)
+        assertOut(check { $0.warnings = [warning("Tornado Warning") { $0.geometry = nil }] }, "tornado.area")
+        XCTAssertEqual(check { $0.warnings = [warning("Severe Thunderstorm Warning") { $0.geometry = nil }] }.level, .high)
+        XCTAssertEqual(check { $0.warnings = [warning("Tornado Warning") { $0.geometry = nil; $0.ugc = ["NDC035"] }] }.level, .lower, "a North Dakota warning isn't for a storm by Omaha")
         XCTAssertEqual(check { $0.reportsAsOf = nil }.level, .high)
         // And missing data never takes away a "Stay out".
         var c = storm(); c.mesh = 2.5; c.probHail = nil; c.vil = nil
@@ -259,11 +326,34 @@ final class DriveTests: XCTestCase {
         XCTAssertEqual(try drive(from: (-10, 0), storm: storm(0, 0, toward: nil, mph: nil)).side, .unknown)
     }
 
+    /// The storm crosses your road ahead: exits on its hook side, or into another storm, aren't ways out.
+    func testExitsStayClear() throws {
+        let c = storm(4, 2.8, toward: 270, mph: 10, half: 3), net = RoadNetwork([Grid().graph()])
+        let cond = RoadConditions(network: net, rules: RoadRules(), hazards: .unknown, now: now)
+        func go(_ o: [CoreStorm]) throws -> CoreDrive { try CoreDrive.check(from: Grid.p(-8.5, 0), heading: 90, storm: c, others: o, network: net, conditions: cond, now: now) }
+        let alone = try go([])
+        let a = try XCTUnwrap(alone.after), b = try XCTUnwrap(alone.before)
+        for e in [a, b] {
+            for m in stride(from: 0.0, through: 5, by: 0.25) {
+                let q = Geo.destination(from: e.at.point, bearingDegrees: e.heading, miles: m), t = now.addingTimeInterval(e.at.seconds + m / 45 * 3600)
+                XCTAssertGreaterThan(c.miles(to: q, at: t), 0.3)
+                XCTAssertNotEqual(StormSide.zone(q, at: t, threat: StormThreat(storm: c.tracked, depart: now)), .hook)
+            }
+        }
+        // A big storm over every road past the core.
+        var big = storm(18, 0, toward: 270, mph: 10, id: "2", half: 8); big.mesh = 2
+        XCTAssertNil(try go([big]).after)
+        // A harmless shower there doesn't count.
+        XCTAssertNotNil(try go([storm(18, 0, toward: 270, mph: 10, id: "2", half: 8)]).after)
+    }
+
     func testInsideAndMisses() throws {
-        let i = try drive(from: (0.5, 0), storm: storm(0, 0))
+        // On its left side: turning around leads out behind it. Straight behind it is its hook side, no way out.
+        let i = try drive(from: (0.5, 1), storm: storm(0, -0.7))
         XCTAssertEqual(i.meeting, .inside)
         XCTAssertNotNil(i.leave)
         XCTAssertTrue(try XCTUnwrap(i.before).behind)
+        XCTAssertNil(try drive(from: (0.5, 0), storm: storm(0, 0)).before)
         XCTAssertEqual(try drive(from: (0.5, 10), heading: 270, storm: storm(0, -8, toward: 180)).meeting, .misses)
     }
 
@@ -373,30 +463,62 @@ final class WatchTests: XCTestCase {
     private let old = CoreVerdict(reasons: [.init(id: "data.old", level: .stayOut, kind: .data, text: "Old.", spoken: "the radar data is too old to trust")])
     private let high = CoreVerdict(reasons: [.init(id: "hail", level: .high, kind: .storm, text: "Hail.", spoken: "hail")])
 
-    func testSaysItOnce() {
-        var w = CoreWatch()
-        XCTAssertFalse(w.update(ids: ["1"], verdict: high, place: .near, opened: false, now: now))
-        XCTAssertTrue(w.update(ids: ["1"], verdict: bad, place: .near, opened: false, now: now))
-        XCTAssertFalse(w.update(ids: ["1"], verdict: bad, place: .inside, opened: true, now: now))
-        XCTAssertFalse(w.update(ids: ["1"], verdict: high, place: .near, opened: false, now: now))
-        XCTAssertFalse(w.update(ids: ["1"], verdict: bad, place: .near, opened: false, now: now))
-        XCTAssertFalse(w.update(ids: ["2", "1"], verdict: bad, place: .inside, opened: false, now: now), "a new number isn't a new storm")
+    private let dirt = CoreVerdict(reasons: [.init(id: "surface", level: .stayOut, kind: .road, text: "Dirt.", spoken: "the road through it is dirt")])
+
+    private func say(_ w: inout CoreWatch, _ v: CoreVerdict, _ place: CoreWatch.Place = .near, ids: [String] = ["1"], opened: Bool = false) -> [String] {
+        w.update(ids: ids, verdict: v, place: place, opened: opened, now: now)
     }
 
-    func testOldDataDoesntUseUpDanger() {
+    func testSaysEachDangerOnce() {
         var w = CoreWatch()
-        XCTAssertTrue(w.update(ids: ["1"], verdict: old, place: .inside, opened: false, now: now))
-        XCTAssertTrue(w.update(ids: ["1"], verdict: bad, place: .inside, opened: false, now: now))
-        XCTAssertFalse(w.update(ids: ["1"], verdict: old, place: .inside, opened: false, now: now))
+        XCTAssertEqual(say(&w, high), [])
+        XCTAssertEqual(say(&w, bad), ["tornado"])
+        XCTAssertEqual(say(&w, bad, .inside, opened: true), [])
+        XCTAssertEqual(say(&w, high), [])
+        XCTAssertEqual(say(&w, bad), [])
+        XCTAssertEqual(say(&w, bad, .inside, ids: ["2", "1"]), [], "a new number isn't a new storm")
+        XCTAssertEqual(say(&w, bad, .inside, ids: ["3"]), ["tornado"], "another storm is")
+    }
+
+    func testNewDangerIsSaidWhateverWasSaidBefore() {
+        // No signal first, then a tornado, with no card open.
+        var w = CoreWatch()
+        XCTAssertEqual(say(&w, high), [])
+        XCTAssertEqual(say(&w, old), ["data.old"])
+        XCTAssertEqual(say(&w, bad), ["tornado"])
+        XCTAssertEqual(say(&w, old), [], "missing data doesn't repeat")
+        // First seen without signal.
+        w = CoreWatch()
+        XCTAssertEqual(say(&w, old), [])
+        XCTAssertEqual(say(&w, bad), ["tornado"])
+        // A dirt road doesn't use up the tornado.
+        w = CoreWatch()
+        XCTAssertEqual(say(&w, dirt), ["surface"])
+        XCTAssertEqual(say(&w, CoreVerdict(reasons: dirt.reasons + bad.reasons)), ["tornado"])
+        // Already "Stay out" when first seen.
+        w = CoreWatch()
+        XCTAssertEqual(say(&w, bad), ["tornado"])
     }
 
     func testFarThenNear() {
         var w = CoreWatch()
-        _ = w.update(ids: ["1"], verdict: high, place: .far, opened: false, now: now)
-        XCTAssertFalse(w.update(ids: ["1"], verdict: bad, place: .far, opened: false, now: now))
-        XCTAssertTrue(w.update(ids: ["1"], verdict: bad, place: .near, opened: false, now: now))
+        XCTAssertEqual(say(&w, bad, .far), [])
+        XCTAssertEqual(say(&w, bad), ["tornado"])
         XCTAssertEqual(CoreWatch.Place(milesFromCore: 0, drive: nil), .inside)
         XCTAssertEqual(CoreWatch.Place(milesFromCore: 12, drive: nil), .far)
+    }
+
+    func testSpeedNotKnownIsNeverParked() {
+        func fix(_ age: Double, _ mph: Double?, _ x: Double = 0, m: Double = 20) -> PositionFix { PositionFix(point: Grid.p(x, 0), time: now.addingTimeInterval(-age), accuracyMeters: m, speedMPH: mph)! }
+        XCTAssertEqual(CoreMotion.state([], now: now), .unknown)
+        XCTAssertEqual(CoreMotion.state([fix(5, nil)], now: now), .unknown)
+        XCTAssertEqual(CoreMotion.state([fix(5, 60)], now: now), .moving)
+        XCTAssertEqual(CoreMotion.state([fix(5, 0)], now: now), .parked)
+        XCTAssertEqual(CoreMotion.state([fix(400, 0)], now: now), .unknown)
+        XCTAssertEqual(CoreMotion.state([fix(90, 60)], now: now), .unknown)
+        XCTAssertEqual(CoreMotion.state([fix(200, nil), fix(100, nil), fix(5, nil)], now: now), .parked, "measured in the same place for 3 minutes")
+        XCTAssertEqual(CoreMotion.state([fix(200, nil, -3), fix(100, nil, -1.5), fix(5, nil)], now: now), .moving)
+        XCTAssertEqual(CoreMotion.state([fix(200, nil, m: 2000), fix(100, nil, m: 2000), fix(5, nil, m: 2000)], now: now), .unknown)
     }
 
     func testWords() throws {
@@ -408,6 +530,12 @@ final class WatchTests: XCTestCase {
         XCTAssertTrue(t.contains("way out"), t)
         XCTAssertFalse(t.contains("mi "), t)
         print("SPOKEN \(t)")
+        // What's new comes first, and an old position gives no directions.
+        let both = CoreVerdict(reasons: bad.reasons + dirt.reasons)
+        XCTAssertTrue(CoreWatch.spoken(both, new: ["surface"], place: .near, miles: 4, bearing: 270, escape: esc).contains("The road through it is dirt and it has a tornado warning"))
+        let past = CoreWatch.spoken(bad, place: .near, miles: 4, bearing: 270, escape: esc, old: 240)
+        XCTAssertTrue(past.contains("of where you were 4 minutes ago") && past.contains("too old to give a way out"), past)
+        print("SPOKEN \(past)")
         print("SPOKEN \(CoreWatch.spoken(old, place: .inside, miles: 0, bearing: 0, escape: nil))")
         XCTAssertEqual(CoreWatch.roadName("US 81 / ND 5"), "U S 81")
         XCTAssertEqual(CoreWatch.roadName("I 29"), "Interstate 29")
@@ -446,10 +574,25 @@ final class SampleTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: root) }
         let st = SampleStore(root: root), s = CoreSample(time: now, point: Grid.p(0, 0), hailInches: 1, photos: [try XCTUnwrap(SampleStore(root: root).savePhoto(Data([1])))])
         try st.save([s])
-        XCTAssertEqual(st.load(), [s])
-        try Data("junk".utf8).write(to: root.appendingPathComponent("samples.json"))
-        XCTAssertEqual(st.load(), [])
-        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: root.path).contains { $0.hasPrefix("samples-unreadable") })
+        XCTAssertEqual(st.load().samples, [s]); XCTAssertNil(st.load().problem)
+        let file = root.appendingPathComponent("samples.json")
+        func kept() throws -> Int { try FileManager.default.contentsOfDirectory(atPath: root.path).filter { $0.hasPrefix("samples-unreadable") }.count }
+        // One damaged sample of three: the others stay, it says so, and the original is kept.
+        try st.save((1...3).map { CoreSample(id: "\($0)", time: now, point: nil, hailInches: Double($0)) })
+        try String(contentsOf: file, encoding: .utf8).replacingOccurrences(of: "\"hailInches\" : 2", with: "\"hailInches\" : \"x\"").write(to: file, atomically: true, encoding: .utf8)
+        let two = st.load()
+        XCTAssertEqual(two.samples.count, 2)
+        XCTAssertTrue(two.problem?.hasPrefix("1 of 3 samples") ?? false, two.problem ?? "nil")
+        XCTAssertEqual(try kept(), 1)
+        XCTAssertNil(st.load().problem, "said once, then the clean file is used")
+        try Data("junk".utf8).write(to: file)
+        XCTAssertNotNil(st.load().problem)
+        XCTAssertEqual(try kept(), 2)
+        // Can't be read at all (a folder stands in for a locked file): it says so, and saving is refused.
+        try FileManager.default.removeItem(at: file)
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+        XCTAssertNotNil(st.load().problem)
+        XCTAssertThrowsError(try st.save([s]))
     }
 }
 

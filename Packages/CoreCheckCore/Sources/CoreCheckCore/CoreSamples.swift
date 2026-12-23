@@ -146,19 +146,48 @@ public final class SampleStore: @unchecked Sendable {
     private var file: URL { root.appendingPathComponent("samples.json") }
     public func photoURL(_ name: String) -> URL { root.appendingPathComponent("photos").appendingPathComponent(name) }
 
-    /// Newest first. A file that can't be read is set aside, never overwritten.
-    public func load() -> [CoreSample] {
+    public struct Loaded: Sendable {
+        /// Newest first.
+        public var samples: [CoreSample] = []
+        /// What went wrong, to show. Nil when everything was read.
+        public var problem: String?
+    }
+    public struct NotRead: LocalizedError { public var errorDescription: String? { "The samples you already have couldn't be read, so nothing was written over them. Close the app and open it again." } }
+
+    /// False while there's a file that couldn't be read: writing would lose it.
+    private var canSave = true
+
+    /// One bad sample doesn't hide the others, and what can't be read is kept, never overwritten.
+    public func load() -> Loaded {
         lock.lock(); defer { lock.unlock() }
-        guard let d = try? Data(contentsOf: file) else { return [] }
+        canSave = true
+        guard FileManager.default.fileExists(atPath: file.path) else { return Loaded() }
+        guard let d = try? Data(contentsOf: file) else {
+            canSave = false
+            return Loaded(problem: "Your sample log couldn't be read right now. Nothing was deleted. Close the app and open it again.")
+        }
         let dec = JSONDecoder()
         dec.dateDecodingStrategy = .iso8601
-        if let s = try? dec.decode([CoreSample].self, from: d) { return s.sorted { $0.time > $1.time } }
-        try? FileManager.default.moveItem(at: file, to: root.appendingPathComponent("samples-unreadable-\(Int(Date().timeIntervalSince1970)).json"))
-        return []
+        if let s = try? dec.decode([CoreSample].self, from: d) { return Loaded(samples: s.sorted { $0.time > $1.time }) }
+        let all = (try? JSONSerialization.jsonObject(with: d) as? [Any]) ?? []
+        let good = all.compactMap { x -> CoreSample? in
+            guard JSONSerialization.isValidJSONObject(x), let one = try? JSONSerialization.data(withJSONObject: x) else { return nil }
+            return try? dec.decode(CoreSample.self, from: one)
+        }.sorted { $0.time > $1.time }
+        // Keep the original beside it, then go on with the readable ones.
+        let copy = root.appendingPathComponent("samples-unreadable-\(Int(Date().timeIntervalSince1970))-\(UUID().uuidString.prefix(4)).json")
+        do { try d.write(to: copy, options: .atomic); try write(good) } catch { canSave = false }
+        return Loaded(samples: good, problem: all.isEmpty ? "Your sample log was damaged and couldn't be read. The file was kept as \(copy.lastPathComponent)."
+                      : "\(all.count - good.count) of \(all.count) samples couldn't be read. The original file was kept as \(copy.lastPathComponent).")
     }
 
     public func save(_ s: [CoreSample]) throws {
         lock.lock(); defer { lock.unlock() }
+        guard canSave else { throw NotRead() }
+        try write(s)
+    }
+
+    private func write(_ s: [CoreSample]) throws {
         let enc = JSONEncoder()
         enc.dateEncodingStrategy = .iso8601
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]

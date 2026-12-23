@@ -103,7 +103,8 @@ final class ReplayTests: XCTestCase {
                 let shape = c.shape, near = active.filter { a in a.geometry.flatMap { $0.allPoints.first }.map { Geo.distanceMiles($0, c.center) < 120 } ?? false }
                 func level(_ w: [WeatherAlert], _ rotationOnly: Bool = false) -> CoreVerdict {
                     // Close neighbors only, for speed. 3 PM, so darkness (which would raise every storm) doesn't hide a miss.
-                    var s = CoreSituation(storm: c, trend: history.trend(c), others: scan.storms.filter { $0.id != c.id && abs($0.center.lat - c.center.lat) < 0.5 && abs($0.center.lon - c.center.lon) < 0.7 },
+                    let next = scan.storms.filter { $0.id != c.id && abs($0.center.lat - c.center.lat) < 0.7 && abs($0.center.lon - c.center.lon) < 1 }
+                    var s = CoreSituation(storm: c, trend: history.trend(c), others: next, trends: Dictionary(uniqueKeysWithValues: next.compactMap { o in history.trend(o).map { (o.id, $0) } }),
                                           now: now, warnings: w, warningsAsOf: now, reports: known, reportsAsOf: now, drive: Self.easyRoad)
                     s.online = true
                     return CoreVerdict(reasons: CoreVerdict.check(s).reasons.filter { !$0.id.hasPrefix("night") || $0.level == .stayOut })

@@ -2,8 +2,8 @@ import Foundation
 import StormRadioCore
 import MapToolsCore
 
-/// Decides when to say "Stay out" out loud: once per storm, when it turns to "Stay out" while you're near or inside.
-/// Old data and a real danger count separately, so "the data is old" never uses up the tornado one.
+/// Decides when to say "Stay out" out loud, while you're near or inside a storm. Every danger is said once for each storm,
+/// whatever was said before it. Missing or old data is said once, and only when no danger was.
 public struct CoreWatch: Codable, Hashable, Sendable {
     public enum Place: Hashable, Sendable {
         case inside, near, far
@@ -17,9 +17,11 @@ public struct CoreWatch: Codable, Hashable, Sendable {
     }
 
     struct Seen: Codable, Hashable, Sendable {
-        var level: CoreVerdict.Level
-        var saidDanger = false
+        /// The dangers that were said.
+        var said: Set<String> = []
         var saidData = false
+        /// It was less than "Stay out" at some time.
+        var wasLess = false
         var at: Date
     }
     var seen: [String: Seen] = [:]
@@ -27,46 +29,49 @@ public struct CoreWatch: Codable, Hashable, Sendable {
     public init() {}
 
     /// `ids`: this storm's number now and in earlier scans, newest first. `opened`: you looked at its card.
-    /// True = say it now.
-    public mutating func update(ids: [String], verdict: CoreVerdict, place: Place, opened: Bool, now: Date) -> Bool {
-        guard let id = ids.first else { return false }
+    /// The reasons to say now, or none.
+    public mutating func update(ids: [String], verdict: CoreVerdict, place: Place, opened: Bool, now: Date) -> [String] {
+        guard let id = ids.first else { return [] }
         seen = seen.filter { now.timeIntervalSince($0.value.at) < 2 * 3600 }
-        let old = ids.compactMap { seen[$0] }.first
-        var s = old ?? Seen(level: verdict.level, at: now)
-        let turned = old.map { $0.level != .stayOut } ?? false
-        s.level = verdict.level
+        var s = ids.compactMap { seen[$0] }.first ?? Seen(at: now)
         s.at = now
+        if verdict.level != .stayOut { s.wasLess = true }
         defer { seen[id] = s }
-        guard verdict.level == .stayOut else { return false }
-        // It turned while you were far away: still new to you when you get near it.
-        guard place != .far else { if turned { s.level = .high }; return false }
-        guard turned || place == .inside || opened else { return false }
-        let danger = verdict.reasons.contains { $0.level == .stayOut && $0.kind != .data }
-        if danger ? s.saidDanger : (s.saidData || s.saidDanger) { return false }
-        if danger { s.saidDanger = true } else { s.saidData = true }
-        return true
+        guard place != .far else { return [] }
+        let out = verdict.reasons.filter { $0.level == .stayOut }
+        let danger = out.filter { $0.kind != .data }.map(\.id).filter { !s.said.contains($0) }
+        if !danger.isEmpty { s.said.formUnion(danger); return danger }
+        guard !out.isEmpty, s.said.isEmpty, !s.saidData, s.wasLess || place == .inside || opened else { return [] }
+        s.saidData = true
+        return out.map(\.id)
     }
 
     // MARK: Words
 
     /// "Core check. Stay out of the storm 4 miles west. It has a tornado warning, and radar estimates 2 inch hail. …"
-    public static func spoken(_ v: CoreVerdict, place: Place, miles: Double, bearing: Double, escape: EscapeCheck?) -> String {
+    /// `new`: what to say first. `old`: how old your position is, when it's too old for directions.
+    public static func spoken(_ v: CoreVerdict, new: [String] = [], place: Place, miles: Double, bearing: Double, escape: EscapeCheck?, old: TimeInterval? = nil) -> String {
         var s = ["Core check"]
-        let old = !v.reasons.contains { $0.level == .stayOut && $0.kind != .data }
-        switch place {
-        case .inside: s.append(old ? "Treat the storm core you're in as stay out" : "You're in a storm core that is now stay out")
-        default: s.append("Stay out of the storm \(Spoken.distance(miles)) to the \(Compass.name(for: bearing))")
-        }
-        // The storm first, then the road, then the data; two are enough to hear while driving.
+        let onlyData = !v.reasons.contains { $0.level == .stayOut && $0.kind != .data }
+        if let old {
+            s.append(miles <= 0 ? "Stay out of the storm at the place you were \(ago(old))" : "Stay out of the storm \(Spoken.distance(miles)) to the \(Compass.name(for: bearing)) of where you were \(ago(old))")
+        } else if place == .inside {
+            s.append(onlyData ? "Treat the storm core you're in as stay out" : "You're in a storm core that is now stay out")
+        } else { s.append("Stay out of the storm \(Spoken.distance(miles)) to the \(Compass.name(for: bearing))") }
+        // What's new first, then the storm, the road and the data; two are enough to hear while driving.
         let order: [CoreVerdict.Reason.Kind] = [.storm, .road, .data]
-        let worst = v.reasons.filter { $0.level == .stayOut }.sorted { (order.firstIndex(of: $0.kind)!, rank($0.id)) < (order.firstIndex(of: $1.kind)!, rank($1.id)) }
+        func key(_ r: CoreVerdict.Reason) -> (Int, Int, Int) { (new.contains(r.id) ? 0 : 1, order.firstIndex(of: r.kind)!, rank(r.id)) }
+        let worst = v.reasons.filter { $0.level == .stayOut }.sorted { key($0) < key($1) }
         if !worst.isEmpty { s.append(Spoken.capitalizeFirst(Spoken.list(worst.prefix(2).map(\.spoken)))) }
-        s.append(wayOut(escape))
+        s.append(old == nil ? wayOut(escape) : "Your position is too old to give a way out. Turn away from the storm if you can")
         return Spoken.joinSentences(s)
     }
 
+    private static func ago(_ t: TimeInterval) -> String { "\(Spoken.duration(minutes: max(1, Int((t / 60).rounded())))) ago" }
+
     private static func rank(_ id: String) -> Int {
-        let order = ["tornado", "report.tornado", "tornado.path", "rotation", "rotation.next", "tornado.possible", "flood", "hail", "report.hail", "hail.warned"]
+        let order = ["tornado", "report.tornado", "tornado.path", "next.tornado", "next.report.tornado", "rotation", "next.rotation", "tornado.possible", "flood", "hail", "report.hail",
+                     "hail.growing", "hail.warned", "next.hail", "next.report.hail", "next.hail.growing"]
         return order.firstIndex(of: id) ?? order.count
     }
 
@@ -96,5 +101,23 @@ public struct CoreWatch: Codable, Hashable, Sendable {
         case let st where st.count == 2 && st == st.uppercased(): return "Highway " + words.dropFirst().joined(separator: " ")
         default: return one
         }
+    }
+}
+
+/// Whether you're moving. Without a known speed you count as moving: it only says parked when that was measured.
+public enum CoreMotion: Hashable, Sendable {
+    case moving, parked, unknown
+
+    /// `fixes`: this device's positions of the last minutes, oldest first.
+    public static func state(_ fixes: [PositionFix], now: Date) -> CoreMotion {
+        guard let last = fixes.last else { return .unknown }
+        let age = last.age(now: now)
+        if let v = last.speedMPH { return v >= 5 ? (age <= PositionFix.freshFor ? .moving : .unknown) : age <= 300 ? (v < 3 ? .parked : .moving) : .unknown }
+        // No speed (iPads without GPS often don't give one): from the positions themselves.
+        guard age <= PositionFix.freshFor * 2, last.accuracyMeters <= 100 else { return .unknown }
+        let recent = fixes.filter { last.time.timeIntervalSince($0.time) <= 300 && $0.accuracyMeters <= 100 }
+        guard let first = recent.first, last.time.timeIntervalSince(first.time) >= 90, recent.count >= 3 else { return .unknown }
+        let far = recent.map { Geo.distanceMiles($0.point, last.point) * 1609.344 }.max() ?? .infinity
+        return far <= 60 ? .parked : .moving
     }
 }

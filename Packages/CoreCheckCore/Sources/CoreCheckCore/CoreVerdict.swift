@@ -6,8 +6,11 @@ import MapToolsCore
 public struct CoreSituation: Sendable {
     public var storm: CoreStorm
     public var trend: CoreTrend?
-    /// Other storms in the same download.
+    /// Other storms in the same download, and how they changed (by number).
     public var others: [CoreStorm]
+    public var trends: [String: CoreTrend]
+    /// The storm isn't in the newest radar data any more.
+    public var gone = false
     public var now: Date
     /// The last download worked.
     public var online: Bool
@@ -21,11 +24,12 @@ public struct CoreSituation: Sendable {
     public var drive: CoreDrive?
     public var driveProblem: String?
 
-    public init(storm: CoreStorm, trend: CoreTrend? = nil, others: [CoreStorm] = [], now: Date, online: Bool = true, warnings: [WeatherAlert]? = nil,
+    public init(storm: CoreStorm, trend: CoreTrend? = nil, others: [CoreStorm] = [], trends: [String: CoreTrend] = [:], now: Date, online: Bool = true, warnings: [WeatherAlert]? = nil,
                 warningsAsOf: Date? = nil, reports: [StormReport]? = nil, reportsAsOf: Date? = nil, drive: CoreDrive? = nil, driveProblem: String? = nil) {
         self.storm = storm
         self.trend = trend
         self.others = others
+        self.trends = trends
         self.now = now
         self.online = online
         self.warnings = warnings
@@ -102,76 +106,139 @@ public struct CoreVerdict: Hashable, Sendable {
         }
         if !s.online { add(.stayOut, .data, "data.signal", "No signal: the last download failed.", spoken: "there's no signal for new radar data") }
 
-        // Warnings. A storm "has" a warning when any part of it, where it is now or was scanned, is in the warned area.
-        let here = GeoShape(ring: storm.moved(to: now).outline)
-        func on(_ a: WeatherAlert) -> Bool { a.geometry.map { Geo.intersects($0, here) || Geo.intersects($0, storm.shape) } ?? false }
-        let warnings = (s.warnings ?? []).filter { ($0.endTime ?? .distantFuture) > now && $0.messageType != "Cancel" }
+        if s.gone { add(.stayOut, .data, "data.gone", "This storm is gone from the newest radar data. It may have merged with another storm, split, or died.", spoken: "it's gone from the radar data") }
         if s.warnings == nil || s.warningsAsOf.map({ now.timeIntervalSince($0) > limits.oldMinutes * 60 }) ?? true {
             add(.stayOut, .data, "data.warnings", "Warnings couldn't be checked in the last \(Int(limits.oldMinutes)) minutes. There may be a tornado warning.",
                 spoken: "warnings couldn't be checked")
         }
-        /// The road inside the core and just around it.
-        let path = s.drive?.line ?? []
-        func nearPath(_ g: GeoShape, _ miles: Double) -> Bool { path.contains { (Geo.distance(from: $0.point, to: g)?.miles ?? .infinity) <= miles } }
-        for a in warnings {
-            if a.geometry == nil, ["Tornado Warning", "Severe Thunderstorm Warning", "Flash Flood Warning"].contains(a.event) {
-                add(.high, .data, "warning.area", "A \(a.event.lowercased()) came without its area, so it can't be told if it's for this storm.",
-                    spoken: "a warning's area isn't known")
-                continue
-            }
+        if s.reports == nil || s.reportsAsOf.map({ now.timeIntervalSince($0) > 15 * 60 }) ?? true {
+            add(.high, .data, "reports", "Storm reports couldn't be checked.", spoken: "storm reports couldn't be checked")
+        }
+
+        let warnings = (s.warnings ?? []).filter { ($0.endTime ?? .distantFuture) > now && $0.messageType != "Cancel" }
+        for a in warnings where a.geometry == nil && Self.couldBeHere(a, storm) {
             switch a.event {
-            case "Tornado Warning":
-                if on(a) { add(.stayOut, .storm, "tornado", "Tornado warning on this storm.", spoken: "it has a tornado warning") }
-                else if let g = a.geometry, nearPath(g, 5) { add(.stayOut, .storm, "tornado.path", "Tornado warning within 5 miles of your road.", spoken: "there's a tornado warning by your road") }
-            case "Severe Thunderstorm Warning" where on(a):
-                add(.high, .storm, "severe", "Severe thunderstorm warning on this storm.", spoken: "it has a severe thunderstorm warning")
-                if a.tornadoDetection != .unknown { add(.stayOut, .storm, "tornado.possible", "Its warning says a tornado is possible.", spoken: "its warning says a tornado is possible") }
-                if let h = a.maxHailInches, h >= limits.hail { add(.stayOut, .storm, "hail.warned", "Its warning says hail up to \(HailWords.inches(h)).", spoken: "it is warned for \(Spoken.inches(h)) hail") }
-                if let w = a.maxWindMPH, Double(w) >= limits.wind { add(.stayOut, .storm, "wind.warned", "Its warning says wind up to \(w) mph.", spoken: "it is warned for \(w) mile per hour wind") }
-                if a.thunderstormDamage >= .destructive { add(.stayOut, .storm, "destructive", "Its warning is tagged destructive.", spoken: "its warning says destructive") }
-            case "Flash Flood Warning":
-                if path.isEmpty || s.drive?.meeting == .misses ? on(a) : (on(a) || a.geometry.map { nearPath($0, 0) } ?? false) {
-                    add(.stayOut, .storm, "flood", "Flash flood warning here. Water on the road can be impossible to see in the rain.", spoken: "there's a flash flood warning")
-                }
+            case "Tornado Warning": add(.stayOut, .data, "tornado.area", "A tornado warning came without its area. It could be for this storm.", spoken: "a tornado warning came without its area, so it could be this storm")
+            case "Severe Thunderstorm Warning", "Flash Flood Warning":
+                add(.high, .data, "warning.area", "A \(a.event.lowercased()) came without its area, so it can't be told if it's for this storm.", spoken: "a warning's area isn't known")
             default: break
             }
         }
 
-        // Rotation.
-        let dark = isDark(now, at: storm.center)
-        var rotation = Self.rotation(storm, limits)
-        if rotation.level == .stayOut { add(.stayOut, .storm, "rotation", rotation.text, spoken: "it shows signs of rotation") }
-        else if rotation.level == .high { add(.high, .storm, "rotation", rotation.text, spoken: "it shows some rotation") }
-        for o in s.others where o.id != storm.id {
-            let r = Self.rotation(o, limits)
-            guard r.level == .stayOut else { continue }
-            let close = path.isEmpty ? storm.miles(to: o.center, at: storm.time) <= 5
-                : path.contains { o.miles(to: $0.point, at: now.addingTimeInterval($0.seconds)) <= 3 }
-            if close {
-                rotation = r
-                add(.stayOut, .storm, "rotation.next", "Another storm next to \(path.isEmpty ? "this one" : "your road") shows signs of rotation.", spoken: "a storm next to it shows signs of rotation")
-                break
+        // The storm itself.
+        for r in stormReasons(storm, trend: s.trend, warnings: warnings, reports: s.reports ?? [], now: now, limits: limits) { add(r.level, r.kind, r.id, r.text, spoken: r.spoken) }
+
+        /// Your road: to the core, through it and to the way out past it.
+        let path = s.drive?.line ?? []
+        func nearPath(_ g: GeoShape?, _ miles: Double) -> Bool { g.map { g in path.contains { (Geo.distance(from: $0.point, to: g)?.miles ?? .infinity) <= miles } } ?? false }
+        // Warned areas on or by your road, whatever storm they're for.
+        for a in warnings {
+            switch a.event {
+            case "Tornado Warning" where nearPath(a.geometry, 5):
+                add(.stayOut, .storm, "tornado.path", "Tornado warning within 5 miles of your road.", spoken: "there's a tornado warning by your road")
+            case "Severe Thunderstorm Warning" where nearPath(a.geometry, CoreLimits.nextTo):
+                let bad = severe(a, limits).filter { $0.level == .stayOut }
+                for r in bad { add(.stayOut, .storm, "\(r.id).path", "On or by your road: " + r.text, spoken: "a warning by your road " + r.spoken.replacingOccurrences(of: "its warning ", with: "").replacingOccurrences(of: "it is warned for", with: "is for")) }
+                if bad.isEmpty { add(.high, .storm, "severe.path", "Severe thunderstorm warning on or by your road.", spoken: "there's a severe thunderstorm warning by your road") }
+            case "Flash Flood Warning" where nearPath(a.geometry, 0.5):
+                add(.stayOut, .storm, "flood", "Flash flood warning on your road. Water on the road can be impossible to see in the rain.", spoken: "there's a flash flood warning on your road")
+            default: break
             }
         }
-        if dark, out.contains(where: { $0.id.hasPrefix("rotation") || $0.id.hasPrefix("tornado") }) {
+        // Other storms on or by your road count the same. Without a road, the ones next to this storm do.
+        for o in s.others where o.id != storm.id {
+            let close: Bool
+            if path.isEmpty { close = Geo.distanceMiles(o.center, storm.center) <= 60 && o.outline.contains { storm.miles(to: $0, at: storm.time) <= 5 } }
+            else { close = path.contains { o.miles(to: $0.point, at: now.addingTimeInterval($0.seconds)) <= CoreLimits.nextTo } }
+            guard close else { continue }
+            let by = path.isEmpty ? "next to this one" : "on or by your road"
+            let r = CoreVerdict(reasons: stormReasons(o, trend: s.trends[o.id], warnings: warnings, reports: s.reports ?? [], now: now, limits: limits)).reasons
+            for x in r where x.level == .stayOut {
+                add(.stayOut, x.kind, "next.\(x.id)", "Another storm \(by): " + x.text, spoken: nextSpoken(x.spoken, road: !path.isEmpty))
+            }
+            if let x = r.first, x.level == .high {
+                add(.high, x.kind, "next.some", "Another storm is \(by): " + r.prefix(2).map(\.text).joined(separator: " "), spoken: "another storm is \(by)")
+            }
+        }
+
+        // Dark.
+        let dark = isDark(now, at: storm.center)
+        if dark, out.contains(where: { x in x.kind == .storm && ["rotation", "tornado", "report.tornado"].contains { x.id.hasPrefix($0) || x.id.hasPrefix("next.\($0)") } }) {
             add(.stayOut, .storm, "night", "It's dark, with signs of rotation: you wouldn't see a tornado.", spoken: "it's dark and it shows rotation")
         } else if dark {
             add(limits.neverAtNight ? .stayOut : .high, .storm, "night", limits.neverAtNight ? "It's dark (your setting: stay out of every core at night)." : "It's dark: you can't see what's in the rain.",
                 spoken: "it's dark")
         }
-        if storm.lowShear == nil || storm.probTor == nil { add(.high, .data, "rotation.unknown", "Rotation isn't in the radar data.", spoken: "rotation couldn't be checked") }
-        if let b = storm.beamKft, b >= CoreLimits.highBeam {
-            add(.high, .data, "beam", "The radar only sees this storm above about \(Int(b.rounded())),000 feet. It can't see rotation near the ground.", spoken: "the radar can't see low in it")
+
+        road(s, limits, add)
+        return CoreVerdict(reasons: out)
+    }
+
+    private static func nextSpoken(_ t: String, road: Bool) -> String {
+        let who = road ? "another storm by your road" : "a storm next to it"
+        return t.hasPrefix("it ") ? who + t.dropFirst(2) : "with \(who), \(t)"
+    }
+
+    /// A warning without its area counts for every storm unless its states are known to be somewhere else.
+    static func couldBeHere(_ a: WeatherAlert, _ storm: CoreStorm) -> Bool {
+        let known: Set = ["ND", "SD", "NE", "MN", "IA", "KS"], states = Set(a.ugc.map { String($0.prefix(2)) })
+        guard !states.isEmpty, states.isSubset(of: known) else { return true }
+        return !states.isDisjoint(with: StateBoxes.near(storm.center, miles: 30))
+    }
+
+    /// What a severe thunderstorm warning says.
+    private static func severe(_ a: WeatherAlert, _ limits: CoreLimits) -> [Reason] {
+        var out = [Reason(id: "severe", level: .high, kind: .storm, text: "Severe thunderstorm warning on this storm.", spoken: "it has a severe thunderstorm warning")]
+        func out_(_ id: String, _ text: String, _ spoken: String) { out.append(Reason(id: id, level: .stayOut, kind: .storm, text: text, spoken: spoken)) }
+        if a.tornadoDetection != .unknown { out_("tornado.possible", "Its warning says a tornado is possible.", "its warning says a tornado is possible") }
+        if let h = a.maxHailInches, h >= limits.hail { out_("hail.warned", "Its warning says hail up to \(HailWords.inches(h)).", "it is warned for \(Spoken.inches(h)) hail") }
+        if let w = a.maxWindMPH, Double(w) >= limits.wind { out_("wind.warned", "Its warning says wind up to \(w) mph.", "it is warned for \(w) mile per hour wind") }
+        if a.thunderstormDamage >= .destructive { out_("destructive", "Its warning is tagged destructive.", "its warning says destructive") }
+        return out
+    }
+
+    /// Everything about one storm itself: the same for the one you're checking and the ones by your road.
+    static func stormReasons(_ storm: CoreStorm, trend: CoreTrend?, warnings: [WeatherAlert], reports: [StormReport], now: Date, limits: CoreLimits) -> [Reason] {
+        var out: [Reason] = []
+        func add(_ level: Level, _ kind: Reason.Kind, _ id: String, _ text: String, spoken: String) {
+            if !out.contains(where: { $0.id == id && $0.level >= level }) {
+                out.removeAll { $0.id == id }
+                out.append(Reason(id: id, level: level, kind: kind, text: text, spoken: spoken))
+            }
+        }
+
+        // Warnings. A storm "has" a warning when any part of it, where it is now or was scanned, is in the warned area.
+        let here = GeoShape(ring: storm.moved(to: now).outline)
+        for a in warnings where a.geometry.map({ Geo.intersects($0, here) || Geo.intersects($0, storm.shape) }) ?? false {
+            switch a.event {
+            case "Tornado Warning": add(.stayOut, .storm, "tornado", "Tornado warning on this storm.", spoken: "it has a tornado warning")
+            case "Severe Thunderstorm Warning": severe(a, limits).forEach { add($0.level, $0.kind, $0.id, $0.text, spoken: $0.spoken) }
+            case "Flash Flood Warning": add(.stayOut, .storm, "flood", "Flash flood warning here. Water on the road can be impossible to see in the rain.", spoken: "it has a flash flood warning")
+            default: break
+            }
+        }
+
+        // Rotation.
+        let turning = rotation(storm, limits)
+        if turning.level == .stayOut { add(.stayOut, .storm, "rotation", turning.text, spoken: "it shows signs of rotation") }
+        else if turning.level == .high { add(.high, .storm, "rotation", turning.text, spoken: "it shows some rotation") }
+        if storm.lowShear == nil || storm.lowShear98 == nil || storm.probTor == nil {
+            add(.high, .data, "unknown.rotation", "Rotation isn't in the radar data.", spoken: "rotation couldn't be checked")
+        }
+        if let b = storm.beamKft, b < CoreLimits.highBeam {} else {
+            add(.high, .data, "beam", storm.beamKft.map { "The radar only sees this storm above about \(Int($0.rounded())),000 feet. It can't see rotation near the ground." }
+                ?? "How low the radar can see in this storm isn't in the data.", spoken: "the radar may not see low in it")
         }
 
         // Hail.
         if let m = storm.mesh {
             let could = HailWords.couldBe(m)
             if m >= limits.hail { add(.stayOut, .storm, "hail", "Estimated hail \(HailWords.estimate(m)).", spoken: "radar estimates \(Spoken.inches(HailWords.round(m))) hail") }
-            else if let t = s.trend, let d = t.hail, d >= 0.25, let next = t.hailAhead(from: m), next >= limits.hail {
-                add(.stayOut, .storm, "hail", "Hail is growing quickly: up \(HailWords.inches(d)) in \(Int(t.minutes.rounded())) minutes, toward \(HailWords.inches(limits.hail)) or more.",
+            else if let g = trend?.hailAhead(from: m), g.inches >= limits.hail {
+                add(.stayOut, .storm, "hail.growing", "Hail is growing quickly: up \(HailWords.inches(g.up)) in \(Int(g.minutes.rounded())) minutes, toward \(HailWords.inches(limits.hail)) or more.",
                     spoken: "its hail is growing quickly")
-            } else if m >= CoreLimits.someHail { add(.high, .storm, "hail", "Estimated hail \(HailWords.estimate(m)).", spoken: "hail could be \(Spoken.inches(HailWords.round(could)))") }
+            }
+            if m >= CoreLimits.someHail { add(.high, .storm, "hail", "Estimated hail \(HailWords.estimate(m)).", spoken: "hail could be \(Spoken.inches(HailWords.round(could)))") }
         } else { add(.high, .data, "hail", "Hail size isn't in the radar data.", spoken: "hail size couldn't be checked") }
         if let p = storm.probHail { if p >= CoreLimits.someHailPercent { add(.high, .storm, "hail.chance", "\(Int(p.rounded()))% chance of severe hail (1 inch or bigger).", spoken: "severe hail is possible") } }
         else { add(.high, .data, "hail.chance", "The chance of severe hail isn't in the radar data.", spoken: "the hail chance couldn't be checked") }
@@ -181,8 +248,10 @@ public struct CoreVerdict: Hashable, Sendable {
         if storm.echoTop50 == nil || storm.top50AboveFreezing == nil || storm.vil == nil {
             add(.high, .data, "tops", "The core's height isn't in the radar data.", spoken: "the core's height couldn't be checked")
         }
-        if s.trend?.hail == nil || s.trend?.core == nil { add(.high, .data, "trend", "Too new, or not enough earlier scans, to see if it's growing.", spoken: "its trend isn't known") }
-        switch s.trend?.core {
+        if trend?.hail == nil || trend?.lateHail == nil || trend?.core == nil {
+            add(.high, .data, "trend", "Too new, or not enough earlier scans, to see if it's growing.", spoken: "its trend isn't known")
+        }
+        switch trend?.core {
         case .growing?: add(.high, .storm, "core", "The core is growing.", spoken: "its core is growing")
         case .collapsing?: add(.high, .storm, "core", "The core is collapsing: strong wind and hail may be reaching the ground.", spoken: "its core is collapsing, with strong wind and hail likely")
         default: break
@@ -195,10 +264,7 @@ public struct CoreVerdict: Hashable, Sendable {
         } else { add(.high, .data, "wind", "The chance of severe wind isn't in the radar data.", spoken: "wind couldn't be checked") }
 
         // What people reported.
-        if s.reports == nil || s.reportsAsOf.map({ now.timeIntervalSince($0) > 15 * 60 }) ?? true {
-            add(.high, .data, "reports", "Storm reports couldn't be checked.", spoken: "storm reports couldn't be checked")
-        }
-        for r in Self.reports(s.reports ?? [], on: storm, now: now) {
+        for r in Self.reports(reports, on: storm, now: now) {
             switch r.report.category {
             case .tornado, .funnelCloud, .wallCloud:
                 add(.stayOut, .storm, "report.tornado", "\(r.text).", spoken: "a \(r.report.category.label.lowercased()) was reported with it")
@@ -213,9 +279,7 @@ public struct CoreVerdict: Hashable, Sendable {
             default: break
             }
         }
-
-        road(s, limits, add)
-        return CoreVerdict(reasons: out)
+        return out
     }
 
     /// The way through.
@@ -243,9 +307,9 @@ public struct CoreVerdict: Hashable, Sendable {
         else if gravel > 0.05 { add(limits.pavedOnly ? .stayOut : .high, .road, "surface", "\(RouteWords.miles(gravel)) of gravel road.", "the road through it is gravel") }
         else if unknown > 0.05 { add(.high, .road, "surface", "\(RouteWords.miles(unknown)) where the road surface isn't known.", "the road surface isn't known") }
         if d.endsInCore { add(.stayOut, .road, "ends", "The road you're on ends or turns off inside the core.", "the road ends inside it") }
-        if d.before == nil, d.after == nil { add(.stayOut, .road, "exits", "No way out found on either side of the core.", "there's no way out on either side") }
+        if d.before == nil, d.after == nil { add(.stayOut, .road, "exits", "No way out found on either side of the core that stays clear of its hook side and other storms.", "there's no way out on either side") }
         else if d.before == nil || d.after == nil {
-            add(.high, .road, "exits", d.after == nil ? "No way out found past the core." : "No way out found before the core.", "there's only one way out")
+            add(.high, .road, "exits", (d.after == nil ? "No way out found past the core" : "No way out found before the core") + " that stays clear of its hook side and other storms.", "there's only one way out")
         }
         for t in d.reported { add(.high, .road, "reported.\(t)", "Reported on or near your road: \(t).", "there's a report on the road through it") }
         for g in d.gaps { add(.high, .data, "gap.\(g)", g, "some road conditions couldn't be checked") }
@@ -256,7 +320,7 @@ public struct CoreVerdict: Hashable, Sendable {
         if p >= limits.tornado || s >= CoreLimits.shear || s98 >= CoreLimits.shear98 {
             return (.stayOut, "Signs of rotation: \(Int(p.rounded()))% chance of a tornado, \(s >= CoreLimits.shear || s98 >= CoreLimits.shear98 ? "strong" : "some") turning low in the storm.")
         }
-        if p >= CoreLimits.someTornado || s >= CoreLimits.someShear { return (.high, "Weak signs of rotation: \(Int(p.rounded()))% chance of a tornado.") }
+        if p >= CoreLimits.someTornado || s >= CoreLimits.someShear || s98 >= CoreLimits.someShear98 { return (.high, "Weak signs of rotation: \(Int(p.rounded()))% chance of a tornado.") }
         return (.lower, "")
     }
 
