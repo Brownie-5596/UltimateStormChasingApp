@@ -69,6 +69,7 @@ struct OfficeFeedList: View {
                 }
             }
             .listRowSeparator(.hidden)
+            if model.settings.general.officeFeed.graphics, search.isEmpty { WeatherStoryRow() }
             if items.isEmpty && !model.officeFeedLoading && !model.feedOffices.isEmpty {
                 Text("Nothing from these offices in the last few days with your filters.").font(.subheadline).foregroundStyle(.secondary)
             }
@@ -77,7 +78,10 @@ struct OfficeFeedList: View {
             }
         }
         .listStyle(.plain)
-        .refreshable { await model.refreshOfficeFeed() }
+        .refreshable {
+            await model.refreshOfficeFeed()
+            await WeatherStoryCenter.shared.check(model: model)
+        }
         .task {
             // Loads while you look at it (the monitor loop keeps it current); see Settings › Data & display.
             model.officeFeedVisible = true
@@ -85,8 +89,10 @@ struct OfficeFeedList: View {
             if model.officeProducts.isEmpty || (model.officeFeedUpdated.map { Date().timeIntervalSince($0) > 180 } ?? true) {
                 await model.refreshOfficeFeed()
             }
+            await WeatherStoryCenter.shared.checkIfDue(model: model, now: Date(), looking: true)
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 60_000_000_000)
+                if !Task.isCancelled { await WeatherStoryCenter.shared.checkIfDue(model: model, now: Date(), looking: true) }
                 // Not monitoring: nothing else refreshes it.
                 if !model.monitoring, !Task.isCancelled,
                    model.officeFeedUpdated.map({ Date().timeIntervalSince($0) > Double(model.settings.general.officeFeed.pollSeconds) }) ?? true {
@@ -272,6 +278,15 @@ struct OfficeFeedSettingsView: View {
                 Text("Offices")
             } footer: {
                 Text("Your own office is always first. Office codes are the 3-letter NWS ids (Norman = OUN, Tulsa = TSA, Wichita = ICT, Fort Worth = FWD).")
+            }
+            Section {
+                Toggle(isOn: $model.settings.general.officeFeed.graphics) { Label("Show the offices' graphics", systemImage: "photo.on.rectangle") }
+                Toggle(isOn: $model.settings.general.officeFeed.graphicsNotify) { Label("Notify me about new graphics", systemImage: "bell") }
+                    .disabled(!model.settings.general.officeFeed.graphics)
+            } header: {
+                Text("Graphics")
+            } footer: {
+                Text("Snowfall maps, timing and travel impacts from the offices above. New ones are looked for every 5 minutes while monitoring (15 on Data Saver). Each picture is about 1 MB, so on Data Saver it loads when you tap it.")
             }
             Section {
                 ForEach(OfficeProductKind.allCases, id: \.self) { k in

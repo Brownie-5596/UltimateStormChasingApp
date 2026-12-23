@@ -162,19 +162,19 @@ public final class CamerasLayer: MapLayerModule {
 
     public var info: MapLayerInfo { HazardsInfo.layer(HazardsInfo.cameras) }
     public var presets: Set<String> { [MapPreset.winterID] }
-    public var legend: [MapLegendItem] { [MapLegendItem("Camera (zoom in, tap for the picture)", color: "#0A84FF", swatch: .icon, systemName: "video.fill")] }
+    public var legend: [MapLegendItem] { [MapLegendItem("Camera (tap for its latest picture)", color: "#0A84FF", swatch: .icon, systemName: "video.fill")] }
     public var images: [MapImage] { [MapImage(name: "\(info.id).icon", systemName: "video.fill", background: "#0A84FF", size: 20)] }
     public func sources(in env: MapEnvironment) -> [MapSource] { [.liveGeoJSON(Self.source)] }
 
     public func styleLayers(in env: MapEnvironment) -> [MapStyleLayer] {
-        [MapStyleLayer(id: "\(info.id).icons", kind: .symbol, source: Self.source, minzoom: 8,
+        [MapStyleLayer(id: "\(info.id).icons", kind: .symbol, source: Self.source, minzoom: 6,
                        layout: ["icon-image": .string("\(info.id).icon"), "icon-size": .num(0.8 * env.scale), "icon-allow-overlap": ["step", ["zoom"], false, 11, true]])]
     }
 
     public func card(for f: MapFeature) -> MapDetailCard? {
         guard let c = f.string("id").flatMap(store.camera) else { return nil }
         return MapDetailCard(id: "\(info.id).\(c.id)", title: c.name, subtitle: "\(c.state.name) 511 camera", systemImage: "video.fill", color: "#0A84FF",
-                             rows: [.init("Views", c.views.map(\.title).joined(separator: ", "))],
-                             actions: [.init("See the latest picture", systemImage: "photo", .route("\(HazardsInfo.moduleID):camera:\(c.id)"))], layerID: info.id)
+                             actions: [.init("All pictures, larger", systemImage: "photo", .route("\(HazardsInfo.moduleID):camera:\(c.id)"))], layerID: info.id,
+                             pictures: c.views.map { .init($0.title, url: $0.url) })
     }
 }

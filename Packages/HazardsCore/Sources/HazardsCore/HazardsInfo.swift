@@ -20,6 +20,8 @@ public enum HazardsInfo {
     public static let whiteout = "hazards.whiteout"
     public static let drifting = "hazards.drifting"
     public static let cameras = "hazards.cameras"
+    public static let plows = "hazards.plows"
+    public static let plowed = "hazards.plowed"
     public static let mud = "hazards.mud"
     public static let water = "hazards.water"
     public static let hydro = "hazards.hydro"
@@ -36,6 +38,8 @@ public enum HazardsInfo {
         MapLayerInfo(id: whiteout, title: "Whiteout escape", group: .hazards, systemImage: "eye.slash", defaultVisible: true, order: 60),
         MapLayerInfo(id: drifting, title: "Blowing & drifting snow", group: .hazards, systemImage: "wind.snow", order: 70),
         MapLayerInfo(id: cameras, title: "Road cameras (511)", group: .hazards, systemImage: "video", order: 80),
+        MapLayerInfo(id: plows, title: "Snow plows", group: .hazards, systemImage: "truck.box", order: 82),
+        MapLayerInfo(id: plowed, title: "Last plowed (as seen)", group: .hazards, systemImage: "clock.arrow.circlepath", order: 84),
         MapLayerInfo(id: mud, title: "Mud risk (estimate)", group: .hazards, systemImage: "drop.triangle", defaultVisible: true, order: 90),
         MapLayerInfo(id: water, title: "Flooding & low-water crossings", group: .hazards, systemImage: "water.waves", defaultVisible: true, order: 100),
         MapLayerInfo(id: hydro, title: "Hydroplaning risk (radar)", group: .hazards, systemImage: "cloud.heavyrain", defaultVisible: true, order: 110),

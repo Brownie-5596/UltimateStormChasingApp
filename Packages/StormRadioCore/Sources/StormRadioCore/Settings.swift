@@ -618,14 +618,21 @@ public struct OfficeFeedSettings: Codable, Hashable, Sendable {
     /// Product groups shown (`OfficeProductKind` raw values).
     public var kinds: [String]
     public var pollSeconds: Int
+    /// Show the offices' graphics (Weather Stories) at the top.
+    public var graphics: Bool
+    /// A notification when an office near you has a new graphic, while monitoring.
+    public var graphicsNotify: Bool
 
     public init(radiusMiles: Double = 100, extraOffices: [String] = [], hiddenOffices: [String] = [],
-                kinds: [String] = OfficeProductKind.allCases.map(\.rawValue), pollSeconds: Int = 180) {
+                kinds: [String] = OfficeProductKind.allCases.map(\.rawValue), pollSeconds: Int = 180,
+                graphics: Bool = true, graphicsNotify: Bool = true) {
         self.radiusMiles = radiusMiles
         self.extraOffices = extraOffices
         self.hiddenOffices = hiddenOffices
         self.kinds = kinds
         self.pollSeconds = pollSeconds
+        self.graphics = graphics
+        self.graphicsNotify = graphicsNotify
     }
 
     public var enabledKinds: [OfficeProductKind] { kinds.compactMap(OfficeProductKind.init(rawValue:)) }

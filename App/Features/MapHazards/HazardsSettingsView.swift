@@ -19,6 +19,7 @@ struct HazardsSettingsView: View {
             statusSection
             weatherSection
             groundSection
+            plowSection
             alertsSection
             optionsSection
         }
@@ -132,6 +133,25 @@ struct HazardsSettingsView: View {
         } footer: {
             Text("These are estimates from rain, soil and land cover, not reports. Frozen ground doesn't count as mud and snow doesn't count as rain. "
                  + "To mark a muddy road, zoom in on the map, tap it, then tap Muddy here.")
+        }
+    }
+
+    // MARK: Plows
+
+    private var plowSection: some View {
+        Section {
+            TimelineView(.periodic(from: .now, by: 30)) { ctx in
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(PlowFeeds.states) { sourceRow($0.name, "plows-\($0.rawValue)", ctx.date) }
+                    if EngineConnection.shared.isSetUp { sourceRow("Recorded by your PC", "plow-log", ctx.date) }
+                }
+                .padding(.vertical, 4)
+            }
+        } header: {
+            Text("Snow plows")
+        } footer: {
+            Text("\"Last plowed\" is worked out from where plows were seen, because the states don't publish it. The app only sees them while the map is open or you drive with a plow layer on; your PC can record them all storm. "
+                 + "No plow seen doesn't mean not plowed. No plow list was found for South Dakota.")
         }
     }
 

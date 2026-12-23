@@ -139,7 +139,7 @@ final class WinterTests: XCTestCase {
 
     func testMapStylesAreValid() {
         let layers: [any MapLayerModule] = [ClosuresLayer(), ConditionsLayer(), IncidentsLayer(HazardsInfo.incidents), IncidentsLayer(HazardsInfo.stuck), IceLayer(),
-                                            WhiteoutLayer(), DriftingLayer(), CamerasLayer()]
+                                            WhiteoutLayer(), DriftingLayer(), CamerasLayer(), PlowsLayer(), PlowedLayer()]
         let ground: [any MapLayerModule] = [MudLayer(), WaterLayer(), HydroLayer(), DeerLayer()]
         XCTAssertEqual(Set((layers + ground).map(\.info.id)), Set(HazardsInfo.layers.map(\.id)))
         for l in layers {

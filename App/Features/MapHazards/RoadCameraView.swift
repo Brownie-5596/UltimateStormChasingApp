@@ -1,6 +1,4 @@
 import SwiftUI
-import UIKit
-import StormRadioCore
 import HazardsCore
 
 /// The latest pictures of one 511 camera, each with when it was taken.
@@ -10,7 +8,7 @@ struct RoadCameraView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 18) {
-                ForEach(camera.views) { RoadCameraPicture(view: $0) }
+                ForEach(camera.views) { LatestPicture(title: $0.title, url: $0.url) }
                 Text("From \(camera.state.name) 511. Pictures download only while this page is open.").font(.footnote).foregroundStyle(.secondary)
             }
             .padding()
@@ -20,56 +18,19 @@ struct RoadCameraView: View {
     }
 }
 
-private struct RoadCameraPicture: View {
-    let view: RoadCamera.View
-    @State private var image: UIImage?
-    @State private var taken: Date?
-    @State private var problem: String?
-    @State private var loading = false
-
-    private static let http = HazardFetcher(timeout: 20)
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(view.title).font(.headline)
-                Spacer()
-                Button { Task { await load() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }.disabled(loading)
-            }
-            if let image {
-                Image(uiImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                TimelineView(.periodic(from: .now, by: 30)) { ctx in age(now: ctx.date) }
-            } else if loading {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 160)
-            }
-            if let problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+/// Gets the plow list from the owner's own PC, with the app key (only over https).
+enum PlowLogRequest {
+    static func data(_ url: URL) async throws -> Data {
+        var r = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25)
+        if url.scheme == "https", let key = KeychainStore.get(EngineKeys.appKey)?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty {
+            r.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         }
-        .task { await load() }
+        let (data, resp) = try await URLSession.shared.data(for: r)
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 200
+        if code == 404 { throw Problem(text: "Your PC's engine is an older version without plows. Get the new engine folder.") }
+        guard (200..<300).contains(code) else { throw code == 401 ? Problem(text: "Your PC answered, but the app key is missing or wrong.") : Problem(text: "Your PC answered with error \(code).") }
+        return data
     }
 
-    @ViewBuilder private func age(now: Date) -> some View {
-        if let taken {
-            let seconds = now.timeIntervalSince(taken)
-            let old = seconds > 1800
-            Label("\(old ? "OLD picture: " : "")\(taken.formatted(date: .abbreviated, time: .shortened)) (\(HazardWords.ago(seconds)))", systemImage: old ? "exclamationmark.triangle.fill" : "clock")
-                .foregroundStyle(old ? Color.orange : .secondary)
-        } else {
-            Label("The state doesn't say when this was taken. It may be old.", systemImage: "questionmark.circle").foregroundStyle(.orange)
-        }
-    }
-
-    private func load() async {
-        loading = true
-        defer { loading = false }
-        do {
-            let r = try await Self.http.fetch(view.url)
-            guard let i = UIImage(data: r.data) else { problem = "The camera didn't send a picture."; return }
-            image = i
-            taken = r.modified
-            problem = nil
-        } catch {
-            if Task.isCancelled { return }
-            problem = "Couldn't get the picture: \(error.localizedDescription)" + (image == nil ? "" : " The one above is the last one.")
-        }
-    }
+    struct Problem: LocalizedError { var text: String; var errorDescription: String? { text } }
 }

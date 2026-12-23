@@ -23,6 +23,7 @@ struct MapCardView: View {
                     }
                 }
             }
+            if !card.pictures.isEmpty { MapCardPictures(pictures: card.pictures).id(card.id) }
             if !card.rows.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(card.rows, id: \.self) { row in

@@ -287,6 +287,8 @@ final class AppModel: ObservableObject {
             deliver(await monitor.pollOfficeFeed(now: now, surveysOnly: true))
             await officeFeedSnapshot()
         }
+        // On its own, so a slow answer never holds up the alerts.
+        Task { await WeatherStoryCenter.shared.checkIfDue(model: self, now: now) }
         // Chasers: the Chasers tab refreshes itself while open; in the background only to hear who goes live.
         if !chasersVisible, g.chasers.liveAlerts != .off,
            due("chasers", every: DataPlan.interval(max(2, g.chasers.refreshMinutes) * 60, .chasers, saving: saving), now: now) {

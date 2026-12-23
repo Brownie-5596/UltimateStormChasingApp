@@ -289,6 +289,15 @@ public struct MapDetailCard: Identifiable, Hashable, Sendable {
         }
     }
 
+    /// A picture from the web, downloaded only when the card shows it.
+    public struct Picture: Hashable, Sendable {
+        public var title: String
+        public var url: URL
+        /// When it was taken, if known (otherwise the server's date is used).
+        public var taken: Date?
+        public init(_ title: String, url: URL, taken: Date? = nil) { self.title = title; self.url = url; self.taken = taken }
+    }
+
     public var id: String
     public var title: String
     public var subtitle: String?
@@ -300,9 +309,10 @@ public struct MapDetailCard: Identifiable, Hashable, Sendable {
     public var actions: [Action]
     /// Which layer made it (filled in by the engine).
     public var layerID: String
+    public var pictures: [Picture]
 
     public init(id: String, title: String, subtitle: String? = nil, systemImage: String, color: String = "#8E8E93",
-                rows: [Row] = [], text: String? = nil, actions: [Action] = [], layerID: String = "") {
+                rows: [Row] = [], text: String? = nil, actions: [Action] = [], layerID: String = "", pictures: [Picture] = []) {
         self.id = id
         self.title = title
         self.subtitle = subtitle
@@ -312,6 +322,7 @@ public struct MapDetailCard: Identifiable, Hashable, Sendable {
         self.text = text
         self.actions = actions
         self.layerID = layerID
+        self.pictures = pictures
     }
 }
 
