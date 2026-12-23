@@ -662,6 +662,14 @@ final class WeatherLayerTests: XCTestCase {
         XCTAssertEqual(f["properties"]?["icon"]?.stringValue, "map-report-hail")
         let card = ReportsLayer.card(for: r)
         XCTAssertTrue(card.actions.contains { if case .directions = $0.kind { return true } else { return false } })
+        // Winter reports say what they are, how much and how long ago.
+        let ice = StormReport(id: "r2", source: .nwsLSR, category: .snow, typeText: "freezing rain", magnitude: 0.25, unit: "inch",
+                              point: GeoPoint(lat: 46.9, lon: -96.8), eventTime: now.addingTimeInterval(-40 * 60))
+        XCTAssertEqual(ReportsLayer.geoJSON([ice]).value["features"]?.arrayValue?.first?["properties"]?["label"]?.stringValue, "Freezing rain, 0.25 in")
+        let iceCard = ReportsLayer.card(for: ice, now: now)
+        XCTAssertEqual(iceCard.title, "Freezing rain, 0.25 in")
+        XCTAssertTrue(iceCard.rows[0].value.hasSuffix("(40 min ago)"), iceCard.rows[0].value)
+        XCTAssertTrue(iceCard.rows.contains { $0.value == "0.25 in" })
 
         let mdJSON = """
         {"id":"md1","number":1234,"issued":\(now.timeIntervalSinceReferenceDate - 3600),"areasAffected":"eastern ND","concerning":"Severe potential",

@@ -51,6 +51,54 @@ public struct StormReport: Codable, Identifiable, Hashable, Sendable {
         releasedTime.map { Spoken.minutesBetween(eventTime, $0) }
     }
 
+    /// The magnitude is how far you could see (blowing snow, dust), not an amount.
+    public var isVisibility: Bool {
+        let u = (unit ?? "").uppercased()
+        return u.hasPrefix("MILE") || u == "MI" || u == "MI."
+    }
+
+    /// A wind speed in mph (knots converted). nil for anything that isn't wind.
+    public var windMph: Double? {
+        guard category == .windGust, let m = magnitude else { return nil }
+        let u = (unit ?? "").uppercased()
+        return u.contains("KT") || u.contains("KNOT") ? m * Geo.mphPerKnot : m
+    }
+
+    /// Steady wind, not a gust ("HIGH SUST WINDS").
+    public var isSustainedWind: Bool { category == .windGust && typeText.contains("sustained") }
+
+    /// "6.5", "0.25", "12": two decimals at most, no trailing zeros.
+    public static func number(_ v: Double) -> String {
+        var s = String(format: "%.2f", v)
+        while s.hasSuffix("0") { s.removeLast() }
+        if s.hasSuffix(".") { s.removeLast() }
+        return s
+    }
+
+    /// The amount with its unit: "6.5 in", "61 mph", "visibility 0.25 mi". nil when the report has no number.
+    public var amountText: String? {
+        guard let m = magnitude else { return nil }
+        if let w = windMph { return "\(Int(w.rounded())) mph" }
+        if isVisibility { return "visibility \(Self.number(m)) mi" }
+        switch category {
+        case .hail, .snow, .heavyRain: return "\(Self.number(m)) in"
+        default: return [Self.number(m), unit?.lowercased() ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+        }
+    }
+
+    /// What it is, short, for lists and map labels: "Snow, 6.5 in", "Blizzard", "Freezing rain, 0.25 in",
+    /// "1.75\" hail", "61 mph gust", "Blowing snow, visibility 0.25 mi".
+    public var shortTitle: String {
+        if category == .hail, let m = magnitude { return String(format: "%.2f\" hail", m) }
+        if let w = windMph { return "\(Int(w.rounded())) mph \(isSustainedWind ? "sustained wind" : "gust")" }
+        switch category {
+        case .snow, .heavyRain, .other:
+            let name = typeText.isEmpty ? category.label : Spoken.capitalizeFirst(typeText)
+            return amountText.map { "\(name), \($0)" } ?? name
+        default: return category.label
+        }
+    }
+
     public var webLink: URL? {
         switch source {
         case .nwsLSR:
@@ -95,12 +143,13 @@ public enum ReportParsers {
         if t.contains("FUNNEL") { return .funnelCloud }
         if t.contains("WALL CLOUD") { return .wallCloud }
         if t.contains("HAIL") { return .hail }
-        if t.contains("WND GST") || t.contains("WIND GUST") || t.contains("MARINE TSTM WIND") { return .windGust }
+        if t.contains("WND GST") || t.contains("WIND GUST") || t.contains("MARINE TSTM WIND") || t.contains("SUST WIND") { return .windGust }
         if t.contains("WND DMG") || t.contains("WIND DAMAGE") || t == "DAMAGE" || t.contains("DOWNBURST") { return .windDamage }
         if t.contains("FLASH FLOOD") { return .flashFlood }
         if t.contains("FLOOD") { return .flood }
-        if t.contains("RAIN") { return .heavyRain }
+        // Winter types before rain: "FREEZING RAIN" is ice, not heavy rain.
         if t.contains("SNOW") || t.contains("ICE") || t.contains("SLEET") || t.contains("FREEZING") || t.contains("BLIZZARD") { return .snow }
+        if t.contains("RAIN") { return .heavyRain }
         return .other
     }
 
@@ -109,8 +158,16 @@ public enum ReportParsers {
             "TSTM WND GST": "thunderstorm wind gust", "NON-TSTM WND GST": "non-thunderstorm wind gust",
             "TSTM WND DMG": "thunderstorm wind damage", "NON-TSTM WND DMG": "wind damage",
             "MARINE TSTM WIND": "marine thunderstorm wind", "FUNNEL CLOUD": "funnel cloud",
+            "HIGH SUST WINDS": "high sustained winds",
         ]
         return map[t.uppercased()] ?? t.lowercased()
+    }
+
+    /// "&&" is only the end mark of the NWS text product.
+    static func lsrRemark(_ s: String?) -> String? {
+        guard var t = s?.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
+        while t.hasSuffix("&&") { t = String(t.dropLast(2)).trimmingCharacters(in: .whitespacesAndNewlines) }
+        return t.isEmpty ? nil : t
     }
 
     public static func parseLSR(_ data: Data) throws -> [StormReport] {
@@ -127,7 +184,7 @@ public enum ReportParsers {
                 id: id, source: .nwsLSR, category: lsrCategory(type), typeText: lsrSpokenType(type),
                 magnitude: (mag ?? 0) > 0 ? mag : nil, unit: p.unit,
                 measured: p.qualifier.map { $0.uppercased() == "M" },
-                reporter: p.source, place: p.city, county: p.county, state: p.state, remark: p.remark,
+                reporter: p.source, place: p.city, county: p.county, state: p.state, remark: lsrRemark(p.remark),
                 point: point, eventTime: valid, releasedTime: released, office: p.wfo)
         }
     }
@@ -144,8 +201,8 @@ public enum ReportParsers {
         if t.contains("wind") { return .windGust }
         if t.contains("flash flood") { return .flashFlood }
         if t.contains("flood") { return .flood }
+        if ["snow", "ice", "freezing", "blizzard", "sleet", "whiteout", "winter"].contains(where: t.contains) { return .snow }
         if t.contains("rain") { return .heavyRain }
-        if t.contains("snow") || t.contains("ice") || t.contains("freezing") { return .snow }
         return .other
     }
 
@@ -163,6 +220,7 @@ public enum ReportParsers {
             let lines = label.components(separatedBy: "\\n").map { $0.trimmingCharacters(in: .whitespaces) }
             var fields: [String: String] = [:]
             var typeLine: String?
+            var bare: [String] = []     // lines without a name, like "60 mph [Measured]"
             for l in lines {
                 if let c = l.range(of: ":") {
                     let k = l[..<c.lowerBound].trimmingCharacters(in: .whitespaces).lowercased()
@@ -170,6 +228,8 @@ public enum ReportParsers {
                     fields[k] = v
                 } else if typeLine == nil, !l.isEmpty {
                     typeLine = l
+                } else if !l.isEmpty {
+                    bare.append(l)
                 }
             }
             guard let type = typeLine, let timeStr = fields["time"], let time = WxDate.spaced(timeStr) else { continue }
@@ -178,17 +238,44 @@ public enum ReportParsers {
             var unit: String?
             if let size = fields["size"] ?? fields["hail size"], let v = firstNumber(size) { mag = v; unit = "Inch" }
             if let w = fields["wind"] ?? fields["wind speed"] ?? fields["speed"] ?? fields["gust"], let v = firstNumber(w) { mag = v; unit = "MPH" }
+            var measured: Bool?
+            for l in bare {
+                let low = l.lowercased()
+                guard let v = firstNumber(low) else { continue }
+                if mag == nil {
+                    if low.contains("mph") { mag = v; unit = "MPH" }
+                    else if low.contains("inch") || low.contains("\"") { mag = v; unit = "Inch" }
+                }
+                if low.contains("[measured]") { measured = true } else if low.contains("[estimated]") { measured = false }
+            }
             let notes = fields["notes"] ?? fields["comments"]
             if mag == nil, let n = notes {
-                if cat == .hail, let v = firstNumber(n), v < 8 { mag = v; unit = "Inch" }
-                if cat == .windGust, let v = firstNumber(n), v >= 30 { mag = v; unit = "MPH" }
+                // Only a number with its unit counts: "2 miles west of town" isn't 2 inch hail.
+                if cat == .hail, let v = number(in: n, before: ["inch", "in.", "in ", "\""]), v < 8 { mag = v; unit = "Inch" }
+                if cat == .windGust, let v = number(in: n, before: ["mph", "miles per hour"]), v >= 30 { mag = v; unit = "MPH" }
             }
             out.append(StormReport(
                 id: "SN|\(lat),\(lon)|\(timeStr)|\(type)", source: .spotterNetwork, category: cat, typeText: type.lowercased(),
-                magnitude: mag, unit: unit, reporter: fields["reported by"], remark: notes?.isEmpty == true ? nil : notes,
+                magnitude: (mag ?? 0) > 0 ? mag : nil, unit: unit, measured: measured, reporter: fields["reported by"],
+                remark: notes?.isEmpty == true || notes?.lowercased() == "none" ? nil : notes,
                 point: GeoPoint(lat: lat, lon: lon), eventTime: time, releasedTime: nil))
         }
         return out
+    }
+
+    /// The first number followed right away by one of `units` ("wind gusts of 60 MPH" → 60).
+    static func number(in s: String, before units: [String]) -> Double? {
+        var rest = Substring(s.lowercased() + " ")
+        while let start = rest.firstIndex(where: \.isNumber) {
+            // Include a leading point: ".75 inch".
+            var from = start
+            if start > rest.startIndex, rest[rest.index(before: start)] == "." { from = rest.index(before: start) }
+            let end = rest[start...].firstIndex { !($0.isNumber || $0 == ".") } ?? rest.endIndex
+            let after = rest[end...].drop { $0 == " " || $0 == "-" }
+            if units.contains(where: { after.hasPrefix($0) }), let v = Double(rest[from..<end]) { return v }
+            rest = rest[end...]
+        }
+        return nil
     }
 
     static func firstNumber(_ s: String) -> Double? {
@@ -217,20 +304,30 @@ public enum ReportParsers {
 
     public static func mpingCategory(_ category: String, _ description: String) -> ReportCategory {
         let c = category.lowercased(), d = description.lowercased()
+        if c.contains("winter") { return .snow }                 // "Winter Weather Impacts": closed roads, damage from ice
+        if c.contains("visibility") { return d.contains("snow") ? .snow : .other }
         if c.contains("tornado") { return d.contains("funnel") ? .funnelCloud : .tornado }
         if c.contains("hail") { return .hail }
         if c.contains("wind") { return .windDamage }
         if c.contains("flood") { return d.contains("flash") ? .flashFlood : .flood }
         if c.contains("rain") || c.contains("snow") {
-            return d.contains("snow") || d.contains("ice") || d.contains("sleet") || d.contains("freezing") ? .snow : .heavyRain
+            return ["snow", "ice", "sleet", "freezing", "graupel"].contains(where: d.contains) ? .snow : .heavyRain
         }
         return .other
+    }
+
+    /// "Rain/Snow" is mPING's name for every kind of precipitation, so only what fell is said ("snow and/or graupel").
+    static func mpingTypeText(_ category: String, _ description: String) -> String {
+        let c = category.lowercased(), d = description.lowercased()
+        if d.isEmpty { return c }
+        return c.contains("rain") && c.contains("snow") ? d : "\(c), \(d)"
     }
 
     public static func parseMPing(_ data: Data) throws -> [StormReport] {
         let page = try JSONDecoder().decode(MPingPage.self, from: data)
         return (page.results ?? []).compactMap { r in
             guard let cat = r.category, let t = WxDate.iso(r.obtime), let p = r.geom?.point else { return nil }
+            guard cat.lowercased() != "test" else { return nil }
             let desc = r.description ?? ""
             let category = mpingCategory(cat, desc)
             var mag: Double?
@@ -238,7 +335,7 @@ public enum ReportParsers {
             if category == .hail, let open = desc.firstIndex(of: "("), let v = firstNumber(String(desc[open...])) { mag = v; unit = "Inch" }
             return StormReport(
                 id: "MP|\(r.id.map(String.init) ?? "\(t)|\(p.lat),\(p.lon)")", source: .mping, category: category,
-                typeText: desc.isEmpty ? cat.lowercased() : "\(cat.lowercased()), \(desc.lowercased())",
+                typeText: mpingTypeText(cat, desc),
                 magnitude: mag, unit: unit, reporter: "mPING user", point: p, eventTime: t, releasedTime: nil)
         }
     }
@@ -279,18 +376,20 @@ public struct ReportPhraser {
             if let m = r.magnitude { return Spoken.hail(m, style: phrasing.hailStyle) }
             return "hail"
         case .windGust:
-            if let m = r.magnitude {
-                let unitIsKnots = (r.unit ?? "").uppercased().contains("KT")
-                let mph = Int((unitIsKnots ? m * Geo.mphPerKnot : m).rounded())
-                return "a \(mph) mile per hour wind gust"
+            if let w = r.windMph {
+                let mph = Int(w.rounded())
+                return r.isSustainedWind ? "sustained winds of \(mph) miles per hour" : "a \(mph) mile per hour wind gust"
             }
-            return "a damaging wind gust"
+            return r.isSustainedWind ? "high sustained winds" : "a damaging wind gust"
         case .tornado:
             return r.typeText.contains("waterspout") ? "a waterspout" : "a tornado"
         case .funnelCloud: return "a funnel cloud"
         case .wallCloud: return r.typeText.contains("rotat") ? "a rotating wall cloud" : "a wall cloud"
         case .heavyRain, .snow:
-            if let m = r.magnitude { return "\(Spoken.inches(m)) of \(r.typeText)" }
+            if let m = r.magnitude {
+                if r.isVisibility { return "\(r.typeText) with visibility \(Self.spokenMiles(m))" }
+                return "\(Self.spokenAmount(m)) of \(r.typeText)"
+            }
             return r.typeText
         case .windDamage:
             return r.typeText.contains("damage") ? r.typeText : "wind damage"
@@ -299,10 +398,25 @@ public struct ReportPhraser {
         }
     }
 
+    /// "29 inches", "1 and a half inches", "quarter inch".
+    static func spokenAmount(_ inches: Double) -> String {
+        let s = Spoken.inches(inches)
+        return inches > 1 && s.hasSuffix(" inch") ? s + "es" : s
+    }
+
+    /// "a quarter mile", "half a mile", "0.1 miles", "3 miles".
+    static func spokenMiles(_ m: Double) -> String {
+        switch m {
+        case 0.25: return "a quarter mile"
+        case 0.5: return "half a mile"
+        case 0.75: return "three quarters of a mile"
+        case 1: return "1 mile"
+        default: return "\(StormReport.number(m)) miles"
+        }
+    }
+
     public func title(_ r: StormReport, from ref: GeoPoint?) -> String {
-        var t = r.category.label
-        if r.category == .hail, let m = r.magnitude { t = String(format: "%.2f\" hail", m) }
-        if r.category == .windGust, let m = r.magnitude { t = "\(Int(m)) mph gust" }
+        var t = r.shortTitle
         if let ref = ref {
             let d = Geo.distanceMiles(ref, r.point)
             t += " · \(Int(d.rounded())) mi \(Compass.abbreviation(for: Geo.bearing(from: ref, to: r.point)))"
@@ -344,7 +458,7 @@ public struct ReportPhraser {
         if settings.sayReporter, let who = reporterPhrase(r) {
             core = "\(who) \(verb) \(what)\(place)\(rel)"
         } else {
-            core = "\(what) was \(verb)\(place)\(rel)"
+            core = "\(what) \(what.hasPrefix("sustained winds") || what.hasPrefix("high sustained winds") ? "were" : "was") \(verb)\(place)\(rel)"
         }
         s.append(time.isEmpty ? Spoken.capitalizeFirst(core) : time + core)
         if settings.sayRemarks, let rem = r.remark, !rem.isEmpty { s.append("Remarks: " + Spoken.normalizeForSpeech(TimeText.normalize(rem))) }
