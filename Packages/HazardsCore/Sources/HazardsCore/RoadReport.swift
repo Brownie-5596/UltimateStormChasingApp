@@ -178,15 +178,21 @@ public struct StateRoads: Codable, Hashable, Sendable {
     public var backup: Bool
     /// Part of the feed failed ("crash list didn't load").
     public var missing: [String]
+    /// "No travel advised: Rosebud Reservation": in the feed, but with no place the map can draw.
+    public var undrawn: [String]?
+    /// Rest areas the state's alerts call closed.
+    public var closedStops: [GeoPoint]?
 
     public init(state: HazardState, reports: [RoadReport], checked: Date, sourceTime: Date? = nil, backup: Bool = false,
-                missing: [String] = []) {
+                missing: [String] = [], undrawn: [String] = [], closedStops: [GeoPoint] = []) {
         self.state = state
         self.reports = reports
         self.checked = checked
         self.sourceTime = sourceTime
         self.backup = backup
         self.missing = missing
+        self.undrawn = undrawn.isEmpty ? nil : undrawn
+        self.closedStops = closedStops.isEmpty ? nil : closedStops
     }
 }
 
@@ -227,10 +233,14 @@ public struct RoadFeedStatus: Hashable, Sendable {
         guard let src = roads.sourceTime else { return ours }
         let theirs = max(0, now.timeIntervalSince(src))
         // South Dakota rewrites its files every few minutes, and so does Iowa for its copies; North Dakota only when
-        // something changes.
-        let normal: TimeInterval = state == .nd && !roads.backup ? 90 * 60 : 40 * 60
+        // something changes, which can be hours apart on a quiet evening (the status says how long ago).
+        let normal: TimeInterval = state == .nd && !roads.backup ? 6 * 3600 : 40 * 60
         return theirs > normal ? max(ours, theirs) : ours
     }
+
+    /// Downloaded recently enough to still draw and warn about. It goes by our download, not the state's own time: a
+    /// closure in a file the state hasn't touched since yesterday is still what the state says now.
+    public func isKept(now: Date) -> Bool { roads.map { now.timeIntervalSince($0.checked) <= Self.dropAfter } ?? false }
 
     public func freshness(now: Date) -> RoadFreshness {
         guard let age = age(now: now) else { return .never }
@@ -240,7 +250,7 @@ public struct RoadFeedStatus: Hashable, Sendable {
     /// Complete and current: safe to say "none reported".
     public func isTrustworthy(now: Date) -> Bool {
         guard let roads else { return false }
-        return freshness(now: now).isCurrent && !roads.backup && roads.missing.isEmpty
+        return freshness(now: now).isCurrent && !roads.backup && roads.missing.isEmpty && roads.undrawn == nil
     }
 
     public var closures: Int { roads?.reports.filter { $0.kind == .closed }.count ?? 0 }
@@ -255,6 +265,7 @@ public struct RoadFeedStatus: Hashable, Sendable {
         var found: [String] = []
         if closures > 0 { found.append(closures == 1 ? "1 closure" : "\(closures) closures") }
         if noTravel > 0 { found.append("\(noTravel) no travel advised") }
+        if let u = roads.undrawn { found.append("not on the map: \(u.joined(separator: ", "))") }
         if !freshness(now: now).isCurrent {
             let had = found.isEmpty ? "" : " It showed \(found.joined(separator: ", "))."
             return "Old: from \(ago). Couldn't get a newer one.\(had) Roads may have closed since."
@@ -264,7 +275,9 @@ public struct RoadFeedStatus: Hashable, Sendable {
             return "Checked \(ago), but \(roads.missing.joined(separator: " and ")) didn't load. "
                 + (found.isEmpty ? "Closures may be missing." : found.joined(separator: ", ") + ".")
         }
-        return (found.isEmpty ? "No closures reported" : found.joined(separator: ", ")) + ". Checked \(ago)."
+        let theirs = roads.sourceTime.map { now.timeIntervalSince($0) } ?? 0
+        return (found.isEmpty ? "No closures reported" : Spoken.capitalizeFirst(found.joined(separator: ", "))) + ". Checked \(ago)."
+            + (theirs > 3600 ? " The state last changed its road list \(HazardWords.ago(theirs))." : "")
     }
 }
 

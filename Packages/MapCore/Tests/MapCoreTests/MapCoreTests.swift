@@ -434,6 +434,10 @@ final class AheadOfMeTests: XCTestCase {
         XCTAssertNil(n.say, "never over a warning")
         XCTAssertEqual(gate.next([closed, quiet], now: t + 5, mayTalk: true).say?.id, "c", "said once the warning is done")
         XCTAssertNil(gate.next([quiet], now: t + 60, mayTalk: true).say)
+        let sign = DrivingAlert(id: "s", title: "S", spoken: "S", miles: 0.2, systemImage: "x", priority: 2)
+        let second = DrivingAlert(id: "c2", title: "C", spoken: "C", miles: 1, systemImage: "x", priority: 3)
+        XCTAssertNil(gate.next([sign], now: t + 8, mayTalk: true).say)
+        XCTAssertEqual(gate.next([sign, second], now: t + 9, mayTalk: true).say?.id, "c2", "a safety alert doesn't wait for the spacing")
     }
 }
 

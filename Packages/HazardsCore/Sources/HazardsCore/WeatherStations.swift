@@ -24,10 +24,12 @@ public struct RoadOb: Codable, Hashable, Sendable, Identifiable {
     public var codes: [String]
     /// A road weather station (not an airport).
     public var roadStation: Bool
+    /// Its temperatures come in steps of 3°F, so two readings 3° apart may be equal.
+    public var coarse: Bool
 
     public init(id: String, name: String, point: GeoPoint, time: Date, surfaceF: Double? = nil, airF: Double? = nil, dewF: Double? = nil,
                 visibilityMiles: Double? = nil, gustMPH: Double? = nil, precipHour: Double? = nil, pavement: Pavement? = nil, codes: [String] = [],
-                roadStation: Bool = false) {
+                roadStation: Bool = false, coarse: Bool = false) {
         self.id = id
         self.name = name
         self.point = point
@@ -41,6 +43,7 @@ public struct RoadOb: Codable, Hashable, Sendable, Identifiable {
         self.pavement = pavement
         self.codes = codes
         self.roadStation = roadStation
+        self.coarse = coarse
     }
 
     /// Readings older than this aren't used for anything.
@@ -77,7 +80,8 @@ public enum StationFeeds {
         }
     }
 
-    /// Minnesota's road stations.
+    /// Minnesota's road stations. Everything comes in steps (temperatures of 3°F, visibility of 3 miles), so "0 miles"
+    /// only means under about 3 miles: not enough to call a whiteout, and it's left out.
     public static let minnesotaURL = URL(string: "https://api-511x-mn.carsprogram.org/rwis/map-features")!
     public static func minnesota(_ data: Data) throws -> [RoadOb] {
         try J.features(data, "Minnesota's road stations").compactMap { f in
@@ -87,8 +91,8 @@ public enum StationFeeds {
             for d in (p["rwisData"] as? [[String: Any]]) ?? [] { if let n = J.text(d["name"]) { v[n] = d["value"] } }
             return RoadOb(id: "mn-\(J.text(p["id"]) ?? "")", name: [J.text(p["name"]), J.text(p["route"])].compactMap { $0 }.joined(separator: ", "),
                           point: pt, time: t, surfaceF: lead(v["PAVEMENT_SURFACE_TEMPERATURE"]).flatMap(temp), airF: lead(v["TEMP_AIR_TEMPERATURE"]).flatMap(temp),
-                          dewF: lead(v["TEMP_DEW_POINT"]).flatMap(temp), visibilityMiles: lead(v["VIS_VISIBILITY"]), gustMPH: lead(v["WIND_MAX_SPEED"]),
-                          precipHour: lead(v["PRECIP_PAST_HOUR"]), pavement: pavement(J.text(v["PAVEMENT_SURFACE_STATUS"])), roadStation: true)
+                          dewF: lead(v["TEMP_DEW_POINT"]).flatMap(temp), visibilityMiles: lead(v["VIS_VISIBILITY"]).flatMap { $0 > 0 ? $0 : nil }, gustMPH: lead(v["WIND_MAX_SPEED"]),
+                          precipHour: lead(v["PRECIP_PAST_HOUR"]), pavement: pavement(J.text(v["PAVEMENT_SURFACE_STATUS"])), roadStation: true, coarse: true)
         }
     }
 
@@ -159,7 +163,7 @@ public enum BlackIce {
         if freezing { why.append("freezing rain or drizzle reported") }
         if let s = o.surfaceF {
             // Frost needs the pavement below freezing and at or below the dew point.
-            let frost = o.dewF.map { s <= 32 && $0 >= s } ?? false
+            let frost = o.dewF.map { s <= 32 && $0 >= s + (o.coarse ? 3 : 0) } ?? false
             let moist = o.pavement == .wet || o.pavement == .frozen || freezing || rain || snow || wetHour
             let temp = "pavement \(Int(s.rounded()))°F"
             if o.pavement == .frozen, s <= 34 { return IceCall(risk: .roads, reasons: [temp, "the station senses ice, snow or frost on the road"] + why) }

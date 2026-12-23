@@ -57,7 +57,7 @@ public final class HazardStore: @unchecked Sendable {
     /// Everything still worth showing, with each state's age.
     public func shown(now: Date) -> [(roads: StateRoads, old: Bool)] {
         locked { Array(_statuses.values) }.sorted { $0.state.rawValue < $1.state.rawValue }.compactMap { s in
-            guard let roads = s.roads, let age = s.age(now: now), age <= RoadFeedStatus.dropAfter else { return nil }
+            guard let roads = s.roads, s.isKept(now: now) else { return nil }
             return (roads, !s.freshness(now: now).isCurrent)
         }
     }
@@ -70,7 +70,7 @@ public final class HazardStore: @unchecked Sendable {
         var out: [DrivingAlert] = []
         for (state, index) in indexes {
             // Old closures still count (with their age): a road that was closed an hour ago probably still is.
-            guard let age = statuses[state]?.age(now: now), age <= RoadFeedStatus.dropAfter else { continue }
+            guard let status = statuses[state], status.isKept(now: now), let age = status.age(now: now) else { continue }
             for hit in index.ahead(ctx, now: now, sameRoadMiles: s.sameRoadMiles, straightMiles: s.straightMiles)
             where hit.report.kind == .closed ? s.closedAhead : s.noTravelAhead {
                 out.append(RoadAheadWords.alert(hit, age: age, layerID: layerID))
@@ -88,6 +88,7 @@ public final class HazardStore: @unchecked Sendable {
         let parts = bad.map { s -> String in
             guard let age = s.age(now: now), let roads = s.roads else { return "\(s.state.rawValue) couldn't be checked" }
             if !s.freshness(now: now).isCurrent { return "\(s.state.rawValue) is from \(HazardWords.ago(age))" }
+            if let u = roads.undrawn { return "\(s.state.rawValue) also reports \(u.joined(separator: ", ")), which the map can't draw" }
             return roads.backup ? "\(s.state.rawValue) is from a backup without all closures" : "\(s.state.rawValue) is incomplete"
         }
         return "Road reports: \(parts.joined(separator: "; ")). Roads may be closed without showing here."

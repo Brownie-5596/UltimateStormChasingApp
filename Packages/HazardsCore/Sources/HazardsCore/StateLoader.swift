@@ -34,49 +34,61 @@ public struct StateLoader: Sendable {
         async let roads = http.fetch(NorthDakota.url("roads"))
         async let alerts = http.fetch(NorthDakota.url("alerts"))
         async let areas = http.fetch(NorthDakota.url("travelalerts"))
-        async let ess = http.fetch(NorthDakota.url("ess"))
         // The road file carries the closures, so it has to load.
         let r = try await roads
         var reports = try NorthDakota.roads(r.data)
         var missing: [String] = []
-        var written = [r.modified].compactMap { $0 }
+        var closedStops: [GeoPoint] = [], undrawn: [String] = []
         do {
             let a = try await alerts
-            reports += try NorthDakota.alerts(a.data, now: now)
-            if let m = a.modified { written.append(m) }
+            reports += try NorthDakota.alerts(a.data, now: now, roads: reports)
+            closedStops = (try? NorthDakota.closedRestAreas(a.data, now: now)) ?? []
         } catch { missing.append("the crash and closure alerts") }
         do {
             let t = try await areas
             reports += try NorthDakota.travelAlerts(t.data)
-            if let m = t.modified { written.append(m) }
+            undrawn = try NorthDakota.undrawn(t.data)
         } catch { missing.append("the no-travel areas") }
-        // Road reports are only rewritten when someone changes one, so a quiet evening isn't a broken feed. The
-        // weather station file changes all the time: it shows the state's files are still being updated.
-        if let m = (try? await ess)?.modified { written.append(m) }
-        return StateRoads(state: .nd, reports: reports, checked: now, sourceTime: written.max(), missing: missing)
+        // The road file is only rewritten when someone changes a report; its own time is what the status shows.
+        return StateRoads(state: .nd, reports: reports, checked: now, sourceTime: r.modified, missing: missing, undrawn: undrawn, closedStops: closedStops)
     }
 
     private func southDakota(_ now: Date) async throws -> StateRoads {
         async let segments = http.fetch(SouthDakota.segmentsURL)
         async let conditions = http.fetch(SouthDakota.conditionsURL)
         async let lines = http.fetch(SouthDakota.eventLinesURL)
+        async let areas = http.fetch(SouthDakota.areasURL)
         let c = try await conditions
         var reports = try SouthDakota.conditions(segments: try await segments.data, conditions: c.data, updated: c.modified)
         var missing: [String] = []
-        var details: [Data] = []
-        await withTaskGroup(of: Data?.self) { group in
-            for k in SouthDakota.eventKinds { group.addTask { try? await http.fetch(SouthDakota.iconsURL(k)).data } }
-            for await d in group { if let d { details.append(d) } }
+        // Every one of these is rewritten every few minutes, so the oldest one tells how old the closures are.
+        var written = [c.modified]
+        var details: [Data] = [], undrawn: [String] = []
+        await withTaskGroup(of: HazardReply?.self) { group in
+            for k in SouthDakota.eventKinds { group.addTask { try? await http.fetch(SouthDakota.iconsURL(k)) } }
+            for await d in group { if let d { details.append(d.data); written.append(d.modified) } }
         }
         if details.count < SouthDakota.eventKinds.count { missing.append("some of the event list") }
-        do { reports += try SouthDakota.events(lines: try await lines.data, details: details) } catch { missing.append("the closure list") }
-        return StateRoads(state: .sd, reports: reports, checked: now, sourceTime: c.modified, missing: missing)
+        do {
+            let l = try await lines
+            reports += try SouthDakota.events(lines: l.data, details: details)
+            written.append(l.modified)
+        } catch { missing.append("the closure list") }
+        do {
+            let a = try await areas
+            let found = try SouthDakota.areas(a.data)
+            reports += found.reports
+            undrawn = found.undrawn
+            written.append(a.modified)
+        } catch { missing.append("the county no travel list") }
+        return StateRoads(state: .sd, reports: reports, checked: now, sourceTime: written.compactMap { $0 }.min(), missing: missing, undrawn: undrawn)
     }
 
     private func minnesota(_ now: Date) async throws -> StateRoads {
         async let conditions = midwest(.mn)
         var reports = try Minnesota.events(try await http.fetch(Minnesota.eventsURL).data)
-        var missing: [String] = []
+        // There's always some closure or crash in Minnesota. A wrong request also gets an empty list and no error.
+        var missing = reports.isEmpty ? ["the closure list"] : []
         do {
             let c = try await conditions
             reports += c.reports

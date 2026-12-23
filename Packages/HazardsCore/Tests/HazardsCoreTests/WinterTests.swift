@@ -99,6 +99,7 @@ final class WinterTests: XCTestCase {
         let ctx = AheadContext(position: home, heading: 0, speedMPH: 40)
         let a = try XCTUnwrap(w.whiteoutAlerts(ctx, now: now, layerID: "hazards.whiteout").first)
         XCTAssertTrue(a.spoken.hasPrefix("Low visibility. A quarter mile at a station 9 miles away. The nearest place to stop is Finley, 6 miles"), a.spoken)
+        XCTAssertTrue(a.spoken.hasSuffix("The way there isn't checked."))
         w.setObs([ob(vis: 0.25, age: 7200)], from: StationFeeds.minnesotaURL)
         XCTAssertTrue(w.whiteoutAlerts(ctx, now: now, layerID: "x").isEmpty, "an old reading")
         w.setObs([ob(vis: 3)], from: StationFeeds.minnesotaURL)

@@ -94,6 +94,8 @@ public struct WhiteoutCall: Hashable, Sendable {
         public var refuge: Refuge
         public var miles: Double
         public var bearing: Double
+        /// A road reported closed, or a no travel area, seems to be in the way.
+        public var pastClosure = false
         public var id: String { refuge.id }
     }
     public var station: RoadOb
@@ -122,22 +124,24 @@ public enum Whiteout {
             .filter { $0.miles <= stationMiles }.min { $0.miles < $1.miles }
     }
 
-    /// The nearest places, always at least one town. Straight-line miles: the roads aren't checked.
-    public static func choices(near you: GeoPoint, refuges: [Refuge], towns: [LocalTown], count: Int = 3) -> [WhiteoutCall.Choice] {
+    /// The nearest places, always at least one town, with the ones past a known closure last. Straight-line miles: the
+    /// real way there isn't checked.
+    public static func choices(near you: GeoPoint, refuges: [Refuge], towns: [LocalTown], count: Int = 3, pastClosure: (GeoPoint) -> Bool = { _ in false }) -> [WhiteoutCall.Choice] {
         func choice(_ r: Refuge) -> WhiteoutCall.Choice {
-            .init(refuge: r, miles: Geo.distanceMiles(you, r.point), bearing: Geo.bearing(from: you, to: r.point))
+            .init(refuge: r, miles: Geo.distanceMiles(you, r.point), bearing: Geo.bearing(from: you, to: r.point), pastClosure: pastClosure(r.point))
         }
+        func better(_ a: WhiteoutCall.Choice, _ b: WhiteoutCall.Choice) -> Bool { a.pastClosure == b.pastClosure ? a.miles < b.miles : b.pastClosure }
         let t = towns.filter { abs($0.point.lat - you.lat) < 0.7 && abs($0.point.lon - you.lon) < 1 }
-            .map { choice(Refuge(kind: .town, name: "\($0.name), \($0.state)", point: $0.point)) }.sorted { $0.miles < $1.miles }
-        let other = refuges.map(choice).filter { $0.miles <= 40 }.sorted { $0.miles < $1.miles }
-        var out = Array((t.prefix(count) + other.prefix(count)).sorted { $0.miles < $1.miles }.prefix(count))
+            .map { choice(Refuge(kind: .town, name: "\($0.name), \($0.state)", point: $0.point)) }.sorted(by: better)
+        let other = refuges.map(choice).filter { $0.miles <= 40 }.sorted(by: better)
+        var out = Array((t.prefix(count) + other.prefix(count)).sorted(by: better).prefix(count))
         if let first = t.first, !out.contains(where: { $0.refuge.kind == .town }) { out[out.count - 1] = first }
-        return out.sorted { $0.miles < $1.miles }
+        return out.sorted(by: better)
     }
 
-    public static func call(you: GeoPoint, obs: [RoadOb], refuges: [Refuge], towns: [LocalTown], limit: Double, now: Date) -> WhiteoutCall? {
+    public static func call(you: GeoPoint, obs: [RoadOb], refuges: [Refuge], towns: [LocalTown], limit: Double, now: Date, pastClosure: (GeoPoint) -> Bool = { _ in false }) -> WhiteoutCall? {
         guard let s = station(near: you, obs: obs, limit: limit, now: now) else { return nil }
-        return WhiteoutCall(station: s.ob, stationMiles: s.miles, choices: choices(near: you, refuges: refuges, towns: towns))
+        return WhiteoutCall(station: s.ob, stationMiles: s.miles, choices: choices(near: you, refuges: refuges, towns: towns, pastClosure: pastClosure))
     }
 
     static func visibility(_ v: Double) -> String {
@@ -156,15 +160,18 @@ public enum Whiteout {
         let v = c.station.visibilityMiles ?? 0
         var title = "Visibility \(shortVisibility(v)) \(c.stationMiles < 3 ? "here" : "\(Int(c.stationMiles.rounded())) mi away")"
         var spoken = "Low visibility. \(Spoken.capitalizeFirst(visibility(v))) at a station \(c.stationMiles < 3 ? "right by you" : "\(Spoken.distance(c.stationMiles)) away")."
-        if let n = c.choices.first {
+        if let n = c.choices.first, n.pastClosure {
+            title += " · places to stop are past a closure"
+            spoken += " The places to stop near you all seem to be past a road reported closed."
+        } else if let n = c.choices.first {
             let turn = RelativeDirection.phrase(bearing: n.bearing, heading: heading) ?? "to the \(Compass.name(for: n.bearing))"
             title += " · nearest: \(n.refuge.name), \(AheadOfMe.shortDistance(n.miles))"
             spoken += " The nearest place to stop is \(n.refuge.name.replacingOccurrences(of: ", [A-Z]{2}$", with: "", options: .regularExpression)), "
-                + (n.miles < 1 ? "right here." : "\(Spoken.distance(n.miles)) \(turn).")
+                + (n.miles < 1 ? "right here." : "\(Spoken.distance(n.miles)) \(turn). The way there isn't checked.")
         }
-        // Again only if it gets clearly worse, or when the 15 minutes are over.
+        // Below a closed road (3): that one has to be said first. Again only if it gets clearly worse, or when the 15 minutes are over.
         return DrivingAlert(id: "\(layerID).\(v < 0.375 ? "quarter" : "half")", title: title, spoken: spoken, miles: 0, systemImage: "eye.slash.fill",
-                            color: "#FF2D55", priority: 3, layerID: layerID)
+                            color: "#FF2D55", priority: 2, layerID: layerID)
     }
 }
 

@@ -105,8 +105,8 @@ public final class WhiteoutLayer: MapLayerModule {
         if let d = MapYou.shared.distanceText(to: p) { rows.append(.init("From you", d)) }
         if let n = f.string("note"), !n.isEmpty { rows.append(.init("Details", n)) }
         return MapDetailCard(id: "\(info.id).\(id)", title: f.string("name") ?? k.label, subtitle: k.label, systemImage: k.symbol, color: "#1E8E3E", rows: rows,
-                             text: k == .town ? "A small town may have nothing open. Distance is in a straight line; the way there isn't checked for closures."
-                                 : "Distance is in a straight line; the way there isn't checked for closures.",
+                             text: k == .town ? "A small town may have nothing open. Distance is in a straight line; the real way there isn't checked."
+                                 : "Distance is in a straight line; the real way there isn't checked.",
                              actions: [.init("Directions", systemImage: "arrow.triangle.turn.up.right.diamond", .directions(p)), all], layerID: info.id)
     }
 

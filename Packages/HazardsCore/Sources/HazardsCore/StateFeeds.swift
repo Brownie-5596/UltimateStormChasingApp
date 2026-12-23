@@ -1,5 +1,6 @@
 import Foundation
 import StormRadioCore
+import MapCore
 
 /// Is it the season when the winter road reports must have something in them?
 enum Season {
@@ -66,8 +67,15 @@ public enum NorthDakota {
     }
 
     /// `alerts.json`: crashes, closures and warnings at a spot.
-    public static func alerts(_ data: Data, now: Date) throws -> [RoadReport] {
-        try J.features(data, "North Dakota's alerts").compactMap { f in
+    /// `roads` (the same state's road list) tells where the highway is divided: only there does an alert's direction
+    /// mean one side. Everywhere else it is just the way the state's mileposts run.
+    public static func alerts(_ data: Data, now: Date, roads: [RoadReport] = []) throws -> [RoadReport] {
+        let divided = roads.filter { $0.direction != nil }
+        func side(_ d: Double?, _ route: String, _ text: String, _ at: GeoPoint?) -> Double? {
+            guard let d, let at, let key = RoadText.routeKey(route, state: .nd), !RoadText.matches("both directions|all lanes|both lanes", text) else { return nil }
+            return divided.contains { $0.direction == d && $0.routeKey == key && LineTools.distance(from: at, to: $0.lines) <= 0.15 } ? d : nil
+        }
+        return try J.features(data, "North Dakota's alerts").compactMap { f in
             guard let p = f["properties"] as? [String: Any], let route = J.text(p["HwyDesc"]) else { return nil }
             let icon = J.text(p["MapIconID"]) ?? "", desc = J.text(p["ConditionDesc"]) ?? "Alert"
             let comment = J.text(p["Comment"])
@@ -85,10 +93,20 @@ public enum NorthDakota {
             let first = kind == .closed ? "Closed" : kind == .noTravel ? "No travel advised" : (desc == "Warning" ? "Caution" : desc)
             return RoadReport(id: "nd-alert-\(J.text(f["id"]) ?? route)", state: .nd, kind: kind,
                               condition: kind == .closed ? .closed : kind == .noTravel ? .noTravel : .unknown, ice: RoadText.saysIce(text),
-                              route: route, direction: compass(J.text(p["Direction"])), title: "\(route): \(first)",
+                              route: route, direction: side(compass(J.text(p["Direction"])), route, text, g.point ?? g.lines.first?.first), title: "\(route): \(first)",
                               place: J.text(p["PublicFrom"]).flatMap { $0.hasPrefix("No landmarks") ? nil : "Near \($0)" },
                               detail: comment == desc ? nil : comment, updated: J.local(p["ModifyTime"], zone: zone),
                               starts: J.local(p["EventStartDateTime"], zone: zone), lines: g.lines, point: g.point)
+        }
+    }
+
+    /// Where the alerts say a rest area is closed (the rest area list itself doesn't say).
+    public static func closedRestAreas(_ data: Data, now: Date) throws -> [GeoPoint] {
+        try J.features(data, "North Dakota's alerts").compactMap { f in
+            guard let p = f["properties"] as? [String: Any], RoadText.matches("\\brest area\\b.*\\bclosed\\b|\\bclosed\\b.*\\brest area\\b", J.text(p["Comment"]) ?? "") else { return nil }
+            if let end = J.local(p["EffectiveUntil"], zone: zone), end < now.addingTimeInterval(-3600) { return nil }
+            let g = J.geometry(f["geometry"])
+            return g.point ?? g.lines.first?.first
         }
     }
 
@@ -98,13 +116,24 @@ public enum NorthDakota {
         try J.features(data, "North Dakota's travel alerts").compactMap { f in
             let p = f["properties"] as? [String: Any] ?? [:]
             let g = J.geometry(f["geometry"])
-            guard !g.areas.isEmpty else { return nil }
+            // One that can't be drawn is reported by `undrawn`.
+            guard !g.areas.isEmpty || !g.lines.isEmpty || g.point != nil else { return nil }
             let type = J.text(p["TypeDesc"]) ?? "Travel alert"
             let no = J.text(p["AlertTypeID"])?.lowercased() == "nta" || RoadText.saysNoTravel(type)
             let detail = [J.text(p["WeatherCond"]).map { "Weather: \($0)" }, J.text(p["RoadCond"]).map { "Roads: \($0)" }].compactMap { $0 }
             return RoadReport(id: "nd-area-\(J.text(f["id"]) ?? J.text(p["Description"]) ?? type)", state: .nd, kind: no ? .noTravel : .incident,
                               condition: no ? .noTravel : .unknown, title: no ? "No travel advised" : type, place: J.text(p["Description"]),
-                              detail: detail.isEmpty ? nil : detail.joined(separator: ". "), updated: J.local(p["ModifyTime"], zone: zone), areas: g.areas)
+                              detail: detail.isEmpty ? nil : detail.joined(separator: ". "), updated: J.local(p["ModifyTime"], zone: zone),
+                              lines: g.lines, areas: g.areas, point: g.areas.isEmpty && g.lines.isEmpty ? g.point : nil)
+        }
+    }
+
+    /// Travel alerts without a usable place, in words.
+    static func undrawn(_ data: Data) throws -> [String] {
+        try J.features(data, "North Dakota's travel alerts").compactMap { f in
+            let g = J.geometry(f["geometry"]), p = f["properties"] as? [String: Any] ?? [:]
+            guard g.areas.isEmpty, g.lines.isEmpty, g.point == nil else { return nil }
+            return [J.text(p["TypeDesc"]) ?? "Travel alert", J.text(p["Description"])].compactMap { $0 }.joined(separator: ": ")
         }
     }
 
@@ -130,6 +159,36 @@ public enum SouthDakota {
     public static let eventLinesURL = URL(string: base + "geojson/icons/metadata/event_condition_lines.geojson")!
     public static func iconsURL(_ kind: String) -> URL { URL(string: base + "geojson/icons/metadata/icons.\(kind).geojson")! }
     public static let eventKinds = ["incidents-accidents", "obstructions", "disasters", "road-work"]
+
+    /// Counties and reservations with "no travel advised" or closed roads.
+    public static let areasURL = URL(string: base + "geojson/icons/metadata/active_jurisdictions.geojson")!
+
+    /// The county and reservation list. It was empty when this was written (Dec 23, 2026), so the exact words aren't
+    /// known: whatever has no county shape or no clear meaning comes back in `undrawn`, to be shown as text.
+    public static func areas(_ data: Data, counties: () -> [CountyShape] = { CountyIndex.shared.counties }) throws -> (reports: [RoadReport], undrawn: [String]) {
+        let feats = try J.features(data, "South Dakota's county travel list")
+        guard !feats.isEmpty else { return ([], []) }
+        let shapes = counties().filter { $0.state == "SD" }
+        var out: [RoadReport] = [], undrawn: [String] = []
+        for f in feats {
+            let p = f["properties"] as? [String: Any] ?? [:]
+            let name = J.text(p["jurisdiction"]) ?? "Unnamed area"
+            let words = (J.text(p["restriction"]) ?? "Travel restriction").replacingOccurrences(of: "_", with: " ")
+            let closed = RoadText.saysClosed(words), no = RoadText.saysNoTravel(words)
+            var areas = J.geometry(f["geometry"]).areas
+            if areas.isEmpty {
+                let plain = name.replacingOccurrences(of: ",? (SD|South Dakota)$", with: "", options: [.regularExpression, .caseInsensitive])
+                areas = shapes.first { $0.name.caseInsensitiveCompare(plain) == .orderedSame }?.shape.polygons ?? []
+            }
+            guard closed || no, !areas.isEmpty else {
+                undrawn.append("\(closed ? "Roads closed" : no ? "No travel advised" : Spoken.capitalizeFirst(words.lowercased())): \(name)")
+                continue
+            }
+            out.append(RoadReport(id: "sd-area-\(name)-\(closed ? "closed" : "notravel")", state: .sd, kind: closed ? .closed : .noTravel, condition: closed ? .closed : .noTravel,
+                                  title: "\(name): \(closed ? "Roads closed" : "No travel advised")", place: name, areas: areas))
+        }
+        return (out, undrawn)
+    }
 
     public static func conditions(segments: Data, conditions: Data, updated: Date?) throws -> [RoadReport] {
         let feats = try J.features(segments, "South Dakota's road list")
@@ -167,7 +226,8 @@ public enum SouthDakota {
         case "wet": return .wet
         case "slush": return .partlyCovered
         case "snow_cover", "drifting_snow", "snow_drifts", "packed_snow", "wet_snow": return scattered ? .partlyCovered : .covered
-        default: return .unknown
+        // A code that isn't in the key (yet) counts by its words.
+        default: return RoadText.condition(code)
         }
     }
 
@@ -239,8 +299,8 @@ public enum CastleRock {
     public static let roadLayers = ["roadReports", "roadClosures", "winterDriving", "truckersReports"]
     public static let cameraLayers = ["normalCameras"]
     public static let restAreaLayers = ["restAreas"]
-    /// The hidden line of a suggested detour. It is open road, so it must never be drawn or announced as closed.
-    static let detourColor = "#4287f5"
+    /// The hidden lines of suggested detours (Nebraska and Kansas, then Iowa). They are open road, so they must never be drawn or announced as closed.
+    static let detourColors: Set<String> = ["#4287f5", "#0000ff"]
 
     public static func request(_ s: HazardState, layers: [String]) -> Data {
         let query = "query MapFeatures($input: MapFeaturesArgs!){ mapFeaturesQuery(input:$input){ mapFeatures{ title tooltip uri __typename "
@@ -281,7 +341,7 @@ public enum CastleRock {
         let uri = J.text(m["uri"]) ?? title
         var lines: [[GeoPoint]] = [], point: GeoPoint?
         for f in (m["features"] as? [[String: Any]]) ?? [] {
-            if J.text((f["properties"] as? [String: Any])?["strokeColor"])?.lowercased() == detourColor { continue }
+            if let c = J.text((f["properties"] as? [String: Any])?["strokeColor"])?.lowercased(), detourColors.contains(c) { continue }
             let g = J.geometry(f["geometry"])
             lines += g.lines
             point = point ?? g.point

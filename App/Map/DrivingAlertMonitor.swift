@@ -47,8 +47,9 @@ final class DrivingAlertMonitor: ObservableObject {
             }
         }
         let model = AppModel.shared
-        // Never over a warning or while snoozed; the alert waits and is said afterwards if it's still ahead.
-        let mayTalk = s.speakDrivingAlerts && !model.isSnoozed && (model.speech.current?.priority ?? 0) < 5
+        // Only when the radio has nothing playing or waiting: in its queue, an alert could come out after you've passed
+        // the spot. Until then it waits here, and is said if it's still ahead.
+        let mayTalk = s.speakDrivingAlerts && !model.isSnoozed && !model.speech.isBusy && model.speech.queue.isEmpty
         let next = gate.next(found, now: p.time, mayTalk: mayTalk)
         if let a = next.show { show(a) }
         if let a = next.say { speak(a) }

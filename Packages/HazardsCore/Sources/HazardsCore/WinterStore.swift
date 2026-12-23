@@ -42,7 +42,11 @@ public final class WinterStore: @unchecked Sendable {
 
     /// `key` is a state, or "shelters".
     public func setRefuges(_ r: [Refuge], key: String) { locked { _refuges[key] = r } }
-    public var refuges: [Refuge] { locked { _refuges.values.flatMap { $0 } } }
+    /// Without the rest areas a state's alerts call closed (the alert's spot is up to half a mile off).
+    public var refuges: [Refuge] {
+        let closed = roads.closedStops
+        return locked { _refuges.values.flatMap { $0 } }.filter { r in r.kind != .restArea || !closed.contains { Geo.distanceMiles($0, r.point) <= 1.5 } }
+    }
 
     public func setCameras(_ c: [RoadCamera], state: HazardState) { locked { _cameras[state] = c } }
     public var cameras: [RoadCamera] { locked { _cameras.values.flatMap { $0 } } }
@@ -81,17 +85,20 @@ public final class WinterStore: @unchecked Sendable {
         return out
     }
 
-    public func whiteout(you: GeoPoint, now: Date) -> WhiteoutCall? {
-        Whiteout.call(you: you, obs: obs, refuges: refuges, towns: towns(), limit: roads.settings.whiteoutMiles, now: now)
+    /// `ctx` when driving: then a closure on your own highway also counts for places further along it.
+    public func whiteout(you: GeoPoint, ctx: AheadContext? = nil, now: Date) -> WhiteoutCall? {
+        let limit = roads.settings.whiteoutMiles, obs = self.obs
+        guard Whiteout.station(near: you, obs: obs, limit: limit, now: now) != nil else { return nil }
+        return Whiteout.call(you: you, obs: obs, refuges: refuges, towns: towns(), limit: limit, now: now, pastClosure: roads.wayCheck(from: you, ctx: ctx, now: now))
     }
 
     /// The places to stop near you, whatever the weather (the settings page and the map card's "All places" list).
-    public func places(near you: GeoPoint, count: Int = 12) -> [WhiteoutCall.Choice] {
-        Whiteout.choices(near: you, refuges: refuges, towns: towns(), count: count)
+    public func places(near you: GeoPoint, count: Int = 12, now: Date = Date()) -> [WhiteoutCall.Choice] {
+        Whiteout.choices(near: you, refuges: refuges, towns: towns(), count: count, pastClosure: roads.wayCheck(from: you, ctx: nil, now: now))
     }
 
     public func whiteoutAlerts(_ ctx: AheadContext, now: Date, layerID: String) -> [DrivingAlert] {
-        guard roads.settings.whiteoutAlert, let c = whiteout(you: ctx.position, now: now) else { return [] }
+        guard roads.settings.whiteoutAlert, let c = whiteout(you: ctx.position, ctx: ctx, now: now) else { return [] }
         return [Whiteout.alert(c, heading: ctx.heading, layerID: layerID)]
     }
 
@@ -126,7 +133,7 @@ public final class WinterStore: @unchecked Sendable {
         if let you, let c = whiteout(you: you, now: now) {
             for x in c.choices {
                 g.point(x.refuge.point, properties: ["kind": .string(x.refuge.kind.rawValue), "id": .string(x.id), "name": .string(x.refuge.name),
-                                                     "note": .string(x.refuge.note ?? ""), "label": .string(x.refuge.name)])
+                                                     "note": .string((x.pastClosure ? "Seems to be past a road reported closed. " : "") + (x.refuge.note ?? "")), "label": .string(x.refuge.name)])
             }
         }
         return g.data
@@ -176,6 +183,39 @@ public final class WinterStore: @unchecked Sendable {
 }
 
 extension HazardStore {
+    var closedStops: [GeoPoint] { statuses.values.flatMap { $0.roads?.closedStops ?? [] } }
+
+    /// Does a place seem to be past a road reported closed or in a no travel area? The real route isn't known, so this
+    /// looks along the straight line there, and at closures ahead on your own road when the place is that way too.
+    func wayCheck(from you: GeoPoint, ctx: AheadContext?, now: Date) -> (GeoPoint) -> Bool {
+        let kept = statuses.filter { $0.value.isKept(now: now) }
+        var closures: [RoadIndex.Entry] = [], ahead: Double?
+        for (s, index) in indexes where kept[s] != nil {
+            closures += index.blocked.filter { !$0.report.isPlanned(now: now) && RoadIndex.near($0, you, miles: 45) }
+            if let ctx {
+                for h in index.ahead(ctx, now: now, sameRoadMiles: 20, straightMiles: 5) where h.place != .crossing { ahead = min(ahead ?? h.miles, h.miles) }
+            }
+        }
+        let found = closures, first = ahead
+        // Areas you're already in don't tell places apart.
+        let areas = found.filter { !$0.report.areas.isEmpty }.map { GeoShape(polygons: $0.report.areas) }.filter { !Geo.contains($0, you) }
+        return { p in
+            if let ctx, let first, Geo.distanceMiles(you, p) >= first - 0.5, RoadIndex.angle(Geo.bearing(from: you, to: p), ctx.heading) <= 60 { return true }
+            if areas.contains(where: { Geo.contains($0, p) }) { return true }
+            let end = Geo.project(p, origin: you), zero = Geo.LocalXY(x: 0, y: 0)
+            let box = (s: min(you.lat, p.lat) - 0.01, n: max(you.lat, p.lat) + 0.01, w: min(you.lon, p.lon) - 0.01, e: max(you.lon, p.lon) + 0.01)
+            return found.contains { c in
+                guard c.south <= box.n, c.north >= box.s, c.west <= box.e, c.east >= box.w else { return false }
+                if c.report.lines.isEmpty, c.report.areas.isEmpty, let q = c.report.point { return LineTools.distance(Geo.project(q, origin: you), zero, end).miles <= 0.25 }
+                for l in c.report.lines + c.report.areas.map(\.outer) {
+                    let q = l.map { Geo.project($0, origin: you) }
+                    if zip(q, q.dropFirst()).contains(where: { LineTools.close($0, $1, zero, end, miles: 0.25) }) { return true }
+                }
+                return false
+            }
+        }
+    }
+
     /// The road you're on, from the newest reports: its route numbers, and what the state says about it (only while
     /// that's recent).
     func currentRoad(_ ctx: AheadContext, now: Date) -> (routes: Set<String>, reports: [RoadReport], state: HazardState?) {

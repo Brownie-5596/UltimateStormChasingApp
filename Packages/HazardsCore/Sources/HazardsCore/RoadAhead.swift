@@ -17,6 +17,15 @@ public struct RoadAheadHit: Hashable, Sendable {
     public var report: RoadReport
     public var place: Place
     public var miles: Double
+    /// The same for closed pieces that touch, so one long closure is one alert, and a second one further on is its own.
+    public var group: String
+
+    public init(report: RoadReport, place: Place, miles: Double, group: String? = nil) {
+        self.report = report
+        self.place = place
+        self.miles = miles
+        self.group = group ?? report.id
+    }
 }
 
 /// Finds closures ahead of you. Built off the main thread after each download and then only read.
@@ -28,6 +37,7 @@ public struct RoadIndex: Sendable {
         var report: RoadReport
         var key: String?
         var south: Double, west: Double, north: Double, east: Double
+        var group = ""
     }
 
     /// Everything closed or "no travel advised".
@@ -48,8 +58,35 @@ public struct RoadIndex: Sendable {
             }
             return e
         }
-        blocked = reports.filter { $0.kind == .closed || $0.kind == .noTravel }.compactMap(entry)
+        blocked = Self.grouped(reports.filter { $0.kind == .closed || $0.kind == .noTravel }.compactMap(entry))
         roads = reports.filter { !$0.lines.isEmpty }.compactMap(entry).filter { $0.key != nil }
+    }
+
+    /// Gives closed pieces of one highway that touch the same group, named after the first of their ids.
+    static func grouped(_ entries: [Entry]) -> [Entry] {
+        var out = entries, parent = Array(entries.indices)
+        func root(_ i: Int) -> Int { var i = i; while parent[i] != i { i = parent[i] }; return i }
+        func ends(_ r: RoadReport) -> [GeoPoint] { r.lines.flatMap { [$0.first, $0.last].compactMap { $0 } } + [r.lines.isEmpty ? r.point : nil].compactMap { $0 } }
+        func touch(_ a: Entry, _ b: Entry) -> Bool {
+            let x = ends(a.report), y = ends(b.report)
+            return x.contains { p in near(b, p, miles: 0.1) && (LineTools.distance(from: p, to: b.report.lines) <= 0.1 || y.contains { Geo.distanceMiles($0, p) <= 0.1 }) }
+        }
+        let same = Dictionary(grouping: entries.indices.filter { entries[$0].key != nil && entries[$0].report.areas.isEmpty }) {
+            "\(entries[$0].report.state.rawValue)|\(entries[$0].key!)|\(entries[$0].report.kind.rawValue)"
+        }
+        for list in same.values where list.count > 1 {
+            for (n, i) in list.enumerated() {
+                for j in list.dropFirst(n + 1) where root(i) != root(j) {
+                    let a = entries[i], b = entries[j]
+                    if let x = a.report.direction, let y = b.report.direction, x != y { continue }
+                    if touch(a, b) || touch(b, a) { parent[root(j)] = root(i) }
+                }
+            }
+        }
+        var names: [Int: String] = [:]
+        for i in entries.indices { let r = root(i); names[r] = min(names[r] ?? entries[i].report.id, entries[i].report.id) }
+        for i in entries.indices { out[i].group = names[root(i)]! }
+        return out
     }
 
     static func near(_ e: Entry, _ p: GeoPoint, miles: Double) -> Bool {
@@ -128,7 +165,7 @@ public struct RoadIndex: Sendable {
             let r = e.report
             guard !r.isPlanned(now: now), !Self.isOtherWay(r, heading: ctx.heading) else { continue }
             guard let (place, miles) = Self.find(e, ctx, mine: mine, sameRoad: sameRoadMiles, straight: straightMiles) else { continue }
-            let hit = RoadAheadHit(report: r, place: place, miles: miles)
+            let hit = RoadAheadHit(report: r, place: place, miles: miles, group: e.group)
             let key = "\(r.kind.rawValue)|\(e.key ?? r.id)"
             if let old = best[key], (old.place.rawValue, old.miles) <= (place.rawValue, miles) { continue }
             best[key] = hit
@@ -162,7 +199,9 @@ public struct RoadIndex: Sendable {
             for p in line.dropFirst() {
                 let b = frame(p, ctx)
                 defer { a = b }
-                let lined = tilt(a, b) <= 35
+                // A road that cuts across your highway at a slant only crosses it.
+                let slant = strict && tilt(a, b) > 12 && min(a.x, b.x) < -0.05 && max(a.x, b.x) > 0.05
+                let lined = tilt(a, b) <= 35 && !slant
                 if lined, LineTools.distance(origin, a, b).miles <= (strict ? 0.025 : 0.05) { return (.on, 0) }
                 if same, let m = clip(a, b, side: 0.05, spread: 1.7, max: sameRoad) { ahead = min(ahead ?? m, m) }
                 if lined, let m = clip(a, b, side: side, spread: spread, max: straight) { ahead = min(ahead ?? m, m) }
@@ -193,15 +232,15 @@ public enum RoadAheadWords {
         let far = hit.miles > nearMiles
         // Asked again when it gets near, so a miss the first time isn't the only chance.
         let stage = hit.place == .on ? "on" : hit.place == .crossing ? "cross" : far ? "far" : "near"
-        let id = "\(layerID).\(r.kind.rawValue).\(r.routeKey ?? r.id).\(stage)"
+        let id = "\(layerID).\(r.kind.rawValue).\(hit.group).\(stage)"
         let old = age.map { $0 > RoadFeedStatus.currentFor } ?? false
         let ageShort = old ? " · from \(HazardWords.ago(age!))" : ""
         let ageSpoken = old ? " That report is \(HazardWords.spokenAge(age!)) old." : ""
         var title: String, spoken: String
         switch hit.place {
         case .on:
-            title = area ? "In a no travel advised area" : "\(name!): \(what) here"
-            spoken = area ? "You're in a no travel advised area."
+            title = area ? (closed ? "Roads closed in this area" : "In a no travel advised area") : "\(name!): \(what) here"
+            spoken = area ? (closed ? "Careful. Roads are reported closed in \(r.place ?? "this area")." : "You're in a no travel advised area.")
                 : closed ? "Careful. \(Spoken.capitalizeFirst(spokenName)) is reported closed where you are." : "No travel is advised on \(spokenName)."
         case .ahead:
             title = "\(Spoken.capitalizeFirst(what)) ahead" + (name.map { r.route == nil ? "" : " on \($0)" } ?? "") + " · \(AheadOfMe.shortDistance(hit.miles))"

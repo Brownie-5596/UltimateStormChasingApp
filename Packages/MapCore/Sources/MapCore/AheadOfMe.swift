@@ -181,7 +181,7 @@ public struct DrivingAlert: Identifiable, Hashable, Sendable {
 }
 
 /// Keeps driving alerts from repeating: each thing is shown once and spoken once per `repeatAfter`, with at most one
-/// spoken every `spacing` seconds. Whatever has to wait (another alert goes first, or a warning is being read) stays
+/// spoken every `spacing` seconds (safety alerts, priority 3, don't wait for that). Whatever has to wait (another alert goes first, or a warning is being read) stays
 /// waiting for as long as it's still ahead of you, instead of being lost.
 public struct DrivingAlertGate: Sendable {
     public var repeatAfter: TimeInterval
@@ -200,7 +200,7 @@ public struct DrivingAlertGate: Sendable {
     }
 
     /// What to show and what to say now, given everything ahead: the most important and nearest first. `mayTalk` is
-    /// false while a warning is being read, while snoozed, or when spoken driving alerts are off.
+    /// false while the radio is reading anything, while snoozed, or when spoken driving alerts are off.
     public mutating func next(_ alerts: [DrivingAlert], now: Date, mayTalk: Bool) -> (show: DrivingAlert?, say: DrivingAlert?) {
         lastShown = lastShown.filter { now.timeIntervalSince($0.value) < repeatAfter }
         lastSaid = lastSaid.filter { now.timeIntervalSince($0.value) < repeatAfter }
@@ -212,8 +212,9 @@ public struct DrivingAlertGate: Sendable {
             banner = (s.priority, now)
         }
         var say: DrivingAlert?
-        if mayTalk, lastSpoken.map({ now.timeIntervalSince($0) >= spacing }) ?? true {
-            say = sorted.first { $0.speak && lastSaid[$0.id] == nil }
+        if mayTalk {
+            let quiet = lastSpoken.map { now.timeIntervalSince($0) >= spacing } ?? true
+            say = sorted.first { $0.speak && lastSaid[$0.id] == nil && (quiet || $0.priority >= 3) }
             if let a = say {
                 lastSaid[a.id] = now
                 lastSpoken = now

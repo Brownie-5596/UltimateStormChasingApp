@@ -21,20 +21,42 @@ public enum RoadText {
         return s.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Is the road itself closed? Ramps, lanes, shoulders and rest areas don't count, nor does "may close".
+    /// Is the road itself closed? Ramps, single lanes, shoulders and rest areas don't count, nor does "may close".
     public static func saysClosed(_ text: String) -> Bool {
-        var s = text.replacingOccurrences(of: "_", with: " ")
-        s = removing("\\b(no longer|not|may be|might be|could be|will be|to be) closed\\b", from: s)
-        s = removing("\\bramps?( to [^.,;]{1,40})?( is| are)? closed\\b", from: s)
-        s = removing("\\b(lanes?|shoulders?)( is| are)? closed\\b", from: s)
-        s = removing("\\brest area[^.]*closed\\b", from: s)
-        s = removing("\\b(weigh|scale|parking|sidewalk|trail|exit)[^.]{0,20} closed\\b", from: s)
-        return matches("\\bclosed\\b|\\bimpassable\\b|\\b(road|roadway|highway)( is)? blocked\\b|\\bblocked\\b.*\\bboth directions\\b", s)
-            || matches("^\\s*blocked\\b", s)
+        let s = text.replacingOccurrences(of: "_", with: " ")
+        // One sentence at a time, so a closed ramp in one doesn't hide a closed road in the next.
+        return s.replacingOccurrences(of: "[.;!]+(\\s+|$)", with: "\n", options: .regularExpression).components(separatedBy: "\n").contains(where: sentenceSaysClosed)
+    }
+
+    private static let closedWords = "( is| are| has been| have been| will be| remains?)?( now| currently| temporarily| completely| fully| partially| partly| intermittently)? (closed|blocked)\\b"
+
+    private static func sentenceSaysClosed(_ sentence: String) -> Bool {
+        var s = removing("\\b(no longer|not|may be|might be|could be|previously|will be(?! closed until)|to be) (closed|blocked)\\b", from: sentence)
+        s = removing("\\bno (road |highway |full )?closures?\\b|\\b(possible|potential) (road |highway |full )?closures?\\b", from: s)
+        s = removing("\\bclosures? (has |have |was |were |is |are )?(been )?(lifted|removed|cleared|ended|over)\\b", from: s)
+        s = removing("\\bclosed (right|left|center|middle|passing|driving|turn) lanes?\\b", from: s)
+        // Ramps, also "ramp from I-80 to US 77 is closed".
+        s = removing("\\bramps?( (to|from|at|on|onto|off|between|near|for)\\b[^,]{1,80}?)?" + closedWords, from: s)
+        // The road itself, whatever else the sentence mentions.
+        if matches("\\b(all|both)( of the)?( (north|south|east|west)bound| travel| traffic| driving)* lanes" + closedWords, s)
+            || matches("(?<!(left|right|center) )\\b(north|south|east|west)bound lanes" + closedWords, s)
+            || matches("\\b(interstate|road|roadway|highway|freeway|bridge)s?( [0-9]+)?" + closedWords, s)
+            || matches("\\b(interstate|road|roadway|highway|freeway|bridge|full|complete|total) closure\\b(?! (of|on|at) (the )?([a-z]+ )?(ramp|lane|shoulder|exit))|^\\W*closure\\W*$", s)
+            || matches("\\bshut ?down\\b|\\bimpass[ai]ble\\b|\\btravel (is )?prohibited\\b|\\bbridge (is )?out\\b|\\bwashed out\\b", s)
+            || matches("\\bblocked\\b.*\\bboth directions\\b|^\\s*blocked\\b", s) { return true }
+        // Lanes and shoulders, also "left lane from Exit 1 to Exit 3 closed".
+        s = removing("\\b(lanes?|shoulders?)( (to|from|at|on|between|near|in)\\b[^,]{1,80}?)?" + closedWords, from: s)
+        // Rest areas and other places beside the road, unless they only say where the closed part begins or ends
+        // ("I-29 from Exit 138 to Exit 161 is closed").
+        let place = "(rest areas?|weigh stations?|weigh|scales?|parking( areas?| lots?)?|sidewalks?|trails?|exits?( [0-9]+[A-Z]?)?((,| and|, and| &) (exit )?[0-9]+[A-Z]?)*)( building| facilit[a-z]+| restrooms?)?"
+        let notAnEnd = matches("\\bbetween\\b", s) ? "(?<!\\b(to|through|from|between|and) )(?<!\\b(to|through|from|between|and) the )" : "(?<!\\b(to|through|from) )(?<!\\b(to|through|from) the )"
+        s = removing(notAnEnd + "\\b" + place + "( (from|at|on|between|near|in)\\b[^,]{1,80}?)?" + closedWords, from: s)
+        return matches("\\bclosed\\b", s)
     }
 
     public static func saysNoTravel(_ text: String) -> Bool {
-        matches("no[ _]travel|travel (is )?not (advised|recommended)|travel (is )?(strongly )?discouraged|no unnecessary travel", text)
+        matches("no[ _]travel(?![ _](restrictions?|delays?|impacts?|issues?|problems?|advisories))|travel (is )?not (advised|recommended)|travel (is )?(strongly )?(discouraged|advised against)"
+                + "|no unnecessary travel|emergency travel only|\\bavoid (all )?travel\\b", text)
     }
 
     public static func saysRampClosed(_ text: String) -> Bool { matches("\\bramps?( to [^.,;]{1,40})?( is| are)? closed\\b", text) }
@@ -83,7 +105,7 @@ public enum RoadText {
 
     /// "Interstate 80 eastbound" and "I-80" → "I80"; "US 77" → "US77"; "KS 96", "K-96" → "KS96". Nil for streets and county roads.
     public static func routeKey(_ name: String, state: HazardState) -> String? {
-        let pattern = "^\\s*(Interstate|I|U\\.?S\\.?|ND|SD|NE|N|MN|IA|KS|K|L|S)(?: Highway| Hwy)?[ -]*(\\d+)([A-Z])?(?![A-Za-z0-9])"
+        let pattern = "^\\s*(Interstate|I|U\\.?S\\.?|ND|SD|NE|N|MN|IA|KS|K|L|S|North Dakota|South Dakota|Nebraska|Minnesota|Iowa|Kansas|State)(?: State)?(?: Highway| Hwy| Route)?[ -]*(\\d+)([A-Z])?(?![A-Za-z0-9])"
         guard let re = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return nil }
         let ns = name as NSString
         guard let m = re.firstMatch(in: name, range: NSRange(location: 0, length: ns.length)) else { return nil }

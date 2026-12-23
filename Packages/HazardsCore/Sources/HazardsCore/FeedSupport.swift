@@ -33,7 +33,7 @@ enum J {
     }
 
     static func num(_ v: Any?) -> Double? {
-        if let s = v as? String { return Double(s.trimmingCharacters(in: .whitespaces)) }
+        if let s = v as? String { return Double(s.trimmingCharacters(in: .whitespaces)).flatMap { $0.isFinite ? $0 : nil } }
         if let n = v as? NSNumber { return n.doubleValue.isFinite ? n.doubleValue : nil }
         if let d = v as? Double { return d.isFinite ? d : nil }
         if let i = v as? Int { return Double(i) }
@@ -160,6 +160,23 @@ public enum LineTools {
         return zip(line, keep).filter(\.1).map(\.0)
     }
 
+    /// Do two segments cross, or come within `miles` of each other?
+    static func close(_ a: Geo.LocalXY, _ b: Geo.LocalXY, _ c: Geo.LocalXY, _ d: Geo.LocalXY, miles: Double) -> Bool {
+        func side(_ p: Geo.LocalXY, _ q: Geo.LocalXY, _ r: Geo.LocalXY) -> Double { (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x) }
+        if side(a, b, c) * side(a, b, d) < 0, side(c, d, a) * side(c, d, b) < 0 { return true }
+        return min(distance(a, c, d).miles, distance(b, c, d).miles, distance(c, a, b).miles, distance(d, a, b).miles) <= miles
+    }
+
+    /// Miles from a spot to the nearest of some lines.
+    static func distance(from p: GeoPoint, to lines: [[GeoPoint]]) -> Double {
+        var best = Double.infinity
+        for l in lines {
+            let q = l.map { Geo.project($0, origin: p) }
+            for (a, b) in zip(q, q.dropFirst()) { best = min(best, distance(Geo.LocalXY(x: 0, y: 0), a, b).miles) }
+        }
+        return best
+    }
+
     /// Miles from `p` to the segment a–b, and how far along it (0…1) the nearest spot is.
     static func distance(_ p: Geo.LocalXY, _ a: Geo.LocalXY, _ b: Geo.LocalXY) -> (miles: Double, t: Double) {
         let dx = b.x - a.x, dy = b.y - a.y
@@ -196,7 +213,7 @@ public extension HazardFetching {
 public final class HazardFetcher: HazardFetching, @unchecked Sendable {
     private let session: URLSession
     private let lock = NSLock()
-    private var kept: [URL: (etag: String, reply: HazardReply)] = [:]
+    private var kept: [URL: (etag: String, reply: HazardReply, at: Date)] = [:]
 
     public init(timeout: TimeInterval = 25) {
         let c = URLSessionConfiguration.default
@@ -207,14 +224,14 @@ public final class HazardFetcher: HazardFetching, @unchecked Sendable {
         session = URLSession(configuration: c)
     }
 
-    private func saved(_ url: URL) -> (etag: String, reply: HazardReply)? {
+    private func saved(_ url: URL) -> (etag: String, reply: HazardReply, at: Date)? {
         lock.lock(); defer { lock.unlock() }
         return kept[url]
     }
 
     private func save(_ url: URL, _ etag: String, _ reply: HazardReply) {
         lock.lock(); defer { lock.unlock() }
-        kept[url] = (etag, reply)
+        kept[url] = (etag, reply, Date())
     }
 
     public func fetch(_ url: URL, json body: Data?) async throws -> HazardReply {
@@ -222,7 +239,9 @@ public final class HazardFetcher: HazardFetching, @unchecked Sendable {
         // A generic name: nothing about the owner goes to outside services.
         req.setValue("Mozilla/5.0 (compatible; StormMap/1.0)", forHTTPHeaderField: "User-Agent")
         let old = body == nil ? saved(url) : nil
-        if let old { req.setValue(old.etag, forHTTPHeaderField: "If-None-Match") }
+        // The road shapes hardly ever change, but the server says they do every few minutes (735 KB each time).
+        if let old, url == SouthDakota.segmentsURL, Date().timeIntervalSince(old.at) < 86400 { return old.reply }
+        if let old, !old.etag.isEmpty { req.setValue(old.etag, forHTTPHeaderField: "If-None-Match") }
         if let body {
             req.httpMethod = "POST"
             req.httpBody = body
@@ -235,10 +254,13 @@ public final class HazardFetcher: HazardFetching, @unchecked Sendable {
             }.resume()
         }
         let status = http?.statusCode ?? 200
-        if status == 304, let old { return old.reply }
+        if status == 304, let old { save(url, old.etag, old.reply); return old.reply }
         guard (200..<300).contains(status) else { throw HazardFeedError.http(status) }
         let reply = HazardReply(data: data, modified: Self.httpDate(http?.value(forHTTPHeaderField: "Last-Modified")))
-        if body == nil, data.count > 200_000, let etag = http?.value(forHTTPHeaderField: "ETag") { save(url, etag, reply) }
+        if body == nil, data.count > 200_000 {
+            let etag = http?.value(forHTTPHeaderField: "ETag") ?? ""
+            if !etag.isEmpty || url == SouthDakota.segmentsURL { save(url, etag, reply) }
+        }
         return reply
     }
 

@@ -81,7 +81,7 @@ final class StatusTests: XCTestCase {
 
     func testNoClosuresOnlyWhenReallyChecked() {
         XCTAssertEqual(text(roads(checked: -120)), "No closures reported. Checked 2 min ago.")
-        for r in [nil, roads(checked: -3600), roads(checked: -60, source: -3 * 3600), roads(checked: -60, backup: true), roads(checked: -60, missing: ["the closure list"])] {
+        for r in [nil, roads(checked: -3600), roads(checked: -60, source: -7 * 3600), roads(checked: -60, backup: true), roads(checked: -60, missing: ["the closure list"])] {
             XCTAssertFalse(text(r).contains("No closures"), text(r))
             XCTAssertFalse(RoadFeedStatus(state: .nd, roads: r, lastTry: now).isTrustworthy(now: now))
         }
