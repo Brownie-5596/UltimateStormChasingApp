@@ -44,7 +44,7 @@ All layers show for ND and NE at least, with legends, tap cards and the driving 
 - Changed: WSSI's "Ground Blizzard" part no longer exists, so its Blowing Snow part is used.
 - Decisions: `docs/decisions/1B.md`.
 
-**Ground half built (swarm lane 2A); not yet tried on an iPad or on the road, and not built for the iPad yet.**
+**Ground half built (swarm lane 2A); not yet tried on an iPad or on the road; the Mac build passes.**
 
 - In: mud risk (radar rain, soil, surface, frozen or thawing ground, your "Muddy here" marks); fords and possible
   low-water crossings, river gauges, streams forecast to flood, current estimated flood water, your "Water over the road"
