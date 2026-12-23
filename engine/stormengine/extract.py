@@ -30,12 +30,12 @@ ROAD = (r"(?:(?:inter)?state\s+\d+|interstates?|i-?\s?\d+|u\.?s\.?[\s\-]*\d+|hig
         r"bridges?|underpass|overpass|viaduct|exits?|ramps?|lanes?|intersection|county road|cr\s?\d+|"
         r"(?:nd|sd|ne|mn|ia|ks|n|k)-\d+|eastbound|westbound|northbound|southbound)")
 _REOPEN = re.compile(
-    r"\b(re-?open(?:ed|s|ing)?|(?:now|back|fully)\s+open|open\s+(?:again|to\s+(?:all\s+)?traffic)|all\s+lanes\s+(?:are\s+)?open|"
+    r"\b((?<!grand )re-?open(?:ed|s|ing)?|opens?\s+(?:back\s+)?up|(?:now|back|fully)\s+open|open\s+(?:again|to\s+(?:all\s+)?traffic)|all\s+lanes\s+(?:are\s+)?open|"
     r"clos(?:ure|ures)\s+(?:has|have)\s+(?:been\s+)?(?:lifted|ended)|clos(?:ure|ures)\s+lifted|"
     r"no[\s-]travel\s+advis(?:ed|ory|ories)[^.!\n]{0,60}\b(?:lifted|removed|cancell?ed|expired|ended)|"
     r"(?:lifted|removed)\s+(?:the\s+)?no[\s-]travel)\b", re.I)
 # Not open yet: "will not reopen tonight", "expected to reopen by noon", "closed until it reopens". The road is closed.
-_LATER = re.compile(r"\b(?:will|won'?t|expect(?:s|ed)?|should|could|may|might|hop(?:es?|ing)|plans?|aims?|to\s+be|anticipated|scheduled)\b[^.;!?\n]{0,60}$|"
+_LATER = re.compile(r"\b(?:will|\w+'ll|won'?t|expect(?:s|ed)?|should|could|may|might|hop(?:es?|ing)|plans?|aims?|to\s+be|anticipated|scheduled)\b[^.;!?\n]{0,60}$|"
                     r"\b(?:until|when|once|not|n'?t|cannot|yet\s+to)\b[^.,;!?\n]{0,40}$", re.I)
 _LATER_AFTER = re.compile(r"^\s*(?:[^.,;!?\n]{0,30}\s)?(?:soon|later|tomorrow|(?:by|around)\s+(?:about\s+)?(?:\d|noon|midnight|morning|evening))", re.I)
 _BEFORE = re.compile(r"\bbefore\b[^.,;!?\n]{0,40}$", re.I)
@@ -46,27 +46,28 @@ _OPEN_OTHER = re.compile(r"\b(?:shelters?|warming|cent(?:er|re)|stores?|offices?
 # Said to be closed now, whatever else the post says about reopening.
 _STILL = re.compile(r"\b(?:remain(?:s|ed|ing)?|stay(?:s|ed|ing)?|still|continues?\s+to\s+be|kept|keeping)\s+(?:\w+\s+){0,3}?"
                     r"(?:clos(?:ed|ures?)|shut(?:\s+down)?|blocked|impassable|in\s+(?:effect|place))\b|\bclosures?\s+(?:still\s+)?(?:remains?|continues?|is\s+still|are\s+still)\b|"
-                    r"\b(?:re-?closed|closed\s+(?:back\s+down|again))\b", re.I)
+                    r"\b(?:re-?closed|closed\s+(?:back\s+down|again))\b|:\s*closed\b", re.I)
 _CLOSED_NOW = re.compile(r"\b(?:is|are|now|currently|both|lanes)\s+(?:\w+\s+){0,2}?(?:closed|blocked|impassable|shut\s+down)\b|"
                          r"(?<!was )(?<!were )(?<!been )(?<!being )\bclosed\s+(?:from|between|at|near|north|south|east|west|in|through)\s+(?!\d)|"
                          r"\bno[\s-]travel\s+advis\w+\b[^.!?\n]{0,40}\b(?:for|in|across)\b", re.I)
 _PART_OPEN = re.compile(r"\bpart(?:ly|ially)\s+(?:re-?)?open|\b(?:one|1|single)\s+lane\b|\b(?:local|emergency)\s+traffic\b|\balternating\b", re.I)
 # Not a closure at all: a denial, an "if", a "could be", an old memory, a question, a drill, a joke.
-_FALSE = r"(?:false|not\s+(?:true|accurate|correct)|isn'?t\s+true|untrue|incorrect|inaccurate|fake|a\s+hoax)"
+_FALSE = r"(?:false|not\s+(?:true|accurate|correct)|isn'?t\s+true|(?:a\s+)?false\s+alarm|untrue|incorrect|inaccurate|fake|a\s+hoax)"
 _DENIED = re.compile(rf"\b(?:rumou?rs?|reports?|posts?|claims?|claiming|saying)\b[^.!?\n]{{0,140}}\b{_FALSE}\b|"
                      rf"\b{_FALSE}\s+(?:that|rumou?rs?|reports?|posts?|claims?|information)\b", re.I)
-_NOT_CLOSED = re.compile(r"\b(?:not|isn'?t|aren'?t|wasn'?t|no\s+longer)\s+(?:\w+\s+){0,2}?(?:clos(?:ed|ing)|shut\s+down|blocked)\b", re.I)
+_NOT_CLOSED = re.compile(r"\b(?:not|never|isn'?t|aren'?t|wasn'?t|no\s+longer)\s+(?:\w+\s+){0,2}?(?:clos(?:ed|ing)|shut\s+down|blocked)\b", re.I)
 _IF = re.compile(r"\b(?:if|unless|whether|in\s+case)\b(?!\s+(?:you|possible|at\s+all))[^.,;!?\n]{0,80}\b(?:clos\w+|shut\w*|blocked|re-?open\w*|open)\b", re.I)
 _MAYBE = re.compile(r"\b(?:could|might|may|likely\s+to|considering)\s+(?:(?:also|soon|eventually|have\s+to|need\s+to|then)\s+)*(?:be\s+)?"
                     r"(?:clos(?:e|ed|ing|ures?)|shut(?:ting)?\s+down)\b(?!\s+for\s+(?:hours|days|several|some|a\s+while))|"
                     r"\b(?:possible|potential)\s+(?:\w+\s+)?closures?\b|\bclosures?\s+(?:are\s+|is\s+)?(?:possible|likely)\b", re.I)
+_KEPT_OUT = re.compile(r"\bblock(?:ed|ing)\s+(?:\w+\s+){1,3}from\b", re.I)      # "officers blocked protesters from I-25"
 _REMEMBER = re.compile(r"\b(?:remember(?:ing)?|recall)\b[^.!?\n]{0,30}\b(?:when|the\s+time|how)\b|\bback\s+(?:when|in\s+(?:19|20)\d\d)\b", re.I)
 DRILL = re.compile(r"\b(?:this\s+is\s+(?:only\s+)?(?:a|an)\s+(?:\w+\s+)?(?:drill|test|exercise)|(?:training|emergency|full[- ]scale|tabletop|preparedness)\s+(?:\w+\s+)?"
                    r"(?:exercise|drill)|mock\s+(?:disaster|crash|emergency))\b", re.I)
 _JOKE = re.compile(r"\bends?\s+in\s+[\"']?y\b|(?:\boh\s+(?:great|joy|look)\b|\bshocker\b|\bwhat\s+a\s+surprise\b)[^\n]*(?:\blol\b|\blmao\b|\bhaha|\s/s\b)", re.I)
 _NO_TRAVEL = re.compile(r"\b(no\s+(?:unnecessary\s+)?travel(?:\s+(?:is\s+)?advis(?:ed|ory|ories))?|travel\s+(?:is\s+)?(?:not\s+(?:advised|recommended)|prohibited)|"
                         r"no[\s-]travel\s+advisor(?:y|ies))\b", re.I)
-_CLOSED_WORD = r"(?:clos(?:ed|es|ure|ures|ing)|shut\s*down|impassable|barricaded)"
+_CLOSED_WORD = r"(?:clos(?:ed|es|ure|ures|ing)|shut\s*down|impassable|not\s+passable|barricaded|gates?\s+(?:are\s+|went\s+|is\s+)?down)"
 _CLOSED = [re.compile(rf"\b{ROAD}\b[^.!?\n]{{0,90}}?\b{_CLOSED_WORD}\b", re.I),
            re.compile(rf"\b{_CLOSED_WORD}\b[^.!?\n]{{0,60}}?\b{ROAD}\b", re.I)]
 _BLOCKED = [re.compile(rf"\b{ROAD}\b[^.!?\n]{{0,80}}?\b(?:blocked|blocking)\b", re.I),
@@ -90,7 +91,8 @@ _NOT_ROADS = re.compile(r"\b(?:offices?|schools?|courthouse|library|libraries|la
                         r"clinic|city\s+hall|classes|daycare|gym|lobby|banks?|restaurants?|church(?:es)?|rest\s+areas?|campgrounds?|zoo|museum)\b(?!\s+(?:road|rd|street|st|avenue|ave|drive|dr|lane)\b)[^.!?\n]{0,40}?\bclos",
                         re.I)
 _NEGATED = re.compile(r"\b(?:no|not|isn'?t|aren'?t|without)\s+(?:\w+\s+){0,2}$", re.I)
-_BETWEEN = [re.compile(r"\bbetween\s+(.{2,40}?)\s+and\s+(.{2,40}?)(?=[.,;:!?\n(]|\s+(?:is|are|has|have|was|due|because|will|until|after|as|in\s+both|stays?|remains?|still|closed|reopen\w*)\b|$)", re.I),
+_BETWEEN = [re.compile(r"(?:^|[.;:!?\n]\s*)([A-Z][\w' ]{1,40}?)\s+to\s+([A-Z][\w' ]{1,40}?):\s*(?:closed|CLOSED|Closed)\b"),
+            re.compile(r"\bbetween\s+(.{2,40}?)\s+and\s+(.{2,40}?)(?=[.,;:!?\n(]|\s+(?:is|are|has|have|was|due|because|will|until|after|as|in\s+both|stays?|remains?|still|closed|reopen\w*)\b|$)", re.I),
             re.compile(r"\bfrom\s+(.{2,40}?)\s+(?:to|through)\s+(.{2,40}?)(?=[.,;:!?\n(]|\s+(?:is|are|has|have|was|due|because|will|until|after|as|in\s+both|stays?|remains?|still|closed|reopen\w*)\b|$)", re.I)]
 
 # ---- damage ------------------------------------------------------------------------------------------------
@@ -225,7 +227,7 @@ def _real(text: str) -> str:
     keep = [s for s in re.split(r"(?<=[.!?])\s+|\n+", text)
             if not (s.rstrip().endswith("?") or _DENIED.search(s) or _REMEMBER.search(s))]
     out = "\n".join(keep)
-    for pat in (_NOT_CLOSED, _IF, _MAYBE):
+    for pat in (_NOT_CLOSED, _IF, _MAYBE, _KEPT_OUT):
         out = pat.sub(" ", out)
     return out
 
@@ -236,7 +238,10 @@ def _openings(body: str) -> tuple[bool, bool]:
     for part in _parts(body):
         for m in _REOPEN.finditer(part):
             before = part[:m.start()]
-            if _OPEN_OTHER.search(before) or _BEFORE.search(before):
+            if _OPEN_OTHER.search(before):
+                continue
+            if _BEFORE.search(before):      # "before it reopens": not yet. "closed for hours before reopening": told afterwards
+                later = later or m.group(0).lower().split()[0].endswith("opens")
                 continue
             if _LATER.search(before) or (_LATER_AFTER.search(part[m.end():]) and re.search(r"open(?:s|ing)$", m.group(0), re.I)):
                 later = True
@@ -333,7 +338,8 @@ _NUMBER_WORDS = {w: str(i) for i, w in enumerate("one two three four five six se
 def plain(text: str) -> str:
     """For reading only (the post is shown as written): "1-94" is I-94, "Two miles north" is 2 miles north, and
     two places go by their names on the map."""
-    text = re.sub(r"(?<![\d\-/.])1-(29|35|70|80|90|94|129|135|229|235|335|380|435|470|480|494|635|680|694)(?![\d\-/])", r"I-\1", text or "")
+    text = (text or "").replace("\u2019", "'").replace("\u2018", "'")      # "it\u2019ll", "won\u2019t"
+    text = re.sub(r"(?<![\d\-/.])1-(29|35|70|80|90|94|129|135|229|235|335|380|435|470|480|494|635|680|694)(?![\d\-/])", r"I-\1", text)
     text = re.sub(r"\bFargo\s*[-/\u2013]\s*Moorhead\b", "Fargo, ND", text)
     text = re.sub(r"\bLincoln,\s+(?:Kansas|KS)\b", "Lincoln Center, KS", text)      # its name on the map
     return re.sub(rf"\b({'|'.join(_NUMBER_WORDS)})(?=\s+(?:and\s+a\s+half\s+)?miles?\b)",
