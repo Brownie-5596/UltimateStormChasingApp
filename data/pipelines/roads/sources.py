@@ -25,7 +25,7 @@ SURFACE: dict[str, LayerSource] = {
     "MN": LayerSource("https://webgis.dot.state.mn.us/65agsf1/rest/services/sdw_incdt/BASIC_PAVEMENT_TYPE/FeatureServer/0",
                       "BASIC_PAVEMENT_TYPE_DESC", "MnDOT pavement type"),
     "IA": LayerSource("https://gis.iowadot.gov/rams/rest/services/lrs/FeatureServer/29", "SURFACE_TYPE",
-                      "Iowa DOT surface type", where="TO_DATE IS NULL"),
+                      "Iowa DOT surface type", where="EFFECTIVE_END_DATE IS NULL"),
     "KS": LayerSource("https://kanplan.ksdot.gov/arcgis_web_adaptor/rest/services/Transportation/Road_Surface/MapServer/0",
                       "HPMSSurfaceType", "KDOT road surface"),
 }
