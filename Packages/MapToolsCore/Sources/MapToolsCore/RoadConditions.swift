@@ -12,6 +12,9 @@ public struct RoadConditions: Sendable {
     let touched: [Int32: Touch]
     /// Nov 1 – Apr 30: seasonal roads are taken as closed.
     let seasonalClosed: Bool
+    /// Per node: two separate ways out of it on roads you'd use. False on dead-end roads of any length, and in areas
+    /// with a single road in.
+    let through: [Bool]
 
     struct Touch: Hashable, Sendable {
         var blocked = false
@@ -41,6 +44,72 @@ public struct RoadConditions: Sendable {
             }
         }
         touched = t
+        let (r, known, winter) = (rules, mudKnown, seasonalClosed)
+        through = Self.throughNodes(network) { e in
+            t[Int32(e)]?.blocked != true && Self.usable(network, e, rules: r, mudKnown: known, seasonalClosed: winter)
+        }
+    }
+
+    /// Marks the nodes that can't be cut off by losing one road: the part of the network where every road lies on a loop,
+    /// counting roads that leave the downloaded area as joined to each other out there.
+    static func throughNodes(_ net: RoadNetwork, usable: (Int) -> Bool) -> [Bool] {
+        let n = net.nodeCount, outside = n
+        guard n > 0 else { return [] }
+        let open = (0..<n).filter { net.openEnd[$0] }
+        func id(_ x: Int) -> Int { net.openEnd[x] ? outside : x }
+        let ok = (0..<net.edgeCount).map(usable)
+        // Depth-first search without recursion (Tarjan's bridges). low[x] = the earliest node x's branch loops back to.
+        var order = [Int32](repeating: 0, count: n + 1), low = order, next: Int32 = 1
+        var group = [Int32](repeating: -1, count: n + 1), groups: Int32 = 0, sizes: [Int] = []
+        var pending: [Int32] = []
+        struct Frame { var node: Int; var via: Int; var openAt: Int; var edgeAt: Int }
+        for root in [outside] + Array(0..<n) where order[root] == 0 && (root == outside || !net.openEnd[root]) {
+            order[root] = next; low[root] = next; next += 1
+            var stack = [Frame(node: root, via: -1, openAt: 0, edgeAt: 0)]
+            pending.append(Int32(root))
+            while let f = stack.last {
+                let x = f.node, k = stack.count - 1
+                // The outside node's roads are those of every open end.
+                let real = x == outside ? (f.openAt < open.count ? open[f.openAt] : -1) : x
+                if real >= 0, Int(net.start[real]) + f.edgeAt < Int(net.start[real + 1]) {
+                    stack[k].edgeAt += 1
+                    let e = Int(net.adjacent[Int(net.start[real]) + f.edgeAt])
+                    guard ok[e], e != f.via else { continue }
+                    let y = id(net.other(e, from: real))
+                    if y == x { continue }
+                    if order[y] == 0 {
+                        order[y] = next; low[y] = next; next += 1
+                        pending.append(Int32(y))
+                        stack.append(Frame(node: y, via: e, openAt: 0, edgeAt: 0))
+                    } else { low[x] = min(low[x], order[y]) }
+                    continue
+                }
+                if x == outside, f.openAt + 1 < open.count { stack[k].openAt += 1; stack[k].edgeAt = 0; continue }
+                stack.removeLast()
+                if let p = stack.last?.node { low[p] = min(low[p], low[x]) }
+                if low[x] == order[x] {
+                    var size = 0
+                    while let m = pending.popLast() { group[Int(m)] = groups; size += 1; if Int(m) == x { break } }
+                    sizes.append(size); groups += 1
+                }
+            }
+        }
+        // The main part, plus whatever is joined to the roads leaving the area.
+        let main = Int32(sizes.indices.max { sizes[$0] < sizes[$1] } ?? 0), out = open.isEmpty ? main : group[outside]
+        return (0..<n).map { let g = group[id($0)]; return g == main || g == out }
+    }
+
+    /// Same answer as `blocked` == nil for the road's own facts, without the words.
+    private static func usable(_ net: RoadNetwork, _ e: Int, rules: RoadRules, mudKnown: Bool, seasonalClosed: Bool) -> Bool {
+        let f = net.flags(edge: e)
+        if !f.isDisjoint(with: [.closed, .privateRoad, .gate, .ford]) { return false }
+        if f.contains(.seasonal), seasonalClosed { return false }
+        if f.contains(.impassableWhenWet), !mudKnown { return false }
+        switch net.surface(edge: e) {
+        case .trail, .minmaint: return rules.minimumMaintenance
+        case .dirt: return rules.dirt != .never
+        default: return true
+        }
     }
 
     /// The roads a hazard is about. Lines are followed along the road, so a road that only crosses a closed highway
@@ -130,9 +199,13 @@ public struct RoadConditions: Sendable {
         }
     }
 
+    private func isUsable(_ net: RoadNetwork, _ e: Int) -> Bool {
+        Self.usable(net, e, rules: rules, mudKnown: mudKnown, seasonalClosed: seasonalClosed)
+    }
+
     /// Seconds to drive a road, or nil if it's blocked.
     func seconds(_ net: RoadNetwork, _ e: Int) -> Double? {
-        guard blocked(net, e) == nil else { return nil }
+        guard touched[Int32(e)]?.blocked != true, isUsable(net, e) else { return nil }
         var s = net.miles(edge: e) / mph(net, e) * 3600 * (touched[Int32(e)]?.slow ?? 1)
         // Slowing and looking at a junction.
         s += 2

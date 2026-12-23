@@ -373,19 +373,18 @@ public struct Router: Sendable {
         return [at(a)] + line.indices.filter { lengths[$0] > a && lengths[$0] < b }.map { line[$0] } + [at(b)]
     }
 
-    /// Side roads you could turn onto along a route: places to leave it. `deadEnd` is known only from the roads searched
-    /// here, so it's a warning, not a promise.
+    /// Side roads you could turn onto along a route: places to leave it.
     public struct TurnOff: Hashable, Sendable {
         public var at: Route.TimedPoint
         public var road: String
         public var surface: RoadSurface
         /// The way the side road leaves, degrees.
         public var heading: Double
-        /// Nothing but a way back: no second way out within `lookMiles`.
+        /// The only known way out of it is back the way you came.
         public var deadEnd: Bool
     }
 
-    public func turnOffs(along route: Route, lookMiles: Double = 5) -> [TurnOff] {
+    public func turnOffs(along route: Route) -> [TurnOff] {
         var out: [TurnOff] = []
         var t = 0.0
         let used = Set(route.edges.map(\.edge))
@@ -402,30 +401,14 @@ public struct Router: Sendable {
                 if !forward { line.reverse() }
                 out.append(TurnOff(at: .init(point: network.point(node: node), seconds: t), road: network.name(edge: e),
                                    surface: network.surface(edge: e), heading: Geo.bearing(from: line[0], to: line[line.count - 1]),
-                                   deadEnd: isDeadEnd(edge: e, from: node, lookMiles: lookMiles)))
+                                   deadEnd: isDeadEnd(edge: e, from: node)))
             }
         }
         return out
     }
 
-    /// Going down this road, is there no way on except back through where you turned in? Roads you can't use don't count
-    /// as a way on. Gives up (not a dead end) once it's `lookMiles` away.
-    public func isDeadEnd(edge: Int, from node: Int, lookMiles: Double = 5) -> Bool {
-        let origin = network.point(node: node)
-        var seen: Set<Int> = [node, network.other(edge, from: node)], queue = [network.other(edge, from: node)], i = 0
-        // Reaching the turn-in point again by another road is a way on (a loop around the block).
-        while i < queue.count, queue.count < 4000 {
-            let n = queue[i]
-            i += 1
-            if network.openEnd[n] || Geo.distanceMiles(origin, network.point(node: n)) > lookMiles { return false }
-            for e32 in network.edges(at: n) where Int(e32) != edge && conditions.blocked(network, Int(e32)) == nil {
-                let m = network.other(Int(e32), from: n)
-                if m == node { return false }
-                if seen.insert(m).inserted { queue.append(m) }
-            }
-        }
-        return i >= queue.count
-    }
+    /// Going down this road, is there no way on except back? Roads you wouldn't use don't count as a way on.
+    public func isDeadEnd(edge: Int, from node: Int) -> Bool { !conditions.through[network.other(edge, from: node)] }
 }
 
 private extension Route {
