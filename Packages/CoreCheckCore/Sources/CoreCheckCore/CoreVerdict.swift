@@ -154,7 +154,7 @@ public struct CoreVerdict: Hashable, Sendable {
             let by = path.isEmpty ? "next to this one" : "on or by your road"
             let r = CoreVerdict(reasons: stormReasons(o, trend: s.trends[o.id], warnings: warnings, reports: s.reports ?? [], now: now, limits: limits)).reasons
             for x in r where x.level == .stayOut {
-                add(.stayOut, x.kind, "next.\(x.id)", "Another storm \(by): " + x.text, spoken: nextSpoken(x.spoken, road: !path.isEmpty))
+                add(.stayOut, x.kind, "next.\(x.id)", "Another storm \(by): " + x.text, spoken: named(x.spoken, path.isEmpty ? "a storm next to it" : "another storm by your road"))
             }
             if let x = r.first, x.level == .high {
                 add(.high, x.kind, "next.some", "Another storm is \(by): " + r.prefix(2).map(\.text).joined(separator: " "), spoken: "another storm is \(by)")
@@ -174,9 +174,15 @@ public struct CoreVerdict: Hashable, Sendable {
         return CoreVerdict(reasons: out)
     }
 
-    private static func nextSpoken(_ t: String, road: Bool) -> String {
-        let who = road ? "another storm by your road" : "a storm next to it"
-        return t.hasPrefix("it ") ? who + t.dropFirst(2) : "with \(who), \(t)"
+    /// The same words with the storm in them: "it has a tornado warning" → "this storm has a tornado warning".
+    static func named(_ t: String, _ who: String) -> String {
+        if t.hasPrefix("it ") { return who + t.dropFirst(2) }
+        if t.hasPrefix("its ") {
+            let w = t.dropFirst(4).split(separator: " ", maxSplits: 1).map(String.init)
+            if w.count == 2 { return "the \(w[0]) \(w[0] == "warning" ? "on" : "in") \(who) \(w[1])" }
+        }
+        if t.hasSuffix(" with it") { return t.dropLast(2) + who }
+        return t + (t.hasSuffix("reported") ? " with " : " in ") + who
     }
 
     /// A warning without its area counts for every storm unless its states are known to be somewhere else.

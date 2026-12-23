@@ -6,7 +6,6 @@ import StormRadioCore
 import ChaseKit
 import MapCore
 import MapToolsCore
-import HazardsCore
 import CoreCheckCore
 
 /// Downloads what the core check needs, runs it, and speaks up when a storm you're near turns to "Stay out".
@@ -46,6 +45,9 @@ final class CoreCheckCenter: ObservableObject {
     private var fixes: [PositionFix] = []
     /// When waiting for a position last failed.
     private var noPosition = Date.distantPast
+    /// Messages that wait for the radio or were cut off, by announcement.
+    private var talks: [String: Talk] = [:]
+    private var lost = CoreLostPosition()
     /// Storm numbers whose end was said.
     private var saidGone: Set<String> = []
 
@@ -66,6 +68,10 @@ final class CoreCheckCenter: ObservableObject {
         MapLayerCenter.shared.registerRoute(prefix: CoreCheckInfo.moduleID) { id in AnyView(CoreCheckCardView(stormID: id)) }
         // The last download, so there's something (with its age) without a signal.
         if let c = services.offline.cached(module: CoreCheckInfo.moduleID, name: "storms.json"), let s = try? CoreFeed.parse(c.data) { take([s]) }
+        model.speech.willStart = { [weak self] a in
+            guard let self else { return a }
+            return self.starting(a)
+        }
         model.location.$location.compactMap { $0 }
             .sink { [weak self] l in self?.take(l) }
             .store(in: &cancellables)
@@ -209,26 +215,25 @@ final class CoreCheckCenter: ObservableObject {
         }
     }
 
-    /// Why your position can't be used now, or nil. Both checks the app has must agree: no more than a minute old while you
-    /// move, and no more than 5 minutes ever (`HazardPosition`, the same as the list of places to stop).
-    private func positionProblem(_ now: Date) -> String? {
-        if let p = MapToolsCenter.shared.positionProblem(now: now) { return p }
-        guard let h = HazardsCenter.shared.position, h.isCurrent(now) else { return "Your position is too old to use." }
-        return nil
-    }
+    /// Whether your position can be used now. Stricter than the ways out and the list of places to stop: no more than 60
+    /// seconds old while you move, or 90 when it was measured standing still.
+    private var position: CorePosition { CorePosition.of(MapToolsCenter.shared.fix, now: Date()) }
 
     /// Your position if it's new enough to use, without asking for one.
-    var goodPoint: GeoPoint? { positionProblem(Date()) == nil ? MapToolsCenter.shared.fix?.point : nil }
+    var goodPoint: GeoPoint? { position == .good ? MapToolsCenter.shared.fix?.point : nil }
 
     /// Your position now, asked for again when it's old. Nil when there's none good enough.
-    private func here() async -> GeoPoint? {
+    @discardableResult
+    func here() async -> GeoPoint? {
         // Waiting for one takes 8 seconds: not for every storm in a row when there's none to be had.
-        if positionProblem(Date()) == nil || Date().timeIntervalSince(noPosition) > 40 {
-            if positionProblem(Date()) != nil { HazardsCenter.shared.refreshPosition(force: true) }
+        if position == .good || Date().timeIntervalSince(noPosition) > 40 {
+            if position != .good { HazardsCenter.shared.refreshPosition(force: true) }
             _ = await MapToolsCenter.shared.freshPosition()
-            if positionProblem(Date()) != nil { noPosition = Date() }
+            // Standing still, that one is happy with an older position than this.
+            for _ in 0..<10 where position != .good { try? await Task.sleep(nanoseconds: 400_000_000) }
+            if position != .good { noPosition = Date() }
         }
-        return positionProblem(Date()) == nil ? MapToolsCenter.shared.fix?.point : nil
+        return goodPoint
     }
 
     /// The way you're going: the GPS course, or worked out from your last positions when the device gives no course.
@@ -252,7 +257,7 @@ final class CoreCheckCenter: ObservableObject {
     func check(_ storm: CoreStorm, heading picked: Double?) async -> Result {
         // The roads can take seconds to load: the position is read again after that.
         if let p = await here(), Geo.distanceMiles(p, storm.center) <= 80 { await loadRoads(near: p) }
-        let now = Date(), bad = positionProblem(now), you = bad == nil ? MapToolsCenter.shared.fix?.point : nil
+        let now = Date(), bad = position.problem, you = goodPoint
         let way = heading ?? (motion == .parked ? picked : nil), others = near(storm, you)
         var drive: CoreDrive?, why: String?
         if let you, let way {
@@ -298,9 +303,16 @@ final class CoreCheckCenter: ObservableObject {
     func sayGone(_ storm: CoreStorm, miles: Double?) {
         guard settings.speak, !saidGone.contains(storm.id) else { return }
         saidGone.insert(storm.id)
-        model.deliverFromModule([Announcement(date: Date(), category: .stormTrack, title: "Core check: storm gone", spokenText: CoreWatch.gone,
-                                              detailText: "It may have merged with another storm, split, or died. Pick a storm again under Chase, Core check.",
-                                              mode: .speak, priority: 5, canInterrupt: false, kind: Announcement.coreCheckKind, point: storm.center)])
+        sayFixed("Core check: storm gone", CoreWatch.gone, "It may have merged with another storm, split, or died. Pick a storm again under Chase, Core check.", storm.center)
+    }
+
+    /// A message without numbers in it.
+    private func sayFixed(_ title: String, _ text: String, _ detail: String, _ point: GeoPoint?) {
+        let a = Announcement(date: Date(), category: .stormTrack, title: title, spokenText: text, detailText: detail, mode: .speak, priority: 5, canInterrupt: false,
+                             kind: Announcement.coreCheckKind, point: point)
+        talks = talks.filter { Date().timeIntervalSince($0.value.talk.first) < 2 * CoreTalk.lasts }
+        talks[a.id] = Talk(talk: CoreTalk(now: Date(), fixed: true), message: a)
+        model.deliverFromModule([a])
     }
 
     /// Every minute. Downloads only while you're out: you moved in the last 3 hours or have a card open, or the Map is
@@ -311,7 +323,8 @@ final class CoreCheckCenter: ObservableObject {
         defer { watching = false }
         let now = Date()
         // A position without a speed counts as moving; no position at all isn't a drive.
-        if motion == .moving || motion == .unknown && fixes.last.map({ $0.age(now: now) < 300 }) ?? false { lastMoved = now }
+        // Measured standing still doesn't count, however old: a parked iPad would download all night.
+        if motion == .moving || motion == .unknown && fixes.last.map({ $0.age(now: now) < 300 && ($0.speedMPH ?? 60) >= 3 }) ?? false { lastMoved = now }
         opened = opened.filter { now.timeIntervalSince($0.value) < 3600 }
         // Only decides whether to download: an old position is fine here.
         let near = MapToolsCenter.shared.fix.map { y in (scan?.storms ?? []).contains { $0.miles(to: y.point, at: now) <= 40 } } ?? false
@@ -343,8 +356,13 @@ final class CoreCheckCenter: ObservableObject {
         guard out, model.location.running, let scan else { return }
         _ = await here()
         // An old position still counts for "near": a danger isn't dropped because the GPS is. It gives no directions then.
-        guard let fix = MapToolsCenter.shared.fix, fix.age(now: Date()) <= 900 else { return }
-        let start = Date(), reach = positionProblem(start) == nil ? 0 : fix.age(now: start) / 3600 * 80 + min(5, fix.accuracyMeters / 1609.344)
+        let last = MapToolsCenter.shared.fix, start = Date()
+        let around = last.map { f in scan.storms.contains { $0.miles(to: f.point, at: start) <= 60 } } ?? true
+        if lost.say(age: last?.age(now: start), storms: around), settings.speak {
+            sayFixed("Core check: not watching", CoreWatch.stopped, "It starts again by itself when this device has a new position. Opening the app can help.", last?.point)
+        }
+        guard let fix = last, fix.age(now: start) <= CoreLostPosition.after else { return }
+        let reach = self.reach(fix)
         var list: [(storm: CoreStorm, miles: Double)] = []
         for s in scan.storms where s.age(now: start) <= 3600 {
             let m = s.miles(to: fix.point, at: start) - reach
@@ -355,9 +373,7 @@ final class CoreCheckCenter: ObservableObject {
         for (storm, _) in list.prefix(8) {
             let r = await check(storm, heading: nil), now = Date()
             let v = CoreVerdict.check(r.situation, limits: settings.limits), ids = history.ids(storm)
-            let old = r.positionProblem == nil ? nil : fix.age(now: now)
-            let miles = r.miles ?? storm.miles(to: fix.point, at: now)
-            let place = CoreWatch.Place(milesFromCore: old == nil ? miles : max(0.1, miles - reach), drive: r.situation.drive)
+            let place = self.place(r, storm, fix)
             let new = watch.update(ids: ids, verdict: v, place: place, opened: ids.contains { opened[$0] != nil }, now: now)
             guard !new.isEmpty, settings.speak else { continue }
             if !v.reasons.contains(where: { $0.level == .stayOut && $0.kind != .data }) {
@@ -365,33 +381,105 @@ final class CoreCheckCenter: ObservableObject {
                 guard Date().timeIntervalSince(lastDataWords) > 1800 else { continue }
                 lastDataWords = Date()
             }
-            await say(v, new: new, storm: storm, place: place, old: old, last: fix.point)
+            await say(v, new: new, storm: storm, place: place, fix: fix)
             // One at a time: the next storm gets its turn a minute later.
             return
         }
     }
 
-    private func say(_ v: CoreVerdict, new: [String], storm: CoreStorm, place: CoreWatch.Place, old: TimeInterval?, last: GeoPoint) async {
-        var esc: EscapeCheck?, you = last
-        if old == nil {
-            let tools = MapToolsCenter.shared, tracked = storm.tracked
+    /// How far off an old or inaccurate position may be, in miles.
+    private func reach(_ fix: PositionFix) -> Double {
+        position == .good ? 0 : fix.age(now: Date()) / 3600 * 80 + min(5, fix.accuracyMeters / 1609.344)
+    }
+
+    private func place(_ r: Result, _ storm: CoreStorm, _ fix: PositionFix) -> CoreWatch.Place {
+        let miles = r.miles ?? storm.miles(to: fix.point, at: Date())
+        return CoreWatch.Place(milesFromCore: r.positionProblem == nil ? miles : max(0.1, miles - reach(fix)), drive: r.situation.drive)
+    }
+
+    // MARK: Saying it
+
+    /// A message that waits or starts over.
+    private struct Talk {
+        var talk: CoreTalk
+        var message: Announcement
+        /// The storm it's about, and what was new.
+        var storm: CoreStorm?
+        var ids: [String] = [], new: [String] = []
+    }
+
+    private func say(_ v: CoreVerdict, new: [String], storm: CoreStorm, place: CoreWatch.Place, fix: PositionFix) async {
+        let text = await words(v, new: new, storm: storm, place: place, last: fix.point, short: false), now = Date()
+        // Everything else goes before this one and stops it (`Announcement.givesWay`); then `starting` is asked again.
+        let a = Announcement(date: now, category: .stormTrack, title: "Core check: stay out", spokenText: text,
+                             detailText: v.reasons.map { "\($0.level.title): \($0.text)" }.joined(separator: "\n") + "\n\n" + CoreVerdict.always,
+                             mode: .toneThenSpeak, tone: .tripleBeep, priority: 7, canInterrupt: false, kind: Announcement.coreCheckKind, point: storm.center)
+        talks = talks.filter { now.timeIntervalSince($0.value.talk.first) < 2 * CoreTalk.lasts }
+        talks[a.id] = Talk(talk: CoreTalk(now: now), message: a, storm: storm, ids: history.ids(storm), new: new)
+        model.deliverFromModule([a])
+    }
+
+    /// The words for now, with the distance and the way out from where you are now.
+    private func words(_ v: CoreVerdict, new: [String], storm: CoreStorm, place: CoreWatch.Place, last: GeoPoint, short: Bool) async -> String {
+        let tools = MapToolsCenter.shared
+        var esc: EscapeCheck?
+        if position == .good, !short {
+            let tracked = storm.tracked
             _ = await Deadline.within(seconds: 4) { await tools.refreshStorms() }
             // From where you are now, not from before the downloads. Once more if you've passed its start meanwhile.
             for _ in 0..<2 {
-                guard positionProblem(Date()) == nil, let p = tools.fix?.point else { esc = nil; break }
-                you = p
+                guard let p = goodPoint else { esc = nil; break }
                 esc = await Deadline.within(seconds: 10) { await tools.escape(from: p, storm: tracked) }
-                let q = tools.fix?.point ?? p
-                if Geo.distanceMiles(p, q) <= 0.3 { break }
+                if Geo.distanceMiles(p, tools.fix?.point ?? p) <= 0.3 { break }
                 esc = nil
-                you = q
             }
         }
-        let now = Date()
-        let text = CoreWatch.spoken(v, new: new, place: place, miles: storm.miles(to: you, at: now), bearing: Geo.bearing(from: you, to: storm.moved(to: now).center), escape: esc, old: old)
-        // N W S alerts always go before this one and stop it (`Announcement.givesWay`).
-        model.deliverFromModule([Announcement(date: now, category: .stormTrack, title: "Core check: stay out", spokenText: text,
-                                              detailText: v.reasons.map { "\($0.level.title): \($0.text)" }.joined(separator: "\n") + "\n\n" + CoreVerdict.always,
-                                              mode: .toneThenSpeak, tone: .tripleBeep, priority: 7, canInterrupt: false, kind: Announcement.coreCheckKind, point: storm.center)])
+        let now = Date(), you = tools.fix?.point ?? last
+        return CoreWatch.spoken(v, new: new, place: place, miles: storm.miles(to: you, at: now), bearing: Geo.bearing(from: you, to: storm.moved(to: now).center),
+                                escape: esc, position: position, short: short)
+    }
+
+    /// The radio is about to start one of these. Nil = not now: old numbers are never said, they're worked out again first.
+    private func starting(_ a: Announcement) -> Announcement? {
+        guard var t = talks[a.id] else { return a }
+        let step = t.talk.start(Date())
+        talks[a.id] = t
+        switch step {
+        case .say: return a
+        case .refresh:
+            Task { await again(a.id) }
+            return nil
+        case .giveUp:
+            // The watch looks again: still dangerous, it's a new message.
+            drop(a.id, until: t.talk.first.addingTimeInterval(CoreTalk.lasts))
+            return nil
+        }
+    }
+
+    /// Not said to the end: what was new in it counts as new again.
+    private func drop(_ id: String, until: Date) {
+        guard let t = talks.removeValue(forKey: id) else { return }
+        watch.notSaid(ids: t.ids, reasons: t.new, from: until)
+    }
+
+    /// Works a waiting message out again from the newest data and your position now, and puts it back in line.
+    private func again(_ id: String) async {
+        guard let t = talks[id], let old = t.storm else { return }
+        guard settings.speak, !model.isSnoozed, let storm = history.follow(old.id) else { return drop(id, until: Date()) }
+        let r = await check(storm, heading: nil)
+        let v = CoreVerdict.check(r.situation, limits: settings.limits)
+        let still = t.new.filter { n in v.reasons.contains { $0.id == n && $0.level == .stayOut } }
+        guard !still.isEmpty, !r.situation.gone, let fix = MapToolsCenter.shared.fix, fix.age(now: Date()) <= CoreLostPosition.after else { return drop(id, until: Date()) }
+        let place = self.place(r, storm, fix)
+        guard place != .far else { return drop(id, until: Date()) }
+        let text = await words(v, new: still, storm: storm, place: place, last: fix.point, short: t.talk.short)
+        guard var n = talks[id] else { return }
+        n.talk.refreshed(Date())
+        n.message.spokenText = text
+        n.storm = storm
+        n.ids = history.ids(storm)
+        talks[id] = n
+        // Only the voice: it's in the feed already.
+        model.speech.enqueue(n.message)
     }
 }

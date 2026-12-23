@@ -97,6 +97,13 @@ struct CoreSamplesView: View {
             } header: { Text("Samples") }
         }
         .navigationTitle("Core samples")
+        // Standing still, the device says nothing new unless it's asked: without this, "Add a sample" would go away.
+        .task {
+            while !Task.isCancelled {
+                await center.here()
+                try? await Task.sleep(nanoseconds: 30_000_000_000)
+            }
+        }
         .sheet(item: $editing) { SampleSheet(sample: $0) }
     }
 

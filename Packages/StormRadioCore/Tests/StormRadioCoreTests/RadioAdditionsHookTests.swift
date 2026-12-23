@@ -92,7 +92,7 @@ final class RadioAdditionsHookTests: XCTestCase {
     }
 }
 
-/// Spec 27: the core check's message never delays an N W S alert, whatever the priorities are.
+/// Spec 27: the core check's message never delays anything else, whatever the priorities are.
 final class CoreCheckGivesWayTests: XCTestCase {
     private func a(_ id: String, _ c: AnnouncementCategory, _ p: Int, core: Bool = false) -> Announcement {
         Announcement(id: id, date: Date(timeIntervalSince1970: 0), category: c, title: id, spokenText: id, priority: p, kind: core ? Announcement.coreCheckKind : nil)
@@ -109,9 +109,10 @@ final class CoreCheckGivesWayTests: XCTestCase {
         XCTAssertEqual(order([core, tornado, low]), ["tornado", "low", "core"])
         XCTAssertEqual(order([core, tornado, low, report]), ["tornado", "report", "low", "core"])
         XCTAssertEqual(order([report, low, tornado, core]), ["tornado", "report", "low", "core"])
+        XCTAssertEqual(order([core, a("marked", .system, 1), a("core 2", .stormTrack, 7, core: true)]), ["marked", "core", "core 2"])
         // Without a core check nothing changes: by priority, then first come.
         XCTAssertEqual(order([report, a("b", .warning, 4), tornado, low]), ["tornado", "report", "b", "low"])
-        XCTAssertTrue(core.givesWay && !core.isAboutAlert && tornado.isAboutAlert && !tornado.givesWay)
+        XCTAssertTrue(core.givesWay && !tornado.givesWay)
         XCTAssertFalse(a("other radar", .stormTrack, 7).givesWay)
     }
 }

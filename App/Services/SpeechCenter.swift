@@ -87,6 +87,10 @@ final class SpeechCenter: NSObject, ObservableObject {
     /// local reports their own type and settings, and applies quiet hours). Return nil to drop it. Not used for
     /// `speakNow` (things you asked for).
     var willEnqueue: (@MainActor (Announcement) -> Announcement?)?
+    /// Spec 27 hook: a message that gives way asks here right before it starts, so it never says old numbers. Nil = not now.
+    var willStart: (@MainActor (Announcement) -> Announcement?)?
+    /// Something other than a message that gives way is playing or waiting.
+    var othersBusy: Bool { current.map { !$0.givesWay } ?? false || queue.contains { !$0.givesWay } }
 
     func enqueue(_ a: Announcement) {
         var a = a
@@ -95,24 +99,21 @@ final class SpeechCenter: NSObject, ObservableObject {
             a = routed
         }
         guard a.mode != .off, a.mode != .notifyOnly else { return }
-        if let cur = current, cur.givesWay, a.isAboutAlert {
-            // Spec 27: the core check starts over after the alert.
-            interruptCurrent(requeue: false)
-            insert(a)
-            insert(cur)
-        } else {
-            if let cur = current, shouldInterrupt(cur, with: a) {
-                interruptCurrent(requeue: interrupts.resumeInterrupted)
-            }
-            insert(a)
+        // Spec 27: anything stops the core check, which starts over after it.
+        if let cur = current, cur.givesWay ? !a.givesWay : shouldInterrupt(cur, with: a) {
+            interruptCurrent(requeue: cur.givesWay || interrupts.resumeInterrupted)
         }
-        if current == nil { playNext() }
+        insert(a)
+        // One that gives way doesn't cut short the pause before the next one either.
+        if current == nil, !(a.givesWay && othersBusy) { playNext() }
     }
 
     /// Plays something right now because the user asked for it (buttons, "speak" in the feed).
     func speakNow(_ a: Announcement) {
         var item = a
         if item.mode == .off || item.mode == .notifyOnly || item.mode == .tone { item.mode = .speak }
+        // Spec 27: said again because you asked, as it was. Warnings may still cut in.
+        if item.givesWay { item.kind = nil; item.priority = 1 }
         if current != nil { interruptCurrent(requeue: true) }
         queue.insert(item, at: 0)
         playNext()
@@ -190,7 +191,9 @@ final class SpeechCenter: NSObject, ObservableObject {
             lastUtterance = nil
             utteranceBases.removeAll()
             synth.stopSpeaking(at: .immediate)
-            if requeue {
+            if requeue, cur.givesWay {
+                insert(cur)
+            } else if requeue {
                 // Long readings resume where they were cut off; short alerts start over.
                 let ns = cur.spokenText as NSString
                 if wasSpeaking, spokenLocation > 0, spokenLocation < ns.length, contexts[cur.id] != nil || ns.length > 400 {
@@ -216,7 +219,11 @@ final class SpeechCenter: NSObject, ObservableObject {
     private func playNext() {
         guard current == nil else { return }
         guard !queue.isEmpty else { scheduleDeactivate(); return }
-        let a = queue.removeFirst()
+        var a = queue.removeFirst()
+        if a.givesWay, let willStart {
+            guard let fresh = willStart(a) else { playNext(); return }
+            a = fresh
+        }
         current = a
         deactivateTask?.cancel()
         setActivity(true)

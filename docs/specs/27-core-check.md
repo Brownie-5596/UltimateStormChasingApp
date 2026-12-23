@@ -43,8 +43,8 @@ Replay past storms, including tornadic and giant-hail ones. Every tornado-warned
 of 1.75 in or more within the next 15 minutes counts as a miss if the card said "Lower risk". Report those numbers.
 
 ## Status
-Built. All Linux tests pass. The code since the review hasn't been compiled for the iPad yet, and it was never tried on
-one. Decisions: `docs/decisions/2E.md`.
+Built. All Linux tests pass. The Mac build passed at 4ddeaf6; the small fixes after it haven't been built there yet. Never
+tried on an iPad. Decisions: `docs/decisions/2E.md`.
 
 **After an independent review** these were fixed: the storm's middle (NOAA's files cut it to whole degrees), other storms on
 your road, fast hail growth, a danger staying silent after "no signal", the core message delaying a warning, the card jumping

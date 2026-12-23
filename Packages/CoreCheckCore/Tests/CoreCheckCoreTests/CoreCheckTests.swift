@@ -514,11 +514,59 @@ final class WatchTests: XCTestCase {
         XCTAssertEqual(CoreMotion.state([fix(5, nil)], now: now), .unknown)
         XCTAssertEqual(CoreMotion.state([fix(5, 60)], now: now), .moving)
         XCTAssertEqual(CoreMotion.state([fix(5, 0)], now: now), .parked)
-        XCTAssertEqual(CoreMotion.state([fix(400, 0)], now: now), .unknown)
+        XCTAssertEqual(CoreMotion.state([fix(100, 0)], now: now), .unknown, "you may have driven off since")
         XCTAssertEqual(CoreMotion.state([fix(90, 60)], now: now), .unknown)
         XCTAssertEqual(CoreMotion.state([fix(200, nil), fix(100, nil), fix(5, nil)], now: now), .parked, "measured in the same place for 3 minutes")
         XCTAssertEqual(CoreMotion.state([fix(200, nil, -3), fix(100, nil, -1.5), fix(5, nil)], now: now), .moving)
         XCTAssertEqual(CoreMotion.state([fix(200, nil, m: 2000), fix(100, nil, m: 2000), fix(5, nil, m: 2000)], now: now), .unknown)
+    }
+
+    func testPositionSaysWhatIsWrong() {
+        func fix(_ age: Double, _ mph: Double?, m: Double = 20) -> PositionFix { PositionFix(point: Grid.p(0, 0), time: now.addingTimeInterval(-age), accuracyMeters: m, speedMPH: mph)! }
+        XCTAssertEqual(CorePosition.of(nil, now: now), .missing)
+        XCTAssertEqual(CorePosition.of(fix(50, 60), now: now), .good)
+        XCTAssertEqual(CorePosition.of(fix(70, nil), now: now), .old(70))
+        XCTAssertEqual(CorePosition.of(fix(80, 0), now: now), .good)
+        XCTAssertEqual(CorePosition.of(fix(100, 0), now: now), .old(100), "one stop doesn't count for 5 minutes")
+        let rough = CorePosition.of(fix(5, nil, m: 1609.344), now: now)
+        XCTAssertEqual(rough, .rough(1))
+        let t = CoreWatch.spoken(bad, place: .near, miles: 4, bearing: 270, escape: nil, position: rough)
+        XCTAssertTrue(t.contains("only good to within about 1 mile") && !t.contains("old") && !t.contains("ago"), t)
+        XCTAssertFalse(rough.problem!.contains("old"))
+        print("SPOKEN \(t)")
+        var l = CoreLostPosition()
+        XCTAssertEqual([100, 901, 1000, 5, 2000].map { l.say(age: $0, storms: true) }, [false, true, false, false, true])
+        l = CoreLostPosition()
+        XCTAssertFalse(l.say(age: nil, storms: false))
+        XCTAssertTrue(l.say(age: nil, storms: true))
+        XCTAssertFalse(l.say(age: nil, storms: true))
+    }
+
+    func testWhichStormHasWhat() {
+        func r(_ id: String, _ s: String) -> CoreVerdict.Reason { .init(id: id, level: .stayOut, kind: .storm, text: "", spoken: s) }
+        let n = CoreVerdict.named
+        let by = "another storm by your road"
+        XCTAssertEqual(n("it has a tornado warning", by), "another storm by your road has a tornado warning")
+        XCTAssertEqual(n("its hail is growing quickly", by), "the hail in another storm by your road is growing quickly")
+        XCTAssertEqual(n("its warning says destructive", by), "the warning on another storm by your road says destructive")
+        XCTAssertEqual(n("radar estimates 2 inch hail", by), "radar estimates 2 inch hail in another storm by your road")
+        XCTAssertEqual(n("a funnel cloud was reported with it", by), "a funnel cloud was reported with another storm by your road")
+        XCTAssertEqual(n("flash flooding was reported", by), "flash flooding was reported with another storm by your road")
+        let v = CoreVerdict(reasons: [r("tornado", "it has a tornado warning"), r("next.hail.growing", n("its hail is growing quickly", by))])
+        let t = CoreWatch.spoken(v, new: ["next.hail.growing"], place: .near, miles: 4, bearing: 270, escape: nil, short: true)
+        XCTAssertTrue(t.contains("This storm has a tornado warning. The hail in another storm by your road is growing quickly"), t)
+        XCTAssertFalse(t.contains("way out"))
+        print("SPOKEN \(t)")
+    }
+
+    func testCutOffCountsAsNewAgain() {
+        var w = CoreWatch()
+        XCTAssertEqual(say(&w, bad), ["tornado"])
+        w.notSaid(ids: ["1"], reasons: ["tornado"], from: now.addingTimeInterval(600))
+        XCTAssertEqual(say(&w, bad), [])
+        w.notSaid(ids: ["1"], reasons: ["tornado"], from: now.addingTimeInterval(-1))
+        XCTAssertEqual(say(&w, bad), ["tornado"])
+        XCTAssertEqual(say(&w, bad), [])
     }
 
     func testWords() throws {
@@ -533,7 +581,7 @@ final class WatchTests: XCTestCase {
         // What's new comes first, and an old position gives no directions.
         let both = CoreVerdict(reasons: bad.reasons + dirt.reasons)
         XCTAssertTrue(CoreWatch.spoken(both, new: ["surface"], place: .near, miles: 4, bearing: 270, escape: esc).contains("The road through it is dirt and it has a tornado warning"))
-        let past = CoreWatch.spoken(bad, place: .near, miles: 4, bearing: 270, escape: esc, old: 240)
+        let past = CoreWatch.spoken(bad, place: .near, miles: 4, bearing: 270, escape: esc, position: .old(240))
         XCTAssertTrue(past.contains("of where you were 4 minutes ago") && past.contains("too old to give a way out"), past)
         print("SPOKEN \(past)")
         print("SPOKEN \(CoreWatch.spoken(old, place: .inside, miles: 0, bearing: 0, escape: nil))")

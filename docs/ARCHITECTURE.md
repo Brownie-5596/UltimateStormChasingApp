@@ -417,8 +417,9 @@ New announcement types live in `AnnouncementCategory` (StormRadioCore): `.stormT
 ### Core check (spec 27)
 `Packages/CoreCheckCore`: `CoreVerdict.check(CoreSituation)` is the whole verdict (nil = not checked, which only raises
 the risk). Open a storm's card from anywhere with the map route `corecheck:<ProbSevere storm number>`. Its closures and
-floods come from the same `MapToolsCenter.shared.hazardSources`. Its messages have the kind `Announcement.coreCheckKind`: any
-N W S alert goes before them and stops them (`Announcement.givesWay`).
+floods come from the same `MapToolsCenter.shared.hazardSources`. Its messages have the kind `Announcement.coreCheckKind`:
+everything else goes before them and stops them (`Announcement.givesWay`). To wait for the radio to be free of other messages, use
+`SpeechCenter.othersBusy`.
 
 ## Folder ownership
 

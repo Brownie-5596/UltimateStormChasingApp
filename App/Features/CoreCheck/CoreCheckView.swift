@@ -53,7 +53,7 @@ struct CoreCheckView: View {
             return model.youPoint == nil ? nil : "Your position isn't known. Distances are from the radio's listening point, not from you."
         }
         let age = now.timeIntervalSince(l.timestamp)
-        return age > PositionFix.parkedFor || age > PositionFix.freshFor && center.motion != .parked ? "Distances are from where you were \(RouteWords.ago(age))." : nil
+        return age > PositionFix.freshFor && center.motion != .parked ? "Distances are from where you were \(RouteWords.ago(age))." : nil
     }
 
     private func content(now: Date) -> some View {
@@ -145,7 +145,7 @@ struct CoreCheckCardView: View {
     private func position(_ r: CoreCheckCenter.Result, _ now: Date) -> some View {
         let age = r.positionTime.map { "Your position is from \(RouteWords.ago(now.timeIntervalSince($0)))." }
         // Checked again every 15 seconds; when that stops working this turns orange by itself.
-        let old = r.positionProblem == nil && r.positionTime.map { now.timeIntervalSince($0) > (center.motion == .parked ? 300 : 90) } ?? false
+        let old = r.positionProblem == nil && r.positionTime.map { now.timeIntervalSince($0) > CoreMotion.parkedFor } ?? false
         return Group {
             if let p = r.positionProblem { note(p + " The road and your way out can't be checked from it.") }
             else if old, let age { note(age + " You may have moved since.") }

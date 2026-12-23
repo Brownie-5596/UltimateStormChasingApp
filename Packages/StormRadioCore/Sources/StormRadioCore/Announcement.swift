@@ -89,21 +89,16 @@ public struct Announcement: Codable, Identifiable, Hashable, Sendable {
 // MARK: - Order in the queue
 
 public extension Announcement {
-    /// Spec 27 (core check): a message of this kind never delays anything about an N W S alert.
+    /// Spec 27 (core check): a message of this kind never delays any other.
     static let coreCheckKind = "Core check"
 
-    /// It lets N W S alerts go first, whatever the priorities say, and stops talking when one comes in.
+    /// It's always last in the queue and stops talking when anything else comes in, whatever the priorities say. So
+    /// everything else is said exactly as if it weren't there.
     var givesWay: Bool { kind == Self.coreCheckKind }
-    /// About an N W S warning, watch or other alert: new, changed, ending, or you entering or leaving it.
-    var isAboutAlert: Bool { [.warning, .update, .location, .path].contains(category) }
 
-    /// Where `new` goes in the queue: after everything of the same or higher priority.
+    /// Where `new` goes in the queue: after everything of the same or higher priority, before the ones that give way.
     static func place(of new: Announcement, in queue: [Announcement]) -> Int {
-        // Alerts go before a message that gives way; that one goes after every alert.
-        if new.isAboutAlert, let i = queue.firstIndex(where: { $0.priority < new.priority || $0.givesWay }) { return i }
-        let i = queue.firstIndex { $0.priority < new.priority } ?? queue.endIndex
-        guard new.givesWay, let last = queue.lastIndex(where: \.isAboutAlert) else { return i }
-        return max(i, last + 1)
+        new.givesWay ? queue.endIndex : queue.firstIndex { $0.givesWay || $0.priority < new.priority } ?? queue.endIndex
     }
 }
 
