@@ -3,6 +3,7 @@ import ChaseKit
 import StormRadioCore
 import MapCore
 import HazardsCore
+import RoadsCore
 
 /// Settings › Chasing › Road hazards & 511.
 struct HazardsSettingsView: View {
@@ -16,6 +17,7 @@ struct HazardsSettingsView: View {
         Form {
             statusSection
             weatherSection
+            groundSection
             alertsSection
             optionsSection
         }
@@ -85,6 +87,57 @@ struct HazardsSettingsView: View {
         }
     }
 
+    // MARK: Mud, low water, heavy rain, deer
+
+    private var groundSection: some View {
+        Section {
+            TimelineView(.periodic(from: .now, by: 30)) { ctx in
+                VStack(alignment: .leading, spacing: 10) {
+                    sourceRow("Rain totals (NOAA radar)", "rain", ctx.date)
+                    sourceRow("Ground temperature (Open-Meteo)", "ground", ctx.date)
+                    sourceRow("River gauges", "gauges", ctx.date)
+                    sourceRow("Streams forecast to flood", "rising", ctx.date)
+                    sourceRow("Heavy rain on radar", "radar", ctx.date)
+                }
+                .padding(.vertical, 4)
+            }
+            let files = center.ground.files
+            if files.isEmpty {
+                Label("Soil, crossings and deer aren't downloaded yet: Settings › Map › Downloads › Mud, low water & deer.", systemImage: "arrow.down.circle").foregroundStyle(.orange)
+            } else {
+                Label("Downloaded: \(files.map(\.state).joined(separator: ", "))", systemImage: "checkmark.circle.fill").foregroundStyle(.secondary)
+            }
+            if RoadsAheadStore.shared.surfaceStates.isEmpty {
+                Label("Mud alerts also need the Roads download, which says which roads are unpaved.", systemImage: "arrow.down.circle").foregroundStyle(.orange)
+            }
+            ForEach(center.fileProblems.sorted { $0.key < $1.key }, id: \.key) { Text("\($0.key): \($0.value)").font(.caption).foregroundStyle(.orange) }
+            NavigationLink { HazardMarksView(new: nil) } label: { Label("My mud and water marks", systemImage: "mappin.and.ellipse") }
+        } header: {
+            Text("Mud, low water, heavy rain and deer")
+        } footer: {
+            Text("These are estimates from rain, soil and land cover, not reports. Frozen ground doesn't count as mud and snow doesn't count as rain. "
+                 + "To mark a muddy road, zoom in on the map, tap it, then tap Muddy here.")
+        }
+    }
+
+    private func sourceRow(_ title: String, _ key: String, _ now: Date) -> some View {
+        let s = center.sources[key]
+        let good = s?.worked != nil && s?.error == nil
+        return HStack(alignment: .top, spacing: 12) {
+            Image(systemName: s == nil ? "minus.circle" : good ? "checkmark.circle.fill" : "exclamationmark.triangle.fill").foregroundStyle(s == nil ? Color.secondary : good ? .green : .orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(s?.worked.map { "Downloaded \(HazardWords.ago(now.timeIntervalSince($0)))" } ?? (s == nil ? "Not checked yet: its layer is off, or you haven't opened the Map" : "Hasn't worked yet"))
+                    .font(.caption).foregroundStyle(.secondary)
+                if let e = s?.error { Text("Last try: \(e)").font(.caption).foregroundStyle(.orange) }
+            }
+        }
+    }
+
+    private func voice(_ title: String, _ icon: String, _ b: Binding<AlertVoice>) -> some View {
+        Picker(selection: b) { ForEach(AlertVoice.allCases, id: \.self) { Text($0.title).tag($0) } } label: { Label(title, systemImage: icon) }
+    }
+
     // MARK: Alerts
 
     private var alertsSection: some View {
@@ -103,6 +156,10 @@ struct HazardsSettingsView: View {
                     Text("1 mile or less").tag(1.0)
                 }
             }
+            voice("Low-water crossing ahead after heavy rain", "water.waves", s.waterAhead)
+            voice("Hydroplaning risk ahead", "cloud.heavyrain", s.hydroAhead)
+            voice("Muddy road ahead", "drop.triangle", s.mudAhead)
+            voice("Deer more likely at dawn and dusk", "hare", s.deerAhead)
             if s.wrappedValue.closedAhead || s.wrappedValue.noTravelAhead {
                 Stepper(value: s.sameRoadMiles, in: 2...20, step: 1) { Text("Look \(Int(s.wrappedValue.sameRoadMiles)) miles along the highway you're on") }
                 Stepper(value: s.straightMiles, in: 1...10, step: 1) { Text("Look \(Int(s.wrappedValue.straightMiles)) miles straight ahead on other roads") }
@@ -111,7 +168,8 @@ struct HazardsSettingsView: View {
             Text("Driving alerts")
         } footer: {
             Text("Shown on the map and spoken through the radio's voice, never over a warning. Each needs its map layer switched on (the Winter preset has them all). "
-                 + "The states mostly report highways: a closed county or township road usually isn't in here.")
+                 + "The states mostly report highways: a closed county or township road usually isn't in here. "
+                 + "So the radio doesn't talk all the time, mud is spoken at most once an hour, hydroplaning every half hour, low water every 10 minutes and deer once a morning or evening. The rest are banners.")
         }
     }
 

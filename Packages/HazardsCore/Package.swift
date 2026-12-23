@@ -3,7 +3,7 @@ import PackageDescription
 
 // Map hazards (spec 08). Winter half: 511 closures, advisories, conditions, crashes and cameras, black ice, blowing
 // snow, whiteout escape and stuck drivers. Foundation only, so `swift test` runs on Linux; the screens and the
-// downloads are in App/Features/MapHazards. The warm-season half (mud, flood, hydroplaning, deer) goes in here too.
+// downloads are in App/Features/MapHazards. Ground half: mud, low water, hydroplaning and deer.
 let package = Package(
     name: "HazardsCore",
     platforms: [.iOS(.v17), .macOS(.v13)],
@@ -15,6 +15,7 @@ let package = Package(
         .package(path: "../StormRadioCore"),
         .package(path: "../MapCore"),
         .package(path: "../LocalCore"),
+        .package(path: "../RoadsCore"),
     ],
     targets: [
         .target(
@@ -24,6 +25,7 @@ let package = Package(
                 .product(name: "StormRadioCore", package: "StormRadioCore"),
                 .product(name: "MapCore", package: "MapCore"),
                 .product(name: "LocalCore", package: "LocalCore"),
+                .product(name: "RoadsCore", package: "RoadsCore"),
             ],
             resources: [.copy("Resources/bridges.bin")]
         ),

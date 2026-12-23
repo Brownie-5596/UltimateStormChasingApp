@@ -6,9 +6,11 @@ import StormRadioCore
 import MapCore
 import HazardsCore
 import LocalCore
+import RoadsCore
 
 /// Spec 08: road hazards on the map. Winter half: 511 closures, "no travel advised", road conditions, crashes and
-/// stuck drivers, cameras, likely black ice, blowing snow, whiteout escape, and their driving alerts. Registered in `App/Modules/AppModules.swift`.
+/// stuck drivers, cameras, likely black ice, blowing snow, whiteout escape. Ground half: mud, low water, hydroplaning
+/// and deer. All with their driving alerts. Registered in `App/Modules/AppModules.swift`.
 struct MapHazardsModule: AppModule {
     var manifest: ModuleManifest { HazardsInfo.manifest }
 
@@ -41,6 +43,10 @@ final class HazardsCenter: ObservableObject {
 
     let store = HazardStore.shared
     let winter = WinterStore.shared
+    let ground = GroundStore.shared
+    let marks = HazardMarks(url: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("Hazards/marks.json"))
+    /// Problems with the downloaded mud, low water and deer files, by file name.
+    @Published private(set) var fileProblems: [String: String] = [:]
     /// Station readings, forecasts and lists, by name: when each last worked and what went wrong since.
     @Published private(set) var sources: [String: SourceState] = [:]
 
@@ -58,11 +64,17 @@ final class HazardsCenter: ObservableObject {
         guard self.services == nil else { return }
         self.services = services
         let layers: [any MapLayerModule] = [ConditionsLayer(), ClosuresLayer(), IncidentsLayer(HazardsInfo.incidents), IncidentsLayer(HazardsInfo.stuck),
-                                            DriftingLayer(), IceLayer(), CamerasLayer(), WhiteoutLayer()]
+                                            DriftingLayer(), IceLayer(), CamerasLayer(), WhiteoutLayer(),
+                                            MudLayer(), WaterLayer(), HydroLayer(), DeerLayer()]
         for l in layers { MapLayerCenter.shared.register(l) }
+
+        LayerDownloadCenter.shared.register(HazardsInfo.package)
+        ground.marks = marks.all
 
         MapLayerCenter.shared.registerRoute(prefix: HazardsInfo.moduleID) { id in
             if id == "places" { return AnyView(HazardPlacesView()) }
+            if id == "marks" { return AnyView(HazardMarksView(new: nil)) }
+            if let m = Self.mark(route: id) { return AnyView(HazardMarksView(new: m)) }
             if id.hasPrefix("camera:"), let c = WinterStore.shared.camera(String(id.dropFirst(7))) { return AnyView(RoadCameraView(camera: c)) }
             return AnyView(ContentUnavailableView("Not available", systemImage: "questionmark.circle"))
         }
@@ -96,7 +108,79 @@ final class HazardsCenter: ObservableObject {
                 self?.checkWinter()
             }
             .store(in: &cancellables)
+        services.$offlineRevision
+            .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
+            .sink { [weak self] _ in self?.reloadGroundFiles() }
+            .store(in: &cancellables)
+        RoadsCenter.shared.$correctionsRevision
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.roadFixesChanged() }
+            .store(in: &cancellables)
         loadSaved()
+    }
+
+    // MARK: Mud, low water, heavy rain and deer
+
+    /// Reads the downloaded `hazards-<st>-ahead.json` files (off the main thread).
+    private func reloadGroundFiles() {
+        guard let services else { return }
+        let urls = services.offline.items(module: HazardsInfo.moduleID).filter { GroundFile.isFile($0.name) }.map(\.url)
+        let ground = self.ground
+        Task.detached(priority: .utility) {
+            let problems = ground.load(urls)
+            await MainActor.run {
+                HazardsCenter.shared.fileProblems = problems
+                HazardsCenter.shared.revision += 1
+                HazardsCenter.shared.push()
+            }
+        }
+    }
+
+    private func roadFixesChanged() {
+        let all = RoadsCenter.shared.corrections.all.filter(\.accepted)
+        ground.setRoadFixes(wet: all.filter { $0.kind == .wet }.map(\.point), surfaces: all.compactMap { c in c.kind.roadClass.map { (c.point, $0) } })
+    }
+
+    /// "mark:muddy:47.12345:-97.12345"
+    private static func mark(route: String) -> HazardMark? {
+        let p = route.split(separator: ":").map(String.init)
+        guard p.count == 4, p[0] == "mark", let k = HazardMark.Kind(rawValue: p[1]), let lat = Double(p[2]), let lon = Double(p[3]) else { return nil }
+        return HazardMark(kind: k, point: GeoPoint(lat: lat, lon: lon), at: Date())
+    }
+
+    /// False when it couldn't be saved.
+    func addMark(_ m: HazardMark) -> Bool { defer { marksChanged() }; return marks.add(m) }
+    func removeMark(_ id: String) -> Bool { defer { marksChanged() }; return marks.remove(id) }
+    private func marksChanged() { ground.marks = marks.all; revision += 1; push() }
+
+    /// Only for the layers that are on, and only while you drive, look at the map or have monitoring on.
+    private func checkGround(saving: Bool, mapOpen: Bool) {
+        guard let you = AppModel.shared.youPoint else { return }
+        let ground = self.ground, http = self.http
+        let mud = isOn(HazardsInfo.mud), water = isOn(HazardsInfo.water)
+        if mud || water {
+            // About 130 KB, new every hour. A new box right away when you've driven toward the edge of the old one.
+            let box = ground.rainBox(for: you), moved = ground.rain.map { $0.box != box } ?? true
+            run("rain", every: moved ? 120 : saving && !driving ? 3600 : 1800) {
+                let r = try await GridFeed.loadRain(box, http: http)
+                ground.rain = r
+                await Self.keep(r, "rain.json")
+            }
+            run("ground", every: 3 * 3600) {
+                let g = try GroundFeed.parse(try await http.fetch(GroundFeed.url(around: you)).data, now: Date())
+                ground.ground = g
+                await Self.keep(g, "ground.json")
+            }
+        }
+        if water {
+            run("gauges", every: saving && !driving ? 1800 : 900) { ground.gauges = .init(try FloodFeeds.gauges(try await http.fetch(FloodFeeds.gaugesURL(around: you)).data), at: Date()) }
+            run("rising", every: 1800) { ground.rising = .init(try FloodFeeds.rising(try await http.fetch(FloodFeeds.risingURL(around: you)).data), at: Date()) }
+        }
+        // About 45 KB each time.
+        if isOn(HazardsInfo.hydro), driving || mapOpen {
+            let box = ground.radarBox(for: you)
+            run("radar", every: saving && !driving ? 600 : 300) { ground.radar = try await GridFeed.loadRadar(box, http: http) }
+        }
     }
 
     // MARK: Which states, how often
@@ -172,6 +256,8 @@ final class HazardsCenter: ObservableObject {
                 if let r = saved("rest-\(s.rawValue).json", [Refuge].self) { WinterStore.shared.setRefuges(r.value, key: s.rawValue); worked["rest-\(s.rawValue)"] = r.at }
             }
             if let d = saved("drift.json", [DriftArea].self) { WinterStore.shared.drift = d; worked["drift"] = d.at }
+            if let r = saved("rain.json", RainGrid.self) { GroundStore.shared.rain = r.value; worked["rain"] = r.at }
+            if let g = saved("ground.json", [GroundPoint].self) { GroundStore.shared.ground = g.value; worked["ground"] = g.at }
             // Read the bridge list now, off the main thread, so the first alert doesn't wait for it.
             _ = BridgeList.shared.count
             let found = worked
@@ -199,7 +285,10 @@ final class HazardsCenter: ObservableObject {
         winter.stuck = StuckReports.from(Array(LocalStore.shared.reports.values), now: Date())
         guard driving || mapOpen || model.monitoring || force else { return }
 
-        if isOn(HazardsInfo.ice) || isOn(HazardsInfo.whiteout) || force,
+        checkGround(saving: saving, mapOpen: mapOpen)
+
+        // Mud and hydroplaning need the air temperature too (frozen ground isn't mud, snow isn't rain).
+        if isOn(HazardsInfo.ice) || isOn(HazardsInfo.whiteout) || isOn(HazardsInfo.mud) || isOn(HazardsInfo.water) || isOn(HazardsInfo.hydro) || force,
            let every = force ? 0 : HazardPolling.stationInterval(driving: driving, mapOpen: mapOpen, monitoring: model.monitoring, saving: saving) {
             for url in Set(states.flatMap(StationFeeds.urls)) {
                 run("stations \(url.absoluteString)", every: every) { winter.setObs(try StationFeeds.parse(try await http.fetch(url).data, from: url), from: url) }
@@ -273,7 +362,7 @@ final class HazardsCenter: ObservableObject {
     /// Redraws the layers (built off the main thread; the map ignores data that didn't change).
     private func push() {
         pushTask?.cancel()
-        let store = self.store, winter = self.winter
+        let store = self.store, winter = self.winter, ground = self.ground
         let you = AppModel.shared.youPoint
         pushTask = Task.detached(priority: .utility) {
             let now = Date()
@@ -286,15 +375,23 @@ final class HazardsCenter: ObservableObject {
                         (IceLayer.source, winter.iceGeoJSON(you: you, now: now)),
                         (WhiteoutLayer.source, winter.whiteoutGeoJSON(you: you, now: now)),
                         (DriftingLayer.source, winter.driftGeoJSON(shown: shown, now: now)),
-                        (CamerasLayer.source, winter.cameraGeoJSON())]
+                        (CamerasLayer.source, winter.cameraGeoJSON()),
+                        (MudLayer.source, ground.mudGeoJSON(now: now)),
+                        (WaterLayer.source, ground.waterGeoJSON(you: you, now: now)),
+                        (HydroLayer.source, ground.hydroGeoJSON(now: now))]
             guard !Task.isCancelled else { return }
             await MainActor.run { for (source, d) in data { MapLayerCenter.shared.setGeoJSON(data: d, source: source) } }
         }
     }
 
-    /// The banner on the map: only while the closures layer is on and a state near you couldn't be checked.
+    /// The banner on the map: a state near you couldn't be checked while the closures layer is on, or the rain, flood or
+    /// radar data for the ground layers is missing.
     func mapBanner(now: Date) -> String? {
-        guard isOn(HazardsInfo.closures) else { return nil }
-        return store.problemText(states: wantedStates, now: now)
+        if isOn(HazardsInfo.closures), let t = store.problemText(states: wantedStates, now: now) { return t }
+        return groundProblem(now: now)
+    }
+
+    func groundProblem(now: Date) -> String? {
+        ground.problemText(you: AppModel.shared.youPoint, layers: Set([HazardsInfo.mud, HazardsInfo.water, HazardsInfo.hydro].filter(isOn)), now: now)
     }
 }
