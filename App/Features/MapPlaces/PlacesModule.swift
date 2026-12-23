@@ -94,21 +94,18 @@ final class PlacesCenter: ObservableObject {
         }
     }
 
-    /// Reads the downloaded files off the main thread.
-    func reload() {
+    /// Reads the downloaded files off the main thread, when it's this module's turn.
+    func reload() { FileRereads.shared.request(PlacesInfo.moduleID) { [weak self] in await self?.readFiles() } }
+
+    private func readFiles() async {
         guard let services else { return }
         let urls = services.offline.items(module: PlacesInfo.moduleID).map(\.url)
         let store = self.store
-        Task.detached(priority: .utility) {
-            let problems = store.load(urls)
-            await MainActor.run {
-                let me = PlacesCenter.shared
-                me.versions = store.versions
-                me.loadProblems = problems
-                me.loaded = true
-                me.push()
-            }
-        }
+        let problems = await Task.detached(priority: .utility) { store.load(urls) }.value
+        versions = store.versions
+        loadProblems = problems
+        loaded = true
+        push()
     }
 
     private func settingsChanged(_ s: PlacesSettings) {

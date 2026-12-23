@@ -93,6 +93,8 @@ public struct CoreDrive: Hashable, Sendable {
         }
     }
 
+    /// Water you marked counts as on a line this close to it (miles).
+    static let atWater = 0.05
     static let lookSeconds = 1800.0, lookMiles = 45.0
     /// The slowest you'd likely be in heavy rain and hail.
     static let mphInCore = 40.0
@@ -173,8 +175,13 @@ public struct CoreDrive: Hashable, Sendable {
         for i in from..<max(from, to) where i + 1 < spots.count {
             out.surfaces[network.surface(edge: driven[pieceAt[i + 1]].edge), default: 0] += spots[i + 1].miles - spots[i].miles
         }
-        // Closed or not drivable. The first road is one you're already on.
-        for i in spots.indices where i <= to && pieceAt[i] > 0 {
+        // Closed or not drivable. The first road is one you're already on: only water you marked ahead on it counts.
+        for i in spots.indices where i <= to && i > 0 {
+            guard pieceAt[i] > 0 else {
+                let part = [spots[i - 1].point, spots[i].point]
+                guard let w = conditions.water(on: driven[0].edge).first(where: { miles($0.point, to: part) <= atWater }) else { continue }
+                out.blockedWhat = w.title; out.blockedAt = spots[i]; break
+            }
             if let why = conditions.blocked(network, driven[pieceAt[i]].edge) { out.blockedWhat = why; out.blockedAt = spots[i]; break }
         }
         // The hook side, from now until 5 minutes after the core.
@@ -220,6 +227,7 @@ public struct CoreDrive: Hashable, Sendable {
         var miles = 0.0, seconds = 0.0, wasOut = false
         for (k, p) in pieces.enumerated() {
             if k > 0, conditions.blocked(network, p.edge) != nil { return nil }
+            if conditions.water(on: p.edge).contains(where: { Self.miles($0.point, to: p.line) <= atWater }) { return nil }
             miles += p.miles
             seconds += p.miles / conditions.mph(network, p.edge) * 3600
             guard storm.miles(to: p.end, at: now.addingTimeInterval(seconds)) > pad(storm, now: now, seconds: seconds) else {
@@ -261,6 +269,8 @@ public struct CoreDrive: Hashable, Sendable {
         static let exitMiles = 5.0
         let storm: CoreStorm, others: [CoreStorm], hooks: [Hook]
         let network: RoadNetwork, conditions: RoadConditions, now: Date
+        /// Water you marked: a road that runs into it within the first miles isn't a way out.
+        let water: [GeoPoint]
 
         init(storm: CoreStorm, others: [CoreStorm], network: RoadNetwork, conditions: RoadConditions, now: Date) {
             self.storm = storm
@@ -269,6 +279,7 @@ public struct CoreDrive: Hashable, Sendable {
             hooks = ([storm] + self.others.filter { CoreVerdict.rotation($0, CoreCheckSettings.defaults.limits).level > .lower || $0.lowShear == nil || $0.probTor == nil })
                 .filter { $0.tracked.motion == .moving }.map { Hook($0, now: now) }
             self.network = network; self.conditions = conditions; self.now = now
+            water = conditions.water.values.flatMap { $0.map(\.point) }
         }
 
         /// Every storm except a shower with nothing in it.
@@ -284,14 +295,17 @@ public struct CoreDrive: Hashable, Sendable {
 
         func isClear(from s: Spot, heading: Double) -> Bool {
             guard isClear(s.point, s.seconds), let ahead = network.ahead(from: s.point, heading: heading, miles: Self.exitMiles) else { return false }
-            var miles = 0.0
+            var miles = 0.0, last = s.point
             for (a, b) in zip(ahead.line, ahead.line.dropFirst()) {
                 let d = Geo.distanceMiles(a, b), n = max(1, Int((d / 0.25).rounded(.up)))
                 for j in 1...n {
                     let f = Double(j) / Double(n), run = miles + d * f
                     if run > Self.exitMiles { return true }
                     // 45 mph: slower than most of these roads.
-                    if !isClear(GeoPoint(lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f), s.seconds + run / 45 * 3600) { return false }
+                    let q = GeoPoint(lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f)
+                    if !water.isEmpty, water.contains(where: { CoreDrive.miles($0, to: [last, q]) <= CoreDrive.atWater }) { return false }
+                    last = q
+                    if !isClear(q, s.seconds + run / 45 * 3600) { return false }
                 }
                 miles += d
             }

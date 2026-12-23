@@ -413,6 +413,13 @@ final class EngineFeedTests: XCTestCase {
         XCTAssertTrue(LocalSpeechPolicy.mustWait(current: a(.warning), queue: []))
         XCTAssertTrue(LocalSpeechPolicy.mustWait(current: nil, queue: [a(.watch)]))
         XCTAssertFalse(LocalSpeechPolicy.mustWait(current: nil, queue: [a(.report)]))
+        // The core check gives way to everything, local reports too. Other storm messages still go first.
+        let core = a(.stormTrack, kind: Announcement.coreCheckKind)
+        XCTAssertFalse(LocalSpeechPolicy.mustYield(current: queuedLocal, queue: [core]))
+        XCTAssertFalse(LocalSpeechPolicy.mustWait(current: core, queue: [core]))
+        XCTAssertTrue(LocalSpeechPolicy.mustYield(current: queuedLocal, queue: [core, a(.warning)]))
+        XCTAssertTrue(LocalSpeechPolicy.mustWait(current: core, queue: [a(.stormTrack)]))
+        XCTAssertTrue(LocalSpeechPolicy.mustYield(current: queuedLocal, queue: [a(.stormTrack)]))
     }
 
     // MARK: Third review: a live closure never vanishes

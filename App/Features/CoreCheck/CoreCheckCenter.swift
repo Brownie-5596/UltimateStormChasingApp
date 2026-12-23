@@ -5,6 +5,7 @@ import CoreLocation
 import StormRadioCore
 import ChaseKit
 import MapCore
+import HazardsCore
 import MapToolsCore
 import CoreCheckCore
 
@@ -32,7 +33,10 @@ final class CoreCheckCenter: ObservableObject {
     private var lastReportsTry = Date.distantPast
     private var refreshTask: Task<Void, Never>?
 
-    private var roads: (network: RoadNetwork, conditions: RoadConditions, at: GeoPoint, time: Date)?
+    /// The network is only borrowed: when Map tools lets it go to load the next one, it's gone here too, so two aren't in
+    /// memory at once.
+    private struct Roads { weak var network: RoadNetwork?; var conditions: RoadConditions; var at: GeoPoint; var time: Date; var marks: [HazardMark] }
+    private var roads: Roads?
     private var watch = CoreWatch()
     /// Storm cards you opened, by number.
     private var opened: [String: Date] = [:]
@@ -263,12 +267,13 @@ final class CoreCheckCenter: ObservableObject {
     /// `heading`: the way you'd drive, when you're parked and picked one.
     func check(_ storm: CoreStorm, heading picked: Double?) async -> Result {
         // The roads can take seconds to load: the position is read again after that.
-        if let p = await here(), Geo.distanceMiles(p, storm.center) <= 80 { await loadRoads(near: p) }
+        var loaded: (network: RoadNetwork, conditions: RoadConditions)?
+        if let p = await here(), Geo.distanceMiles(p, storm.center) <= 80 { loaded = await loadRoads(near: p) }
         let now = Date(), bad = position.problem, you = goodPoint
         let way = heading ?? (motion == .parked ? picked : nil), others = near(storm, you)
         var drive: CoreDrive?, why: String?
         if let you, let way {
-            if Geo.distanceMiles(you, storm.center) > 80 { why = "It's too far away to check the road." } else if let r = roads {
+            if Geo.distanceMiles(you, storm.center) > 80 { why = "It's too far away to check the road." } else if let r = loaded {
                 let got = await Task.detached(priority: .userInitiated) {
                     Swift.Result { try CoreDrive.check(from: you, heading: way, storm: storm, others: others, network: r.network, conditions: r.conditions, now: now) }
                 }.value
@@ -276,7 +281,7 @@ final class CoreCheckCenter: ObservableObject {
                 case .success(let d): drive = d
                 case .failure(let e): why = e.localizedDescription
                 }
-            } else { why = CoreDrive.Failure.noRoads.localizedDescription }
+            } else { why = MapToolsCenter.shared.loading || MapToolsCenter.shared.store.network != nil ? "The roads are still loading." : CoreDrive.Failure.noRoads.localizedDescription }
         } else { why = you == nil ? bad : "The way you're heading isn't known." }
         let h = history
         let trends = await Task.detached(priority: .userInitiated) { Dictionary(others.compactMap { o in h.trend(o).map { (o.id, $0) } }, uniquingKeysWith: { a, _ in a }) }.value
@@ -288,16 +293,33 @@ final class CoreCheckCenter: ObservableObject {
                       positionTime: MapToolsCenter.shared.fix?.time, positionProblem: bad)
     }
 
-    /// The roads around you and what's known about them, at most 2 minutes old.
-    private func loadRoads(near you: GeoPoint) async {
+    /// The roads around you and what's known about them, at most 2 minutes old and with your newest marks. Waits while
+    /// others are loading; nil = there are none, and the check says the way through wasn't checked.
+    private func loadRoads(near you: GeoPoint) async -> (network: RoadNetwork, conditions: RoadConditions)? {
         let tools = MapToolsCenter.shared
-        await tools.loadRoads(near: you)
-        guard let net = tools.store.network else { roads = nil; return }
-        if let r = roads, r.network === net, Geo.distanceMiles(r.at, you) < 15, Date().timeIntervalSince(r.time) < 120 { return }
-        let now = Date(), rules = tools.store.settings.rules
-        let known = await tools.hazards(near: you, now: now)
-        let c = await Task.detached(priority: .userInitiated) { RoadConditions(network: net, rules: rules, hazards: known, now: now) }.value
-        roads = (net, c, you, now)
+        for _ in 0..<3 {
+            await tools.loadRoads(near: you)
+            let marks = HazardsCenter.shared.marks.all
+            weak var before: RoadNetwork?
+            do {
+                guard let net = tools.store.network else {
+                    roads = nil
+                    if tools.loading { continue }
+                    return nil
+                }
+                if let r = roads, r.network === net, r.marks == marks, Geo.distanceMiles(r.at, you) < 15, Date().timeIntervalSince(r.time) < 120 { return (net, r.conditions) }
+                before = net
+            }
+            let now = Date(), rules = tools.store.settings.rules
+            let known = await tools.hazards(near: you, now: now)
+            // Other roads came in meanwhile: start over with those.
+            guard let net = tools.store.network, net === before else { continue }
+            let c = await Task.detached(priority: .userInitiated) { RoadConditions(network: net, rules: rules, hazards: known, now: now) }.value
+            guard tools.store.network === net else { continue }
+            roads = Roads(network: net, conditions: c, at: you, time: now, marks: marks)
+            return (net, c)
+        }
+        return nil
     }
 
     // MARK: Watching the storms around you

@@ -253,6 +253,8 @@ public struct Router: Sendable {
         for forward in [true, false] {
             if forward ? flags0.contains(.onewayBack) : flags0.contains(.onewayForward) { continue }
             let node = Int(forward ? net.edgeB[e0] : net.edgeA[e0])
+            // You may leave a closed road you're on, but not through water you marked on it.
+            if conditions.hasWater(net, e0, spot: origin.fraction, to: forward ? 1 : 0) { continue }
             var t = full * (forward ? 1 - origin.fraction : origin.fraction), turning = 0.0
             if let heading {
                 let way = forward ? origin.bearing : origin.bearing + 180
@@ -404,7 +406,8 @@ public struct Router: Sendable {
         let full = network.miles(edge: b.edge) / conditions.mph(network, b.edge) * 3600
         let f = network.flags(edge: b.edge)
         let options = ends.compactMap { e -> (node: Int, forward: Bool, total: Double)? in
-            guard let s = r.seconds(node: e.node), !(e.forward ? f.contains(.onewayBack) : f.contains(.onewayForward)) else { return nil }
+            guard let s = r.seconds(node: e.node), !(e.forward ? f.contains(.onewayBack) : f.contains(.onewayForward)),
+                  !conditions.hasWater(network, b.edge, spot: b.fraction, to: e.forward ? 0 : 1) else { return nil }
             return (e.node, e.forward, s + full * (e.forward ? b.fraction : 1 - b.fraction))
         }
         guard let best = options.min(by: { $0.total < $1.total }) else { throw Failure.noRoute }
@@ -425,7 +428,8 @@ public struct Router: Sendable {
         guard let usual else { return [] }
         let mine = Set(route.edges.map(\.edge))
         var items: [Int] = []
-        for s in usual.edges where !mine.contains(s.edge) {
+        // On the road you start on, water ahead only turns you the other way.
+        for s in usual.edges where !mine.contains(s.edge) || !conditions.water(on: s.edge).isEmpty && !route.edges.contains(s) {
             guard let t = conditions.touched[Int32(s.edge)], t.blocked || t.slow > 1 else { continue }
             for i in t.items where !items.contains(i) {
                 switch conditions.hazards.items[i].effect {
@@ -445,6 +449,7 @@ public struct Router: Sendable {
     private func sameRoad(_ a: RoadNetwork.Snap, _ b: RoadNetwork.Snap, depart: Date) -> Route? {
         let forward = b.fraction >= a.fraction, f = network.flags(edge: a.edge)
         if forward ? f.contains(.onewayBack) : f.contains(.onewayForward) { return nil }
+        if conditions.hasWater(network, a.edge, spot: a.fraction, to: b.fraction) { return nil }
         return assemble([(a.edge, forward, a.fraction, b.fraction)], depart: depart, id: "same")
     }
 
@@ -495,7 +500,9 @@ public struct Router: Sendable {
                 if !rivers.contains(river) { rivers.append(river) }
             }
             if let touch = conditions.touched[Int32(s.edge)] {
-                for i in touch.items where !mentions.contains(conditions.hazards.items[i].title) { mentions.append(conditions.hazards.items[i].title) }
+                // Water on the part of this road you don't drive isn't on the route.
+                let dry = conditions.water(on: s.edge).filter { !(min(s.from, s.to)...max(s.from, s.to)).contains($0.fraction) }.map(\.item)
+                for i in touch.items where !dry.contains(i) && !mentions.contains(conditions.hazards.items[i].title) { mentions.append(conditions.hazards.items[i].title) }
             }
             if f.contains(.gate), conditions.seasonalClosed, !name.isEmpty, !gates.contains(name) { gates.append(name) }
             if let area = conditions.hazards.area {

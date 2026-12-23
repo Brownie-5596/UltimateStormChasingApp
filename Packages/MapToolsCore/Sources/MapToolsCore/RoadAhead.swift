@@ -52,7 +52,9 @@ public extension RoadNetwork {
         var edge = s.edge, node = Int(forward ? edgeB[s.edge] : edgeA[s.edge]), used: Set<Int> = [s.edge]
         while run < want {
             guard points.count > 1 else { break }
-            let going = Geo.bearing(from: points[points.count - 2], to: points[points.count - 1])
+            // Starting right at a junction, the piece up to it has no length and no direction.
+            let going = Geo.distanceMiles(points[points.count - 2], points[points.count - 1]) < 0.002 && used.count == 1
+                ? heading : Geo.bearing(from: points[points.count - 2], to: points[points.count - 1])
             var best: (edge: Int, line: [GeoPoint], score: Double)?
             for e32 in edges(at: node) where !used.contains(Int(e32)) {
                 let e = Int(e32), out = Int(edgeA[e]) == node, f = flags(edge: e)

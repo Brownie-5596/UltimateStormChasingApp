@@ -138,18 +138,15 @@ final class HazardsCenter: ObservableObject {
     // MARK: Mud, low water, heavy rain and deer
 
     /// Reads the downloaded `hazards-<st>-ahead.json` files (off the main thread).
-    private func reloadGroundFiles() {
+    private func reloadGroundFiles() { FileRereads.shared.request(HazardsInfo.moduleID) { [weak self] in await self?.readGroundFiles() } }
+
+    private func readGroundFiles() async {
         guard let services else { return }
         let urls = services.offline.items(module: HazardsInfo.moduleID).filter { GroundFile.isFile($0.name) }.map(\.url)
         let ground = self.ground
-        Task.detached(priority: .utility) {
-            let problems = ground.load(urls)
-            await MainActor.run {
-                HazardsCenter.shared.fileProblems = problems
-                HazardsCenter.shared.revision += 1
-                HazardsCenter.shared.push()
-            }
-        }
+        fileProblems = await Task.detached(priority: .utility) { ground.load(urls) }.value
+        revision += 1
+        push()
     }
 
     private func roadFixesChanged() {
