@@ -38,5 +38,5 @@ shared two-slot queue so lanes don't overload the machine.
 - 8:45 PM: #43 and #44 review fixes pushed and being re-checked; storm builds waiting for GitHub Mac machines.
 - 8:50 PM: 0.3.66 published (alerts and radio). #44 merged. After #43: publish check, branch restore/storm-ready, issue "Storm test: December 23", tell the owner.
 - 9:00 PM: #44's build on main and #43's final build are queued for Macs. Road rebuild: ND failed, re-run it when MN ends. Storm issue text is drafted. Starting 2E, 3B, 3C now because no Stage 1 agent is running.
-- 10:20 PM: all six road files published and checked. #44 out as 0.3.70. #43 merged; its main build is the storm-ready one. PR #48 (fix/24-border-names) needs a Mac build after Stage 1.
+- 9:20 PM: all six road files published and checked. #44 out as 0.3.70. #43 merged; its main build is the storm-ready one. PR #48 (fix/24-border-names) needs a Mac build after Stage 1.
 - GitHub drops a Mac build after about 15 minutes without a free machine (shows as cancelled). Re-run it; it isn't a code error.
