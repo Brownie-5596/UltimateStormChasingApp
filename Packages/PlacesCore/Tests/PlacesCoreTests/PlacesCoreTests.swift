@@ -1,0 +1,470 @@
+import XCTest
+import ChaseKit
+import StormRadioCore
+import MapCore
+@testable import PlacesCore
+
+private let central = TimeZone(identifier: "America/Chicago")!
+private let mountain = TimeZone(identifier: "America/Denver")!
+
+/// A moment given as Central time.
+private func at(_ s: String, _ tz: TimeZone = central) -> Date {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "en_US_POSIX")
+    f.timeZone = tz
+    f.dateFormat = "yyyy-MM-dd HH:mm"
+    return f.date(from: s)!
+}
+
+final class OpeningHoursTests: XCTestCase {
+    // 2026-12-23 is a Wednesday.
+    func state(_ h: String, _ t: String) -> OpeningHours.State? { OpeningHours(h)?.state(at: at(t), timeZone: central) }
+
+    func testAlwaysOpenForms() {
+        for h in ["24/7", "Mo-Su 00:00-24:00", "00:00-24:00", "Mo-Su,PH 00:00-24:00", "Mo-Su 00:00-00:00"] {
+            XCTAssertEqual(OpeningHours(h)?.always, true, h)
+            XCTAssertEqual(state(h, "2026-12-23 03:00"), .open(closesIn: nil), h)
+        }
+    }
+
+    func testDaysAndTimes() {
+        let h = "Mo-Fr 06:00-22:00; Sa 07:00-20:00; Su off"
+        XCTAssertEqual(state(h, "2026-12-23 21:15"), .open(closesIn: 45))
+        XCTAssertEqual(state(h, "2026-12-23 22:00"), .closed(opensIn: 480))
+        XCTAssertEqual(state(h, "2026-12-26 20:00"), .closed(opensIn: 34 * 60))      // Saturday night → Monday 6 AM
+        XCTAssertEqual(state(h, "2026-12-27 12:00"), .closed(opensIn: 18 * 60))
+        XCTAssertEqual(state("Mo-Sa 06:00-12:00,13:00-18:00", "2026-12-23 12:30"), .closed(opensIn: 30))
+    }
+
+    func testPastMidnightAndAroundTheWeek() {
+        XCTAssertEqual(state("Mo-Su 18:00-02:00", "2026-12-24 01:30"), .open(closesIn: 30))
+        XCTAssertEqual(state("Su 18:00-02:00", "2026-12-28 01:00"), .open(closesIn: 60))      // Sunday night into Monday
+        XCTAssertEqual(state("Su 18:00-02:00", "2026-12-27 23:00"), .open(closesIn: 180))
+        XCTAssertEqual(state("Fr-Mo 08:00-17:00", "2026-12-27 09:00"), .open(closesIn: 480))
+        XCTAssertEqual(state("Mo-Su 05:00-24:00", "2026-12-23 23:30"), .open(closesIn: 30))
+    }
+
+    func testUnreadableHoursAreUnknownNotGuessed() {
+        for h in ["", "sunrise-sunset", "Mo-Fr 08:00+", "Apr-Oct 06:00-22:00", "\"call first\"", "Mo-Fr 6am-10pm", "week 1-20 Mo 08:00-12:00",
+                  "Mo-Fr 08:00-17:00 \"card only after\"", "PH off", "Mo-Xx 08:00-10:00", "Mo[1] 08:00-10:00"] {
+            XCTAssertNil(OpeningHours(h), h)
+        }
+    }
+
+    func testHolidayRulesDontChangeTheWeek() {
+        XCTAssertEqual(state("Mo-Su 06:00-22:00; PH off", "2026-12-23 12:00"), .open(closesIn: 600))
+    }
+
+    func testPlaceUsesItsOwnTimeZone() {
+        var p = PlaceItem(kind: .gas, id: "x", point: GeoPoint(lat: 46.88, lon: -102.79), zone: "America/Denver", hours: "Mo-Su 06:00-22:00")
+        XCTAssertEqual(p.openState(at: at("2026-12-23 22:30"))?.isOpen, true)       // 9:30 PM Mountain
+        p.z = nil
+        XCTAssertEqual(p.openState(at: at("2026-12-23 22:30"))?.isOpen, false)
+    }
+
+    func testHolidays() {
+        XCTAssertEqual(OpeningHours.holiday(on: at("2026-12-24 08:00"), timeZone: central), "Christmas Eve")
+        XCTAssertEqual(OpeningHours.holiday(on: at("2026-11-26 08:00"), timeZone: central), "Thanksgiving")
+        XCTAssertNil(OpeningHours.holiday(on: at("2026-12-23 08:00"), timeZone: central))
+        XCTAssertNil(OpeningHours.holiday(on: at("2026-12-24 00:30"), timeZone: mountain))      // still the 23rd there
+    }
+}
+
+final class ClearanceTests: XCTestCase {
+    func testClearance() {
+        XCTAssertEqual(Clearance.check(nil, truckInches: 78), .unknown)
+        XCTAssertEqual(Clearance.check(6.4, truckInches: 78), .tooLow(feet: 6.4))
+        XCTAssertEqual(Clearance.check(6.5, truckInches: 78), .tight(feet: 6.5))
+        XCTAssertEqual(Clearance.check(7, truckInches: 78), .fits(feet: 7))
+        XCTAssertTrue(Clearance.unknown.text(truckInches: 78).hasPrefix("Unknown"))
+        XCTAssertEqual(PlacesSettings.heightText(inches: 78), "6 ft 6 in")
+        XCTAssertEqual(PlacesSettings.heightText(feet: 7), "7 ft")
+    }
+}
+
+// MARK: - Last gas
+
+/// Builds graph files from towns on straight roads.
+private struct Roads {
+    var nodes: [GeoPoint] = []
+    var file: FuelGraphFile
+
+    init(_ state: String, nodes: [GeoPoint], edges: [(Int, Int, [GeoPoint])], ends: [Int] = [], stations: [(id: String, edge: Int, at: Double)] = []) {
+        func q(_ v: Double) -> Int { Int((v * 1e5).rounded()) }
+        var lat: [Int] = [], lon: [Int] = [], pa = 0, po = 0
+        for n in nodes { lat.append(q(n.lat) - pa); lon.append(q(n.lon) - po); pa = q(n.lat); po = q(n.lon) }
+        var m: [Int] = [], n: [Int] = [], g: [Int] = []
+        for (a, b, mid) in edges {
+            let pts = [nodes[a]] + mid + [nodes[b]]
+            m.append(Int((zip(pts, pts.dropFirst()).reduce(0) { $0 + Geo.distanceMiles($1.0, $1.1) } * 1609.344).rounded()))
+            n.append(mid.count)
+            var la = q(nodes[a].lat), lo = q(nodes[a].lon)
+            for p in mid { g += [q(p.lat) - la, q(p.lon) - lo]; la = q(p.lat); lo = q(p.lon) }
+        }
+        file = FuelGraphFile(format: FuelGraphFile.formatName, version: 1, state: state, dataVersion: "2026-12-23", lat: lat, lon: lon, end: ends,
+                             a: edges.map(\.0), b: edges.map(\.1), m: m, n: n, g: g, sid: stations.map(\.id), se: stations.map(\.edge),
+                             sm: stations.map { Int(Double(m[$0.edge]) * $0.at) }, so: stations.map { _ in 0 })
+        self.nodes = nodes
+    }
+}
+
+private let start = GeoPoint(lat: 48, lon: -100)
+/// `miles` east and north of the start.
+private func pt(_ e: Double, _ n: Double = 0) -> GeoPoint { Geo.unproject(Geo.LocalXY(x: e, y: n), origin: start) }
+
+final class LastGasTests: XCTestCase {
+    /// A highway going east with gas at 5, 6 and 70 miles, and a side road north at mile 40 with gas 5 miles up it.
+    private func highway(side: Bool = false) -> Roads {
+        Roads("ND", nodes: [pt(0), pt(40), pt(100), pt(40, 60)], edges: [(0, 1, [pt(20)]), (1, 2, []), (1, 3, [])],
+              stations: [("a", 0, 5.0 / 40), ("b", 0, 6.0 / 40), ("c", 1, 0.5)] + (side ? [("d", 2, 5.0 / 60)] : []))
+    }
+
+    private func gas(_ id: String, hours: String? = nil) -> PlaceItem {
+        PlaceItem(kind: .gas, id: id, point: start, name: "Station \(id.uppercased())", town: "Towner", hours: hours)
+    }
+
+    private func warn(_ g: FuelGraph, from p: GeoPoint, heading: Double = 90, hours: [String: String] = [:], marks: [String: StationMark] = [:],
+                      left: Double? = nil, now: Date = at("2026-12-23 12:00")) -> LastGas.Warning? {
+        guard let a = g.ahead(from: p, heading: heading) else { return nil }
+        return LastGas.evaluate(a, station: { self.gas($0, hours: hours[$0]) }, mark: { marks[$0] }, speedMPH: 60, now: now, threshold: 40, rangeLeft: left)
+    }
+
+    func testStationsAheadInOrder() {
+        let g = FuelGraph([highway().file])
+        let a = g.ahead(from: pt(2), heading: 90)!
+        XCTAssertEqual(a.stations.map(\.stationID), ["a", "b", "c"])
+        XCTAssertEqual(a.stations.map(\.miles)[0], 3, accuracy: 0.1)
+        XCTAssertEqual(a.stations.map(\.miles)[2], 68, accuracy: 0.3)
+        XCTAssertNil(a.dataEndsMiles)
+        // Going the other way they're all behind.
+        XCTAssertEqual(g.ahead(from: pt(2), heading: 270)!.stations, [])
+        XCTAssertNil(g.ahead(from: pt(2, 30), heading: 90))
+    }
+
+    func testLastGasNamesTheLastStationInTown() {
+        guard case .last(let s, let miles, let gap, let atLeast)? = warn(FuelGraph([highway().file]), from: pt(2)) else { return XCTFail() }
+        XCTAssertEqual(s.id, "b")
+        XCTAssertEqual(miles, 4, accuracy: 0.1)
+        XCTAssertEqual(gap, 64, accuracy: 0.5)
+        XCTAssertFalse(atLeast)
+    }
+
+    func testSideRoadGasMakesItFine() {
+        // d is 45 miles by road, but within the cone ahead: 39 miles after b.
+        XCTAssertNil(warn(FuelGraph([highway(side: true).file]), from: pt(2)))
+    }
+
+    func testAlreadyPastTheLastStation() {
+        guard case .none(let gap, let atLeast, let next)? = warn(FuelGraph([highway().file]), from: pt(10)) else { return XCTFail() }
+        XCTAssertEqual(next?.id, "c")
+        XCTAssertEqual(gap, 60, accuracy: 0.5)
+        XCTAssertFalse(atLeast)
+        XCTAssertNil(warn(FuelGraph([highway().file]), from: pt(45)))      // 25 miles to go: no warning
+    }
+
+    func testClosedStationsDontCountUnknownHoursDo() {
+        let g = FuelGraph([highway().file])
+        // b closes before you get there, so a is the last one.
+        guard case .last(let s, _, _, _)? = warn(g, from: pt(2), hours: ["b": "Mo-Su 06:00-12:02"]) else { return XCTFail() }
+        XCTAssertEqual(s.id, "a")
+        let closed = StationMark(tags: [.closed], name: "B", point: start)
+        guard case .last(let s2, _, _, _)? = warn(g, from: pt(2), marks: ["b": closed]) else { return XCTFail() }
+        XCTAssertEqual(s2.id, "a")
+        // c opens at 1 PM; you arrive 1:08.
+        guard case .last(_, _, let gap, _)? = warn(g, from: pt(2), hours: ["c": "Mo-Su 13:00-14:00"]) else { return XCTFail() }
+        XCTAssertEqual(gap, 64, accuracy: 0.5)
+        guard case .last(_, _, let gap2, let atLeast)? = warn(g, from: pt(2), hours: ["c": "Mo-Su 14:00-15:00"]) else { return XCTFail() }
+        XCTAssertTrue(atLeast)
+        XCTAssertGreaterThan(gap2, 100)
+    }
+
+    func testFuelRange() {
+        let g = FuelGraph([highway().file])
+        guard case .range(let next, let gap, let left)? = warn(g, from: pt(45), left: 20) else { return XCTFail() }
+        XCTAssertEqual(next?.id, "c")
+        XCTAssertEqual(gap, 25, accuracy: 0.5)
+        XCTAssertEqual(left, 20)
+        XCTAssertNil(warn(g, from: pt(45), left: 60))
+    }
+
+    func testNothingIsClaimedPastTheStateLine() {
+        // The road leaves the state after 20 miles.
+        let west = Roads("ND", nodes: [pt(0), pt(20)], edges: [(0, 1, [])], ends: [1])
+        let alone = FuelGraph([west.file])
+        XCTAssertEqual(alone.openEnds, 1)
+        XCTAssertEqual(alone.ahead(from: pt(1), heading: 90)!.dataEndsMiles!, 19, accuracy: 0.1)
+        XCTAssertNil(warn(alone, from: pt(1)))
+        // With the next state's file the road goes on: its way starts a bit before the line.
+        let east = Roads("MN", nodes: [pt(18), pt(90)], edges: [(0, 1, [])], ends: [0], stations: [("m", 0, (75.0 - 18) / 72)])
+        let both = FuelGraph([west.file, east.file])
+        XCTAssertEqual(both.openEnds, 0)
+        let a = both.ahead(from: pt(1), heading: 90)!
+        XCTAssertNil(a.dataEndsMiles)
+        XCTAssertEqual(a.stations.first?.stationID, "m")
+        XCTAssertEqual(a.stations.first?.miles ?? 0, 74, accuracy: 0.3)
+        // And back the other way.
+        XCTAssertNotNil(both.ahead(from: pt(30), heading: 270))
+    }
+
+    func testBrokenFilesAreRefused() throws {
+        var f = highway().file
+        f.b[0] = 99
+        XCTAssertThrowsError(try FuelGraphFile.read(JSONEncoder().encode(f)))
+        f = highway().file
+        f.version = 2
+        XCTAssertThrowsError(try FuelGraphFile.read(JSONEncoder().encode(f)))
+        XCTAssertNoThrow(try FuelGraphFile.read(JSONEncoder().encode(highway().file)))
+    }
+
+    func testWording() {
+        let a = LastGas.alert(.last(station: gas("b"), miles: 4, gap: 64.4, atLeast: false), now: at("2026-12-23 12:00"))
+        XCTAssertEqual(a.title, "Last gas for 64 mi · Station B, 4.0 mi")
+        XCTAssertEqual(a.spoken, "Last gas for 64 miles: Station B in Towner, in 4 miles, hours unknown.")
+        let n = LastGas.alert(.none(gap: 80, atLeast: true, next: nil), nearest: (gas("z", hours: "24/7"), 9.2, 135))
+        XCTAssertEqual(n.spoken, "No gas ahead for at least 80 miles. The nearest is Station Z in Towner, 9 miles southeast.")
+        XCTAssertTrue(LastGas.alert(.range(next: gas("c"), gap: 25, left: 20)).spoken.hasPrefix("Check your fuel."))
+    }
+
+    func testAlertsAreGivenOnce() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("places-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let g = dir.appendingPathComponent("places-nd-fuelgraph.json"), p = dir.appendingPathComponent("places-nd-points.json")
+        try JSONEncoder().encode(highway().file).write(to: g)
+        try JSONEncoder().encode(PlacesFile(state: "ND", dataVersion: "2026-12-23", items: ["a", "b", "c"].map { gas($0) })).write(to: p)
+        let store = PlacesStore(mine: MyPlacesStore(url: nil))
+        XCTAssertEqual(store.load([g, p, dir.appendingPathComponent("places-xx-points.json")]).count, 1)
+        XCTAssertEqual(store.items.count, 3)
+        let ctx = AheadContext(position: pt(2), heading: 90, speedMPH: 60, time: at("2026-12-23 12:00"))
+        XCTAssertEqual(store.lastGasAlerts(ctx, milesSinceFill: { nil }), [])         // the check runs in the background
+        store.waitForCheck()
+        var later = ctx
+        later.time = ctx.time.addingTimeInterval(5)
+        XCTAssertEqual(store.lastGasAlerts(later, milesSinceFill: { nil }).map(\.id), ["places.gas.last|b"])
+        later.position = pt(3.5)
+        later.time = ctx.time.addingTimeInterval(90)
+        _ = store.lastGasAlerts(later, milesSinceFill: { nil })
+        store.waitForCheck()
+        later.time = ctx.time.addingTimeInterval(95)
+        XCTAssertEqual(store.lastGasAlerts(later, milesSinceFill: { nil }), [])
+        store.settings.lastGasOn = false
+        XCTAssertNil(store.lastGas(ctx))
+    }
+}
+
+// MARK: - Hexagons and score
+
+final class ChaseabilityTests: XCTestCase {
+    /// The same numbers are checked in data/pipelines/places/tests/test_places.py.
+    func testSameIdsAsThePipeline() {
+        let pts = [(47.92, -97.03), (41.25, -96.0), (46.0, -103.9), (44.0, -100.0)].map { GeoPoint(lat: $0.0, lon: $0.1) }
+        XCTAssertEqual(pts.map(HexGrid.cell), [1_993_145, 2_286_899, 1_747_074, 2_001_000])
+        XCTAssertEqual(HexGrid.center(1_993_145).lat, 47.934017, accuracy: 1e-5)
+        XCTAssertEqual(HexGrid.center(1_993_145).lon, -97.036712, accuracy: 1e-5)
+    }
+
+    func testDrivenLineFillsTheHexagonsBetween() {
+        let c = HexGrid.cells(along: [pt(0), pt(20)])
+        XCTAssertGreaterThanOrEqual(c.count, 8)
+    }
+
+    func testScoreAndExpressionAgree() {
+        let s = ChaseScore(settings: .defaults, driven: [7], signal: [7: 50, 9: 100])
+        let cases: [(parts: [ChasePart: Double], hex: Int)] = [
+            ([.roads: 100, .grid: 90, .surface: 60, .trees: 98, .terrain: 95, .rivers: 100, .maintenance: 100], 7),
+            ([.roads: 10, .trees: 100, .terrain: 100, .rivers: 100], 8),
+            ([.roads: 70, .surface: 20, .trees: 40], 9),
+            ([.roads: 100, .grid: 100, .surface: 100, .trees: 100, .terrain: 100, .rivers: 100, .maintenance: 100], 7),
+        ]
+        for c in cases {
+            let props = Dictionary(uniqueKeysWithValues: c.parts.map { ($0.key.rawValue, $0.value) })
+            XCTAssertEqual(eval(s.expression, props, c.hex), Double(s.score(parts: c.parts, hex: c.hex)!), accuracy: 0.51)
+        }
+        XCTAssertEqual(s.score(parts: cases[1].parts, hex: 8), 40)          // open and flat, but no roads
+        XCTAssertNil(s.score(parts: [:], hex: 1))
+    }
+
+    /// Just enough of MapLibre's expressions to check ours.
+    private func eval(_ e: JSONValue, _ p: [String: Double], _ id: Int) -> Double { value(e, p, id) ?? .nan }
+
+    private func value(_ e: JSONValue, _ p: [String: Double], _ id: Int) -> Double? {
+        if let d = e.doubleValue { return d }
+        guard let a = e.arrayValue, let op = a[0].stringValue else { return nil }
+        let rest = Array(a.dropFirst())
+        func v(_ i: Int) -> Double? { value(rest[i], p, id) }
+        switch op {
+        case "+": return rest.reduce(0) { $0 + (value($1, p, id) ?? .nan) }
+        case "*": return rest.reduce(1) { $0 * (value($1, p, id) ?? .nan) }
+        case "/": return v(0)! / v(1)!
+        case "min": return rest.compactMap { value($0, p, id) }.min()
+        case "max": return rest.compactMap { value($0, p, id) }.max()
+        case "id": return Double(id)
+        case "get": return p[rest[0].stringValue!]
+        case "has": return p[rest[0].stringValue!] == nil ? 0 : 1
+        case "coalesce": return rest.lazy.compactMap { self.value($0, p, id) }.first
+        case "case": return v(0)! == 1 ? v(1) : v(2)
+        case "match":
+            let x = v(0)!
+            var i = 1
+            while i + 1 < rest.count {
+                let labels = rest[i].arrayValue ?? [rest[i]]
+                if labels.contains(where: { $0.doubleValue == x }) { return v(i + 1) }
+                i += 2
+            }
+            return v(rest.count - 1)
+        default: XCTFail("expression \(op)"); return nil
+        }
+    }
+
+    func testHexCardSaysNoData() {
+        let f = MapFeature(properties: ["rd": 80, "dens": 1.7, "tr": 100, "trp": 0], featureID: "8", tap: start, styleLayerID: "places.chaseability.fill.nd")
+        let c = PlaceCards.hexagon(f, score: ChaseScore(settings: .defaults))
+        XCTAssertEqual(c.title, "Chaseability 88 of 100")
+        XCTAssertEqual(c.rows.first { $0.label == ChasePart.signal.title }?.value, "No data")
+        XCTAssertEqual(c.rows.first { $0.label == ChasePart.surface.title }?.value, "No data")
+    }
+}
+
+// MARK: - Layers, cards, marks
+
+final class PlacesLayerTests: XCTestCase {
+    private func store(_ items: [PlaceItem], mine: MyPlacesStore = MyPlacesStore(url: nil)) throws -> PlacesStore {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("places-\(UUID().uuidString.prefix(4))-points.json")
+        try JSONEncoder().encode(PlacesFile(state: "ND", dataVersion: "2026-12-23", items: items)).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let s = PlacesStore(mine: mine)
+        XCTAssertEqual(s.load([url]), [:])
+        return s
+    }
+
+    private let items = [
+        PlaceItem(kind: .gas, id: "open", point: pt(1), brand: "Cenex", hours: "24/7", pay: "likely", diesel: true),
+        PlaceItem(kind: .gas, id: "closed", point: pt(2), name: "Joe's", hours: "Mo-Su 06:00-08:00"),
+        PlaceItem(kind: .gas, id: "unknown", point: pt(3), name: "Co-op", canopyMapped: true),
+        PlaceItem(kind: .garage, id: "low", point: pt(4), what: "Parking garage", clearanceFeet: 6.2),
+        PlaceItem(kind: .garage, id: "high", point: pt(5), what: "Parking garage", clearanceFeet: 7.5),
+        PlaceItem(kind: .carwash, id: "wash", point: pt(6), what: "Car wash"),
+        PlaceItem(kind: .sturdy, id: "school", point: pt(7), what: "School", name: "Rugby High School"),
+        PlaceItem(kind: .rest, id: "rest", point: pt(8), what: "Rest area"),
+    ]
+    private let noon = at("2026-12-23 12:00")
+
+    private func ids(_ b: GeoJSONBuilder) -> [String] { b.features.compactMap { $0["properties"]?["pid"]?.stringValue } }
+
+    func testGasFilters() throws {
+        let s = try store(items)
+        XCTAssertEqual(ids(GasLayer.geoJSON(s, now: noon)), ["open", "closed", "unknown"])
+        s.settings.hideClosed = true
+        XCTAssertEqual(ids(GasLayer.geoJSON(s, now: noon)), ["open", "unknown"])        // unknown hours stay
+        s.settings = .defaults
+        s.settings.only24h = true
+        XCTAssertEqual(ids(GasLayer.geoJSON(s, now: noon)), ["open"])
+        s.settings = .defaults
+        s.settings.onlyPayAtPump = true
+        XCTAssertEqual(ids(GasLayer.geoJSON(s, now: noon)), ["open"])
+        s.mine.change { $0.stations["unknown"] = StationMark(tags: [.payAtPump], name: "Co-op", point: pt(3)) }
+        XCTAssertEqual(ids(GasLayer.geoJSON(s, now: noon)), ["open", "unknown"])
+    }
+
+    func testCoverFiltersKeepUnknownClearance() throws {
+        let s = try store(items)
+        s.settings.hideTooLow = true
+        XCTAssertEqual(ids(HailCoverLayer.geoJSON(s, now: noon)), ["open", "closed", "unknown", "high", "wash", "school"])
+        s.settings.hiddenCover = ["gas"]
+        XCTAssertEqual(ids(HailCoverLayer.geoJSON(s, now: noon)), ["high", "wash", "school"])
+        s.settings.truckHeightInches = 96
+        XCTAssertEqual(ids(HailCoverLayer.geoJSON(s, now: noon)), ["wash", "school"])
+    }
+
+    func testCardsSayUnknown() {
+        let c = PlaceCards.gas(items[2], mark: nil, now: noon, you: MapYou())
+        XCTAssertEqual(c.rows.map(\.value), ["Hours unknown", "Unknown", "Unknown"])
+        let g = PlaceCards.cover(items[5], truckInches: 78, sturdy: (items[6], 1, 90), now: noon, you: MapYou())
+        XCTAssertTrue(g.rows.contains(.init("Clearance", "Unknown. Check the sign before you drive in.")))
+        XCTAssertTrue(g.rows.contains(.init("Tornado? Go inside", "Rugby High School, 1.0 mi E")))
+        for i in items where i.kind?.isHailCover == true {
+            XCTAssertTrue(PlaceCards.cover(i, truckInches: 78, sturdy: nil, now: noon).text?.contains("Never park under an overpass") == true)
+        }
+        XCTAssertTrue(PlaceCards.cover(items[3], truckInches: 78, sturdy: nil).rows.contains { $0.value.contains("TOO LOW") })
+    }
+
+    func testMarkBeatsTheData() {
+        let m = StationMark(tags: [.closed, .insideOnly], name: "Cenex", point: start)
+        let c = PlaceCards.gas(items[0], mark: m, now: noon, you: MapYou())
+        XCTAssertTrue(c.rows.contains(.init("Your mark", "Closed for good")))
+        XCTAssertTrue(c.rows.contains(.init("Pay at the pump", "No, pay inside (your mark)")))
+        var t = StationMark(name: "x", point: start)
+        t.toggle(.payAtPump); t.toggle(.insideOnly)
+        XCTAssertEqual(t.tags, [.insideOnly])
+    }
+
+    func testStyleIsAccepted() throws {
+        let file = OfflineLayerFile(module: "places", name: "places-nd.pmtiles", url: URL(fileURLWithPath: "/tmp/places-nd.pmtiles"), region: "ND")
+        let roads = OfflineLayerFile(module: "roads", name: "roads-nd.pmtiles", url: URL(fileURLWithPath: "/tmp/roads-nd.pmtiles"), region: "ND")
+        let env = MapEnvironment(files: ["places": [file], "roads": [roads]])
+        let s = try store(items)
+        let layers: [any MapLayerModule] = [GasLayer(store: s), HailCoverLayer(store: s), OverpassesLayer(), PullOffsLayer(store: s), ViewpointsLayer(store: s),
+                                            ChaseabilityLayer(score: ChaseScore(settings: .defaults, driven: [5]))]
+        XCTAssertEqual(Set(layers.map(\.info.id)), Set(PlacesInfo.layers.map(\.id)))
+        for l in layers {
+            let src = Set(l.sources(in: env).map(\.id)), style = l.styleLayers(in: env), images = Set(l.images.map(\.name))
+            XCTAssertFalse(style.isEmpty)
+            for x in style {
+                XCTAssertTrue(x.id.hasPrefix(l.info.id), x.id)
+                XCTAssertTrue(src.contains(x.source ?? ""), x.id)
+            }
+            XCTAssertTrue(images.allSatisfy { $0.hasPrefix(l.info.id) })
+        }
+        // Every icon the live data asks for exists.
+        let have = Set(layers.flatMap { $0.images.map(\.name) })
+        for b in [GasLayer.geoJSON(s), HailCoverLayer.geoJSON(s), PullOffsLayer.geoJSON(s)] {
+            for f in b.features { XCTAssertTrue(have.contains(f["properties"]?["icon"]?.stringValue ?? ""), "\(f)") }
+        }
+        XCTAssertEqual(ModuleRegistry([PlacesInfo.manifest]).problems, [])
+    }
+
+    func testViewToward() {
+        var v = [Int](repeating: 0, count: 16)
+        v[12] = 25; v[11] = 25; v[13] = 25
+        XCTAssertEqual(ViewSpot.toward(12, v), 25)
+        XCTAssertEqual(ViewSpot.toward(8, v), 0)
+        v[11] = 0; v[13] = 0
+        XCTAssertEqual(ViewSpot.toward(12, v), 13)                            // a slot between trees
+        let c = PlaceCards.viewpoint(ViewSpot(point: start, road: "CR 5", surface: "gravel", riseFeet: 60, miles: v), toward: 8, you: MapYou())
+        XCTAssertEqual(c.title, "View blocked to the south")
+        XCTAssertEqual(PlaceCards.viewpoint(ViewSpot(point: start, road: "", surface: "", riseFeet: 60, miles: v), toward: -1).title, "Good view to the west, 13 mi")
+    }
+
+    func testRoutesRoundTrip() {
+        for r in [PlacesRoute.station("atp-shell-1 2&3"), .pullOff("A-1"), .newPullOff(GeoPoint(lat: 47.5, lon: -98.25), name: "View from CR 5 & Hill"), .whoToCall] {
+            XCTAssertTrue(r.route.hasPrefix("places:"))
+            XCTAssertEqual(PlacesRoute(routeID: String(r.route.dropFirst(7))), r)
+        }
+    }
+
+    func testMyPlacesAreKeptAndExported() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("mine-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let s = MyPlacesStore(url: url)
+        XCTAssertTrue(s.change { $0.pullOffs.append(PullOff(id: "1", created: at("2026-06-01 18:00"), point: pt(3), note: "wide approach", photos: ["a.jpg"])) })
+        XCTAssertEqual(MyPlacesStore(url: url).contents, s.contents)
+        let e = s.export(app: "test")
+        XCTAssertEqual(e.marks.first?.label, "Pull-off: Wide shoulder")
+        XCTAssertNotNil(e.extras["places"]?["pullOffs"])
+        // A damaged file is set aside, not lost.
+        try Data("{oops".utf8).write(to: url)
+        let bad = MyPlacesStore(url: url)
+        XCTAssertNotNil(bad.setAside)
+        XCTAssertEqual(try Data(contentsOf: bad.setAside!), Data("{oops".utf8))
+        try? FileManager.default.removeItem(at: bad.setAside!)
+    }
+
+    func testSettingsKeepDefaultsForNewFields() throws {
+        var c = ChaseSettings.defaults
+        c.modules["places"] = ["truckHeightInches": 84]
+        let s = c.module(PlacesSettings.self)
+        XCTAssertEqual(s.truckHeightInches, 84)
+        XCTAssertEqual(s.lastGasMiles, 40)
+        XCTAssertEqual(s.weights, ChasePart.defaultWeights)
+    }
+}
