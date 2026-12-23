@@ -13,6 +13,8 @@ public protocol MapLayerModule {
     /// Same as in the module's manifest: id ("roads.railroads"), title, group, icon, default on/off.
     var info: MapLayerInfo { get }
     /// Preset ids this layer is part of ("chase", "winter", "night"): tapping the preset turns it on.
+    /// A preset turns every other layer off, and a driving alert only works while its layer is on. So a layer with a
+    /// safety alert must list all three.
     var presets: Set<String> { get }
     /// Shown under the layer in the layer menu.
     var legend: [MapLegendItem] { get }

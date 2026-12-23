@@ -8,7 +8,7 @@ struct HazardRoads {
     let net: RoadNetwork
 
     /// `complete` is false when part of what the hazard covers couldn't be put on a road here. Then it must be said.
-    struct Found { var edges: Set<Int> = []; var complete = true }
+    struct Found { var edges: Set<Int> = []; var complete = true; var unsure = false }
 
     /// Farthest a numbered highway may be from where the state draws it (their lines are rough), and farther for the
     /// other side of a divided highway.

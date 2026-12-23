@@ -10,8 +10,12 @@ public struct RoadConditions: Sendable {
     let mudKnown: Bool
     /// Closures and other blocks that couldn't (fully) be put on a road here. They're said with every route.
     public let unplaced: [RoadHazards.Item]
+    /// Water marks where roads cross and the file doesn't say which is the lower one.
+    let twoLevels: [RoadHazards.Item]
     /// Edge → what's there. Only edges a hazard touches.
     private(set) var touched: [Int32: Touch]
+    /// Edge → where on it you marked water.
+    public private(set) var water: [Int32: [RoadWater]] = [:]
     /// Nov 1 – Apr 30: seasonal roads are taken as closed.
     let seasonalClosed: Bool
     /// Per node: two separate ways out of it on roads you'd use. False on dead-end roads of any length, and in areas
@@ -32,12 +36,19 @@ public struct RoadConditions: Sendable {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "America/Chicago") ?? .current
         seasonalClosed = [11, 12, 1, 2, 3, 4].contains(cal.component(.month, from: now))
-        var t: [Int32: Touch] = [:], lost: [RoadHazards.Item] = []
+        var t: [Int32: Touch] = [:], lost: [RoadHazards.Item] = [], wet: [Int32: [RoadWater]] = [:], both: [RoadHazards.Item] = []
         for (i, item) in hazards.items.enumerated() {
             var found = Self.roads(of: item, in: network)
             // Near a state line the same road is in both states' files. What's true for one copy is true for the other.
             if !item.lines.isEmpty || item.point != nil { found.edges = network.withCopies(found.edges) }
-            if !found.complete, item.kind == .closures, item.effect != .mention { lost.append(item) }
+            if !found.complete, item.kind == .closures || item.kind == .flooding, item.effect != .mention { lost.append(item) }
+            if found.unsure { both.append(item) }
+            if item.kind == .flooding, item.effect == .blocks, let p = item.point {
+                for e in found.edges {
+                    guard let s = network.snap(p, meters: 300, allow: { $0 == e }) else { continue }
+                    wet[Int32(e), default: []].append(RoadWater(title: item.title, point: s.point, fraction: s.fraction, item: i))
+                }
+            }
             for e in found.edges {
                 var x = t[Int32(e)] ?? Touch()
                 switch item.effect {
@@ -50,7 +61,9 @@ public struct RoadConditions: Sendable {
             }
         }
         touched = t
+        water = wet
         unplaced = lost
+        twoLevels = both
         let (r, known, winter) = (rules, mudKnown, seasonalClosed)
         through = Self.throughNodes(network) { e in
             t[Int32(e)]?.blocked != true && Self.usable(network, e, rules: r, mudKnown: known, seasonalClosed: winter)
@@ -61,6 +74,7 @@ public struct RoadConditions: Sendable {
     var withoutReports: RoadConditions {
         var c = self
         c.touched = [:]
+        c.water = [:]
         return c
     }
 
@@ -139,7 +153,14 @@ public struct RoadConditions: Sendable {
     /// The roads a hazard is about. Lines are followed along the road, so a road that only crosses a closed highway
     /// stays open.
     static func roads(of item: RoadHazards.Item, in net: RoadNetwork) -> HazardRoads.Found {
-        guard let road = item.road else { return .init(edges: edges(of: item, in: net)) }
+        guard let road = item.road else {
+            if item.kind == .flooding, item.lines.isEmpty, item.areas.isEmpty, let p = item.point {
+                let on = RoadWater.roads(at: p, in: net)
+                // No road right there though there are roads around: it's said. Farther off, it's not in the loaded roads.
+                return .init(edges: on.edges, complete: !on.edges.isEmpty || net.snap(p, meters: 1700) == nil, unsure: on.unsure)
+            }
+            return .init(edges: edges(of: item, in: net))
+        }
         var out = HazardRoads(net: net).find(item, road: road)
         if !item.areas.isEmpty { out.edges.formUnion(edges(in: item.areas, of: net)) }
         return out
@@ -209,6 +230,7 @@ public struct RoadConditions: Sendable {
         let titles = unplaced.map(\.title).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         for t in titles.prefix(4) { out.append("Not (all) found on this app's roads, so a route may use it: \(t).") }
         if titles.count > 4 { out.append("\(titles.count - 4) more closures weren't found on this app's roads.") }
+        for i in twoLevels { out.append("\(i.title): roads cross there at different levels, and the app can't tell which one is lower. Both count as closed.") }
         return out
     }
 
@@ -260,8 +282,9 @@ public struct RoadConditions: Sendable {
     }
 
     /// Seconds to drive a road, or nil if it's blocked.
-    func seconds(_ net: RoadNetwork, _ e: Int) -> Double? {
-        guard touched[Int32(e)]?.blocked != true, isUsable(net, e) else { return nil }
+    /// `leaving`: you start at its water mark (`mayLeave`).
+    func seconds(_ net: RoadNetwork, _ e: Int, leaving: Bool = false) -> Double? {
+        guard leaving || touched[Int32(e)]?.blocked != true, isUsable(net, e) else { return nil }
         var s = net.miles(edge: e) / mph(net, e) * 3600 * (touched[Int32(e)]?.slow ?? 1)
         // Slowing and looking at a junction.
         s += 2

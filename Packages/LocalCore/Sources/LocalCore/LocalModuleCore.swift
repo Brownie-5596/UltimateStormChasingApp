@@ -177,15 +177,18 @@ public struct LocalSpeechPolicy: Sendable {
     /// What the radio says about the weather itself, blowing snow and close lightning included. A local report never makes one of these wait.
     public static let weatherService: Set<AnnouncementCategory> = [.warning, .update, .location, .path, .watch, .md, .stormTrack, .blowingSnow, .lightning]
 
+    /// The core check uses the storm category, but it gives way to everything: a local report doesn't wait for it or stop for it.
+    private static func isWeatherService(_ a: Announcement) -> Bool { weatherService.contains(a.category) && !a.givesWay }
+
     /// Is one of them being read or waiting? Then a local report isn't put in the queue at all.
     public static func mustWait(current: Announcement?, queue: [Announcement]) -> Bool {
-        ([current].compactMap { $0 } + queue).contains { weatherService.contains($0.category) }
+        ([current].compactMap { $0 } + queue).contains(where: isWeatherService)
     }
 
     /// A local report is being read and something from the weather service is waiting: cut the local report off.
     public static func mustYield(current: Announcement?, queue: [Announcement]) -> Bool {
         guard let c = current, c.category == .localReport || c.kind == speechKind else { return false }
-        return queue.contains { weatherService.contains($0.category) }
+        return queue.contains(where: isWeatherService)
     }
 
     /// How the radio recognizes these (Radio additions gives them their own settings).

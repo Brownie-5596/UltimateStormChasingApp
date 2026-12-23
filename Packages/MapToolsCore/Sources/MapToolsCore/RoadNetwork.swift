@@ -298,7 +298,8 @@ public final class RoadNetwork: @unchecked Sendable {
             let stop = r * 100_000 + c1
             while i < gridCells.count, gridCells[i] <= stop { out.insert(Int(gridEdges[i])); i += 1 }
         }
-        return Array(out)
+        // A fixed order, so the same question always gets the same answer.
+        return out.sorted()
     }
 
     private func lowerBound(_ k: Int64) -> Int {

@@ -53,6 +53,7 @@ final class LayerDownloadCenter: ObservableObject {
     init() {
         // Last fetched manifests, so "update available" and sizes show offline.
         for p in packages { loadCachedManifest(p.id) }
+        FileRereads.shared.downloading = { [weak self] in self.map { !$0.tasks.isEmpty } ?? false }
     }
 
     /// Adds a module's package (e.g. `LayerPackage(id: "roads", title: "Roads", detail: "…")`).

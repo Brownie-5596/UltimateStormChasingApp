@@ -5,6 +5,16 @@ import StormRadioCore
 final class AheadTests: XCTestCase {
     private let net = RoadNetwork([Grid(size: 15).graph()])
 
+    /// From a junction, the road goes the way you asked, not back the other way.
+    func testAheadFromAJunction() throws {
+        let net = RoadNetwork([Grid(size: 8).graph()])
+        for (h, x, y) in [(0.0, 0.0, 3.0), (90, 3, 0), (180, 0, -3), (270, -3, 0)] {
+            let a = try XCTUnwrap(net.ahead(from: Grid.p(1, 1), heading: h, miles: 3)), end = Grid.xy(try XCTUnwrap(a.line.last))
+            XCTAssertEqual(end.x, 1 + x, accuracy: x == 0 ? 0.05 : 1.05, "\(h)")
+            XCTAssertEqual(end.y, 1 + y, accuracy: y == 0 ? 0.05 : 1.05, "\(h)")
+        }
+    }
+
     func testFollowsTheRoad() throws {
         let a = try XCTUnwrap(net.ahead(from: Grid.p(0.3, 0), heading: 90, miles: 10))
         XCTAssertEqual(a.road, "Road 0")
