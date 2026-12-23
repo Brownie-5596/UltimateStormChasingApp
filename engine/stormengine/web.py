@@ -143,7 +143,8 @@ class WebApp:
             return await handler(request)
         if (for_app or path == "/api/ping") and self._token_ok(request):
             return await handler(request)
-        if self._is_local(request) or self._password_ok(request):
+        wrong_key = for_app and request.headers.get("Authorization", "").startswith("Bearer ")
+        if not wrong_key and (self._is_local(request) or self._password_ok(request)):
             return await handler(request)
         if for_app:   # no password box for the app: say what's missing
             return web.json_response({"error": "app key", "reason": "The app key is missing or wrong."}, status=401)

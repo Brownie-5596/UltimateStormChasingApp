@@ -56,19 +56,21 @@ public struct LocalReportsLayer: MapLayerModule {
     }
 
     /// The Map's normal card: source, text, time ago, distance and direction from you, **Open** and
-    /// **Open the original post**.
+    /// **Open the post**.
     public func card(for f: MapFeature) -> MapDetailCard? {
         guard let id = f.string("id") else { return nil }
         let urgency = LocalUrgency(rawValue: Int(f.double("urgency") ?? 1)) ?? .normal
         var rows: [MapDetailCard.Row] = []
         let count = Int(f.double("count") ?? 1)
         rows.append(.init("Source", (f.string("source") ?? "Unknown") + (count > 1 ? " (+\(count - 1) more)" : "")))
+        if let t = f.string("trust"), !t.isEmpty { rows.append(.init("Trust", t)) }
+        if let a = f.string("about"), !a.isEmpty { rows.append(.init("About", a)) }
         if let t = f.string("lastAt").flatMap(ISO8601.parse) { rows.append(.init("When", LocalMapLayer.ago(t))) }
         if let p = f.location, let d = MapYou.shared.distanceText(to: p) { rows.append(.init("From you", d)) }
         if let place = f.string("place"), !place.isEmpty { rows.append(.init("Place", place)) }
         var actions: [MapDetailCard.Action] = [.init("Open", systemImage: "doc.text", .route("\(Self.routePrefix):\(id)"))]
         if let u = f.string("url"), let url = URL(string: u), url.scheme == "https" || url.scheme == "http" {
-            actions.append(.init("Open the original post", systemImage: "arrow.up.forward.square", .openURL(url)))
+            actions.append(.init("Open the post", systemImage: "arrow.up.forward.square", .openURL(url)))
         }
         return MapDetailCard(id: "local:\(id)", title: urgency >= .notable ? "\(urgency.label) local report" : "Local report",
                              subtitle: f.string("title"), systemImage: f.string("iconName") ?? "megaphone",
@@ -90,6 +92,8 @@ public extension LocalMapLayer {
 
     /// The pin's icon: the report type's icon, else urgency, else the source.
     static func icon(_ c: LocalCluster) -> String {
+        if let road = c.road { return road.status == .reopened ? "road.lanes" : "nosign" }
+        if c.damage != nil { return "house" }
         if let cat = c.reports.lazy.compactMap(\.category).first { return MapColors.reportIcon(cat) }
         switch c.urgency.level {
         case .critical: return "exclamationmark.triangle.fill"
@@ -101,7 +105,7 @@ public extension LocalMapLayer {
     /// Every icon a pin can have (the map draws them once per style).
     static var allIcons: [String] {
         var out: [String] = []
-        let all = ReportCategory.allCases.map(MapColors.reportIcon) + ["exclamationmark.triangle.fill", "exclamationmark.circle"]
+        let all = ReportCategory.allCases.map(MapColors.reportIcon) + ["exclamationmark.triangle.fill", "exclamationmark.circle", "road.lanes", "nosign", "house"]
             + LocalSourceKind.allCases.map(\.systemImage)
         for i in all where !out.contains(i) { out.append(i) }
         return out
@@ -112,7 +116,8 @@ public extension LocalMapLayer {
     /// The groups as map features (one point per group with a place), newest and most urgent on top.
     static func builder(_ clusters: [LocalCluster]) -> GeoJSONBuilder {
         var b = GeoJSONBuilder()
-        for c in clusters {
+        // Old posts going around again aren't happening now, so they aren't on the map.
+        for c in clusters where !c.isOld && c.verdict != "false" {
             guard let p = c.point else { continue }
             let r = c.primary
             let icon = icon(c)
@@ -122,7 +127,11 @@ public extension LocalMapLayer {
                 "lastAt": .string(ISO8601.string(c.lastAt)), "color": .string(color(c.urgency.level)),
                 "icon": .string(imageName(icon)), "iconName": .string(icon), "place": .string(c.place?.label ?? ""),
                 "sort": .int(c.urgency.level.rawValue),
+                "trust": .string(c.trustLine),
             ]
+            let about = c.road?.line ?? c.damage?.line ?? ""
+            if !about.isEmpty { props["about"] = .string(c.stayClear ? about + ". Stay clear." : about) }
+            else if c.stayClear { props["about"] = "Stay clear" }
             if let u = r.link { props["url"] = .string(u.absoluteString) }
             b.point(p, id: c.id, properties: props)
         }

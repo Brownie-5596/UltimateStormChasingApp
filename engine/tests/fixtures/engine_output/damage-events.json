@@ -1,0 +1,36 @@
+{
+ "cursor": "abc123-2",
+ "feed": "damage-events",
+ "format": "ultimate-chase-feed",
+ "full": true,
+ "generated": "2026-05-18T18:30:00Z",
+ "items": [
+  {
+   "clusterId": "bluesky:at://did:plc:yvqeynrczqvphzcrjh24s5zf/app.bsky.feed.post/3mm3lu7mbse2h",
+   "id": "damage:bluesky:at://did:plc:yvqeynrczqvphzcrjh24s5zf/app.bsky.feed.post/3mm3lu7mbse2h",
+   "independentSources": 2,
+   "isSurvey": false,
+   "kinds": [
+    "buildings"
+   ],
+   "links": [
+    "https://bsky.app/profile/1011now.com/post/3mm3lu7mbse2h",
+    "https://bsky.app/profile/ktiv.com/post/3mm5hep4utw2j"
+   ],
+   "place": {
+    "lat": 41.082,
+    "lon": -98.359,
+    "name": "St. Libory, NE",
+    "precision": "town"
+   },
+   "postedAt": "2026-05-18T18:00:09Z",
+   "posts": 2,
+   "source": "KTIV News 4",
+   "surveyPlanned": false,
+   "text": "Two homes near St. Libory, Nebraska have suffered heavy damage from a tornado that passed through the area early Sunday evening.\nRead More>>> https://www.ktiv.com/2026/05/17/howard-county-emergency-management-confirms-two-homes-destroyed-by-tornado-near-st-libory-nebraska/",
+   "time": "2026-05-18T00:15:05Z",
+   "trust": "known"
+  }
+ ],
+ "version": 1
+}

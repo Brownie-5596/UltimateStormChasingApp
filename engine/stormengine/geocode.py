@@ -205,7 +205,7 @@ class Gazetteer:
                 st = _state_after(after)
                 cands = [c for c in found if c.state == st] if st else found
                 c = self._pick(cands or found, hint)
-                if c is None or not self._plausible(c.lat, c.lon, hint):
+                if c is None or not (st in self.home_states and c.state == st) and not self._plausible(c.lat, c.lon, hint):
                     break
                 out.append(_Mention(1.5 if not st else 2.5, toks[i - size][1],
                                     Place(name=f"{c.name} County, {c.state}", lat=c.lat, lon=c.lon,
@@ -248,7 +248,8 @@ class Gazetteer:
                 if not cands:
                     continue
                 town = self._pick(cands, hint)
-                if town is None or not self._plausible(town.lat, town.lon, hint):
+                # Far from the source's area only counts when the post itself names one of the home states.
+                if town is None or st not in self.home_states and not self._plausible(town.lat, town.lon, hint):
                     continue
                 rank = 1.0 + (1.0 if context else 0) + (1.5 if st else 0)
                 place = Place(name=f"{town.name}, {town.state}", lat=town.lat, lon=town.lon, precision="town",

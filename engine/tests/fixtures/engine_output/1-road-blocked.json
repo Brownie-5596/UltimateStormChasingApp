@@ -1,0 +1,44 @@
+{
+ "cursor": "abc123-1",
+ "feed": "local-reports",
+ "format": "ultimate-chase-feed",
+ "full": true,
+ "generated": "2026-05-17T22:30:00Z",
+ "items": [
+  {
+   "author": "@ktiv.com",
+   "clusterId": "bluesky:at://did:plc:rtj3akotlsupl44yq6rq3egj/app.bsky.feed.post/3mjximvg6du2g",
+   "fetchedAt": "2026-05-17T22:30:00Z",
+   "hasPhoto": false,
+   "hasVideo": false,
+   "id": "bluesky:at://did:plc:rtj3akotlsupl44yq6rq3egj/app.bsky.feed.post/3mjximvg6du2g",
+   "independentSources": 1,
+   "keywordsMatched": [],
+   "place": {
+    "lat": 42.4954,
+    "lon": -96.3895,
+    "name": "near Sioux City, IA",
+    "precision": "area",
+    "state": "IA"
+   },
+   "postedAt": "2026-05-17T22:16:16Z",
+   "road": {
+    "route": "I-29",
+    "routeKey": "I29",
+    "status": "blocked"
+   },
+   "source": "KTIV News 4",
+   "sourceId": "test",
+   "sourceKind": "bluesky",
+   "text": "I-29 Southbound blocked due to a grassfire.",
+   "topics": [
+    "road"
+   ],
+   "trust": "known",
+   "urgency": 0,
+   "urgencyLabel": "other",
+   "url": "https://bsky.app/profile/ktiv.com/post/3mjximvg6du2g"
+  }
+ ],
+ "version": 1
+}

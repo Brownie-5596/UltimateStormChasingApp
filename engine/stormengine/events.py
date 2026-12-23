@@ -15,7 +15,7 @@ from .util import iso, miles_between, trim
 
 ROAD_WINDOW = timedelta(hours=12)
 ROAD_MILES = 15
-DAMAGE_WINDOW = timedelta(hours=6)
+DAMAGE_WINDOW = timedelta(hours=24)   # the paper's story the next day is still the same tornado
 DAMAGE_MILES = 3
 EXACT = ("offset", "town")
 
@@ -41,7 +41,8 @@ def same_road(a: Item, b: Item) -> bool:
     if not a.place or not b.place:
         return False
     if "area" in (a.place.precision, b.place.precision):
-        return False             # that's only the source's own area: can't tell which stretch
+        # That's only the source's own area: can't tell which stretch, unless it's that source's own follow-up.
+        return "reopened" in (ra.get("status"), rb.get("status")) and bool(a.source_key) and a.source_key == b.source_key
     if "county" in (a.place.precision, b.place.precision):
         return bool(a.place.county_fips) and a.place.county_fips == b.place.county_fips
     return miles_between(a.place.lat, a.place.lon, b.place.lat, b.place.lon) <= ROAD_MILES

@@ -160,6 +160,28 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
     /// Hail size (inches) or wind (mph) for NWS / spotter reports.
     public var magnitude: Double?
 
+    // What the engine worked out (spec 26, `engine/FEED_FORMAT.md`); all optional. See Trust.swift.
+    public var trust: LocalTrust?
+    /// How many separate sources say it.
+    public var independentSources: Int?
+    /// "sheriff", "roads", "scanner"… when the source is on a list.
+    public var sourceType: String?
+    /// The first post, when this is a repost.
+    public var origin: LocalOrigin?
+    public var repostedBy: String?
+    /// An old post, photo or story going around again, and why the engine thinks so.
+    public var old: Bool?
+    public var oldWhy: String?
+    public var road: LocalRoad?
+    public var damage: LocalDamage?
+    public var trackRecord: LocalTrackRecord?
+    /// "true" / "false" (your answer) or "backed" (another source said the same).
+    public var verdict: String?
+    /// A rescue, a search or a closed area: keep out of the way.
+    public var stayClear: Bool?
+    /// The site hid the exact time (Facebook).
+    public var timeApproximate: Bool?
+
     public init(id: String, source: String, sourceKind: LocalSourceKind, postedAt: Date, fetchedAt: Date? = nil, text: String,
                 url: String? = nil, hasPhoto: Bool = false, hasVideo: Bool = false, place: LocalPlace? = nil, urgency: Int? = nil,
                 keywordsMatched: [String]? = nil, clusterId: String? = nil, lsrType: String? = nil, magnitude: Double? = nil) {
@@ -182,7 +204,8 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, source, sourceKind, postedAt, fetchedAt, text, url, hasPhoto, hasVideo, place, urgency, keywordsMatched,
-             clusterId, lsrType, magnitude
+             clusterId, lsrType, magnitude, trust, independentSources, sourceType, origin, repostedBy, old, oldWhy, road, damage,
+             trackRecord, verdict, stayClear, timeApproximate
     }
 
     public init(from decoder: Decoder) throws {
@@ -203,6 +226,19 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
         clusterId = try? c.decodeIfPresent(String.self, forKey: .clusterId)
         lsrType = try? c.decodeIfPresent(String.self, forKey: .lsrType)
         magnitude = try? c.decodeIfPresent(Double.self, forKey: .magnitude)
+        trust = try? c.decodeIfPresent(LocalTrust.self, forKey: .trust)
+        independentSources = try? c.decodeIfPresent(Int.self, forKey: .independentSources)
+        sourceType = try? c.decodeIfPresent(String.self, forKey: .sourceType)
+        origin = try? c.decodeIfPresent(LocalOrigin.self, forKey: .origin)
+        repostedBy = try? c.decodeIfPresent(String.self, forKey: .repostedBy)
+        old = try? c.decodeIfPresent(Bool.self, forKey: .old)
+        oldWhy = try? c.decodeIfPresent(String.self, forKey: .oldWhy)
+        road = try? c.decodeIfPresent(LocalRoad.self, forKey: .road)
+        damage = try? c.decodeIfPresent(LocalDamage.self, forKey: .damage)
+        trackRecord = try? c.decodeIfPresent(LocalTrackRecord.self, forKey: .trackRecord)
+        verdict = try? c.decodeIfPresent(String.self, forKey: .verdict)
+        stayClear = try? c.decodeIfPresent(Bool.self, forKey: .stayClear)
+        timeApproximate = try? c.decodeIfPresent(Bool.self, forKey: .timeApproximate)
     }
 
     public var point: GeoPoint? { place?.point }

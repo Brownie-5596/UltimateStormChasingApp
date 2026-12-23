@@ -15,10 +15,14 @@ public struct LocalCluster: Identifiable, Hashable, Sendable {
         self.urgency = urgency
     }
 
-    /// The report to show: an official one if any, otherwise the one with the most to say.
+    /// The report to show: the newest word on a road; otherwise an official one if any, else the one with the most to
+    /// say. Old posts only when there's nothing else.
     public var primary: LocalReport {
-        reports.first(where: { $0.sourceKind.isOfficial })
-            ?? reports.max(by: { $0.text.count < $1.text.count })
+        let now = reports.filter { !$0.isOld }
+        let list = now.isEmpty ? reports : now
+        if let road = list.filter({ $0.road != nil }).max(by: { $0.postedAt < $1.postedAt }) { return road }
+        return list.first(where: { $0.sourceKind.isOfficial || $0.trust == .official })
+            ?? list.max(by: { $0.text.count < $1.text.count })
             ?? reports[0]
     }
 
@@ -130,16 +134,21 @@ public struct LocalMerger: Sendable {
                 groups.append([p])
             }
         }
-        return groups.map { g in
-            let rs = g.map(\.report)
-            let best = rs.map { ranker.rank($0) }.max { a, b in
-                a.level != b.level ? a.level < b.level : a.matched.count < b.matched.count
-            } ?? UrgencyResult(level: .normal, matched: [])
+        var out: [LocalCluster] = []
+        for g in groups {
+            let rs: [LocalReport] = g.map(\.report)
+            var best = UrgencyResult(level: .low, matched: [])
             var matched: [String] = []
-            for r in rs { for k in ranker.rank(r).matched where !matched.contains(k) { matched.append(k) } }
-            return LocalCluster(id: rs[0].id, reports: rs, urgency: UrgencyResult(level: best.level, matched: matched))
+            for (i, r) in rs.enumerated() {
+                let u = ranker.rank(r)
+                if i == 0 || u.level > best.level { best = u }
+                for k in u.matched where !matched.contains(k) { matched.append(k) }
+            }
+            out.append(LocalCluster(id: rs[0].id, reports: rs, urgency: UrgencyResult(level: best.level, matched: matched)))
         }
-        .sorted { a, b in a.urgency.level != b.urgency.level ? a.urgency.level > b.urgency.level : a.lastAt > b.lastAt }
+        return out.sorted { (a: LocalCluster, b: LocalCluster) -> Bool in
+            a.urgency.level != b.urgency.level ? a.urgency.level > b.urgency.level : a.lastAt > b.lastAt
+        }
     }
 
     /// Storm reports all link to one general page (the NWS report map, SpotterNetwork, mPING), so the same link
@@ -177,6 +186,8 @@ public enum LocalRanking {
 
     /// Most urgent first (among items from the last 90 minutes), then newest first.
     public static func feedOrder(_ a: LocalCluster, _ b: LocalCluster, now: Date) -> Bool {
+        // Old posts going around again never sit on top.
+        if a.isOld != b.isOld { return b.isOld }
         let ra = now.timeIntervalSince(a.lastAt) <= urgencyWindow ? a.urgency.level.rawValue : 0
         let rb = now.timeIntervalSince(b.lastAt) <= urgencyWindow ? b.urgency.level.rawValue : 0
         if ra != rb { return ra > rb }

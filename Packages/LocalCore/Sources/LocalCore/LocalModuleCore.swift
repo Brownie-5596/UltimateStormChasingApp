@@ -136,7 +136,7 @@ public struct LocalSpeechPolicy: Sendable {
     public init(settings: LocalSpeechSettings) { self.settings = settings }
 
     public func shouldSpeak(_ c: LocalCluster, alreadySpoken: Set<String>, you: GeoPoint?, now: Date) -> Bool {
-        guard settings.enabled, c.urgency.level >= settings.minUrgency, !alreadySpoken.contains(c.id) else { return false }
+        guard settings.enabled, !c.isOld, c.verdict != "false", c.urgency.level >= settings.minUrgency, !alreadySpoken.contains(c.id) else { return false }
         guard now.timeIntervalSince(c.lastAt) <= settings.maxAgeMinutes * 60 else { return false }
         if settings.maxMiles > 0 {
             guard let you, let p = c.point else { return false }
@@ -150,6 +150,7 @@ public struct LocalSpeechPolicy: Sendable {
     public func spokenText(_ c: LocalCluster, you: GeoPoint?) -> String {
         let r = c.primary
         var s = c.sources.count > 1 ? "Local report from \(c.sources.count) sources" : "Local report from \(LocalText.speakable(r.source))"
+        if c.trust == .unconfirmed { s = c.independentSources > 1 ? s : "Not confirmed. " + s }
         if let you, let p = c.point {
             let d = Geo.distanceMiles(you, p)
             s += d < 1 ? ", at your location" : ", \(Spoken.distance(d)) \(Compass.name(for: Geo.bearing(from: you, to: p)))"
@@ -159,6 +160,23 @@ public struct LocalSpeechPolicy: Sendable {
         if body.count > 280 { body = Spoken.firstSentence(body) }
         return s + ": " + body
     }
+
+    /// What the radio says about the weather itself. A local report never makes one of these wait.
+    public static let weatherService: Set<AnnouncementCategory> = [.warning, .update, .location, .path, .watch, .md, .stormTrack]
+
+    /// Is one of them being read or waiting? Then a local report isn't put in the queue at all.
+    public static func mustWait(current: Announcement?, queue: [Announcement]) -> Bool {
+        ([current].compactMap { $0 } + queue).contains { weatherService.contains($0.category) }
+    }
+
+    /// A local report is being read and something from the weather service is waiting: cut the local report off.
+    public static func mustYield(current: Announcement?, queue: [Announcement]) -> Bool {
+        guard let c = current, c.category == .localReport || c.kind == speechKind else { return false }
+        return queue.contains { weatherService.contains($0.category) }
+    }
+
+    /// How the radio recognizes these (Radio additions gives them their own settings).
+    public static let speechKind = "Local report"
 
     /// Short title for the radio's feed ("Urgent local report: Omaha Scanner").
     public func title(_ c: LocalCluster) -> String {
