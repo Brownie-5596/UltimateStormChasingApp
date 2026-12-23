@@ -37,6 +37,8 @@ public struct ChaseLogState: Codable, Equatable, Sendable {
 public final class ChaseLogStore {
     public let root: URL
     private let fm = FileManager.default
+    /// Files that exist but couldn't be read in full. They're set aside, never overwritten.
+    private var damaged: Set<String> = []
 
     public init(root: URL) {
         self.root = root
@@ -71,14 +73,14 @@ public final class ChaseLogStore {
 
     // MARK: Marks, recoveries, gear, state
 
-    public func loadMarks() -> [ChaseMark] { read([ChaseMark].self, from: marksURL) ?? [] }
+    public func loadMarks() -> [ChaseMark] { readList(ChaseMark.self, from: marksURL) ?? [] }
     public func saveMarks(_ marks: [ChaseMark]) { write(marks.sorted { $0.time < $1.time }, to: marksURL) }
 
-    public func loadRecoveries() -> [RecoveryRecord] { read([RecoveryRecord].self, from: recoveriesURL) ?? [] }
+    public func loadRecoveries() -> [RecoveryRecord] { readList(RecoveryRecord.self, from: recoveriesURL) ?? [] }
     public func saveRecoveries(_ list: [RecoveryRecord]) { write(list.sorted { $0.start > $1.start }, to: recoveriesURL) }
 
     /// The gear list (the starter kit the first time).
-    public func loadGear() -> [GearItem] { read([GearItem].self, from: gearURL) ?? GearItem.starterKit }
+    public func loadGear() -> [GearItem] { readList(GearItem.self, from: gearURL) ?? GearItem.starterKit }
     public func saveGear(_ list: [GearItem]) { write(list, to: gearURL) }
 
     public func loadState() -> ChaseLogState { read(ChaseLogState.self, from: stateURL) ?? ChaseLogState() }
@@ -94,7 +96,7 @@ public final class ChaseLogStore {
             defer { try? h.close() }
             _ = try? h.seekToEnd()
             try? h.write(contentsOf: line)
-        } else {
+        } else if !fm.fileExists(atPath: url.path) {
             try? line.write(to: url)
         }
     }
@@ -167,12 +169,42 @@ public final class ChaseLogStore {
     }
 
     private func read<T: Decodable>(_ type: T.Type, from url: URL) -> T? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder.chaseKit.decode(T.self, from: data)
+        guard fm.fileExists(atPath: url.path) else { return nil }
+        if let data = try? Data(contentsOf: url), let v = try? JSONDecoder.chaseKit.decode(T.self, from: data) { return v }
+        damaged.insert(url.path)
+        return nil
+    }
+
+    /// One entry of a list; nil when that entry can't be read.
+    private struct Entry<T: Decodable>: Decodable {
+        var value: T?
+        init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+    }
+
+    /// Reads a list entry by entry: one bad entry doesn't lose the rest.
+    private func readList<T: Decodable>(_ type: T.Type, from url: URL) -> [T]? {
+        guard let entries = read([Entry<T>].self, from: url) else { return nil }
+        let good = entries.compactMap(\.value)
+        if good.count < entries.count { damaged.insert(url.path) }
+        return good
+    }
+
+    /// Before the first save over a file that couldn't be read in full, moves the old one aside
+    /// ("marks.unreadable-20261223-013000-7F3A.json") so nothing is ever lost. False = it couldn't be moved: don't save over it.
+    private func setAside(_ url: URL) -> Bool {
+        guard damaged.contains(url.path) else { return true }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "yyyyMMdd-HHmmss"
+        let name = "\(url.deletingPathExtension().lastPathComponent).unreadable-\(f.string(from: Date()))-\(UUID().uuidString.prefix(4)).json"
+        do { try fm.moveItem(at: url, to: url.deletingLastPathComponent().appendingPathComponent(name)) } catch { return false }
+        damaged.remove(url.path)
+        return true
     }
 
     private func write<T: Encodable>(_ value: T, to url: URL) {
-        guard let data = try? JSONEncoder.chaseKit.encode(value) else { return }
+        guard let data = try? JSONEncoder.chaseKit.encode(value), setAside(url) else { return }
         try? data.write(to: url, options: .atomic)
     }
 }

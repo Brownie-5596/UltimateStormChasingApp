@@ -391,6 +391,21 @@ final class SourceTests: XCTestCase {
         XCTAssertEqual(LocalSources.iembotURL(office: "KFGF")?.absoluteString, "https://weather.im/iembot-rss/wfo/fgfchat.xml")
     }
 
+    /// Every NWS storm report links to the same general page; that must not make them one item (live data, Dec 2026).
+    func testStormReportsWithTheSameLinkStaySeparate() {
+        let t = Date()
+        func lsr(_ id: String, _ cat: ReportCategory, _ type: String, _ mag: Double?, _ unit: String?, _ lat: Double, _ lon: Double) -> LocalReport {
+            LocalReport(StormReport(id: id, source: .nwsLSR, category: cat, typeText: type, magnitude: mag, unit: unit,
+                                    point: GeoPoint(lat: lat, lon: lon), eventTime: t, office: "FGF"))
+        }
+        let list = [lsr("a", .snow, "blizzard", nil, nil, 48.0, -98.0), lsr("b", .snow, "snow", 0.3, "inch", 46.9, -96.8),
+                    lsr("c", .windGust, "non-thunderstorm wind gust", 61, "mph", 47.5, -99.0)]
+        XCTAssertEqual(list[0].url, list[1].url)
+        XCTAssertEqual(LocalMerger().merge(list).count, 3)
+        XCTAssertEqual(list[1].text, "Snow 0.3 in")
+        XCTAssertEqual(list[2].text, "Non-thunderstorm wind gust 61 mph")
+    }
+
     func testStormReportConversion() {
         let sr = StormReport(id: "x", source: .nwsLSR, category: .hail, typeText: "hail", magnitude: 1.75, unit: "INCH",
                              reporter: "TRAINED SPOTTER", place: "3 SW LARIMORE", county: "GRAND FORKS", state: "ND",

@@ -1,0 +1,6 @@
+Refresh: 1
+Threshold: 999
+Title: Spotter Network (96dpi) - Reports Only
+Icon: 38.619801,-94.731598,000,3,5,"Reported By: Sam Spotter\nHigh Wind\nTime: 2026-12-23 01:06:19 UTC\n60 mph [Measured]\nNotes: Nickel-size hail observed, recorded wind gusts of 60 MPH, downed tree branches."
+Icon: 38.835121,-94.680771,000,3,4,"Reported By: Sam Spotter\nHail\nTime: 2026-12-23 00:48:37 UTC\nSize: 0.75" (Penny)\nNotes: None"
+Icon: 36.783390,-95.940216,000,3,4,"Reported By: Sam Spotter\nHail\nTime: 2026-12-23 00:39:17 UTC\nSize: Notes: None"
