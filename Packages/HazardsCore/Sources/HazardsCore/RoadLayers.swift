@@ -180,7 +180,12 @@ public final class IncidentsLayer: MapLayerModule {
                        paint: ["icon-opacity": HazardStyle.fade(1)])]
     }
 
-    public func card(for f: MapFeature) -> MapDetailCard? { store.card(f, layerID: id) }
+    public func card(for f: MapFeature) -> MapDetailCard? {
+        if let local = f.string("local") {
+            return WinterStore.shared.stuck.first { $0.id == local }.map { WinterStore.localCard($0, now: Date(), layerID: id) }
+        }
+        return store.card(f, layerID: id)
+    }
 }
 
 extension HazardStore {

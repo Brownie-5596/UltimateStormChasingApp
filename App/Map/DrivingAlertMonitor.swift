@@ -46,9 +46,12 @@ final class DrivingAlertMonitor: ObservableObject {
                 found.append(a)
             }
         }
-        guard let top = gate.admit(found, now: p.time).first else { return }
-        show(top)
-        if s.speakDrivingAlerts, top.speak { speak(top, now: p.time) }
+        let model = AppModel.shared
+        // Never over a warning or while snoozed; the alert waits and is said afterwards if it's still ahead.
+        let mayTalk = s.speakDrivingAlerts && !model.isSnoozed && (model.speech.current?.priority ?? 0) < 5
+        let next = gate.next(found, now: p.time, mayTalk: mayTalk)
+        if let a = next.show { show(a) }
+        if let a = next.say { speak(a) }
     }
 
     private func show(_ a: DrivingAlert) {
@@ -66,11 +69,8 @@ final class DrivingAlertMonitor: ObservableObject {
         current = nil
     }
 
-    private func speak(_ a: DrivingAlert, now: Date) {
-        let model = AppModel.shared
-        // Never over a warning or while snoozed.
-        guard !model.isSnoozed, (model.speech.current?.priority ?? 0) < 5, gate.maySpeak(now: now) else { return }
-        model.speech.enqueue(Announcement(date: Date(), category: .system, title: a.title, spokenText: a.spoken,
-                                          mode: .toneThenSpeak, tone: .blip, priority: 2, notify: false))
+    private func speak(_ a: DrivingAlert) {
+        AppModel.shared.speech.enqueue(Announcement(date: Date(), category: .system, title: a.title, spokenText: a.spoken,
+                                                    mode: .toneThenSpeak, tone: .blip, priority: 2, notify: false))
     }
 }

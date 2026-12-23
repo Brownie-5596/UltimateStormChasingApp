@@ -15,6 +15,7 @@ struct HazardsSettingsView: View {
     var body: some View {
         Form {
             statusSection
+            weatherSection
             alertsSection
             optionsSection
         }
@@ -31,7 +32,7 @@ struct HazardsSettingsView: View {
                 }
                 .padding(.vertical, 4)
             }
-            Button { center.checkRoads(force: true) } label: { Label("Check now", systemImage: "arrow.clockwise") }
+            Button { center.checkRoads(force: true); center.checkWinter(force: true) } label: { Label("Check now", systemImage: "arrow.clockwise") }
                 .disabled(!center.checking.isEmpty)
         } header: {
             Text("State road reports")
@@ -63,6 +64,27 @@ struct HazardsSettingsView: View {
         }
     }
 
+    // MARK: Stations and places
+
+    private var weatherSection: some View {
+        Section {
+            TimelineView(.periodic(from: .now, by: 30)) { ctx in
+                if let t = center.stationsChecked {
+                    let age = ctx.date.timeIntervalSince(t)
+                    Label("Road and airport stations checked \(HazardWords.ago(age))", systemImage: age < 2400 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .foregroundStyle(age < 2400 ? Color.secondary : .orange)
+                } else {
+                    Label("Some stations near you haven't been read yet, so ice and whiteouts may be missed.", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                }
+            }
+            NavigationLink { HazardPlacesView() } label: { Label("Places to stop near you", systemImage: "house.fill") }
+        } header: {
+            Text("Black ice and whiteouts")
+        } footer: {
+            Text("Black ice is worked out from pavement temperature and moisture. South Dakota and Kansas don't share pavement temperatures, so there it's a rougher guess from airport weather.")
+        }
+    }
+
     // MARK: Alerts
 
     private var alertsSection: some View {
@@ -72,6 +94,15 @@ struct HazardsSettingsView: View {
             }
             Toggle(isOn: s.closedAhead) { Label("Road closed ahead", systemImage: "nosign") }
             Toggle(isOn: s.noTravelAhead) { Label("No travel advised ahead", systemImage: "exclamationmark.octagon.fill") }
+            Toggle(isOn: s.iceAhead) { Label("Black ice likely on the bridge ahead", systemImage: "thermometer.snowflake") }
+            Toggle(isOn: s.whiteoutAlert) { Label("Low visibility near you, with the nearest place to stop", systemImage: "eye.slash.fill") }
+            if s.wrappedValue.whiteoutAlert {
+                Picker("Low visibility means", selection: s.whiteoutMiles) {
+                    Text("¼ mile or less").tag(0.25)
+                    Text("½ mile or less").tag(0.5)
+                    Text("1 mile or less").tag(1.0)
+                }
+            }
             if s.wrappedValue.closedAhead || s.wrappedValue.noTravelAhead {
                 Stepper(value: s.sameRoadMiles, in: 2...20, step: 1) { Text("Look \(Int(s.wrappedValue.sameRoadMiles)) miles along the highway you're on") }
                 Stepper(value: s.straightMiles, in: 1...10, step: 1) { Text("Look \(Int(s.wrappedValue.straightMiles)) miles straight ahead on other roads") }
@@ -79,7 +110,7 @@ struct HazardsSettingsView: View {
         } header: {
             Text("Driving alerts")
         } footer: {
-            Text("Shown on the map and spoken through the radio's voice, never over a warning. They need the layer \"Road closures & no travel (511)\" switched on. "
+            Text("Shown on the map and spoken through the radio's voice, never over a warning. Each needs its map layer switched on (the Winter preset has them all). "
                  + "The states mostly report highways: a closed county or township road usually isn't in here.")
         }
     }

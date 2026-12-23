@@ -24,7 +24,8 @@ let package = Package(
                 .product(name: "StormRadioCore", package: "StormRadioCore"),
                 .product(name: "MapCore", package: "MapCore"),
                 .product(name: "LocalCore", package: "LocalCore"),
-            ]
+            ],
+            resources: [.copy("Resources/bridges.bin")]
         ),
         .testTarget(name: "HazardsCoreTests", dependencies: ["HazardsCore"], resources: [.copy("Fixtures")]),
     ]

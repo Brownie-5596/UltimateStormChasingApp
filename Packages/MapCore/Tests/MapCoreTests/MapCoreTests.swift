@@ -409,12 +409,31 @@ final class AheadOfMeTests: XCTestCase {
         let t = Date(timeIntervalSince1970: 0)
         let a = DrivingAlert(id: "a", title: "A", spoken: "A", miles: 1, systemImage: "x", priority: 1)
         let b = DrivingAlert(id: "b", title: "B", spoken: "B", miles: 2, systemImage: "x", priority: 5)
-        XCTAssertEqual(gate.admit([a, b, a], now: t).map(\.id), ["b", "a"], "most important first, no duplicates")
-        XCTAssertEqual(gate.admit([a, b], now: t + 60).map(\.id), [])
-        XCTAssertEqual(gate.admit([a], now: t + 700).map(\.id), ["a"], "repeats after the quiet period")
-        XCTAssertTrue(gate.maySpeak(now: t))
-        XCTAssertFalse(gate.maySpeak(now: t + 5))
-        XCTAssertTrue(gate.maySpeak(now: t + 20))
+        var n = gate.next([a, b, a], now: t, mayTalk: true)
+        XCTAssertEqual(n.show?.id, "b", "most important first")
+        XCTAssertEqual(n.say?.id, "b")
+        n = gate.next([a, b], now: t + 1, mayTalk: true)
+        XCTAssertNil(n.show, "the first banner stays up a moment")
+        XCTAssertNil(n.say, "not right after another one")
+        n = gate.next([a, b], now: t + 16, mayTalk: true)
+        XCTAssertEqual(n.show?.id, "a", "the second one waited, it wasn't lost")
+        XCTAssertEqual(n.say?.id, "a")
+        n = gate.next([a, b], now: t + 60, mayTalk: true)
+        XCTAssertNil(n.show)
+        XCTAssertNil(n.say)
+        XCTAssertEqual(gate.next([a], now: t + 700, mayTalk: true).say?.id, "a", "repeats after the quiet period")
+    }
+
+    func testGateWaitsForWarnings() {
+        var gate = DrivingAlertGate()
+        let t = Date(timeIntervalSince1970: 0)
+        let closed = DrivingAlert(id: "c", title: "Road closed", spoken: "Road closed", miles: 1, systemImage: "x", priority: 3)
+        let quiet = DrivingAlert(id: "q", title: "Q", spoken: "Q", miles: 0.1, systemImage: "x", priority: 3, speak: false)
+        let n = gate.next([closed], now: t, mayTalk: false)
+        XCTAssertEqual(n.show?.id, "c")
+        XCTAssertNil(n.say, "never over a warning")
+        XCTAssertEqual(gate.next([closed, quiet], now: t + 5, mayTalk: true).say?.id, "c", "said once the warning is done")
+        XCTAssertNil(gate.next([quiet], now: t + 60, mayTalk: true).say)
     }
 }
 

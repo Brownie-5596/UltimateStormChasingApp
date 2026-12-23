@@ -21,6 +21,7 @@ public final class HazardStore: @unchecked Sendable {
         set { locked { _settings = newValue } }
     }
 
+    var indexes: [HazardState: RoadIndex] { locked { _indexes } }
     public var statuses: [HazardState: RoadFeedStatus] { locked { _statuses } }
     public func status(_ s: HazardState) -> RoadFeedStatus { locked { _statuses[s] ?? RoadFeedStatus(state: s) } }
     public func report(_ id: String) -> RoadReport? { locked { _byID[id] } }
@@ -127,9 +128,5 @@ public enum RoadGeoJSON {
 
     public static func incidents(_ s: [(roads: StateRoads, old: Bool)], now: Date) -> Data {
         build(s, now: now, lines: false) { $0.kind == .crash || $0.kind == .incident || $0.kind == .ramp }
-    }
-
-    public static func stuck(_ s: [(roads: StateRoads, old: Bool)], now: Date) -> Data {
-        build(s, now: now, lines: false) { $0.kind == .stuck }
     }
 }

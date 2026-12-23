@@ -99,20 +99,25 @@ public struct RoadIndex: Sendable {
     }
 
     /// The route numbers of the road you're driving on (several where highways share pavement; empty on county roads).
-    public func currentRoutes(_ ctx: AheadContext) -> Set<String> {
-        var out = Set<String>()
+    public func currentRoutes(_ ctx: AheadContext) -> Set<String> { Set(currentEntries(ctx).compactMap(\.key)) }
+
+    /// What the state says about the piece of road you're on.
+    public func current(_ ctx: AheadContext) -> [RoadReport] { currentEntries(ctx).map(\.report).filter { !Self.isOtherWay($0, heading: ctx.heading) } }
+
+    private func currentEntries(_ ctx: AheadContext) -> [Entry] {
         let origin = Geo.LocalXY(x: 0, y: 0)
-        for e in roads where !out.contains(e.key!) && Self.near(e, ctx.position, miles: 0.1) {
-            search: for line in e.report.lines {
+        return roads.filter { e in
+            guard Self.near(e, ctx.position, miles: 0.1) else { return false }
+            for line in e.report.lines {
                 var a = Self.frame(line[0], ctx)
                 for p in line.dropFirst() {
                     let b = Self.frame(p, ctx)
-                    if LineTools.distance(origin, a, b).miles <= 0.06, Self.tilt(a, b) <= 35 { out.insert(e.key!); break search }
+                    if LineTools.distance(origin, a, b).miles <= 0.06, Self.tilt(a, b) <= 35 { return true }
                     a = b
                 }
             }
+            return false
         }
-        return out
     }
 
     /// Closures ahead, nearest first; one for each road.
