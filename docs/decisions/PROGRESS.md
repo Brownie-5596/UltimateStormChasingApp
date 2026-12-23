@@ -21,7 +21,7 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 3D initiation timing | feat/15-initiation-timing | DONE: PR #53 merged; panel fix #57 rides in #56 | – | – |
 | 3E damage finder | feat/16-damage-finder | DONE: PR #58 merged (ties with storm reports) | – | – |
 | 3F storm watch (spec 25) | feat/25-storm-watch | DONE: PR #62 merged (155e8d5); no part passed its marks, nothing live | – | – |
-| 3G trusted sources (spec 26) | feat/26-trusted-sources | running | Mac build after #56 merges, PR | – |
+| 3G trusted sources (spec 26) | feat/26-trusted-sources | PR #61, Mac build green (c9338f1); independent review running | fix findings, merge | – |
 
 ## Rules for lanes
 One worktree per lane at /home/user/wt-<lane>. Follow CLAUDE.md, MERGING.md, TEST_STEPS.md, spec 24. Push at least
@@ -45,6 +45,7 @@ shared two-slot queue so lanes don't overload the machine.
 - 3G waits for a free slot: the machine is full (load 13 on 4 cores).
 - A push that only merges docs or data doesn't start a Mac build; start it by hand (build-ios.yml dispatch).
 - 10:40 PM: release page moves past 0.3.73; the exact file was sent to the owner in chat. This session can't create releases.
-- 12:35 AM: PR #56 (holds #57 and #60) MERGED as 096edf3. main build 51266540679 running: when green, comment on #56, tell the owner the version, update issue #51 step 6. If red, revert.
+- 1:15 AM: PR #56 (holds #57 and #60) merged (096edf3), main build green, published as 0.3.90. Owner told; issue #51 updated.
+- 12:45 AM: 3G PR #61 (c9338f1) built, independent review running (report: scratchpad r61).
 - 12:30 AM: five-hour limit reset; 2A, 2B, 2C, 2E restarted, 3G asked to go on.
 - 11:55 PM: IEM archived warnings give only each warning's first version; live feed checked against N W S, fine, so the radio's backup isn't affected. 2E told to redo replay warnings.
