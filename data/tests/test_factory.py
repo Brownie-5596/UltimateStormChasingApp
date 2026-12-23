@@ -1,8 +1,7 @@
+import gzip
 import json
-import re
 import shutil
 import struct
-import subprocess
 
 import pytest
 
@@ -91,17 +90,57 @@ def test_geojson_lines(tmp_path):
     assert rows[1]["id"] == 7 and rows[1]["geometry"]["type"] == "LineString"
 
 
-@pytest.mark.skipif(not (shutil.which("tippecanoe") and shutil.which("tippecanoe-decode")), reason="needs tippecanoe")
-def test_every_feature_stays_in_its_tile(tmp_path):
-    """tippecanoe 2.49 kept one feature per tile when features had their own "minzoom"."""
-    src = tmp_path / "a.geojsonl"
-    with GeoJSONLines(src) as w:
-        for i in range(50):
-            w.add(point(-97.03 + i * 0.0002, 47.92), {"n": i}, minzoom=12 if i < 30 else 14)
-    out = tmp_path / "a.pmtiles"
-    tiles.build(out, [tiles.TileLayer("a", src)], tiles.TileOptions(min_zoom=11, max_zoom=14, extra=["--drop-rate=1"]))
+needs_tippecanoe = pytest.mark.skipif(not (shutil.which("tippecanoe") and shutil.which("tile-join")), reason="needs tippecanoe")
 
-    def seen(z):
-        text = subprocess.run(["tippecanoe-decode", f"-Z{z}", f"-z{z}", str(out)], capture_output=True, text=True, check=True).stdout
-        return {int(n) for n in re.findall(r'"n": (\d+)', text)}
-    assert [len(seen(z)) for z in (11, 12, 13, 14)] == [0, 30, 30, 50]
+
+def dense(tmp_path):
+    """50 points and 40 short lines in about one zoom 14 tile."""
+    pts, lines = tmp_path / "pts.geojsonl", tmp_path / "lines.geojsonl"
+    with GeoJSONLines(pts) as w:
+        for i in range(50):
+            w.add(point(-97.0300 + i * 0.0002, 47.92), {"n": i}, minzoom=12 if i < 30 else 14, fid=i + 1)
+    with GeoJSONLines(lines) as w:
+        for i in range(40):
+            w.add(line([(-97.0300 + i * 0.0002, 47.921), (-97.0300 + i * 0.0002, 47.925)]), {"n": i}, minzoom=11)
+    return [tiles.TileLayer("pts", pts), tiles.TileLayer("lines", lines)]
+
+
+@needs_tippecanoe
+def test_every_feature_is_in_its_tile_from_its_first_zoom(tmp_path):
+    out = tmp_path / "a.pmtiles"
+    tiles.build(out, dense(tmp_path), tiles.TileOptions(min_zoom=10, max_zoom=14, name="Test", attribution="Me"))
+    most = {}
+    for z, _, _, data in pmtiles.tiles(out):
+        for name, n in pmtiles.feature_counts(data).items():
+            most[z, name] = max(n, most.get((z, name), 0))
+        assert b"_minz" not in gzip.decompress(data)
+    assert {k: v for k, v in most.items() if k[0] <= 12} == {(11, "lines"): 40, (12, "lines"): 40, (12, "pts"): 30}
+    assert most[14, "lines"] > 20 and most[14, "pts"] > 25
+    assert not (tmp_path / "raw-a.pmtiles").exists()
+
+
+@needs_tippecanoe
+def test_build_check_refuses_one_feature_per_tile(tmp_path):
+    """What the old build did: tippecanoe's own per-feature minzoom."""
+    import subprocess
+    layers = dense(tmp_path)
+    old = []
+    for layer in layers:
+        p = layer.path.with_suffix(".old")
+        with open(p, "w") as f:
+            for row in layer.path.read_text().splitlines():
+                feat = json.loads(row)
+                feat["tippecanoe"] = {"minzoom": feat["properties"].pop("_minz")}
+                f.write(json.dumps(feat) + "\n")
+        old += ["-L", f"{layer.name}:{p}"]
+    out = tmp_path / "old.pmtiles"
+    subprocess.run(["tippecanoe", "--quiet", "-Z10", "-z14", "-o", str(out), *old], check=True)
+    if max(max(pmtiles.feature_counts(d).values()) for *_, d in pmtiles.tiles(out)) > 1:
+        pytest.skip("this tippecanoe doesn't have the problem")
+    with pytest.raises(RuntimeError, match="at most one feature"):
+        tiles.check(out, layers, tiles.TileOptions(min_zoom=10, max_zoom=14))
+
+
+def test_tile_numbers():
+    assert [pmtiles.tile_zxy(t) for t in (0, 1, 2, 3, 4, 5, 19078479)] == [
+        (0, 0, 0), (1, 0, 0), (1, 0, 1), (1, 1, 1), (1, 1, 0), (2, 0, 0), (12, 3423, 1763)]

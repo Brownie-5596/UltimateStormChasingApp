@@ -49,7 +49,7 @@ class Output:
     notes: str | None = None
 
 
-MINZOOM_KEY = "_minz"      # property holding a feature's first zoom
+MINZOOM_KEY = "_minz"      # property holding a feature's first zoom, until tiles.build has used it
 
 
 class GeoJSONLines:
@@ -69,7 +69,7 @@ class GeoJSONLines:
             feat["id"] = fid
         if minzoom is not None:
             # Not tippecanoe's own per-feature "minzoom": version 2.49 (Ubuntu's) then keeps one feature per tile.
-            # tiles.build turns this into a filter.
+            # tiles.build turns this into a filter and takes the property out again.
             feat["properties"][MINZOOM_KEY] = minzoom
         tc = {}
         if maxzoom is not None:
