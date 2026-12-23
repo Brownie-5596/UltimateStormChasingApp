@@ -68,6 +68,8 @@ public struct EscapeCheck: Sendable {
     static let margin = 300.0
     /// How far past the danger area a way out must be.
     static let clear = 1.0
+    /// Ways out closer than this to the storm's own direction are only offered when there's nothing else.
+    static let raceAngle = 35.0
 
     public static func run(from you: GeoPoint, heading: Double? = nil, storm: TrackedStorm, router: Router, now: Date) -> EscapeCheck {
         let gaps = router.conditions.hazards.gaps(now: now, kinds: RoadHazards.Kind.allCases)
@@ -124,7 +126,7 @@ public struct EscapeCheck: Sendable {
     /// The three best different ways out of a search.
     private static func best(_ r: Reach, router: Router, threat: StormThreat, you: GeoPoint) -> [Option] {
         let net = router.network
-        struct Exit { var node: Int; var side: Side; var octant: Int; var bearing: Double; var clear: Double; var score: Double }
+        struct Exit { var node: Int; var side: Side; var octant: Int; var bearing: Double; var clear: Double; var score: Double; var racing: Bool }
         var bestBy: [Int: Exit] = [:]
         for n32 in r.nodes where router.conditions.through[Int(n32)] {
             let n = Int(n32), t = Double(r.seconds[n])
@@ -141,17 +143,27 @@ public struct EscapeCheck: Sendable {
             }
             let bearing = Geo.bearing(from: you, to: p)
             let octant = Int((bearing + 22.5) / 45) % 8
+            // Ending up the same way the storm is going means racing it: one slowdown and it has you.
+            var racing = false
+            if let d = threat.storm.motion == .moving ? threat.storm.towardDegrees : nil {
+                let off = abs((bearing - d).truncatingRemainder(dividingBy: 360))
+                racing = min(off, 360 - off) < raceAngle
+            }
             // Time decides. The right side of a storm's path usually keeps you out of the heaviest rain and hail, so a tie
             // goes to it; going behind means crossing its back side.
             let score = t + (side == .left ? 120 : side == .behind ? 240 : 0)
-            let key = octant * 4 + (Side.allCases.firstIndex(of: side) ?? 0)
+            let key = (octant * 4 + (Side.allCases.firstIndex(of: side) ?? 0)) * 2 + (racing ? 1 : 0)
             if score < (bestBy[key]?.score ?? .infinity) {
-                bestBy[key] = Exit(node: n, side: side, octant: octant, bearing: bearing, clear: c.miles, score: score)
+                bestBy[key] = Exit(node: n, side: side, octant: octant, bearing: bearing, clear: c.miles, score: score, racing: racing)
             }
         }
         var out: [Option] = [], used: [Set<Int>] = []
-        for e in bestBy.values.sorted(by: { ($0.score, $0.node) < ($1.score, $1.node) }) {
-            guard let route = router.route(r, to: e.node) else { continue }
+        let across = bestBy.values.filter { !$0.racing }
+        for e in (across.isEmpty ? Array(bestBy.values) : across).sorted(by: { ($0.score, $0.node) < ($1.score, $1.node) }) {
+            guard var route = router.route(r, to: e.node) else { continue }
+            // Much slower than the best one isn't a choice worth reading while driving.
+            if let first = out.first, route.seconds > max(first.route.seconds * 2, first.route.seconds + 900) { continue }
+            if e.racing { route.cautions.insert("This runs ahead of the storm, the same way it's going. Any slowdown lets it catch you.", at: 0) }
             let edges = Set(route.edges.map(\.edge))
             // Mostly the same roads as a better one isn't another choice.
             if used.contains(where: { Double($0.intersection(edges).count) > 0.6 * Double(edges.count) }) { continue }

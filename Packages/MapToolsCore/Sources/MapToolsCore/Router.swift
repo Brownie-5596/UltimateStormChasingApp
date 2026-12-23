@@ -102,7 +102,7 @@ public struct Router: Sendable {
         public var errorDescription: String? {
             switch self {
             case .noRoads: return "The roads for this area aren't downloaded. Map tab › the arrow button › Routing roads."
-            case .notNearRoad: return "No known road near here."
+            case .notNearRoad: return "No known road near here. Check that this state's routing roads are downloaded: Map tab › the arrow button."
             case .noRoute: return "No way there on roads this app knows and your settings allow."
             }
         }
@@ -321,12 +321,11 @@ public struct Router: Sendable {
             let surface = network.surface(edge: s.edge), f = network.flags(edge: s.edge)
             bySurface[surface, default: 0] += d
             if f.contains(.railBusy) { busy += 1 } else if f.contains(.rail) { rail += 1 }
-            var name = network.name(edge: s.edge)
+            var name = network.name(edge: s.edge).replacingOccurrences(of: ";", with: " / ")
             if f.contains(.river) {
                 let at = line[line.count / 2]
                 let river = network.rivers.min { Self.near($0.line, at) < Self.near($1.line, at) }?.name ?? "a big river"
-                let text = "Crosses the \(river)" + (name.isEmpty ? "" : " on \(name)") + ". If that bridge is blocked, there may be no other nearby."
-                if !rivers.contains(where: { $0.contains(river) }) { rivers.append(text) }
+                if !rivers.contains(river) { rivers.append(river) }
             }
             if let touch = conditions.touched[Int32(s.edge)] {
                 for i in touch.items where !mentions.contains(conditions.hazards.items[i].title) { mentions.append(conditions.hazards.items[i].title) }
@@ -348,7 +347,8 @@ public struct Router: Sendable {
         if unknown > 0.05 { cautions.append("\(RouteWords.miles(unknown)) where the road surface isn't known.") }
         if busy > 0 { cautions.append(busy == 1 ? "Busy railroad crossing: a train may block it." : "\(busy) busy railroad crossings: a train may block them.") }
         if rail > 0 { cautions.append(rail == 1 ? "1 railroad crossing." : "\(rail) railroad crossings.") }
-        cautions += rivers
+        if rivers.count == 1 { cautions.append("Crosses the \(rivers[0]). If that bridge is blocked, there may be no other nearby.") }
+        if rivers.count > 1 { cautions.append("Crosses these rivers: \(rivers.joined(separator: ", ")). If a bridge is blocked, there may be no other nearby.") }
         return Route(id: id, depart: depart, points: points, legs: legs, miles: miles, seconds: t, milesBySurface: bySurface,
                      cautions: cautions, notChecked: conditions.hazards.gaps(now: conditions.now, kinds: RoadHazards.Kind.allCases),
                      edges: steps.map { .init(edge: $0.edge, forward: $0.forward) })
