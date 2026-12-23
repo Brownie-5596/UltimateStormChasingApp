@@ -139,7 +139,8 @@ final class GroundTests: XCTestCase {
         XCTAssertFalse(call(.dirt, rain(0, 0, 0, 0, at: june.addingTimeInterval(-4 * 3600))).isClear)
         XCTAssertEqual(call(.dirt, rain(0, 0.8, 0.8, 0.8, at: june.addingTimeInterval(-4 * 3600))).level, .likely, "that rain is still in the ground")
         XCTAssertFalse(call(.dirt, rain(0, 9, 9, 9, at: june.addingTimeInterval(-24 * 3600))).isClear)
-        XCTAssertFalse(call(.dirt, dry, soil: nil).isClear)
+        XCTAssertTrue(call(.dirt, dry, soil: nil).isClear, "no rain is no mud on any soil")
+        XCTAssertFalse(call(.dirt, rain(0, 0.15, 0.15, 0.15, at: june), soil: nil).isClear, "gumbo would be muddy")
         XCTAssertFalse(call(.dirt, dry, ground: GroundInfo(state: .unknown, rainShare: nil, why: "")).isClear)
         // Winter.
         let ice = GroundInfo(state: .frozen, rainShare: 0, why: "ground surface about 20°F (model)")
@@ -243,7 +244,7 @@ final class GroundTests: XCTestCase {
         g.radar = radar(48, june)
         let a = g.hydroAlerts(drive(), now: june, layerID: "h")
         XCTAssertEqual(a.count, 1)
-        XCTAssertEqual(a[0].miles, 4, accuracy: 0.6)
+        XCTAssertEqual(a[0].miles, 4, accuracy: 1.4, "cells are about 1.4 miles tall")
         XCTAssertTrue(a[0].speak)
         XCTAssertEqual(g.hydroAlerts(drive(mph: 30), now: june, layerID: "h"), [])
         XCTAssertEqual(g.hydroAlerts(drive(heading: 180), now: june, layerID: "h"), [])
@@ -323,6 +324,33 @@ final class GroundTests: XCTestCase {
         XCTAssertTrue(crossing.subtitle!.contains("estimate"))
         XCTAssertEqual(water.card(for: MapFeature(properties: ["gauge": "g"], tap: here, location: here, styleLayerID: "hazards.water.gauges"))?.title, "Goose River: minor flooding")
         XCTAssertNotNil(DeerLayer(store: g, now: { now }).card(for: MapFeature(properties: ["level": 2, "woods": 30], tap: here, location: here, styleLayerID: "hazards.deer.road.nd")))
+    }
+
+    /// The real servers, only when asked: HAZARDS_LIVE=1. Catches a changed address or format, and a map read upside down.
+    func testLiveFeeds() async throws {
+        guard ProcessInfo.processInfo.environment["HAZARDS_LIVE"] != nil else { throw XCTSkip("needs the internet") }
+        let http = HazardFetcher(), now = Date(), p = GeoPoint(lat: 47.0, lon: -122.0)
+        let r = try await GridFeed.loadRain(GridBox(around: p, lonDegrees: 3, latDegrees: 2.4, step: 0.03), http: http)
+        XCTAssertTrue(r.isCurrent(now), "\(r.validAt)")
+        let list = try GridFeed.rainPictures(try await http.fetch(GridFeed.rainList).data)
+        var checked = 0
+        for q in [GeoPoint(lat: 46.2, lon: -121.6), GeoPoint(lat: 47.8, lon: -121.5), GeoPoint(lat: 47.0, lon: -123.2)] {
+            let c = r.box.center(r.box.index(q)!)
+            let u = GridFeed.url(GridFeed.rain, "/getSamples", [("geometry", "{\"x\":\(c.lon),\"y\":\(c.lat),\"spatialReference\":{\"wkid\":4326}}"), ("geometryType", "esriGeometryPoint"), ("returnFirstValueOnly", "true"),
+                ("interpolation", "RSP_NearestNeighbor"), ("mosaicRule", "{\"mosaicMethod\":\"esriMosaicLockRaster\",\"lockRasterIds\":[\(list.ids[72]!)]}"), ("f", "json")])
+            let o = try J.object(try await http.fetch(u).data, "samples")
+            guard list.validAt == r.validAt, let v = J.num((o["samples"] as? [[String: Any]])?.first?["value"]) else { continue }
+            print("live rain at", c, "service", v / 25.4, "ours", r.at(q, hours: 72) as Any)
+            XCTAssertEqual(try XCTUnwrap(r.at(q, hours: 72)), v / 25.4, accuracy: 0.6)
+            checked += 1
+        }
+        XCTAssertGreaterThan(checked, 0)
+        let radar = try await GridFeed.loadRadar(GridBox(around: p, lonDegrees: 2.4, latDegrees: 1.8, step: 0.02), http: http)
+        XCTAssertTrue(radar.isFresh(now), "\(radar.at)")
+        print("live radar cells 40 dBZ and up:", radar.dbz.filter { $0 >= 40 }.count, "gauges", try FloodFeeds.gauges(try await http.fetch(FloodFeeds.gaugesURL(around: here)).data).count,
+              "rising", try FloodFeeds.rising(try await http.fetch(FloodFeeds.risingURL(around: GeoPoint(lat: 31.4, lon: -87.3))).data).count)
+        // Shared cloud addresses are often over Open-Meteo's free limit, so this part only reports.
+        do { print("live ground:", try GroundFeed.parse(try await http.fetch(GroundFeed.url(around: here)).data, now: now).map(\.state)) } catch { print("live ground failed:", error.localizedDescription) }
     }
 
     // MARK: Marks, settings, limits

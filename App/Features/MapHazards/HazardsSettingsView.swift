@@ -103,7 +103,7 @@ struct HazardsSettingsView: View {
             }
             let files = center.ground.files
             if files.isEmpty {
-                Label("Soil, crossings and deer aren't downloaded yet: Settings › Map › Downloads › Mud, low water & deer.", systemImage: "arrow.down.circle").foregroundStyle(.orange)
+                NavigationLink { MapDownloadsView() } label: { Label("Soil, crossings and deer aren't downloaded yet. Get \"Mud, low water & deer\" in Offline maps.", systemImage: "arrow.down.circle").foregroundStyle(.orange) }
             } else {
                 Label("Downloaded: \(files.map(\.state).joined(separator: ", "))", systemImage: "checkmark.circle.fill").foregroundStyle(.secondary)
             }

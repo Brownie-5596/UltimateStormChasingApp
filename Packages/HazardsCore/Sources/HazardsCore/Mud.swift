@@ -75,6 +75,8 @@ public enum Mud {
             let wet = wetness(day1: d1, day2: d2, day3: d3, now: now) * (share ?? 1)
             let score = wet * soilFactor(soil) * surfaceFactor(surface) * (wetMark ? 1.5 : 1)
             level = score >= 0.5 ? .likely : score >= 0.2 ? .possible : .none
+            // Fine on normal soil, but the worst soil would be muddy.
+            if soil == nil, level == .none, wet * 1.7 * surfaceFactor(surface) >= 0.2 { unsure = true }
             if share == nil, fell >= 0.05 { unsure = true; level = min(level, .possible) }
             if fell >= 0.05 {
                 reasons.append(String(format: "%.1f inches in 3 days, %.1f in the last 24 hours", max(d1, d2, d3), d1) + ((share ?? 1) < 0.7 ? " (some or all of it snow)" : ""))
@@ -94,7 +96,6 @@ public enum Mud {
         if ground.state == .unknown { reasons.append("Ground temperature not known: it may be frozen") }
         if recentMark { level = .likely }
         reasons.append(soil.map { "\($0.label) soil" } ?? "Soil not known")
-        if soil == nil && level == .none { unsure = true }
         if surface == .unknown { reasons.append("Road surface not known") }
         if wetMark { reasons.append("You marked it impassable when wet") }
         return MudCall(level: level, unsure: unsure, reasons: reasons)

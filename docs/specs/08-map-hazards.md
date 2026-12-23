@@ -42,6 +42,15 @@ All layers show for ND and NE at least, with legends, tap cards and the driving 
 - Left out: truck stops (no free list found), South Dakota rest areas and pavement temperatures, Kansas road stations
   (not shared), plow trackers, places where slide-offs cluster, blowing snow for days 2 and 3.
 - Changed: WSSI's "Ground Blizzard" part no longer exists, so its Blowing Snow part is used.
-- Not started (lane 2A, same folders): mud, flood spots and low-water crossings, hydroplaning, deer zones. Add their
-  layer ids to `HazardsInfo.layers`, their settings to `HazardsSettings` and register them in `HazardsCenter.start`.
 - Decisions: `docs/decisions/1B.md`.
+
+**Ground half built (swarm lane 2A); not yet tried on an iPad or on the road, and not built for the iPad yet.**
+
+- In: mud risk (radar rain, soil, surface, frozen or thawing ground, your "Muddy here" marks); fords and possible
+  low-water crossings, river gauges, streams forecast to flood, current estimated flood water, your "Water over the road"
+  marks; hydroplaning from radar; deer stretches from land cover; an alert for each, with off / banner / voice.
+- Data files: `hazards-<st>.pmtiles` and `hazards-<st>-ahead.json` (`data/pipelines/hazards/pipeline.py`), about 2 MB a
+  state. Until the release `layers-hazards` is published, crossings and deer don't show and mud doesn't know the soil.
+- Mud alerts also need the Roads download (which roads are unpaved).
+- Left out: FEMA flood zones, which way is upstream, water over roads that have a bridge, animals other than deer.
+- Decisions: `docs/decisions/2A.md`.
