@@ -200,7 +200,7 @@ class Map:
         if len(xy) < 2:
             return
         if dashed:
-            on = 12 * self.SS
+            on = 16 * self.SS
             run = 0.0
             for (xa, ya), (xb, yb) in zip(xy, xy[1:]):
                 leg = math.hypot(xb - xa, yb - ya)
@@ -245,7 +245,7 @@ class Map:
         f = theme.font(size * self.SS, weight)
         w, h, g = theme.width(text, f), size * self.SS, gap * self.SS
         W, H = self.img.size
-        edge = 8 * self.SS
+        edge = 56 * self.SS  # Instagram's grid trims the sides
         for bx, by in ((x + g, y - h / 2), (x - g - w, y - h / 2), (x - w / 2, y - g - h), (x - w / 2, y + g)):
             box = (bx - 4, by - 2, bx + w + 4, by + h + 2)
             inside = box[0] > edge and box[1] > edge and box[2] < W - edge and box[3] < H - edge

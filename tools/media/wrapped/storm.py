@@ -18,7 +18,7 @@ from urllib.parse import urlencode
 from chasemedia.casekit import IEM, Fetcher
 from chasemedia.chase import parse_time
 
-from .export import Chase, Fix, Report, Warned, miles_between, utc
+from .export import Chase, Fix, Report, Warned, compute_inside, miles_between, utc
 
 DAT = ("https://services.dat.noaa.gov/arcgis/rest/services/nws_damageassessmenttoolkit/DamageViewer/FeatureServer/1/query")
 SURVEY_MILES = 25.0  # surveyed tornadoes further than this from your route are left out
@@ -198,7 +198,8 @@ def download(chase: Chase, fetch: Fetcher | None = None) -> StormData:
         if w <= r.lon <= e and s <= r.lat <= n and _route_miles(route, r.lat, r.lon) <= REPORT_MILES:
             out.reports.append(r)
 
-    storms = [k for k in dict.fromkeys(i.key for i in sorted(chase.inside, key=lambda i: i.event != "Tornado Warning"))
+    inside = chase.inside or compute_inside(chase.points, out.warnings)
+    storms = [k for k in dict.fromkeys(i.key for i in sorted(inside, key=lambda i: i.event != "Tornado Warning"))
               if re.fullmatch(r"K[A-Z]{3}\.(TO|SV)\.W\.\d{4}", k)][:MAX_EVENTS]
     for key in storms:
         office, ph, sig, etn = key.split(".")

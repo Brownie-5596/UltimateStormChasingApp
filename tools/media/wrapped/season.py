@@ -11,7 +11,7 @@ from . import theme
 from .export import Chase, Season
 from .maps import Hidden, Map, heat_color
 from .photos import Photo
-from .slides import M, MAX_SLIDES, Options, Page, Slide, Stat, photo_slide, state_text, stats_page
+from .slides import M, MAX_SLIDES, Options, Page, Slide, Stat, photo_slide, state_text, stats_page, warned_stat
 from .theme import ACCENT, MUTED, PANEL, TEXT, draw_text, duration, font, number, wrap
 
 
@@ -56,8 +56,7 @@ def totals_slide(s: Season, opt: Options) -> Slide:
     if t.get("warningsInside"):
         n, tor = int(t["warningsInside"]), int(t.get("tornadoWarningsInside") or 0)
         out.append(Stat(str(n), "", ("warning I was in" if n == 1 else "warnings I was in") + (f" ({tor} tornado)" if tor else "")))
-        d = duration(t.get("warningMinutes", 0) * 60).split(" ")
-        out.append(Stat(d[0], "h" if d[1] == "h" else "min", "inside warnings"))
+        out.append(warned_stat(t.get("warningMinutes", 0) * 60))
     if t.get("states"):
         out.append(Stat(str(len(t["states"])), "", "state" if len(t["states"]) == 1 else "states"))
     freed = sum(r.get("outcome") == "freed" for c in s.chases for r in c.recoveries)

@@ -49,7 +49,7 @@ def for_chase(f: Facts, extra_tags: list[str] | None = None, usgs: bool = True) 
     if f.approach:
         a = f.approach
         about = f"{number(a.miles, 1)} miles" if a.miles >= 0.1 else "under a tenth of a mile"
-        facts += f" Closest I got to {'the tornado' if a.surveyed else 'a reported tornado'}: about {about}, at {clock(c.local(a.time))}."
+        facts += f" Closest I got to {'a reported tornado' if not a.surveyed else 'the tornado' if len(f.data.surveys) == 1 else 'a tornado'}: about {about}, at {clock(c.local(a.time))}."
     if c.hail:
         facts += f' Largest hail: {number(c.hail)}".'
     freed = sum(r.get("outcome") == "freed" for r in c.recoveries)

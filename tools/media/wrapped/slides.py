@@ -154,7 +154,7 @@ def survey_text(s: Survey) -> str:
 
 
 def rating_text(s: Survey) -> str:
-    return "EF-Unknown" if s.rating.upper() == "EFU" else s.rating
+    return s.rating
 
 
 def timeline_events(f: Facts, opt: Options) -> list[Event]:
@@ -342,6 +342,8 @@ def storm_slide(f: Facts, opt: Options) -> Slide | None:
         legend.append(("triangle", (255, 60, 60), "Tornado report"))
     if any(r.category == "hail" for r in shown):
         legend.append(("dot", theme.REPORT_COLORS["hail"], "Hail report"))
+    if any(r.category in ("funnelCloud", "wallCloud") for r in shown):
+        legend.append(("dot", theme.REPORT_COLORS["funnelCloud"], "Funnel or wall cloud report"))
     if any(r.category in ("windGust", "windDamage") for r in shown):
         legend.append(("dot", theme.REPORT_COLORS["windGust"], "Wind report"))
     if marks:
@@ -357,9 +359,9 @@ def storm_slide(f: Facts, opt: Options) -> Slide | None:
     for r in f.hidden.split(c.path_points):
         m.line(r, theme.ROUTE, 6)
     for t in tracks:
-        m.line([(p.lat, p.lon) for p in t], theme.STORM, 4, dashed=True)
+        m.line([(p.lat, p.lon) for p in t], theme.STORM, 6, dashed=True)
         for p in t:
-            m.arrow(p.lat, p.lon, p.toward, theme.STORM, 13)
+            m.arrow(p.lat, p.lon, p.toward, theme.STORM, 19)
     for s in f.data.surveys:
         m.line(s.path, (255, 70, 70), 9)
     for r in shown:
@@ -395,21 +397,25 @@ class Stat:
     label: str
 
 
+def warned_stat(seconds: float) -> Stat:
+    parts = duration(seconds).split(" ")
+    return Stat(" ".join(parts[:-2]) or parts[0], " ".join(parts[-2:]) if len(parts) > 2 else parts[1], "inside warnings")
+
+
 def chase_stats(f: Facts) -> list[Stat]:
     c = f.chase
     out = [Stat(f"{c.miles:,.0f}", "mi", "driven"), Stat(number(c.hours, 1), "h", "out chasing")]
     if c.inside:
         tor = sum(i.event == "Tornado Warning" for i in c.inside)
-        total = duration(c.warned_seconds).split(" ")
         out.append(Stat(str(len(c.inside)), "", ("warning I was in" if len(c.inside) == 1 else "warnings I was in")
                         + (f" ({tor} tornado)" if tor and tor < len(c.inside) else "")))
-        out.append(Stat(" ".join(total[:2]) if len(total) > 2 else total[0], " ".join(total[2:]) if len(total) > 2 else total[1], "inside warnings"))
+        out.append(warned_stat(c.warned_seconds))
     if c.tornadoes:
         out.append(Stat(str(c.tornadoes), "", "tornado seen" if c.tornadoes == 1 else "tornadoes seen"))
     if f.approach:
         a = f.approach
         value = number(a.miles, 1) if a.miles >= 0.1 else "< 0.1"
-        out.append(Stat(value, "mi", f"closest to the tornado, {clock(c.local(a.time))}" if a.surveyed else
+        out.append(Stat(value, "mi", f"closest to {'the' if len(f.data.surveys) == 1 else 'a'} tornado, {clock(c.local(a.time))}" if a.surveyed else
                         f"closest to a tornado report, {clock(c.local(a.time))}"))
     hail = [r.hail_inches for r in f.reports if r.hail_inches]
     if c.hail:

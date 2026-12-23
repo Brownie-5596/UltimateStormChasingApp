@@ -49,9 +49,9 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-def split_inputs(items: list[str]) -> tuple[list[Path], list[Path]]:
-    """(exports, photos). A folder can be either or both."""
-    exports, photos = [], []
+def split_inputs(items: list[str]) -> tuple[list[Path], list[Path], list[Path]]:
+    """(exports, photos, videos). A folder can hold exports and photos."""
+    exports, photos, videos = [], [], []
     for item in items:
         p = Path(item.strip().strip('"'))
         if not p.exists():
@@ -65,10 +65,25 @@ def split_inputs(items: list[str]) -> tuple[list[Path], list[Path]]:
         elif p.suffix.lower() in (".json", ".gpx"):
             exports.append(p)
         elif p.suffix.lower() in VIDEO_EXTS:
-            raise SystemExit(f"{p.name} is a video. To put it at the start or end, use the command line: --intro or --outro (see README).")
+            videos.append(p)
         elif p.suffix.lower() != ".csv":  # the export's own tables come along when its whole folder is dragged
             photos.append(p)
-    return exports, photos
+    return exports, photos, videos
+
+
+def place_videos(videos: list[Path], args: argparse.Namespace) -> None:
+    """Dragged videos go before or after the slides."""
+    if len(videos) > 2:
+        raise SystemExit("Drag at most two of your own videos: the first goes before the slides, the second after them.")
+    if len(videos) == 2:
+        args.intro, args.outro = (str(v) for v in videos)
+        say(f"{videos[0].name} goes before the slides and {videos[1].name} after them.")
+    elif videos:
+        try:
+            answer = input(f"Put {videos[0].name} at the start or the end? Type S or E, then Enter: ")
+        except EOFError:
+            answer = "s"
+        setattr(args, "outro" if answer.strip().lower().startswith("e") else "intro", str(videos[0]))
 
 
 def parse_size(text: str) -> tuple[int, int]:
@@ -118,10 +133,11 @@ def main(argv: list[str] | None = None) -> int:
     if not args.inputs:
         say("Drag the app's chase export (the .json file) and your photos onto the .bat file. See README.md.")
         return 1
-    exports, photo_items = split_inputs(args.inputs)
+    exports, photo_items, videos = split_inputs(args.inputs)
     if not exports:
         say("No chase export among those files. It's the chase-....json file from the app.")
         return 1
+    place_videos(videos, args)
     try:
         return make(args, settings, exports, photo_items + [Path(p.strip('"')) for p in args.photos])
     except ToolMissing as e:

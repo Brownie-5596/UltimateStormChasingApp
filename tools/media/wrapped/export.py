@@ -13,6 +13,7 @@ from __future__ import annotations
 import bisect
 import json
 import math
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -330,9 +331,26 @@ def chase_from_json(data: dict, path: Path | None = None, default_tz: str = "Ame
     return c
 
 
+def _gpx_motion(path: Path) -> dict[datetime, tuple[float | None, float | None]]:
+    """The speed (as mph) and course the app writes in each track point's <extensions>, by time."""
+    out = {}
+    for el in ET.parse(path).iter():
+        if not el.tag.endswith("trkpt"):
+            continue
+        got = {child.tag.rsplit("}", 1)[-1]: child.text for child in el.iter()}
+        try:
+            t = parse_time(got["time"])
+            speed, course = (float(got[k]) if got.get(k) else None for k in ("speed", "course"))
+        except (KeyError, TypeError, ValueError):
+            continue
+        out[t] = (None if speed is None or speed < 0 else speed * MPS_TO_MPH, None if course is None or course < 0 else course)
+    return out
+
+
 def chase_from_gpx(path: Path, default_tz: str = "America/Chicago") -> Chase:
     pts, marks = read_gpx(path)
-    points = [Fix(p.time, p.lat, p.lon, p.ele) for p in pts]
+    motion = _gpx_motion(path)
+    points = [Fix(p.time, p.lat, p.lon, p.ele, *motion.get(p.time, (None, None))) for p in pts]
     if not points:
         raise ExportError(f"{path.name} has no GPS track in it.")
     points.sort(key=lambda p: p.time)
