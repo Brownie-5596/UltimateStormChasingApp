@@ -21,7 +21,7 @@ from shapely.geometry import Point
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from damagefinder import area as ar  # noqa: E402
-from damagefinder import output, rank  # noqa: E402
+from damagefinder import hail, output, rank  # noqa: E402
 from damagefinder.roads import Roads  # noqa: E402
 from damagefinder.settings import DEFAULT  # noqa: E402
 from verify import truth  # noqa: E402
@@ -89,6 +89,37 @@ def chance(res, area, roads, n, rng):
     return rank.to_roads([rank.Spot(float(lat[i]), float(lon[i]), None) for i in pick], roads, DEFAULT, n)[0]
 
 
+HAIL_KM, HAIL_MIN = 8, 45
+
+
+def hail_score(res, area, roads, rng) -> dict:
+    """The day's biggest-hail list (made from radar alone) against hail reports, which it never saw."""
+    reps = [r for r in res.reports if r.kind == "hail" and area.contains(Point(r.lon, r.lat))]
+
+    def compare(rows):
+        def near(h, r):
+            t = datetime.fromisoformat(h["time"].replace("Z", "+00:00"))
+            return ar.km(h["lat"], h["lon"], r.lat, r.lon) <= HAIL_KM and abs((r.time - t).total_seconds()) <= HAIL_MIN * 60
+        hits = [max((r.size for r in reps if near(h, r)), default=None) for h in rows]
+        big = [r for r in reps if r.size >= 1.75]
+        return dict(listed=len(rows), with_1in_report=sum(x is not None and x >= 1 for x in hits),
+                    with_175in_report=sum(x is not None and x >= 1.75 for x in hits), reports_175in=len(big),
+                    reports_175in_found=sum(any(near(h, r) for h in rows) for r in big),
+                    radar_vs_report_inches=[[h["radarHailInches"], x] for h, x in zip(rows, hits) if x is not None])
+    out = compare(hail.biggest(res.hail, area, roads, 10)) if res.hail else {}
+    g = res.hail.grid
+    rows, cols = np.nonzero(g.values >= hail.MIN_IN * hail.INCH)
+    keep = np.nonzero(contains_xy(area, g.lon(cols), g.lat(rows)))[0]
+    if out and len(keep):
+        ch = []
+        for _ in range(DRAWS):
+            pick = [int(i) for i in rng.sample(list(keep), min(len(keep), out["listed"]))]
+            ch.append(compare([dict(lat=float(g.lat(rows[i])), lon=float(g.lon(cols[i])), radarHailInches=0,
+                                    time=f"{res.hail.time_at(rows[i], cols[i]):%Y-%m-%dT%H:%M:%SZ}") for i in pick]))
+        out["chance"] = {k: round(float(np.mean([c[k] for c in ch])), 2) for k in ("with_1in_report", "with_175in_report", "reports_175in_found")}
+    return out
+
+
 def run(event: dict, cache: Path, out_dir: Path, log=print, **kw) -> dict:
     t0 = time.time()
     area = ar.office_area(event["office"], cache)
@@ -98,11 +129,12 @@ def run(event: dict, cache: Path, out_dir: Path, log=print, **kw) -> dict:
     lists = dict(finder=res.spots, reports=reports_alone(res, area, roads, 20), rotation=rotation_alone(res, area, roads, 20))
     rng = random.Random(event["id"])
     draws = [chance(res, area, roads, 20, rng) for _ in range(DRAWS)]
+    hail_row = hail_score(res, area, roads, rng)
     # Only now look at the survey.
     survey = truth.surveys(start, end, ar.bounds(area), cache)
     c = area.centroid
     flat = ar.Flat(c.y, c.x)
-    row = dict(event, survey={k: len(v) for k, v in survey.items()}, notes=res.notes)
+    row = dict(event, survey={k: len(v) for k, v in survey.items()}, notes=res.notes, hail=hail_row)
     for k, v in lists.items():
         row[k] = score([place(s) for s in v], survey, event["office"], flat)
     ch = [score([place(s) for s in v], survey, event["office"], flat) for v in draws]
@@ -112,7 +144,8 @@ def run(event: dict, cache: Path, out_dir: Path, log=print, **kw) -> dict:
     row["groups"] = {g: sum(s.group == g for s in res.spots) for g in ("strong", "fair", "long shot")}
     row["strong_tornado"] = sum(s.group == "strong" and s.kind == "tornado" for s in res.spots)
     out_dir.mkdir(parents=True, exist_ok=True)
-    output.write_geojson(out_dir / f"{event['id']}.geojson", res, start, end, title=event["id"])
+    output.write_geojson(out_dir / f"{event['id']}.geojson", res, start, end, title=event["id"],
+                         hail=hail.biggest(res.hail, area, roads) if res.hail else [])
     output.draw_map(out_dir / f"{event['id']}.png", res, area, title=f"{event['id']} ({event['kind']} day, {event['split']})",
                     survey=survey)
     row["seconds"] = round(time.time() - t0)

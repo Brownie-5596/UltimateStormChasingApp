@@ -47,4 +47,15 @@ Compared, on the same days, list length, spacing between spots and road rule, wi
 3. **Chance:** random road spots inside areas with some rotation, averaged over many draws.
 
 ## Changes after this was written
-None.
+Made on tuning days, before any held-out day was downloaded, run or looked at:
+- **Storm reports are read from the original bulletins**, not the ready-made report feed. That feed stamps a report
+  with the issue time of the *last* bulletin that repeated it, so 103 of 115 reports on May 12, 2023 looked "too late".
+  This made the storm-report baseline much stronger, and fair.
+- **"UNKNOWN" tracks count as tornadoes.** It is the DAT's older word for EFU. The day-picking script did not count
+  them, which only makes its "at least 3 tracks" rule a little stricter.
+- **Fewer than 20 spots may be listed** when nothing else reaches the minimum score.
+- **Hail check added** (not in the original plan): the ten biggest radar-hail places against hail reports of 1 inch or
+  more within 8 km and 45 minutes. Hail reports are never used to make that list.
+- **Satellite check added**: only a second opinion, never part of the ranking.
+
+The settings and code were frozen in the commit named "Damage finder: settings frozen before held-out days".
