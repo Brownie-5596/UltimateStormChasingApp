@@ -242,6 +242,6 @@ class XWebSource(Source):
                 reposted_by=p.get("reposted_by"), media=p.get("media") or [],
                 source_key=f"x:post-{p['id']}" if hide else None,
                 origin={"key": f"x:{q['handle'].lower()}", "url": f"https://x.com/i/status/{q['id']}",
-                        "postedAt": iso(q["posted"])} if q else None,
-                has_photo=p["photo"], has_video=p["video"], time_approximate=p["posted"] is None))
+                        "kind": "quotes", "postedAt": iso(q["posted"])} if q else None,
+                has_photo=p["photo"], has_video=p["video"], time_unknown=p["posted"] is None))
         return items

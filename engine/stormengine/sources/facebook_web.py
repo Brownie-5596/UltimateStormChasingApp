@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse
 
@@ -50,7 +50,51 @@ UI_LINES = {"like", "comment", "share", "send", "follow", "see more", "see less"
             "view more comments", "view all comments", "see translation", "· ", "·", "shared with public",
             "public", "pinned post", "reels", "admin"}
 POST_LINK = re.compile(r"/(posts|permalink|videos|reel|photo|photos)/|story_fbid=|/permalink\.php|fbid=")
-REL_TIME = re.compile(r"^(?:(\d+)\s*(m|min|mins|h|hr|hrs|d)|just now|yesterday at .+)$", re.IGNORECASE)
+# The time line above a post, as Facebook writes it in English: "5m", "3 hrs", "1w", "2y", "Yesterday at 3:15 PM",
+# "Monday at 9 AM", "March 4 at 3:15 PM", "December 14, 2025".
+_CLOCK = r"(?:\s+at\s+(\d{1,2})(?::(\d\d))?\s*([ap])\.?m\.?)?"
+REL_TIME = re.compile(r"^(?:about\s+)?(\d+|an?)\s*(mins?|minutes?|m|hrs?|hours?|h|days?|d|wks?|weeks?|w|yrs?|years?|y)(?:\s+ago)?$", re.I)
+DAY_TIME = re.compile(rf"^(today|yesterday|(?:mon|tues|wednes|thurs|fri|satur|sun)day){_CLOCK}$", re.I)
+DATE_TIME = re.compile(rf"^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{{1,2}})(?:,?\s+(20\d\d))?{_CLOCK}$", re.I)
+_MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+_DAYS = "monday tuesday wednesday thursday friday saturday sunday".split()
+
+
+def read_time(line: str, now: datetime) -> datetime | None:
+    """When a post was made, from Facebook's own label (in this PC's time zone). None = not a time label."""
+    s = re.sub(r"[\s\u00a0\u202f]+", " ", line).strip(" ·")
+    if s.lower() == "just now":
+        return now
+    if m := REL_TIME.match(s):
+        n = int(m.group(1)) if m.group(1).isdigit() else 1
+        unit = m.group(2)[0].lower()
+        try:
+            return now - {"m": timedelta(minutes=n), "h": timedelta(hours=n), "d": timedelta(days=n), "w": timedelta(weeks=n),
+                          "y": timedelta(days=365 * n)}[unit]
+        except OverflowError:
+            return None
+    here = now.astimezone()
+
+    def at(day: datetime, m: re.Match[str], first: int) -> datetime:
+        if not m.group(first):       # only a day: noon
+            return min(day.replace(hour=12, minute=0, second=0, microsecond=0).astimezone(timezone.utc), now)
+        hour = int(m.group(first)) % 12 + (12 if m.group(first + 2).lower() == "p" else 0)
+        return day.replace(hour=hour, minute=int(m.group(first + 1) or 0), second=0, microsecond=0).astimezone(timezone.utc)
+
+    try:
+        if m := DAY_TIME.match(s):
+            word = m.group(1).lower()
+            back = 0 if word == "today" else 1 if word == "yesterday" else (here.weekday() - _DAYS.index(word)) % 7 or 7
+            return at(here - timedelta(days=back), m, 2)
+        if m := DATE_TIME.match(s):
+            year = int(m.group(3) or here.year)
+            day = here.replace(year=year, month=_MONTHS.index(m.group(1).lower()) + 1, day=int(m.group(2)))
+            if not m.group(3) and day > here + timedelta(days=1):    # "December 30" read in January is last year's
+                day = day.replace(year=year - 1)
+            return at(day, m, 4)
+    except ValueError:
+        return None
+    return None
 
 
 def _clean_link(href: str) -> str:
@@ -72,17 +116,11 @@ def parse_articles(rows: list[dict[str, Any]], page_name: str, page_url: str, no
             low = ln.lower()
             if not ln or low in UI_LINES or low == page_name.lower():
                 continue
-            m = REL_TIME.match(low)
-            if m:
-                if posted is None:
-                    if low == "just now":
-                        posted = now
-                    elif low.startswith("yesterday"):
-                        posted = now - timedelta(days=1)
-                    else:
-                        n, unit = int(m.group(1)), m.group(2)[0]
-                        posted = now - {"m": timedelta(minutes=n), "h": timedelta(hours=n),
-                                        "d": timedelta(days=n)}[unit]
+            # Only the first one, near the top: a line "Thursday at 6 PM" further down is part of the post.
+            if posted is None and len(body) <= 2 and (when := read_time(ln, now)):
+                posted = when
+                continue
+            if REL_TIME.match(low) or low == "just now":     # the ages of comments
                 continue
             if re.fullmatch(r"[\d.,]+[km]?|\d+ (comments?|shares?|reactions?)|all reactions:.*", low):
                 continue
@@ -206,7 +244,7 @@ class FacebookSource(Source):
             item = Item(id=f"facebook:{p['id']}", source=page_cfg["name"], source_kind="facebook",
                         source_id=self.id, text=p["text"], posted_at=p["posted"] or now, fetched_at=now,
                         url=p["url"], has_photo=p["photo"], has_video=p["video"],
-                        time_approximate=True, source_key=account_key(page_cfg["url"]),
+                        time_approximate=p["posted"] is not None, time_unknown=p["posted"] is None, source_key=account_key(page_cfg["url"]),
                         from_list=bool(page_cfg.get("listed")))
             item.place = self.engine.locate(item.text, hint, self)
             items.append(item)

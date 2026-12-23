@@ -61,6 +61,7 @@ class Item:
     has_photo: bool = False
     has_video: bool = False
     time_approximate: bool = False # True when the site hid the exact time (Facebook)
+    time_unknown: bool = False     # no readable time at all: posted_at is only when it was found, never "just now"
     place: Place | None = None
     urgency: int = 0
     keywords_matched: list[str] = field(default_factory=list)
@@ -71,7 +72,8 @@ class Item:
     source_type: str = ""          # sheriff, emergency, roads, nws, scanner… when the source is on a list
     source_key: str | None = None  # the account that posted it ("x:omaha_scanner")
     origin_key: str | None = None  # who it really comes from (the same for all accounts of one agency)
-    origin: dict[str, Any] | None = None   # the first post, when this is a repost: source, url, trust, postedAt
+    origin: dict[str, Any] | None = None   # what it quotes or mentions: kind, source, url, postedAt. Lends no trust.
+    repeats: str | None = None     # the account it quotes or mentions, so the two don't count as separate sources
     reposted_by: str | None = None
     independent_sources: int = 1
     old: bool = False
@@ -108,6 +110,8 @@ class Item:
             d["author"] = self.author
         if self.time_approximate:
             d["timeApproximate"] = True
+        if self.time_unknown:
+            d["timeUnknown"] = True
         if self.place:
             d["place"] = self.place.to_feed()
         if self.also_from:
@@ -129,7 +133,7 @@ class Item:
         """The feed item plus what only the engine needs to remember."""
         d = self.to_feed()
         d["_engine"] = {"sourceKey": self.source_key, "originKey": self.origin_key, "media": self.media,
-                        "fromList": self.from_list}
+                        "fromList": self.from_list, "repeats": self.repeats}
         return d
 
     @classmethod
@@ -142,6 +146,7 @@ class Item:
             fetched_at=parse_iso(d.get("fetchedAt")) or parse_iso(d.get("postedAt")),  # type: ignore[arg-type]
             url=d.get("url"), author=d.get("author"), has_photo=bool(d.get("hasPhoto")),
             has_video=bool(d.get("hasVideo")), time_approximate=bool(d.get("timeApproximate")),
+            time_unknown=bool(d.get("timeUnknown")), repeats=own.get("repeats"),
             place=Place.from_feed(d.get("place")), urgency=int(d.get("urgency", 0)),
             keywords_matched=list(d.get("keywordsMatched", [])), cluster_id=d.get("clusterId"),
             also_from=list(d.get("alsoFrom", [])),

@@ -7,14 +7,14 @@ from __future__ import annotations
 
 import calendar
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import aiohttp
 import feedparser
 
 from ..models import Item
 from ..registry import account_key
-from ..util import clean_text, short_hash, strip_html, trim, utcnow
+from ..util import clean_text, short_hash, strip_html, trim, utcnow, web_link
 from .base import Source, SourceProblem, register
 
 log = logging.getLogger("engine.rss")
@@ -35,12 +35,13 @@ def entries_to_items(parsed, source_id: str, source_name: str, source_key: str |
             continue
         stamp = e.get("published_parsed") or e.get("updated_parsed")
         posted = datetime.fromtimestamp(calendar.timegm(stamp), tz=timezone.utc) if stamp else now
+        unknown = stamp is None or posted > now + timedelta(minutes=10)   # no date, or the date of a coming event
         key = e.get("id") or e.get("link") or text[:200]
         media = " ".join(str(x.get("type", "")) for x in (e.get("media_content") or []) + (e.get("enclosures") or []))
         items.append(Item(id=f"rss:{short_hash(source_id, key)}", source=source_name or feed_title,
                           source_kind="rss", source_id=source_id, text=text, posted_at=min(posted, now),
-                          fetched_at=now, url=e.get("link"), has_photo="image" in media, has_video="video" in media,
-                          time_approximate=stamp is None, source_key=source_key))
+                          fetched_at=now, url=web_link(e.get("link")), has_photo="image" in media, has_video="video" in media,
+                          time_unknown=unknown, source_key=source_key))
     return items
 
 

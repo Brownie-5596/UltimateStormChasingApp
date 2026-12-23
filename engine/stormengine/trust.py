@@ -1,7 +1,9 @@
 """Who said it first, how much that counts, and whether it's really new.
 
 - trust: official (the agency itself), known (established scanner account or media), unconfirmed (everyone else).
-- origin: a repost, a quote, "RT @…"/"via @…" or a word-for-word copy counts as the account it came from.
+- reposts: only one the site itself marks as a repost carries the first account's label (the watchers hand over the
+  original post). Quoting an agency or typing "via @agency" never does: anyone can type that. Those keep their own
+  label, say what they quote or mention, and don't count as a separate source.
 - old posts: the post's own age, an old date in the words, "throwback" wording, the same words or photo seen before.
 - track record: how often a source's reports were later backed up. Shown only after CHECKED_BEFORE_SHOWN reports.
 """
@@ -68,7 +70,7 @@ class Trust:
 
     # ---- who ----
     def label(self, it: Item, cfg: dict[str, Any] | None = None) -> None:
-        """Fills in source_key, trust and the origin of reposts."""
+        """Fills in source_key, trust and what the post quotes or mentions."""
         if not it.source_key:
             handle = (it.author or "").lstrip("@")
             it.source_key = account_key(handle, it.source_kind) if handle and it.source_kind in ("x", "bluesky") else None
@@ -87,7 +89,7 @@ class Trust:
             if m and it.source_kind in ("x", "bluesky"):
                 key = account_key(m.group(1), it.source_kind)
                 if key and key != it.source_key:
-                    it.origin = {"key": key, "source": "@" + m.group(1)}
+                    it.origin = {"key": key, "kind": "mentions"}
         if it.origin:
             self._label_origin(it)
 
@@ -95,13 +97,14 @@ class Trust:
         o = dict(it.origin or {})
         key = o.pop("key", None) or account_key(o.get("url") or "")
         entry = self.registry.find(key)
+        o.pop("trust", None)
+        o.setdefault("kind", "quotes")
         if entry:
-            o["source"], o["trust"] = entry.name, entry.trust
-            it.origin_key = entry.agency
+            o["source"] = entry.name
+            it.repeats = entry.agency
         else:
-            o["trust"] = "unconfirmed"
             o["source"] = f"a post on {'X' if it.source_kind == 'x' else it.source_kind.title()}"  # maybe a private person
-            it.origin_key = key or f"post:{o.get('url')}"
+            it.repeats = key or f"post:{o.get('url')}"
         it.origin = {k: v for k, v in o.items() if v}
 
     # ---- old posts ----
@@ -147,17 +150,19 @@ class Trust:
     @staticmethod
     def count_independent(items: list[Item]) -> int:
         """How many separate sources a group of posts really has. Copies count as the first one."""
-        origins: list[tuple[str, set[str]]] = []
+        origins: list[tuple[set[str], set[str]]] = []
         for it in sorted(items, key=lambda i: i.posted_at):
-            if it.old:
+            if it.old or it.time_unknown:
                 continue
             words = tokens(it.text)
-            for key, seen in origins:
-                if key == it.origin_key or (len(words) >= 6 and len(words & seen) >= 6 and similarity(words, seen) >= 0.92
+            mine = {k for k in (it.origin_key or it.id, it.repeats) if k}
+            for keys, seen in origins:
+                if keys & mine or (len(words) >= 6 and len(words & seen) >= 6 and similarity(words, seen) >= 0.92
                                             and len(words & seen) / max(len(words), len(seen)) >= 0.8):
+                    keys |= mine
                     break
             else:
-                origins.append((it.origin_key or it.id, words))
+                origins.append((mine, words))
         return max(1, len(origins)) if items else 0
 
     # ---- track record ----

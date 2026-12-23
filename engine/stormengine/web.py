@@ -15,6 +15,7 @@ import base64
 import html
 import json
 import logging
+import math
 import secrets
 from typing import Any
 from urllib.parse import quote, urlsplit
@@ -24,7 +25,7 @@ from aiohttp import web
 from .config import CONFIG_FILE, ConfigError, load_config, parse_config_text
 from .position import Position
 from .publish import compact, envelope
-from .util import parse_iso, read_json, utcnow
+from .util import parse_iso, read_json, utcnow, web_link
 
 log = logging.getLogger("engine.web")
 FEEDS = ("local-reports", "engine-status", "engine-pings", "damage-events", "lightning", "initiation-timing")
@@ -134,9 +135,20 @@ class WebApp:
             request.query.get("key", "")
         return bool(tok) and secrets.compare_digest(given.encode(), tok.encode())
 
+    @staticmethod
+    def _foreign(request: web.Request) -> bool:
+        """Sent by a web page that isn't the engine's own. Browsers always say so on a POST; the app, the other tools
+        and `python -m stormengine ping` aren't browsers and send neither header."""
+        if request.headers.get("Sec-Fetch-Site", "none").lower() not in ("none", "same-origin"):
+            return True
+        origin = request.headers.get("Origin")
+        return origin is not None and urlsplit(origin).netloc.lower() != request.host.lower()
+
     @web.middleware
     async def guard(self, request: web.Request, handler):
         path = request.path
+        if request.method not in ("GET", "HEAD") and self._foreign(request):
+            return web.json_response({"error": "other site", "reason": "Another web page may not send this."}, status=403)
         for_app = path.startswith("/feeds/") and request.method == "GET" or path in ("/api/position", "/api/vote")
         if for_app and self._key_ok(request):
             self.engine.app_seen = utcnow()
@@ -174,7 +186,7 @@ content="width=device-width,initial-scale=1">{meta}<title>{esc(title)}</title><s
 
     async def page_home(self, request: web.Request) -> web.Response:
         eng = self.engine
-        st = eng.status()
+        st = {**eng.status(), **eng.whereabouts()}
         msg = request.query.get("msg")
         out = [f'<div class="msg">{esc(msg)}</div>' if msg else ""]
 
@@ -226,14 +238,14 @@ warning covers their area (unless set otherwise).</p>
         irows = []
         for it in items:
             place = esc(it.place.name) if it.place else "<span class='muted'>place unknown</span>"
-            link = f' <a href="{esc(it.url)}" target="_blank" rel="noopener">open</a>' if it.url else ""
+            link = f' <a href="{esc(it.url)}" target="_blank" rel="noopener">open</a>' if web_link(it.url) else ""
             tag = {"official": "official", "known": "known"}.get(it.trust, "unconfirmed")
             if it.old:
                 tag += f", OLD: {it.old_why}"
             media = (" 📷" if it.has_photo else "") + (" 🎥" if it.has_video else "")
             dup = f" <span class='muted'>(+{len(it.also_from)} more sources)</span>" if it.also_from else ""
-            irows.append(f"""<tr class="u{it.urgency}"><td class="muted">{esc(ago(it.posted_at.isoformat()))}
-{'≈' if it.time_approximate else ''}</td><td><b>{esc(it.source)}</b>{media}<br><span class="muted">{esc(tag)} · {place}</span></td>
+            irows.append(f"""<tr class="u{it.urgency}"><td class="muted">{'time unknown' if it.time_unknown else esc(ago(it.posted_at.isoformat()))}
+{'≈' if it.time_approximate and not it.time_unknown else ''}</td><td><b>{esc(it.source)}</b>{media}<br><span class="muted">{esc(tag)} · {place}</span></td>
 <td>{esc(it.text[:400])}{link}{dup}<br><span class="muted">{esc(', '.join(it.keywords_matched))}</span></td></tr>""")
         out.append("<section><h2>What it found (last 24 hours)</h2><table>"
                    f"{''.join(irows) or '<tr><td>Nothing yet.</td></tr>'}</table></section>")
@@ -323,15 +335,25 @@ topic names are not here; they're in the .env file next to it.</p>
             d = await request.json()
         except (ValueError, json.JSONDecodeError):
             return web.json_response({"sent": False, "reason": "send JSON"}, status=400)
+        if not isinstance(d, dict):
+            return web.json_response({"sent": False, "reason": "send one JSON object"}, status=400)
+        try:
+            priority = min(5, max(1, int(d.get("priority") or 3)))
+            cooldown = float(d.get("cooldownMinutes") or 0)
+            lat, lon = (None if d.get(k) is None else float(d[k]) for k in ("lat", "lon"))
+            if not all(v is None or math.isfinite(v) for v in (cooldown, lat, lon)):
+                raise ValueError
+        except (TypeError, ValueError, OverflowError):
+            return web.json_response({"sent": False, "reason": "priority, cooldownMinutes, lat and lon are numbers"}, status=400)
         title = str(d.get("title") or "").strip()
         if not title:
             return web.json_response({"sent": False, "reason": "a title is needed"}, status=400)
         kind = str(d.get("type") or "module")
         r = await self.engine.pinger.send(
-            kind, title, str(d.get("message") or ""), priority=int(d.get("priority") or 3),
-            click=d.get("url"), tags=d.get("tags") if isinstance(d.get("tags"), list) else None,
-            key=f"api:{d['key']}" if d.get("key") else None, cooldown_minutes=float(d.get("cooldownMinutes") or 0),
-            lat=d.get("lat"), lon=d.get("lon"), force=kind == "test")
+            kind, title, str(d.get("message") or ""), priority=priority,
+            click=web_link(d.get("url")), tags=[str(t) for t in d["tags"]] if isinstance(d.get("tags"), list) else None,
+            key=f"api:{d['key']}" if d.get("key") else None, cooldown_minutes=max(0.0, cooldown),
+            lat=lat, lon=lon, force=kind == "test")
         return web.json_response({"sent": r.sent, "reason": r.reason})
 
     async def api_position(self, request: web.Request) -> web.Response:

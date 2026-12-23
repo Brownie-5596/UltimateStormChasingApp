@@ -94,7 +94,7 @@ async def test_repost_counts_as_the_original(eng):
     rt = x(1, "iowadot", "I-29 is closed between Sloan and Onawa", reposted_by="Omaha Scanner")
     via = x(2, "omaha_scanner", "I-29 closed between Sloan and Onawa, via @iowadot")
     await eng.ingest(eng.sources[0], [rt, via])
-    assert rt.trust == "official" and via.origin == {"source": "Iowa DOT", "trust": "official"}
+    assert rt.trust == "official" and via.trust == "known"
     assert rt.cluster_id == via.cluster_id and rt.independent_sources == 1
     assert rt.to_feed()["repostedBy"] == "Omaha Scanner"
 

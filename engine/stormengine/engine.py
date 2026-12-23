@@ -14,7 +14,8 @@ from . import __version__
 from .browser import BrowserManager
 from .config import Config, load_config
 from .dedupe import Deduper
-from .events import damage_events, find_event
+from .events import EXACT, damage_events, find_event, sides
+from .extract import plain
 from .extract import read as read_post
 from .geocode import Gazetteer, GeoHint
 from .feedlog import FeedLog
@@ -31,7 +32,7 @@ from .store import Store
 from .stormday import StormDay
 from .trust import Trust
 from .urgency import UrgencyRules
-from .util import ENGINE_DIR, bearing_degrees, iso, miles_between, trim, utcnow
+from .util import ENGINE_DIR, bearing_degrees, iso, miles_between, trim, utcnow, web_link
 from .warnings import WarningIndex
 
 log = logging.getLogger("engine")
@@ -294,15 +295,23 @@ class Engine:
             self.store.mark_seen(it.id)
             self.trust.label(it, src.cfg)
             if it.posted_at > now + timedelta(minutes=10):
-                it.posted_at = now
+                it.posted_at, it.time_unknown = now, True   # a wrong clock or a date of something to come
+            it.url = web_link(it.url)
+            if it.origin and it.origin.get("url"):
+                it.origin = {k: v for k, v in it.origin.items() if k != "url" or web_link(v)}
             if it.posted_at < now - keep or not src.wants(it.text):
                 continue
             if it.place is None:
-                it.place = self.locate(it.text, src.area.hint(), src)
+                it.place = self.locate(plain(it.text), src.area.hint(), src)
             self.trust.check_age(it, now)
             it.text = scrub(it.text)
             found = read_post(it.text, it.place.state if it.place else None)
             it.topics, it.road, it.damage, it.stay_clear = found.topics, found.road, found.damage, found.stay_clear
+            if found.where and it.place and it.place.precision in EXACT:
+                # Half reopened: the pin belongs on the part that's still closed.
+                there = self.locate(plain(found.where), src.area.hint(), src)
+                if there and there.precision in EXACT:
+                    it.place = there
             it.urgency, it.keywords_matched = self.urgency.rank(it.text)
             if it.from_list and not (it.topics or it.urgency >= 2 or it.trust == "official" and it.urgency):
                 continue   # a TV station's sports news isn't what the lists are for
@@ -337,14 +346,14 @@ class Engine:
 
     def refresh_cluster(self, cluster_id: str | None) -> None:
         """Counts a group's independent sources, and lets an official post back up the others."""
-        group = self.cluster(cluster_id)
-        count = self.trust.count_independent(group)
-        backers = {i.origin_key for i in group if i.trust == "official" and not i.old}
-        for i in group:
-            i.independent_sources = count
-            if i.trust != "official" and not i.old and backers - {i.origin_key}:
-                self.trust.record(i, True, "official")
-            i.track, i.verdict = self.trust.track_record(i), self.trust.verdict(i)
+        for group in sides(self.cluster(cluster_id)):
+            count = self.trust.count_independent(group)
+            backers = {i.origin_key for i in group if i.trust == "official" and not i.old and not i.time_unknown}
+            for i in group:
+                i.independent_sources = count
+                if i.trust != "official" and not i.old and backers - {i.origin_key, i.repeats}:
+                    self.trust.record(i, True, "official")
+                i.track, i.verdict = self.trust.track_record(i), self.trust.verdict(i)
 
     def vote(self, item_id: str, verdict: str) -> bool:
         """Your own true / false tap in the app. "" takes it back."""
@@ -419,10 +428,10 @@ class Engine:
 
     async def _consider_ping(self, it: Item) -> None:
         closed = bool(it.road and it.road["status"] != "reopened")
-        if (it.urgency < 2 and not (it.from_list and closed)) or it.old:
+        if (it.urgency < 2 and not (it.from_list and closed)) or it.old or it.time_unknown:
             return
         max_age = float(self.cfg.get("pings", "max_age_minutes", default=60))
-        if utcnow() - it.posted_at > timedelta(minutes=max_age) and not it.time_approximate:
+        if utcnow() - it.posted_at > timedelta(minutes=max_age):
             return
         kind = "local-urgent" if it.urgency >= 3 else "local-damage"
         if it.from_list:   # found through the source lists: these pings are off until you turn them on
@@ -471,6 +480,15 @@ class Engine:
         self.publisher.write_feed("lightning", self.lightning)
 
     def status(self) -> dict[str, Any]:
+        """For the feed file and the app: nothing about where you are (that stays in memory, see `whereabouts`)."""
+        return {k: v for k, v in self._status().items() if k not in ("positionNear", "positionAgeMinutes")}
+
+    def whereabouts(self) -> dict[str, Any]:
+        """Only for the engine's own page on this PC."""
+        st = self._status()
+        return {k: st[k] for k in ("positionNear", "positionAgeMinutes")}
+
+    def _status(self) -> dict[str, Any]:
         pos = self.positions.last
         near = None
         if pos:
@@ -496,8 +514,6 @@ class Engine:
 
     def compact_status(self) -> dict[str, Any]:
         st = self.status()
-        for k in ("positionNear", "positionAgeMinutes"):   # this one goes through ntfy: nothing about where you are
-            st.pop(k, None)
         st["sources"] = [{"id": s["id"], "kind": s["kind"], "state": s["state"], "lastOk": s["lastOk"],
                           **({"problem": trim(s.get("lastError") or s.get("problem") or "", 120)}
                              if s.get("lastError") or s.get("problem") else {})}
@@ -587,7 +603,7 @@ class Engine:
         self.positions.update(Position(t.lat, t.lon, utcnow(), True, "web page"))
         for s in self.sources:
             s.wake.set()
-        self.note(f"Position set by you: {t.name}, {t.state}.")
+        self.note("Position set by you.")   # the log is a file, so not where
         return f"Position set to {t.name}, {t.state}."
 
     def run_now(self, source_id: str) -> bool:

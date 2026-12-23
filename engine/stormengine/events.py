@@ -69,9 +69,34 @@ def find_event(it: Item, recent: list[Item]) -> Item | None:
     return None
 
 
+def is_open(it: Item) -> bool:
+    return bool(it.road) and it.road.get("status") == "reopened"   # type: ignore[union-attr]
+
+
+def road_word(items: list[Item]) -> Item | None:
+    """The post whose road status counts. A closure always counts; a reopening only replaces it when it comes from an
+    equally or more trusted source. Posts with no readable time never replace a dated one. The app does the same
+    (LocalCore Trust.swift)."""
+    word: Item | None = None
+    for it in sorted((i for i in items if i.road and not i.old), key=lambda i: (not i.time_unknown, i.posted_at)):
+        rank, before = TRUST_ORDER.get(it.trust, 0), TRUST_ORDER.get(word.trust, 0) if word else 0
+        if word is None or rank >= before or is_open(word) and not is_open(it):
+            word = it
+    return word
+
+
+def sides(items: list[Item]) -> list[list[Item]]:
+    """The group split into posts that agree: "closed" and "open again" never back each other up."""
+    if len({is_open(i) for i in items if i.road and not i.old}) < 2:
+        return [items]
+    word = road_word(items)
+    shown = is_open(word) if word else False
+    return [[i for i in items if not i.road or is_open(i) == shown], [i for i in items if i.road and is_open(i) != shown]]
+
+
 def best(items: list[Item]) -> Item:
     """The post to show first: the most trusted source, then the most exact place, then the newest."""
-    return max(items, key=lambda i: (TRUST_ORDER.get((i.origin or {}).get("trust") or i.trust, 0),
+    return max(items, key=lambda i: (TRUST_ORDER.get(i.trust, 0), not i.time_unknown,
                                      bool(i.place and i.place.precision in EXACT), i.posted_at))
 
 
@@ -93,7 +118,7 @@ def damage_events(items: list[Item]) -> list[dict[str, Any]]:
         ev: dict[str, Any] = {
             "id": f"damage:{cid}", "clusterId": cid, "time": iso(first.posted_at),
             "postedAt": iso(max(i.posted_at for i in group)), "text": trim(lead.text, 500), "source": lead.source,
-            "trust": (lead.origin or {}).get("trust") or lead.trust or "unconfirmed",
+            "trust": lead.trust or "unconfirmed",
             "independentSources": Trust.count_independent(group), "posts": len(group), "kinds": kinds,
             "links": [u for u in dict.fromkeys(i.url for i in sorted(group, key=lambda i: i.posted_at)) if u][:10],
             "isSurvey": "result" in surveys, "surveyPlanned": "planned" in surveys and "result" not in surveys,

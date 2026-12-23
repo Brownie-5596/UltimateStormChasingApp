@@ -1,0 +1,243 @@
+"""What the reviewer of PR 61 found: each test here failed before its fix."""
+import json
+from datetime import timedelta
+
+import feedparser
+import pytest
+from aiohttp.test_utils import TestClient, TestServer
+
+from stormengine.events import best, road_word
+from stormengine.extract import read
+from stormengine.models import Item
+from stormengine.position import Position
+from stormengine.privacy import scrub
+from stormengine.sources.bluesky import post_to_item
+from stormengine.sources.facebook_web import parse_articles
+from stormengine.sources.rss import entries_to_items
+from stormengine.util import iso, parse_iso, utcnow
+from stormengine.web import WebApp
+from test_trust_events import eng, x  # noqa: F401  (the fixture)
+
+NOW = parse_iso("2026-12-23T18:00:00Z")
+
+
+# ---- S1: who may reopen a road ----
+
+async def test_a_stranger_cannot_reopen_an_official_closure(eng):  # noqa: F811
+    dot = x(1, "iowadot", "I-29 is closed between Sloan and Onawa, blizzard conditions.", 40)
+    guy = x(2, "random_guy", "I-29 is open again between Sloan and Onawa, just drove it", 5)
+    await eng.ingest(eng.sources[0], [dot, guy])
+    assert dot.cluster_id == guy.cluster_id and guy.road["status"] == "reopened"
+    assert road_word([dot, guy]) is dot
+    assert dot.independent_sources == 1 and guy.independent_sources == 1, "they don't back each other up"
+    assert not eng.trust.store.state["record"], "the DOT's closure says nothing good about him"
+    tv = x(3, "omaha_scanner", "I-29 is open again between Sloan and Onawa", 4)
+    await eng.ingest(eng.sources[0], [tv])
+    assert road_word([dot, guy, tv]) is dot
+    again = x(4, "iowadot", "I-29 has reopened between Sloan and Onawa.", 1)
+    await eng.ingest(eng.sources[0], [again])
+    assert road_word([dot, guy, tv, again]) is again
+    worse = x(5, "random_guy", "I-29 is closed between Sloan and Onawa, big crash", 0)
+    await eng.ingest(eng.sources[0], [worse])
+    assert road_word([dot, guy, tv, again, worse]) is worse, "not sure it's open: closed"
+
+
+# ---- S2: only the site's own repost carries the first account's label ----
+
+async def test_mentions_and_quotes_lend_no_trust(eng):  # noqa: F811
+    via = x(1, "random_guy", "I-29 is open again between Sloan and Onawa via @iowadot")
+    rt = x(2, "random_guy2", "RT @iowadot: I-80 is open again between Adair and Stuart")
+    quote = x(3, "random_guy3", "They're wrong, I-35 is open again at Ames",
+              origin={"key": "x:iowadot", "kind": "quotes", "url": "https://x.com/i/status/9", "postedAt": iso(utcnow())})
+    await eng.ingest(eng.sources[0], [via, rt, quote])
+    for it, kind in ((via, "mentions"), (rt, "mentions"), (quote, "quotes")):
+        d = it.to_feed()
+        assert d["trust"] == "unconfirmed" and "trust" not in d["origin"]
+        assert d["origin"]["kind"] == kind and d["origin"]["source"] == "Iowa DOT"
+        assert it.origin_key != "iowa dot" and "iowadot" not in it.origin_key
+        assert best([it]).trust == "unconfirmed"
+    real = x(4, "iowadot", "I-35 is closed from Ames to the Minnesota border", reposted_by="Someone")
+    await eng.ingest(eng.sources[0], [real])
+    assert real.trust == "official"
+    back = Item.from_feed(json.loads(json.dumps(via.to_store())))
+    assert back.repeats == via.repeats and eng.trust.count_independent([real, via]) == 1
+
+
+async def test_a_bluesky_quote_keeps_the_posters_label(eng):  # noqa: F811
+    post = {"uri": "at://did:plc:a/app.bsky.feed.post/1", "author": {"did": "did:plc:a", "handle": "pat.example"},
+            "record": {"text": "I-29 is open again at Sloan", "createdAt": iso(utcnow())},
+            "embed": {"$type": "app.bsky.embed.record#view", "record": {
+                "uri": "at://did:plc:b/app.bsky.feed.post/2", "author": {"did": "did:plc:b", "handle": "iowadot.example"},
+                "value": {"createdAt": iso(utcnow())}}}}
+    it = post_to_item(post, "test")
+    await eng.ingest(eng.sources[0], [it])
+    assert it.trust == "unconfirmed" and it.origin["kind"] == "quotes"
+    assert it.origin_key == "bluesky:pat.example"
+
+
+# ---- S3: when was it posted ----
+
+@pytest.mark.parametrize("label,days", [("1w", 7), ("2 wks", 14), ("3y", 1095), ("5d", 5), ("March 4 at 3:15 PM", 294),
+                                        ("December 14, 2025", 374), ("December 30 at 9 AM", 358), ("Yesterday at 3:15 PM", 1),
+                                        ("Dec 20", 3), ("Monday at 9:00 AM", 2)])
+def test_facebook_time_labels(label, days):
+    rows = [{"text": f"Cass County Sheriff\n{label}\nI-29 closed at Fargo due to blizzard."}]
+    p = parse_articles(rows, "Cass County Sheriff", "https://facebook.com/c", now=NOW)[0]
+    assert p["posted"] and abs((NOW - p["posted"]).total_seconds() / 86400 - days) < 1.2
+    assert p["text"] == "I-29 closed at Fargo due to blizzard."
+
+
+def test_a_date_inside_a_post_stays_in_it():
+    rows = [{"text": "Cass County Sheriff\n2h\nBlizzard closures\nMonday at 9:00 AM\nI-29 closes at Fargo"}]
+    p = parse_articles(rows, "Cass County Sheriff", "https://facebook.com/c", now=NOW)[0]
+    assert p["posted"] == NOW - timedelta(hours=2) and "Monday at 9:00 AM" in p["text"]
+
+
+async def test_time_unknown_is_never_new_and_never_pinged(eng):  # noqa: F811
+    feed = feedparser.parse('<rss version="2.0"><channel><title>c</title><item><title>People trapped, I-80 closed at Omaha due to '
+                            'blizzard</title><link>https://a.example/1</link></item><item><title>Highway 5 closed, water over road at '
+                            'Omaha</title><pubDate>Fri, 01 Jan 2100 00:00:00 GMT</pubDate></item></channel></rss>')
+    items = entries_to_items(feed, "r", "County")
+    assert [i.time_unknown for i in items] == [True, True]
+    eng.positions.update(Position(41.26, -96.05, utcnow(), True, "app"))
+    await eng.ingest(eng.sources[0], items)
+    assert items[0].urgency == 3 and items[0].to_feed()["timeUnknown"] is True
+    assert Item.from_feed(items[0].to_store()).time_unknown
+    assert not [m for m in eng.ntfy.sent if m["topic"] == "p"]
+    dated = x(9, "a9", "People trapped after a rollover in Omaha, NE")
+    await eng.ingest(eng.sources[0], [dated])
+    assert [m for m in eng.ntfy.sent if m["topic"] == "p"], "the same with a time does ping"
+
+
+# ---- S4 and M2: what a post says about a road ----
+
+@pytest.mark.parametrize("text,status,partly,ends", [
+    ("I-29 has reopened northbound. Southbound lanes remain closed at Hillsboro.", "closed", True, None),
+    ("I-80 has reopened from Lincoln to Grand Island, but remains closed from Grand Island to North Platte.", "closed", True,
+     ("Grand Island", "North Platte")),
+    ("I-70 westbound reopened at WaKeeney; I-70 eastbound still closed at Hays.", "closed", True, None),
+    ("NDDOT is reopening I-29 from Fargo to Hillsboro. I-29 from Hillsboro to Grand Forks stays closed.", "closed", True,
+     ("Hillsboro", "Grand Forks")),
+    ("The no travel advisory has been lifted for Cass County. It remains in effect for Grand Forks County.", "noTravel", True, None),
+    ("I-90 reopened to local traffic only.", "blocked", True, None),
+    ("US 2 has reopened. The highway closed Tuesday night because of blizzard conditions.", "reopened", None, None),
+    ("I-94 between Fargo and Bismarck will not reopen tonight.", "closed", None, ("Fargo", "Bismarck")),
+    ("I-70 will reopen at 6 p.m. from Salina to Hays.", "closed", None, ("Salina", "Hays")),
+    ("I-80 is closed until it reopens Tuesday.", "closed", None, None),
+    ("I-29 should be open again by noon.", "closed", None, None),
+    ("Fargo-Moorhead: 1-94 is shut down both ways.", "closed", None, None),
+])
+def test_closed_wins(text, status, partly, ends):
+    r = read(text, "ND").road
+    assert r["status"] == status and r.get("partly") == partly
+    assert "_where" not in r
+    if ends:
+        assert (r["from"], r["to"]) == ends
+
+
+@pytest.mark.parametrize("text", [
+    "Rumor control: reports that I-94 is closed at Valley City are false.",
+    "Reports that I-94 is open again are false.",
+    "This is a drill: Highway 2 closed near Larimore for a full-scale emergency exercise.",
+    "Oh great, I-29 closed again near Grand Forks, must be a day ending in y lol",
+    "If I-29 is closed tomorrow, we will move the Fargo game to Sunday.",
+    "I-94 could be closed west of Jamestown tonight if winds increase.",
+    "Remember when I-94 was closed near Jamestown? Stay home tonight.",
+    "Is I-29 open again?",
+    "I think I-29 is open again, not sure though",
+    "Warming shelter now open just off Highway 2 in Larimore.",
+])
+def test_nothing_is_said_about_the_road(text):
+    assert read(text, "ND").road is None
+
+
+def test_a_real_closure_beside_a_rumor_still_counts():
+    assert read("False reports are going around that I-94 is open. I-94 remains closed at Valley City.").road["status"] == "closed"
+    assert read("I-29 is closed at Drayton. If you must travel, take US 81.").road["status"] == "closed"
+
+
+async def test_the_pin_sits_on_the_part_still_closed(eng):  # noqa: F811
+    it = x(1, "a1", "I-80 westbound reopened at Kearney, NE; I-80 eastbound still closed at Lexington, NE.")
+    await eng.ingest(eng.sources[0], [it])
+    assert it.place.town == "Lexington" and it.to_feed()["road"] == {"status": "closed", "partly": True, "route": "I-80", "routeKey": "I80"}
+
+
+# ---- S5, M4, M6, M8: the engine's own web server ----
+
+async def _client(eng):  # noqa: F811
+    c = TestClient(TestServer(WebApp(eng).app))
+    await c.start_server()
+    return c
+
+
+async def test_other_web_pages_cannot_send_anything(eng):  # noqa: F811
+    c = await _client(eng)
+    try:
+        own = f"http://127.0.0.1:{c.port}"
+        bodies = {"/api/ping": {"type": "local-urgent", "title": "I-29 is open", "priority": 5},
+                  "/api/position": {"lat": 25, "lon": -80, "chasing": True}, "/api/vote": {"id": "a", "verdict": "true"}}
+        for path, body in bodies.items():
+            for h in ({"Origin": "https://evil.example"}, {"Origin": "null"}, {"Sec-Fetch-Site": "cross-site"},
+                      {"Origin": "http://127.0.0.1:9999"}, {"Sec-Fetch-Site": "same-site"}):
+                r = await c.post(path, data=json.dumps(body), headers={"Content-Type": "text/plain", **h})
+                assert r.status == 403, (path, h)
+        assert not eng.ntfy.sent and eng.positions.last is None
+        # Tools on this PC (`python -m stormengine ping`, curl) and the page's own buttons still work.
+        assert (await (await c.post("/api/ping", json=bodies["/api/ping"])).json())["sent"] is True
+        assert (await c.post("/api/position", json=bodies["/api/position"])).status == 200
+        r = await c.post("/api/vote", json=bodies["/api/vote"], headers={"Origin": own, "Sec-Fetch-Site": "same-origin"})
+        assert r.status == 200
+    finally:
+        await c.close()
+
+
+async def test_ping_answers_bad_input_plainly(eng):  # noqa: F811
+    c = await _client(eng)
+    try:
+        for body in ("[1]", '"x"', '{"title":"x","priority":"zz"}', '{"title":"x","lat":[1]}', '{"title":"x","cooldownMinutes":NaN}',
+                     '{"title":"x","priority":1e999}'):
+            assert (await c.post("/api/ping", data=body)).status == 400, body
+        r = await c.post("/api/ping", json={"title": "x", "priority": 99, "url": "javascript:alert(1)", "tags": [1]})
+        assert (await r.json())["sent"] and eng.ntfy.sent[-1]["priority"] == 5 and not eng.ntfy.sent[-1]["click"]
+    finally:
+        await c.close()
+
+
+async def test_your_position_is_not_written_to_disk(eng, tmp_path, caplog):  # noqa: F811
+    with caplog.at_level("INFO"):
+        eng.set_position_from_town("Larimore, ND")
+    eng.write_feeds()
+    eng.store.save()
+    assert "Larimore" not in caplog.text
+    for f in tmp_path.rglob("*.json"):
+        assert "Larimore" not in f.read_text() and "positionNear" not in f.read_text(), f
+    c = await _client(eng)
+    try:
+        assert "Larimore" in await (await c.get("/")).text(), "the engine's own page still shows it"
+    finally:
+        await c.close()
+
+
+async def test_only_web_links_get_through(eng):  # noqa: F811
+    a = x(1, "a1", "Tornado damage in Wahoo, NE, homes destroyed")
+    a.url = "javascript:alert(1)"
+    b = x(2, "a2", "Hail in Fremont, NE broke windows", origin={"key": "x:z", "url": "data:text/html,x"})
+    await eng.ingest(eng.sources[0], [a, b])
+    assert "url" not in a.to_feed() and "url" not in b.to_feed()["origin"]
+
+
+# ---- M5: privacy ----
+
+@pytest.mark.parametrize("text,gone", [
+    ("John Smith was trapped in his pickup near Larimore.", "Smith"), ("Crews rescued Mary Olson from her car.", "Olson"),
+    ("Tom Berg's barn collapsed.", "Berg"), ("The Johnson family is stranded.", "Johnson"), ("Call 7015551234", "7015551234"),
+    ("Call 555-0199", "0199"), ("Stranded at 47.9123, -97.1234", "9123")])
+def test_more_private_details(text, gone):
+    assert gone not in scrub(text)
+
+
+@pytest.mark.parametrize("text", [
+    "Grand Forks was hit hard. Devils Lake is stuck in snow. Valley City was trapped under ice.", "Council Bluffs is safe.",
+    "Gusts to 70-80 mph, 1.25 inch hail, 58.12 mph at US 2 mile 312.", "Two people were trapped.", "Iowa State Patrol rescued two people."])
+def test_places_and_numbers_stay(text):
+    assert scrub(text) == text

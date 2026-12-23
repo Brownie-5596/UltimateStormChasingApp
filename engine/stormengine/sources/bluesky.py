@@ -60,7 +60,7 @@ def quoted(post: dict[str, Any]) -> dict[str, Any] | None:
     if "embed.record" not in str(embed.get("$type")) or not rec.get("uri") or not isinstance(rec.get("author"), dict):
         return None
     handle = rec["author"].get("handle") or rec["author"].get("did") or ""
-    return {"key": f"bluesky:{handle.lower()}", "url": post_url({"uri": rec["uri"], "author": {
+    return {"key": f"bluesky:{handle.lower()}", "kind": "quotes", "url": post_url({"uri": rec["uri"], "author": {
             "did": rec["author"].get("did") or handle}}), "postedAt": (rec.get("value") or {}).get("createdAt")}
 
 
