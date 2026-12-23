@@ -239,6 +239,73 @@ final class LastGasTests: XCTestCase {
         XCTAssertNil(warn(FuelGraph([r.file]), from: pt(3)))
     }
 
+    /// The files' roads all end a mile on (Fort Yates); the real one goes on as a small road.
+    func testNothingIsClaimedWhereEveryRoadEnds() {
+        let r = Roads("ND", nodes: [pt(0), pt(80), pt(81)], edges: [(0, 1, []), (1, 2, [])], stations: [("a", 0, 79.5 / 80)])
+        let g = FuelGraph([r.file])
+        let a = g.ahead(from: pt(79), heading: 90)!
+        XCTAssertTrue(a.roadsEnd)
+        XCTAssertLessThan(a.searchedMiles, 4)
+        for left in [nil, 0, 1, 30.0] {
+            if case .range(let next, _, _)? = warn(g, from: pt(79), left: left) { XCTAssertEqual(next?.id, "a") }     // a's known
+            XCTAssertNil(warn(g, from: pt(80), left: left), "\(left ?? -1)")
+        }
+        XCTAssertFalse(g.ahead(from: pt(79), heading: 270)!.roadsEnd && g.ahead(from: pt(79), heading: 270)!.searchedMiles > 81)
+    }
+
+    func testOneBadCheckChangesNothing() {
+        var g = PlacesStore.GapState()
+        let t = at("2026-12-23 12:00"), b = gas("b", hours: "24/7"), c = gas("c", hours: "24/7")
+        func check(_ w: LastGas.Warning?, _ mile: Double) { g.settle(.init(warning: w), odometer: mile, now: t.addingTimeInterval(mile * 60)) }
+        check(.last(station: b, miles: 4, gap: 60, atLeast: false), 0)
+        XCTAssertNil(g.offer)
+        check(.last(station: b, miles: 3.5, gap: 60, atLeast: false), 0.5)
+        let said = g.offer
+        XCTAssertNotNil(said)
+        check(.none(gap: 120, atLeast: true, next: nil), 1)         // one bad check
+        XCTAssertEqual(g.offer, said)
+        check(nil, 1.5)
+        XCTAssertEqual(g.offer, said)
+        check(.last(station: b, miles: 2, gap: 60, atLeast: false), 2)
+        XCTAssertEqual(g.offer, said)
+        check(.none(gap: 61.5, atLeast: false, next: c), 2.5)       // two that agree: passed b
+        XCTAssertEqual(g.offer?.id, said?.id)
+        XCTAssertTrue(g.offer!.spoken.hasPrefix("No gas ahead for 61"))
+        check(nil, 3); check(nil, 3.5)
+        XCTAssertNil(g.offer)
+    }
+
+    func testEmptyTankIsSaidOnce() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("places-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        // Gas every 20 miles, never tapping "I just filled up".
+        let r = Roads("ND", nodes: [pt(0), pt(200)], edges: [(0, 1, [pt(100)])], stations: (1...9).map { ("s\($0)", 0, Double($0) * 0.1) })
+        let g = dir.appendingPathComponent("places-nd-fuelgraph.json"), p = dir.appendingPathComponent("places-nd-points.json")
+        try JSONEncoder().encode(r.file).write(to: g)
+        try JSONEncoder().encode(PlacesFile(state: "ND", dataVersion: "2026-12-23", items: (1...9).map { gas("s\($0)") })).write(to: p)
+        let store = PlacesStore(mine: MyPlacesStore(url: nil))
+        XCTAssertEqual(store.load([g, p]), [:])
+        store.settings.tankRangeMiles = 300
+        var said: [(mile: Double, text: String)] = [], ids = Set<String>()
+        for k in 0..<350 {
+            let mile = 1 + Double(k) * 0.5, since = mile < 120 ? 320 + mile : mile + 181       // tapped in between, and empty again
+            let c = AheadContext(position: pt(mile), heading: 90, speedMPH: 60, time: at("2026-12-23 12:00").addingTimeInterval(mile * 60))
+            _ = store.lastGasAlerts(c, milesSinceFill: { since })
+            store.waitForCheck()
+            for a in store.lastGasAlerts(c, milesSinceFill: { since }) where ids.insert(a.id).inserted { said.append((mile, a.spoken)) }
+        }
+        let empty = said.filter { $0.text.contains("may be out of gas") }
+        XCTAssertEqual(empty.filter { $0.mile < 120 }.count, 1, "\(said)")
+        XCTAssertEqual(empty.filter { $0.mile > 120 }.count, 1, "\(said)")
+    }
+
+    func testMarinasDontCount() {
+        var s = gas("m", hours: "24/7")
+        s.n = "ARCO SPIRIT LAKE MARINA"
+        XCTAssertFalse(LastGas.usable(s, mark: nil, miles: 1, speedMPH: 60, now: at("2026-12-23 12:00")))
+    }
+
     func testHolidayIsSaid() {
         let w = LastGas.Warning.last(station: gas("b", hours: "24/7"), miles: 4, gap: 64.4, atLeast: false)
         XCTAssertEqual(LastGas.alert(w, now: at("2026-12-25 12:00")).spoken,
@@ -541,6 +608,10 @@ final class PlacesLayerTests: XCTestCase {
         XCTAssertFalse(h.state(at: at("2026-05-25 12:00"), timeZone: central).isOpen)                     // Memorial Day
         XCTAssertFalse(OpeningHours("24/7; PH off")!.state(at: at("2026-12-25 12:00"), timeZone: central).isOpen)
         XCTAssertEqual(OpeningHours("24/7; PH 10:00-14:00")!.state(at: at("2026-12-25 12:00"), timeZone: central), .open(closesIn: 120))
+        for h in ["Mo-Su,PH 00:00-24:00", "PH,Mo-Su 00:00-24:00", "24/7; PH 00:00-24:00"] {
+            XCTAssertTrue(OpeningHours(h)!.always, h)
+            XCTAssertEqual(OpeningHours(h)!.state(at: at("2026-12-25 23:30"), timeZone: central), .open(closesIn: nil), h)
+        }
         XCTAssertTrue(OpeningHours("Mo-Fr 08:00-17:00")!.state(at: at("2026-12-25 12:00"), timeZone: central).isOpen)
     }
 

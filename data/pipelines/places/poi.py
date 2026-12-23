@@ -26,7 +26,7 @@ NOT_FOR_CARS = re.compile(
     r"aviation|avgas|\b100 ?ll\b|\bjet ?a\b|airport authority|air ?strip|landing strip|air ?field|\baero\b"
     r"|\btrucks? (fuel|diesel) only|\btrucks? only|\bdiesel( only)?$"
     r"|^(lp|propane)( gas)?( (refill|exchange|tanks?|sales|only|station|depot))*$|\bcng\b|\blng\b|natural gas"
-    r"|\bafb\b|\baafes\b|\busaf\b|air force|\barmy\b|shoppette|national guard", re.I)
+    r"|\bmarinas?\b|\bprivate\b|\bafb\b|\baafes\b|\busaf\b|air force|\barmy\b|shoppette|national guard", re.I)
 CAR_FUEL = re.compile(r"fuel:(octane_\d+|e\d+|gasoline|diesel|ethanol.*)$")
 OTHER_FUEL = re.compile(r"fuel:(cng|lng|lpg|propane|lh2|h\d+|avgas|100ll|91ul|jeta1?|electricity|adblue)$", re.I)
 # Open roofs nobody can park a truck under, or shouldn't: border stations, tents, stands, stages, platforms.
@@ -94,7 +94,7 @@ def for_cars(tags: dict) -> bool:
     if NOT_FOR_CARS.search(" ".join(tags.get(k) or "" for k in ("name", "brand", "operator")).strip()) or \
             any(NOT_FOR_CARS.search(tags.get(k) or "") for k in ("name", "brand", "operator")):
         return False
-    if tags.get("aeroway") or tags.get("hgv") == "only" or tags.get("motorcar") == "no" or tags.get("seamark:type"):
+    if tags.get("aeroway") or tags.get("leisure") == "marina" or tags.get("hgv") == "only" or tags.get("motorcar") == "no" or tags.get("seamark:type"):
         return False
     sold = [k for k, v in tags.items() if k.startswith("fuel:") and v == "yes"]
     return any(CAR_FUEL.match(k) for k in sold) or not any(OTHER_FUEL.match(k) for k in sold)
@@ -222,6 +222,8 @@ def reachable(places: list[Place], border, closed_off, has_brand) -> list[Place]
     tree = shapely.STRtree([g for _, g in closed_off]) if closed_off else None
     out = []
     for p in places:
+        if p.kind == GAS and "chain" in p.extra and NOT_FOR_CARS.search(p.extra["chain"].name or ""):
+            continue                       # a chain's list has its boat docks and truck lanes too
         if p.kind == GAS and tree is not None:
             kinds = {closed_off[i][0] for i in tree.query(shapely.points(p.lon, p.lat), predicate="within")}
             if "base" in kinds or ("airfield" in kinds and not has_brand(p)):

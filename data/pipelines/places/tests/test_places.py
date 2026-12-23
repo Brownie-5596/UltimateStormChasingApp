@@ -50,7 +50,7 @@ def test_fuel_that_isnt_for_a_pickup():
     ok = lambda **t: poi.classify({"amenity": "fuel", **{a.replace("__", ":"): b for a, b in t.items()}}, 0) is not None  # noqa: E731
     for n in ["Grand Forks Airport Authority", "Phillips 66 Aviation Fuel", "Truck Fuel Only", "Propane", "100LL Pump",
               "Metrolitan Utilities District CNG Filling Station", "University Landing Strip", "Minot AFB Gas Station / Shoppette",
-              "Crystal Oil - Diesel", "AAFES Mini Mall Fuel", "100LL Self-Service"]:
+              "Crystal Oil - Diesel", "AAFES Mini Mall Fuel", "Spirit Lake Marina", "Truck Fuel (PRIVATE)", "100LL Self-Service"]:
         assert not ok(name=n), n
     for n in ["Otte Oil & Propane", "ARCO KOTACO FUEL and PROPANE", "Crystal Oil - Gasoline", "Airport BP", "Truck Stop", "Farmers Union Oil"]:
         assert ok(name=n), n

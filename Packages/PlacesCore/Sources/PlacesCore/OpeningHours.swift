@@ -19,7 +19,7 @@ public struct OpeningHours: Hashable, Sendable {
     /// Hours on public holidays, when they're listed ("PH off" is an empty list). Nil: nothing is said about them.
     let holidays: [Range<Int>]?
 
-    public var always: Bool { spans == [0..<Self.week] }
+    public var always: Bool { spans == [0..<Self.week] && (holidays == nil || holidays == [0..<Self.day]) }
 
     static let dayNames = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
@@ -108,6 +108,7 @@ public struct OpeningHours: Hashable, Sendable {
     }
 
     public func state(at date: Date, timeZone: TimeZone) -> State {
+        if always { return .open(closesIn: nil) }
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = timeZone
         if let holidays, Self.publicHoliday(date, cal) {
@@ -116,7 +117,6 @@ public struct OpeningHours: Hashable, Sendable {
             if let s = holidays.first(where: { $0.contains(now) }) { return .open(closesIn: s.upperBound - now) }
             return .closed(opensIn: holidays.first { $0.lowerBound > now }.map { $0.lowerBound - now })
         }
-        if always { return .open(closesIn: nil) }
         let c = cal.dateComponents([.weekday, .hour, .minute], from: date)
         let now = ((c.weekday ?? 1) + 5) % 7 * Self.day + (c.hour ?? 0) * 60 + (c.minute ?? 0)
         if let s = spans.first(where: { $0.contains(now) }) {

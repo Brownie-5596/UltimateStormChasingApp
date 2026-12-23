@@ -51,8 +51,11 @@ public final class FuelGraph: @unchecked Sendable {
         public var anyEndMiles: Double?
         /// The same for the way back.
         public var dataEndsBehindMiles: Double?
-        /// How far the search went.
+        /// How far the search really got: less than asked when every road ahead ends.
         public var searchedMiles: Double
+        /// Every road ahead in the files ends within `searchedMiles`. The real road may well go on as a smaller one that
+        /// isn't in them, so nothing can be said about what's past it.
+        public var roadsEnd = false
     }
 
     struct OnEdge { var id: String; var along: Double; var off: Double; var point: GeoPoint }
@@ -159,24 +162,27 @@ public final class FuelGraph: @unchecked Sendable {
                 for e32 in grid[Self.key(p.lat + Double(i) * Self.cell, p.lon + Double(j) * Self.cell)] ?? [] where seen.insert(e32).inserted {
                     let e = Int(e32)
                     guard ok(e) else { continue }
-                    var run = 0.0
-                    var hit: (off: Double, at: Double, brg: Double)?
-                    let pts = shape[e]
-                    for (a, b) in zip(pts, pts.dropFirst()) {
-                        let A = Geo.project(a, origin: p), B = Geo.project(b, origin: p)
-                        let dx = B.x - A.x, dy = B.y - A.y, len2 = dx * dx + dy * dy
-                        let t = len2 > 0 ? max(0, min(1, -(A.x * dx + A.y * dy) / len2)) : 0
-                        let off = hypot(A.x + t * dx, A.y + t * dy), len = len2.squareRoot()
-                        if off < hit?.off ?? .infinity { hit = (off, run + t * len, atan2(dx, dy) * 180 / .pi) }
-                        run += len
-                    }
-                    if let hit, hit.off <= within, hit.off < best?.off ?? .infinity {
-                        best = Snap(edge: e, along: run > 0 ? hit.at / run * em[e] : 0, off: hit.off, bearing: hit.brg)
-                    }
+                    if let s = snap(p, to: e), s.off <= within, s.off < best?.off ?? .infinity { best = s }
                 }
             }
         }
         return best
+    }
+
+    /// The point of one road nearest to `p`.
+    private func snap(_ p: GeoPoint, to e: Int) -> Snap? {
+        var run = 0.0
+        var hit: (off: Double, at: Double, brg: Double)?
+        let pts = shape[e]
+        for (a, b) in zip(pts, pts.dropFirst()) {
+            let A = Geo.project(a, origin: p), B = Geo.project(b, origin: p)
+            let dx = B.x - A.x, dy = B.y - A.y, len2 = dx * dx + dy * dy
+            let t = len2 > 0 ? max(0, min(1, -(A.x * dx + A.y * dy) / len2)) : 0
+            let off = hypot(A.x + t * dx, A.y + t * dy), len = len2.squareRoot()
+            if off < hit?.off ?? .infinity { hit = (off, run + t * len, atan2(dx, dy) * 180 / .pi) }
+            run += len
+        }
+        return hit.map { Snap(edge: e, along: run > 0 ? $0.at / run * em[e] : 0, off: $0.off, bearing: $0.brg) }
     }
 
     static func turn(_ a: Double, _ b: Double) -> Double {
@@ -193,7 +199,7 @@ public final class FuelGraph: @unchecked Sendable {
         if across(near) <= 30 { return (near, true) }
         var best = near, bestCost = near.off + Self.onRoadMiles * across(near) / 90
         for e in edgesNear(p) where e != near.edge {
-            guard let s = nearest(p, within: Self.onRoadMiles, where: { $0 == e }) else { continue }
+            guard let s = snap(p, to: e), s.off <= Self.onRoadMiles else { continue }
             let cost = s.off + Self.onRoadMiles * across(s) / 90
             if cost < bestCost { best = s; bestCost = cost }
         }
@@ -226,7 +232,7 @@ public final class FuelGraph: @unchecked Sendable {
         guard sure else {
             let r = reach([toA, toB], onStart: s, side: 0, at: start, maxMiles: maxMiles)
             return Ahead(stations: Self.sorted(r.stations), behind: [], dataEndsMiles: r.ends.values.min(), anyEndMiles: r.ends.values.min(),
-                         searchedMiles: maxMiles)
+                         searchedMiles: min(maxMiles, r.reached), roadsEnd: !r.cut)
         }
         let towardB = Self.turn(s.bearing, heading) <= 90
         // A little farther back than forward, so nothing is missed at the edge of the search.
@@ -237,7 +243,8 @@ public final class FuelGraph: @unchecked Sendable {
         let back = r.stations.filter { front[$0.key] == nil }
         let end = f.ends.filter { $0.value <= maxMiles && isAhead($0.value, r.ends[$0.key]) }.values.min()
         return Ahead(stations: Self.sorted(front), behind: Self.sorted(back), dataEndsMiles: end, anyEndMiles: f.ends.values.min(),
-                     dataEndsBehindMiles: r.ends.values.min(), searchedMiles: maxMiles)
+                     dataEndsBehindMiles: r.ends.values.min(), searchedMiles: min(maxMiles, f.reached),
+                     roadsEnd: !f.cut && f.reached < maxMiles)
     }
 
     private static func sorted(_ d: [String: Double]) -> [Found] {
@@ -247,7 +254,8 @@ public final class FuelGraph: @unchecked Sendable {
     /// Road miles from the start to every station and data end. `side`: which part of the start road counts (1 toward
     /// its end, -1 toward its beginning, 0 both). It never comes back over the start road.
     private func reach(_ seeds: [(node: Int, miles: Double)], onStart s: Snap, side: Int, at start: Double,
-                       maxMiles: Double) -> (stations: [String: Double], ends: [Int: Double]) {
+                       maxMiles: Double) -> (stations: [String: Double], ends: [Int: Double], reached: Double, cut: Bool) {
+        var reached = 0.0, cut = false            // the farthest point got to, and whether a road went on past `maxMiles`
         var dist: [Int: Double] = [:], found: [String: Double] = [:], end: [Int: Double] = [:]
         var heap = MinHeap()
         func offer(_ st: OnEdge, _ d: Double) {
@@ -255,7 +263,9 @@ public final class FuelGraph: @unchecked Sendable {
             if total <= maxMiles, total < found[st.id] ?? .infinity { found[st.id] = total }
         }
         func push(_ n: Int, _ d: Double) {
-            if d <= maxMiles, d < dist[n] ?? .infinity { dist[n] = d; heap.push(d, n) }
+            guard d <= maxMiles else { cut = true; reached = maxMiles; return }
+            reached = max(reached, d)
+            if d < dist[n] ?? .infinity { dist[n] = d; heap.push(d, n) }
         }
         for st in onEdge[s.edge] ?? [] where side == 0 || (st.along - s.along) * Double(side) >= 0 {
             offer(st, start + abs(st.along - s.along))
@@ -277,7 +287,7 @@ public final class FuelGraph: @unchecked Sendable {
                 push(Int(fromA ? eb[e] : ea[e]), d + em[e])
             }
         }
-        return (found, end)
+        return (found, end, reached, cut)
     }
 
     /// A small binary heap of (distance, node).

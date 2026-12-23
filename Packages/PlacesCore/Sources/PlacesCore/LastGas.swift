@@ -17,6 +17,7 @@ public enum LastGas {
     /// hours count, and the warning says they're unknown.
     public static func usable(_ s: PlaceItem, mark: StationMark?, miles: Double, speedMPH: Double, now: Date) -> Bool {
         if mark?.tags.contains(.closed) == true { return false }
+        if s.title.range(of: #"\bmarina\b"#, options: [.regularExpression, .caseInsensitive]) != nil { return false }   // pumps for boats
         let arrive = now.addingTimeInterval(miles / max(30, speedMPH) * 3600)
         return s.openState(at: arrive)?.isOpen ?? true
     }
@@ -32,14 +33,15 @@ public enum LastGas {
         // Past here nothing is known (the edge of the files, or of the search).
         let horizon = min(ahead.searchedMiles, ahead.dataEndsMiles ?? .infinity)
         // With no next station to name, only what every road ahead shows can be claimed.
-        let openHorizon = min(horizon, ahead.anyEndMiles ?? .infinity)
+        // Where every road just ends there's nothing to claim at all.
+        let openHorizon = ahead.roadsEnd ? 0 : min(horizon, ahead.anyEndMiles ?? .infinity)
         let known = list.filter { $0.1 <= horizon }
 
         if let left = rangeLeft {
             let next = list.first
             // Past the known part there may be a nearer station that isn't in the files.
             if let next, next.1 > left, next.1 <= horizon { return .range(next: next.0, gap: next.1, left: left) }
-            if next.map({ $0.1 > horizon }) ?? true, openHorizon > left { return .range(next: nil, gap: openHorizon, left: left) }
+            if next.map({ $0.1 > horizon }) ?? true, openHorizon > left, openHorizon >= 10 { return .range(next: nil, gap: openHorizon, left: left) }
         }
         guard let first = known.first else {
             // Nothing before the horizon. A station past a state line might be nearer by a road that isn't in the files,
@@ -110,9 +112,9 @@ public enum LastGas {
                                 miles: gap, systemImage: "fuelpump.slash", color: "#FF9500", priority: 2, layerID: PlacesInfo.gas)
         case .range(let next, let gap, let left):
             let g = round(gap), l = max(0, round(left))
-            let where_ = next.map { "The next gas ahead is \(spoken($0)), \(milesText(g))\(hours($0))." } ?? "There is no gas ahead for at least \(milesText(g))."
+            let where_ = next.map { "The next gas ahead is \(spoken($0)), \(g < 1 ? "less than a mile" : milesText(g))\(hours($0))." } ?? "There is no gas ahead for at least \(milesText(g))."
             return DrivingAlert(id: id ?? "places.gas.range|\(next?.id ?? "end")", title: "Next gas may be past your range · \(g) mi",
-                                spoken: "Check your fuel gauge. \(where_) By your tank range you have at most \(milesText(l)) left." + otherwise(next)
+                                spoken: "Check your fuel gauge. \(where_) \(l < 1 ? "By your tank range you may be out of gas." : "By your tank range you have at most \(milesText(l)) left.")" + otherwise(next)
                                     + holiday(next, nearest?.station),
                                 miles: gap, systemImage: "fuelpump.exclamationmark", color: "#FF3B30", priority: 3, layerID: PlacesInfo.gas)
         }

@@ -6,52 +6,78 @@ import MapCore
 @testable import PlacesCore
 
 /// Drives real highways on the real published files, both ways, and checks every gas warning against the stations that
-/// are really along the route. Runs only when `PLACES_FILES` names a folder with the `layers-places` files of ND and NE
-/// (`places-nd-points.json`, `places-nd-fuelgraph.json`, …):
+/// are really along the route and against every other road ahead. Runs only when `PLACES_FILES` names a folder with the
+/// `layers-places` files (`places-nd-points.json`, `places-nd-fuelgraph.json`, …); it loads every state in it:
 ///
-///     PLACES_FILES=/path/to/files swift test --package-path Packages/PlacesCore --filter DriveCheck
+///     PLACES_FILES=/path/to/files swift test --package-path Packages/PlacesCore -c release -Xswiftc -enable-testing --filter DriveCheck
 ///
 /// The route and the truth come from the files by their own code here, not from `FuelGraph`.
 final class DriveCheckTests: XCTestCase {
-    struct Drive { var name: String; var state: String; var from: (Double, Double); var to: (Double, Double) }
+    struct Drive { var name: String; var from: (Double, Double); var to: (Double, Double) }
 
     /// The routes of the pull request's review: the rules were worked out on these.
     static let reviewed: [Drive] = [
-        Drive(name: "US-85 Belfield-Bowman", state: "nd", from: (46.885, -103.2), to: (46.183, -103.39)),
-        Drive(name: "ND-200 Killdeer-Washburn", state: "nd", from: (47.37, -102.75), to: (47.29, -101.03)),
-        Drive(name: "US-2 Minot-Grand Forks", state: "nd", from: (48.23, -101.29), to: (47.92, -97.03)),
-        Drive(name: "ND-1806 Bismarck-Fort Yates", state: "nd", from: (46.82, -100.8), to: (46.09, -100.63)),
-        Drive(name: "US-52 Jamestown-Harvey", state: "nd", from: (46.9, -98.7), to: (47.77, -99.93)),
-        Drive(name: "US-83 Bismarck-Minot", state: "nd", from: (46.85, -100.78), to: (48.2, -101.29)),
-        Drive(name: "I-94 Dickinson-Beach", state: "nd", from: (46.9, -102.78), to: (46.92, -104.0)),
-        Drive(name: "NE-2 Grand Island-Alliance", state: "ne", from: (40.92, -98.34), to: (42.1, -102.87)),
-        Drive(name: "NE-97 Valentine-North Platte", state: "ne", from: (42.87, -100.55), to: (41.12, -100.76)),
-        Drive(name: "US-20 Valentine-Chadron", state: "ne", from: (42.87, -100.55), to: (42.83, -103.0)),
-        Drive(name: "NE-61 Hyannis-Ogallala", state: "ne", from: (42.0, -101.76), to: (41.13, -101.72)),
-        Drive(name: "NE-61 Merriman-Hyannis", state: "ne", from: (42.92, -101.7), to: (42.0, -101.76)),
-        Drive(name: "US-83 Valentine-Thedford", state: "ne", from: (42.87, -100.55), to: (41.98, -100.57)),
-        Drive(name: "US-385 Alliance-Sidney", state: "ne", from: (42.1, -102.87), to: (41.14, -102.98)),
+        Drive(name: "US-85 Belfield-Bowman", from: (46.885, -103.2), to: (46.183, -103.39)),
+        Drive(name: "ND-200 Killdeer-Washburn", from: (47.37, -102.75), to: (47.29, -101.03)),
+        Drive(name: "US-2 Minot-Grand Forks", from: (48.23, -101.29), to: (47.92, -97.03)),
+        Drive(name: "ND-1806 Bismarck-Fort Yates", from: (46.82, -100.8), to: (46.09, -100.63)),
+        Drive(name: "US-52 Jamestown-Harvey", from: (46.9, -98.7), to: (47.77, -99.93)),
+        Drive(name: "US-83 Bismarck-Minot", from: (46.85, -100.78), to: (48.2, -101.29)),
+        Drive(name: "I-94 Dickinson-Beach", from: (46.9, -102.78), to: (46.92, -104.0)),
+        Drive(name: "NE-2 Grand Island-Alliance", from: (40.92, -98.34), to: (42.1, -102.87)),
+        Drive(name: "NE-97 Valentine-North Platte", from: (42.87, -100.55), to: (41.12, -100.76)),
+        Drive(name: "US-20 Valentine-Chadron", from: (42.87, -100.55), to: (42.83, -103.0)),
+        Drive(name: "NE-61 Hyannis-Ogallala", from: (42.0, -101.76), to: (41.13, -101.72)),
+        Drive(name: "NE-61 Merriman-Hyannis", from: (42.92, -101.7), to: (42.0, -101.76)),
+        Drive(name: "US-83 Valentine-Thedford", from: (42.87, -100.55), to: (41.98, -100.57)),
+        Drive(name: "US-385 Alliance-Sidney", from: (42.1, -102.87), to: (41.14, -102.98)),
     ]
 
     /// Not used while working out the rules.
     static let heldOut: [Drive] = [
-        Drive(name: "US-85 Williston-Belfield", state: "nd", from: (48.15, -103.62), to: (46.885, -103.2)),
-        Drive(name: "US-281 Jamestown-Rolla", state: "nd", from: (46.91, -98.71), to: (48.86, -99.62)),
-        Drive(name: "ND-3 Dawson-Rugby", state: "nd", from: (46.87, -99.75), to: (48.37, -99.99)),
-        Drive(name: "ND-5 Crosby-Cavalier", state: "nd", from: (48.91, -103.29), to: (48.79, -97.62)),
-        Drive(name: "I-94 Bismarck-Fargo", state: "nd", from: (46.82, -100.78), to: (46.87, -96.85)),
-        Drive(name: "ND-20 Jamestown-Langdon", state: "nd", from: (46.91, -98.71), to: (48.76, -98.37)),
-        Drive(name: "ND-21 New England-Flasher", state: "nd", from: (46.54, -102.87), to: (46.45, -101.23)),
-        Drive(name: "ND-13 Linton-Wahpeton", state: "nd", from: (46.27, -100.23), to: (46.27, -96.61)),
-        Drive(name: "US-281 Grand Island-O'Neill", state: "ne", from: (40.92, -98.34), to: (42.46, -98.65)),
-        Drive(name: "US-20 O'Neill-Valentine", state: "ne", from: (42.46, -98.65), to: (42.87, -100.55)),
-        Drive(name: "NE-27 Ellsworth-Gordon", state: "ne", from: (42.06, -102.28), to: (42.8, -102.2)),
-        Drive(name: "NE-92 Ansley-Oshkosh", state: "ne", from: (41.29, -99.38), to: (41.41, -102.34)),
-        Drive(name: "US-6 McCook-Imperial", state: "ne", from: (40.2, -100.62), to: (40.52, -101.64)),
-        Drive(name: "NE-12 Niobrara-Valentine", state: "ne", from: (42.75, -98.03), to: (42.87, -100.55)),
-        Drive(name: "NE-2 Broken Bow-Crawford", state: "ne", from: (41.4, -99.64), to: (42.68, -103.41)),
-        Drive(name: "NE-7 Burwell-Springview", state: "ne", from: (41.78, -99.13), to: (42.82, -99.75)),
+        Drive(name: "US-85 Williston-Belfield", from: (48.15, -103.62), to: (46.885, -103.2)),
+        Drive(name: "US-281 Jamestown-Rolla", from: (46.91, -98.71), to: (48.86, -99.62)),
+        Drive(name: "ND-3 Dawson-Rugby", from: (46.87, -99.75), to: (48.37, -99.99)),
+        Drive(name: "ND-5 Crosby-Cavalier", from: (48.91, -103.29), to: (48.79, -97.62)),
+        Drive(name: "I-94 Bismarck-Fargo", from: (46.82, -100.78), to: (46.87, -96.85)),
+        Drive(name: "ND-20 Jamestown-Langdon", from: (46.91, -98.71), to: (48.76, -98.37)),
+        Drive(name: "ND-21 New England-Flasher", from: (46.54, -102.87), to: (46.45, -101.23)),
+        Drive(name: "ND-13 Linton-Wahpeton", from: (46.27, -100.23), to: (46.27, -96.61)),
+        Drive(name: "US-281 Grand Island-O'Neill", from: (40.92, -98.34), to: (42.46, -98.65)),
+        Drive(name: "US-20 O'Neill-Valentine", from: (42.46, -98.65), to: (42.87, -100.55)),
+        Drive(name: "NE-27 Ellsworth-Gordon", from: (42.06, -102.28), to: (42.8, -102.2)),
+        Drive(name: "NE-92 Ansley-Oshkosh", from: (41.29, -99.38), to: (41.41, -102.34)),
+        Drive(name: "US-6 McCook-Imperial", from: (40.2, -100.62), to: (40.52, -101.64)),
+        Drive(name: "NE-12 Niobrara-Valentine", from: (42.75, -98.03), to: (42.87, -100.55)),
+        Drive(name: "NE-2 Broken Bow-Crawford", from: (41.4, -99.64), to: (42.68, -103.41)),
+        Drive(name: "NE-7 Burwell-Springview", from: (41.78, -99.13), to: (42.82, -99.75)),
     ]
+
+    /// Over state lines; these need the neighbors' files too.
+    static let across: [Drive] = [
+        Drive(name: "US-20 Valentine-Chadron", from: (42.87, -100.55), to: (42.83, -103.0)),
+        Drive(name: "US-83 Valentine-Pierre", from: (42.87, -100.55), to: (44.37, -100.35)),
+        Drive(name: "US-83 Bismarck-Pierre", from: (46.81, -100.78), to: (44.37, -100.35)),
+        Drive(name: "I-29 Fargo-Sioux Falls", from: (46.87, -96.85), to: (43.55, -96.77)),
+        Drive(name: "I-29 Sioux Falls-Omaha", from: (43.55, -96.77), to: (41.26, -95.95)),
+        Drive(name: "ND-1806 Bismarck-Mobridge", from: (46.82, -100.8), to: (45.54, -100.43)),
+        Drive(name: "US-85 Bowman-Belle Fourche", from: (46.18, -103.39), to: (44.67, -103.85)),
+        Drive(name: "US-12 Bowman-Aberdeen", from: (46.18, -103.39), to: (45.46, -98.49)),
+        Drive(name: "US-281 Jamestown-Aberdeen", from: (46.91, -98.71), to: (45.46, -98.49)),
+        Drive(name: "US-2 Grand Forks-Bemidji", from: (47.92, -97.03), to: (47.47, -94.88)),
+        Drive(name: "Cavalier-Roseau-Baudette", from: (48.79, -97.62), to: (48.71, -94.6)),
+        Drive(name: "US-10 Fargo-Brainerd", from: (46.87, -96.79), to: (46.36, -94.2)),
+        Drive(name: "Merriman-Martin-Kadoka", from: (42.92, -101.7), to: (43.83, -101.51)),
+        Drive(name: "US-81 Norfolk-Watertown", from: (42.03, -97.42), to: (44.9, -97.11)),
+        Drive(name: "US-83 North Platte-Oakley", from: (41.12, -100.76), to: (39.13, -100.85)),
+        Drive(name: "US-281 Hastings-Russell", from: (40.59, -98.39), to: (38.89, -98.86)),
+        Drive(name: "US-385 Chadron-Rapid City", from: (42.83, -103.0), to: (44.08, -103.23)),
+        Drive(name: "US-30 Omaha-Ames", from: (41.26, -95.95), to: (42.03, -93.62)),
+        Drive(name: "NE-12 Niobrara-Valentine", from: (42.75, -98.03), to: (42.87, -100.55)),
+        Drive(name: "SD-73 Philip-Lemmon", from: (44.04, -101.66), to: (45.94, -102.16)),
+        Drive(name: "US-36 Falls City-Oberlin", from: (40.06, -95.6), to: (39.82, -100.53)),
+    ]
+    func testAcrossStateLines() throws { try check(Self.across, "ACROSS STATE LINES", needs: ["nd", "sd", "ne", "mn", "ia", "ks"]) }
 
     struct Tally: CustomStringConvertible {
         var drives = 0, messages = 0, wrong = 0, gaps = 0, warned = 0, sideRoad = 0, stateLine = 0, missed = 0
@@ -63,30 +89,56 @@ final class DriveCheckTests: XCTestCase {
 
     func testReviewedDrives() throws { try check(Self.reviewed, "REVIEWED") }
     func testHeldOutDrives() throws { try check(Self.heldOut, "HELD OUT") }
+    /// The same drives with a tank range set and little left in the tank, without ever tapping "I just filled up".
+    func testLowTankDrives() throws { try check(Self.reviewed + Self.heldOut, "LOW TANK", tank: true) }
 
-    private func check(_ drives: [Drive], _ name: String) throws {
+    /// Places where every road in the files ends just ahead, though the real one goes on. Nothing can be claimed there.
+    func testNothingIsClaimedWhereTheRoadsEnd() throws {
         guard let dir = ProcessInfo.processInfo.environment["PLACES_FILES"] else { throw XCTSkip("PLACES_FILES isn't set") }
         let base = URL(fileURLWithPath: dir, isDirectory: true)
-        let urls = ["nd", "ne"].flatMap { s in ["points", "fuelgraph"].map { base.appendingPathComponent("places-\(s)-\($0).json") } }
-        var maps: [String: RoadMap] = [:]
-        for s in ["nd", "ne"] { maps[s] = try RoadMap(FuelGraphFile.read(Data(contentsOf: base.appendingPathComponent("places-\(s)-fuelgraph.json")))) }
+        let store = PlacesStore(mine: MyPlacesStore(url: nil))
+        XCTAssertEqual(store.load(["nd", "ne"].flatMap { s in ["points", "fuelgraph"].map { base.appendingPathComponent("places-\(s)-\($0).json") } }), [:])
+        store.settings.tankRangeMiles = 300
+        for (name, lat, lon, heading) in [("Fort Yates", 46.088, -100.657, 90.0), ("Fort Yates", 46.0884, -100.64, 90), ("Wing", 47.142, -100.28, 180),
+                                          ("Wing", 47.143, -100.28, 180), ("Maddock", 47.962, -99.53, 180), ("Maddock", 47.9608, -99.53, 180),
+                                          ("Forman", 46.1041, -97.6364, 1), ("Kindred", 46.6485, -97.0171, 272), ("Marmarth", 46.2913, -103.9192, 149)] {
+            for since in [nil, 100, 290, 400.0] {
+                let c = AheadContext(position: GeoPoint(lat: lat, lon: lon), heading: heading, speedMPH: 60, time: at("2026-12-23 14:00"))
+                guard let a = store.lastGas(c, milesSinceFill: since) else { continue }
+                XCTAssertFalse(a.spoken.contains("at least"), "\(name): \(a.spoken)")
+            }
+        }
+    }
+
+    private static func states(in base: URL) -> [String] {
+        ["nd", "sd", "ne", "mn", "ia", "ks"].filter { FileManager.default.fileExists(atPath: base.appendingPathComponent("places-\($0)-fuelgraph.json").path) }
+    }
+
+    private func check(_ drives: [Drive], _ name: String, tank: Bool = false, needs: Set<String> = ["nd", "ne"]) throws {
+        guard let dir = ProcessInfo.processInfo.environment["PLACES_FILES"] else { throw XCTSkip("PLACES_FILES isn't set") }
+        let base = URL(fileURLWithPath: dir, isDirectory: true)
+        let have = Self.states(in: base)
+        guard needs.isSubset(of: have) else { throw XCTSkip("these drives need \(needs.sorted())") }
+        let urls = have.flatMap { s in ["points", "fuelgraph"].map { base.appendingPathComponent("places-\(s)-\($0).json") } }
+        let whole = try RoadMap(have.map { s in try FuelGraphFile.read(Data(contentsOf: base.appendingPathComponent("places-\(s)-fuelgraph.json"))) })
+        print("LOADED", have, "roads", whole.edges.count, "open ends", whole.ends.count)
         let store = PlacesStore(mine: MyPlacesStore(url: nil))
         XCTAssertEqual(store.load(urls), [:])
+        store.settings.tankRangeMiles = tank ? 300 : 0
         var t = Tally()
         for d in drives {
-            let route = try XCTUnwrap(maps[d.state]!.route(d.from, d.to), d.name)
+            let route = try XCTUnwrap(whole.route(d.from, d.to), d.name)
             for back in [false, true] {
-                try drive(d.name + (back ? " (back)" : ""), back ? route.reversed() : route, map: maps[d.state]!, store: store, tally: &t)
+                try drive(d.name + (back ? " (back)" : ""), back ? route.reversed() : route, map: whole, store: store, tank: tank, tally: &t)
             }
         }
         print("DRIVES \(name): \(t)")
-        XCTAssertGreaterThanOrEqual(t.drives, 28)
-        XCTAssertEqual(t.wrong, 0, "a warning claimed no gas where there is some on the route")
+        XCTAssertEqual(t.wrong, 0, "a warning claimed more than the road files show")
         XCTAssertEqual(t.missed, 0, "a real gap without a warning")
-        XCTAssertLessThanOrEqual(Double(t.messages) / Double(t.drives), 2, "too many messages")
+        XCTAssertLessThanOrEqual(Double(t.messages) / Double(t.drives), tank ? 4 : 2, "too many messages")
     }
 
-    private func drive(_ name: String, _ route: [GeoPoint], map: RoadMap, store: PlacesStore, tally: inout Tally) throws {
+    private func drive(_ name: String, _ route: [GeoPoint], map: RoadMap, store: PlacesStore, tank: Bool, tally: inout Tally) throws {
         store.forgetDrive()
         let path = Self.sample(route, every: 0.1), start = at("2026-12-23 14:00")
         func time(_ mile: Double) -> Date { start.addingTimeInterval(mile * 60) }             // 60 mph
@@ -107,17 +159,24 @@ final class DriveCheckTests: XCTestCase {
             fixes.append(TrackPoint(time: time(mile), lat: p.lat, lon: p.lon, speed: 26.8, course: Geo.bearing(from: behind, to: ahead), accuracy: 5))
             if fixes.count > 30 { fixes.removeFirst() }
             guard let ctx = AheadOfMe.context(from: fixes) else { continue }
-            _ = store.lastGasAlerts(ctx, milesSinceFill: { nil })
+            // With a low tank: 30 miles left at the start, and none from mile 30 on.
+            let since: @Sendable () -> Double? = { tank ? 270 + mile : nil }
+            _ = store.lastGasAlerts(ctx, milesSinceFill: since)
             store.waitForCheck()
-            guard let a = gate.next(store.lastGasAlerts(ctx, milesSinceFill: { nil }), now: ctx.time, mayTalk: true).say else { continue }
+            guard let a = gate.next(store.lastGasAlerts(ctx, milesSinceFill: since), now: ctx.time, mayTalk: true).say else { continue }
             said.append(mile)
             let claim = Self.miles(in: a.spoken)
             // "Last gas" is about the road after that station, "no gas ahead" about the road from here.
             let from = mile + (a.spoken.hasPrefix("Last gas") ? a.miles : 0)
-            let bad = on.first { $0.mile > from + 0.7 && $0.mile + 3 < from + claim }
+            var bad = on.first { $0.mile > from + 0.7 && $0.mile + 3 < from + claim }.map { String(format: "%@ at %.0f", $0.id, $0.mile - from) }
+            // And against every other road ahead: no gas sooner, and no claim past where the roads in the files end.
+            if bad == nil {
+                bad = map.problem(p, toward: path[min(i + 3, path.count - 1)], after: from - mile, claim: claim, open: a.spoken.contains("at least")) { id, miles in
+                    store.item(id).map { LastGas.usable($0, mark: nil, miles: miles, speedMPH: 60, now: time(mile)) } ?? false
+                }
+            }
             if bad != nil { wrong += 1 }
-            print(String(format: "  mile %.1f (%.4f,%.4f) ", mile, p.lat, p.lon) + a.spoken
-                    + (bad.map { String(format: "   <-- WRONG: %@ at %.0f", $0.id, $0.mile - from) } ?? ""))
+            print(String(format: "  mile %.1f (%.4f,%.4f) ", mile, p.lat, p.lon) + a.spoken + (bad.map { "   <-- WRONG: " + $0 } ?? ""))
         }
         tally.drives += 1
         tally.messages += said.count
@@ -168,21 +227,64 @@ private struct RoadMap {
     var ends: [Int] = []
     var gas: [Int: [(id: String, along: Double, off: Double)]] = [:]
 
-    init(_ f: FuelGraphFile) throws {
-        var la = 0, lo = 0, g = 0
-        for (a, o) in zip(f.lat, f.lon) { la += a; lo += o; node.append(GeoPoint(lat: Double(la) / 1e5, lon: Double(lo) / 1e5)) }
-        ends = f.end
-        at = [[Int]](repeating: [], count: node.count)
-        for i in f.a.indices {
-            var y = Int((node[f.a[i]].lat * 1e5).rounded()), x = Int((node[f.a[i]].lon * 1e5).rounded())
-            var pts = [node[f.a[i]]]
-            for _ in 0..<f.n[i] { y += f.g[g]; x += f.g[g + 1]; g += 2; pts.append(GeoPoint(lat: Double(y) / 1e5, lon: Double(x) / 1e5)) }
-            pts.append(node[f.b[i]])
-            edges.append((f.a[i], f.b[i], Double(f.m[i]) / 1609.344, pts))
-            at[f.a[i]].append(i)
-            at[f.b[i]].append(i)
+    init(_ files: [FuelGraphFile]) throws {
+        var state: [Int] = []
+        for (k, f) in files.enumerated() {
+            let base = node.count, ebase = edges.count
+            var la = 0, lo = 0, g = 0
+            for (a, o) in zip(f.lat, f.lon) { la += a; lo += o; node.append(GeoPoint(lat: Double(la) / 1e5, lon: Double(lo) / 1e5)) }
+            for i in f.a.indices {
+                let A = base + f.a[i], B = base + f.b[i]
+                var y = Int((node[A].lat * 1e5).rounded()), x = Int((node[A].lon * 1e5).rounded()), pts = [node[A]]
+                for _ in 0..<f.n[i] { y += f.g[g]; x += f.g[g + 1]; g += 2; pts.append(GeoPoint(lat: Double(y) / 1e5, lon: Double(x) / 1e5)) }
+                pts.append(node[B])
+                edges.append((A, B, Double(f.m[i]) / 1609.344, pts))
+                state.append(k)
+            }
+            for i in f.sid.indices { gas[ebase + f.se[i], default: []].append((f.sid[i], Double(f.sm[i]) / 1609.344, Double(f.so[i]) / 1609.344)) }
+            ends += f.end.map { $0 + base }
         }
-        for i in f.sid.indices { gas[f.se[i], default: []].append((f.sid[i], Double(f.sm[i]) / 1609.344, Double(f.so[i]) / 1609.344)) }
+        // Join the states: cut the next state's road where this one's ends on it.
+        var home: [Int: Int] = [:]
+        for (i, e) in edges.enumerated() { home[e.a] = state[i]; home[e.b] = state[i] }
+        var cuts: [Int: [(Double, Int)]] = [:], joined = Set<Int>()
+        for n in ends {
+            let p = node[n]
+            var best = (0.06, -1, 0.0)
+            for (i, e) in edges.enumerated() where state[i] != home[n] {
+                var run = 0.0
+                for (q, r) in zip(e.shape, e.shape.dropFirst()) {
+                    let len = Geo.distanceMiles(q, r)
+                    if min(abs(q.lat - p.lat), abs(r.lat - p.lat)) < 0.4 || (q.lat - p.lat) * (r.lat - p.lat) < 0, Self.off(p, q, r) < best.0 {
+                        best = (Self.off(p, q, r), i, run + min(len, Geo.distanceMiles(q, p)))
+                    }
+                    run += len
+                }
+            }
+            if best.1 >= 0 { cuts[best.1, default: []].append((best.2, n)); joined.insert(n) }
+        }
+        ends.removeAll { joined.contains($0) }
+        for (i, list) in cuts {
+            let e = edges[i], total = zip(e.shape, e.shape.dropFirst()).reduce(0) { $0 + Geo.distanceMiles($1.0, $1.1) }, own = gas[i] ?? []
+            gas[i] = nil
+            var from = 0.0, a = e.a, stops = list.sorted { $0.0 < $1.0 }
+            stops.append((total, e.b))
+            for (k, (at, n)) in stops.enumerated() {
+                let hi = max(from, min(total, at)), scale = e.miles / max(0.001, total)
+                var pts = [node[a]], run = 0.0
+                for (q, r) in zip(e.shape, e.shape.dropFirst()) { run += Geo.distanceMiles(q, r); if run > from + 0.001, run < hi - 0.001 { pts.append(r) } }
+                pts.append(node[n])
+                let id = k == 0 ? i : edges.count
+                let piece = (a: a, b: n, miles: (hi - from) * scale, shape: pts)
+                if k == 0 { edges[i] = piece } else { edges.append(piece) }
+                let mine = own.filter { $0.along >= from * scale && ($0.along < hi * scale || k == stops.count - 1) }
+                if !mine.isEmpty { gas[id] = mine.map { ($0.id, $0.along - from * scale, $0.off) } }
+                from = hi
+                a = n
+            }
+        }
+        at = [[Int]](repeating: [], count: node.count)
+        for (i, e) in edges.enumerated() { at[e.a].append(i); at[e.b].append(i) }
     }
 
     /// Shortest ways from some nodes, never over `not`.
@@ -220,30 +322,69 @@ private struct RoadMap {
         return pts.reversed()
     }
 
-    /// What keeps a claim from being made: gas down any road ahead, nearer than turning around for it, or a road that
-    /// leaves the files.
-    func sideGas(_ p: GeoPoint, toward q: GeoPoint, under limit: Double, usable: (String, Double) -> Bool) -> String? {
+    /// The roads ahead of `p` on the way to `q`, and the way back: miles to each junction.
+    private func bothWays(_ p: GeoPoint, _ q: GeoPoint, limit: Double) -> (edge: Int, front: [Int: Double], back: [Int: Double], along: Double, towardB: Bool)? {
         // The road under the truck: the edge whose shape passes nearest both points.
         func off(_ e: Int) -> Double {
             zip(edges[e].shape, edges[e].shape.dropFirst()).map { a, b in max(Self.off(p, a, b), Self.off(q, a, b)) }.min() ?? .infinity
         }
         guard let e = edges.indices.min(by: { off($0) < off($1) }) else { return nil }
-        let E = edges[e], pa = Geo.distanceMiles(p, E.shape[0]), qa = Geo.distanceMiles(q, E.shape[0])
-        let share = min(1, pa / max(0.01, pa + Geo.distanceMiles(p, E.shape[E.shape.count - 1]))), towardB = qa > pa
-        let f = ways(towardB ? [E.b: (1 - share) * E.miles] : [E.a: share * E.miles], not: e, limit: limit + 10).miles
-        let r = ways(towardB ? [E.a: share * E.miles] : [E.b: (1 - share) * E.miles], not: e, limit: limit + 10).miles
-        var best: (Double, String)?
-        for (k, list) in gas where k != e {
+        let E = edges[e]
+        func share(_ x: GeoPoint) -> Double {
+            var run = 0.0, best = (Double.infinity, 0.0)
+            for (a, b) in zip(E.shape, E.shape.dropFirst()) {
+                let d = Self.off(x, a, b)
+                if d < best.0 { best = (d, run + min(Geo.distanceMiles(a, x), Geo.distanceMiles(a, b))) }
+                run += Geo.distanceMiles(a, b)
+            }
+            return run > 0 ? min(1, best.1 / run) : 0
+        }
+        let at = share(p) * E.miles, towardB = share(q) * E.miles >= at
+        return (e, ways(towardB ? [E.b: E.miles - at] : [E.a: at], not: e, limit: limit).miles,
+                ways(towardB ? [E.a: at] : [E.b: E.miles - at], not: e, limit: limit).miles, at, towardB)
+    }
+
+    /// Usable stations ahead, nearer than turning around for them, with their miles.
+    private func gasAhead(_ w: (edge: Int, front: [Int: Double], back: [Int: Double], along: Double, towardB: Bool), usable: (String, Double) -> Bool) -> [(Double, String)] {
+        var out: [(Double, String)] = []
+        for (k, list) in gas {
             for s in list {
                 func via(_ m: [Int: Double]) -> Double {
                     min((m[edges[k].a] ?? .infinity) + s.along, (m[edges[k].b] ?? .infinity) + edges[k].miles - s.along) + s.off
                 }
-                let x = via(f)
-                if x < limit, x < via(r), usable(s.id, x), x < best?.0 ?? .infinity { best = (x, s.id) }
+                let x: Double
+                if k == w.edge {
+                    guard (s.along >= w.along) == w.towardB else { continue }
+                    x = abs(s.along - w.along) + s.off
+                } else {
+                    x = via(w.front)
+                    guard x < via(w.back) else { continue }
+                }
+                if x < .infinity, usable(s.id, x) { out.append((x, s.id)) }
             }
         }
-        if best == nil, let d = ends.compactMap({ f[$0] }).min(), d < limit { return String(format: "the files end %.0f mi ahead", d) }
-        return best.map { String(format: "%@ is %.0f mi ahead by another road", $0.1, $0.0) }
+        return out.sorted { $0.0 < $1.0 }
+    }
+
+    /// What's wrong with saying there's no gas for `claim` miles past the point `after` miles ahead. `open`: "at least".
+    func problem(_ p: GeoPoint, toward q: GeoPoint, after: Double, claim: Double, open: Bool, usable: (String, Double) -> Bool) -> String? {
+        guard let w = bothWays(p, q, limit: after + claim + 40) else { return "not on a road" }
+        if let g = gasAhead(w, usable: usable).first(where: { $0.0 > after + 0.7 }), g.0 + 3 < after + claim {
+            return String(format: "%@ is %.0f mi ahead by another road", g.1, g.0)
+        }
+        guard open else { return nil }
+        if let d = ends.compactMap({ w.front[$0] }).min(), d + 3 < after + claim { return String(format: "the files end %.0f mi ahead", d) }
+        let far = w.front.values.max() ?? 0
+        return far + 3 < after + claim ? String(format: "the roads end %.0f mi ahead", far) : nil
+    }
+
+    /// What keeps a claim from being made: gas down any road ahead, nearer than turning around for it, or a road that
+    /// leaves the files.
+    func sideGas(_ p: GeoPoint, toward q: GeoPoint, under limit: Double, usable: (String, Double) -> Bool) -> String? {
+        guard let w = bothWays(p, q, limit: limit + 10) else { return nil }
+        if let g = gasAhead(w, usable: usable).first, g.0 < limit { return String(format: "%@ is %.0f mi ahead by another road", g.1, g.0) }
+        if let d = ends.compactMap({ w.front[$0] }).min(), d < limit { return String(format: "the files end %.0f mi ahead", d) }
+        return nil
     }
 
     private static func off(_ p: GeoPoint, _ a: GeoPoint, _ b: GeoPoint) -> Double {

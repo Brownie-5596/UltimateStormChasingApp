@@ -76,7 +76,12 @@ def _canopy_tile(args) -> str:
     from rasterio.windows import Window
     tif = dest.with_suffix(".tif")
     try:
-        http.download(CHM_URL.format(q=q), tif, tries=3)
+        try:
+            http.download(CHM_URL.format(q=q), tif, tries=3)
+        except RuntimeError as err:
+            if "404" not in str(err):
+                raise
+            return q                           # open water has no tile
         with rasterio.open(tif) as d:
             size, rows = d.width, CHM_BLOCK * 32
             n = size // CHM_BLOCK
@@ -136,6 +141,12 @@ def load(cache: Path, bbox, workers: int = 4) -> Terrain:
     fx = (lon + 180) / 360 * 512
     fy = (1 - np.arcsinh(np.tan(np.radians(lat))) / np.pi) / 2 * 512
     for q, i, j in keys:
+        if not (cache / f"chm-{q}.npz").exists():
+            # Trees unknown, so nothing is claimed there: no view and no score, as with unknown ground.
+            log.warning("No tree heights for tile %s: left out", q)
+            hole = np.ix_((fy >= j) & (fy < j + 1), (fx >= i) & (fx < i + 1))
+            ground[hole] = NODATA
+            continue
         z = np.load(cache / f"chm-{q}.npz")
         n_px = z["cover"].shape[0]
         c = np.nonzero((fx >= i) & (fx < i + 1))[0]
