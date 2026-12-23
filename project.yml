@@ -33,6 +33,8 @@ packages:
     path: Packages/CoreCheckCore
   RadioPlusCore:
     path: Packages/RadioPlusCore
+  HazardsCore:
+    path: Packages/HazardsCore
 targets:
   UltimateChase:
     type: application
@@ -62,6 +64,8 @@ targets:
         product: ChaseLogCore
       - package: RoadsCore
         product: RoadsCore
+      - package: HazardsCore
+        product: HazardsCore
       - package: DashboardCore
         product: DashboardCore
       - package: MapToolsCore

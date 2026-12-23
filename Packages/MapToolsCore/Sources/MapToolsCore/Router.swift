@@ -7,6 +7,8 @@ public struct Route: Hashable, Sendable, Identifiable {
         public var point: GeoPoint
         /// Seconds after leaving.
         public var seconds: Double
+
+        public init(point: GeoPoint, seconds: Double) { self.point = point; self.seconds = seconds }
     }
 
     /// A stretch on one road.
@@ -19,6 +21,15 @@ public struct Route: Hashable, Sendable, Identifiable {
         public var seconds: Double
         /// The way it goes, degrees.
         public var heading: Double
+
+        public init(id: Int, road: String, surface: RoadSurface, miles: Double, seconds: Double, heading: Double) {
+            self.id = id
+            self.road = road
+            self.surface = surface
+            self.miles = miles
+            self.seconds = seconds
+            self.heading = heading
+        }
     }
 
     public var id: String
@@ -38,6 +49,23 @@ public struct Route: Hashable, Sendable, Identifiable {
     public struct Step: Hashable, Sendable {
         public var edge: Int
         public var forward: Bool
+
+        public init(edge: Int, forward: Bool) { self.edge = edge; self.forward = forward }
+    }
+
+    /// For routes made elsewhere (the drive being followed, tests). Say what wasn't checked: there's no default for it.
+    public init(id: String, depart: Date, points: [TimedPoint], legs: [Leg] = [], miles: Double, seconds: Double,
+                milesBySurface: [RoadSurface: Double] = [:], cautions: [String] = [], notChecked: [String], edges: [Step] = []) {
+        self.id = id
+        self.depart = depart
+        self.points = points
+        self.legs = legs
+        self.miles = miles
+        self.seconds = seconds
+        self.milesBySurface = milesBySurface
+        self.cautions = cautions
+        self.notChecked = notChecked
+        self.edges = edges
     }
 
     public var end: GeoPoint { points.last?.point ?? GeoPoint(lat: 0, lon: 0) }
@@ -350,7 +378,7 @@ public struct Router: Sendable {
         if rivers.count == 1 { cautions.append("Crosses the \(rivers[0]). If that bridge is blocked, there may be no other nearby.") }
         if rivers.count > 1 { cautions.append("Crosses these rivers: \(rivers.joined(separator: ", ")). If a bridge is blocked, there may be no other nearby.") }
         return Route(id: id, depart: depart, points: points, legs: legs, miles: miles, seconds: t, milesBySurface: bySurface,
-                     cautions: cautions, notChecked: conditions.hazards.gaps(now: conditions.now, kinds: RoadHazards.Kind.allCases),
+                     cautions: cautions, notChecked: conditions.gaps,
                      edges: steps.map { .init(edge: $0.edge, forward: $0.forward) })
     }
 

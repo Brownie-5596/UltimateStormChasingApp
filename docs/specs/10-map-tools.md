@@ -32,7 +32,8 @@ Built, not yet tried on an iPad.
   `layers-routing`). The research suggested a routing library or our own graph; our own won (docs/decisions/2C.md).
 - **Driving alerts**: road goes into a storm's core or hook side, busy road (chasers), no data ahead before.
 - **Map layers**: routes, chaser traffic heat map, my cell signal.
-- **Not checked yet**: closures, mud, flooding and winter road conditions. The interface is there
-  (`RoadHazardProviding`), and until spec 08's data is connected every route says these weren't checked.
+- **Road closures and winter roads** from spec 08's state reports and black ice estimate are used by every route. If any
+  state within 90 miles is old, incomplete or not loaded, the route says closures weren't checked.
+- **Not checked yet**: mud and flooding. Every route says so until those layers add themselves (`RoadHazardProviding`).
 - **Left out**: the FCC coverage background (docs/decisions/2C.md).
 - Livestreams: tapping a chaser on the map's Chasers and spotters layer (spec 01) already opens them.

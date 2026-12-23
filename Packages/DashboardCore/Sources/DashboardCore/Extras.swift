@@ -126,18 +126,23 @@ public enum Glance {
                                      detail: "toward, mph", tone: .normal))
         }
         if let ob, let t = ob.tempF {
+            // An old report says so in every box that uses it.
+            let old = SurfaceObs.isOld(ob, now: now) ? " · \(Int((now.timeIntervalSince(ob.time) / 3600).rounded())) h old" : ""
             var detail = ob.name
             if let d = obMiles { detail += " · \(Int(d.rounded())) mi" }
+            detail += old
             out.append(GlanceReadout(id: "temp", label: "Temp / dew", value: "\(Int(t.rounded()))° / \(ob.dewF.map { "\(Int($0.rounded()))°" } ?? "–")",
                                      detail: detail, tone: .normal))
-            if let w = ob.windMph, let dir = ob.windDirection {
+            if let w = ob.windMph, w < 1 {
+                out.append(GlanceReadout(id: "wind", label: "Wind", value: "Calm", detail: old.isEmpty ? nil : String(old.dropFirst(3)), tone: .normal))
+            } else if let w = ob.windMph {
                 let g = ob.gustMph.map { " G\(Int($0.rounded()))" } ?? ""
-                out.append(GlanceReadout(id: "wind", label: "Wind", value: "\(Compass.abbreviation(for: dir)) \(Int(w.rounded()))\(g)",
-                                         detail: "mph", tone: (ob.gustMph ?? 0) >= 50 ? .caution : .normal))
+                out.append(GlanceReadout(id: "wind", label: "Wind", value: "\(ob.windDirection.map { Compass.abbreviation(for: $0) + " " } ?? "")\(Int(w.rounded()))\(g)",
+                                         detail: "mph" + old, tone: (ob.gustMph ?? 0) >= 50 ? .caution : .normal))
             }
             if let v = ob.visibilityMiles, v < 3 {
                 out.append(GlanceReadout(id: "vis", label: "Visibility", value: v < 1 ? String(format: "%.2f", v) : String(format: "%.1f", v),
-                                         detail: "miles", tone: v < 0.5 ? .danger : .caution))
+                                         detail: "miles" + old, tone: v < 0.5 ? .danger : .caution))
             }
         }
         if let cape = sbCAPE {

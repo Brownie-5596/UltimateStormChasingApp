@@ -72,7 +72,7 @@ public struct EscapeCheck: Sendable {
     static let raceAngle = 35.0
 
     public static func run(from you: GeoPoint, heading: Double? = nil, storm: TrackedStorm, router: Router, now: Date) -> EscapeCheck {
-        let gaps = router.conditions.hazards.gaps(now: now, kinds: RoadHazards.Kind.allCases)
+        let gaps = router.conditions.gaps
         var out = EscapeCheck(outcome: .noWayOut, situation: nil, cautions: storm.cautions(now: now), notChecked: gaps, barriers: [])
         guard storm.age(now: now) <= TrackedStorm.uselessAfter else {
             out.outcome = .stormTooOld

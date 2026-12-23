@@ -26,6 +26,8 @@ final class ChaseLog: ObservableObject {
     @Published private(set) var observation: StationObservation?
     @Published private(set) var observationError: String?
     @Published private(set) var observationLoading = false
+    /// Said when the station was picked from an old or made-up position ("Nearest to where you were 2 hours ago").
+    @Published private(set) var observationPlaceNote: String?
     /// Spoken "drive home" check, shown on screen too.
     @Published var homeCheck: String?
 
@@ -81,8 +83,8 @@ final class ChaseLog: ObservableObject {
             }
             .store(in: &cancellables)
         // Resume an "I'm outside" timer after a relaunch.
-        if let since = state.outsideSince, let wc = state.outsideWindChillF {
-            scheduleOutside(since: since, windChillF: wc, windMph: state.outsideWindMph ?? 0, notify: false)
+        if let since = state.outsideSince {
+            scheduleOutside(since: since, notify: false)
         }
     }
 
@@ -120,25 +122,49 @@ final class ChaseLog: ObservableObject {
         return m
     }
 
-    /// Waits up to `seconds` for a GPS fix and puts it on a mark that had none.
-    func fillPosition(markID: String, seconds: Double = 20) async {
-        AppModel.shared.location.requestPermission()
-        AppModel.shared.location.requestOnce()
+    /// How old a position may be and still say roughly where a mark was made (its age is shown on the mark).
+    static let oldMarkPosition: TimeInterval = 15 * 60
+
+    /// Asks for a fix now and waits up to `seconds` for one under a minute old.
+    private func freshPoint(seconds: Double) async -> TrackPoint? {
+        let location = AppModel.shared.location
+        // Keeps updates on while waiting, even if you leave the screen that wanted them.
+        let key = "fresh-fix-\(UUID().uuidString)"
+        location.requestPermission()
+        location.want(key)
+        defer { location.unwant(key) }
+        location.requestOnce()
         let deadline = Date().addingTimeInterval(seconds)
         while Date() < deadline {
+            if let p = currentPoint(maxAge: 60) { return p }
             try? await Task.sleep(nanoseconds: 1_000_000_000)
-            guard let i = marks.firstIndex(where: { $0.id == markID }) else { return }
-            if let p = currentPoint(maxAge: 60), p.time >= marks[i].time.addingTimeInterval(-60) {
-                marks[i].locate(p)
-                store.saveMarks(marks)
-                if lastMark?.id == markID { lastMark = marks[i] }
-                return
-            }
         }
+        return currentPoint(maxAge: 60)
+    }
+
+    /// Waits up to `seconds` for a fix and puts it on a mark that had none. Without one, the last position from up to
+    /// 15 minutes before is used, and the mark says how old it is.
+    func fillPosition(markID: String, seconds: Double = 20) async {
+        let fresh = await freshPoint(seconds: seconds)
+        guard let i = marks.firstIndex(where: { $0.id == markID }), marks[i].lat == nil,
+              let p = fresh ?? currentPoint(maxAge: Self.oldMarkPosition) else { return }
+        marks[i].locate(p)
+        store.saveMarks(marks)
+        if lastMark?.id == markID { lastMark = marks[i] }
     }
 
     func update(_ m: ChaseMark) {
         guard let i = marks.firstIndex(where: { $0.id == m.id }) else { return }
+        var m = m
+        if m.lat == nil, marks[i].lat != nil {
+            // The position came in while the mark was being edited: keep it.
+            m.lat = marks[i].lat
+            m.lon = marks[i].lon
+            m.accuracy = marks[i].accuracy
+            m.speed = marks[i].speed
+            m.heading = marks[i].heading
+            m.positionDelaySeconds = marks[i].positionDelaySeconds
+        }
         marks[i] = m
         if lastMark?.id == m.id { lastMark = m }
         store.saveMarks(marks)
@@ -356,12 +382,41 @@ final class ChaseLog: ObservableObject {
     @discardableResult
     func startRecovery() -> RecoveryRecord {
         if let r = runningRecovery { return r }
-        let p = currentPoint(maxAge: 600)
-        let r = RecoveryRecord(start: Date(), lat: p?.lat, lon: p?.lon, place: AppModel.shared.yourCounty?.displayName ?? "",
-                               chaseID: openChase?.id)
+        let p = currentPoint(maxAge: 120)
+        let r = RecoveryRecord(start: Date(), lat: p?.lat, lon: p?.lon, place: "", chaseID: openChase?.id)
         recoveries.insert(r, at: 0)
         store.saveRecoveries(recoveries)
+        Task { await fillPlace(recoveryID: r.id, from: p) }
         return r
+    }
+
+    /// Fills in where a recovery is (position and county) once a fix comes in. Only from your real position, never the
+    /// radio's listening point; an older position (up to 10 minutes) is used last, and the place says so.
+    private func fillPlace(recoveryID: String, from known: TrackPoint?) async {
+        var p = known
+        var note = ""                 // "position from 6 min earlier"
+        if p == nil { p = await freshPoint(seconds: 20) }
+        if p == nil, let old = currentPoint(maxAge: 600) {
+            p = old
+            note = "position from \(max(1, Int(-old.time.timeIntervalSinceNow / 60))) min earlier"
+        }
+        guard let p else { return }
+        change(recoveryID) {
+            guard $0.lat == nil else { return }
+            $0.lat = p.lat
+            $0.lon = p.lon
+            // Said in the notes, because a place you typed yourself is left alone.
+            if !note.isEmpty { $0.notes += ($0.notes.isEmpty ? "" : "\n") + Spoken.capitalizeFirst(note) + "." }
+        }
+        guard let county = await AppModel.shared.county(at: p.point) else { return }
+        change(recoveryID) { if $0.place.isEmpty { $0.place = county.displayName + (note.isEmpty ? "" : " (\(note))") } }
+    }
+
+    /// Changes the saved copy of a recovery, so two screens can't overwrite each other's changes.
+    func change(_ id: String, _ edit: (inout RecoveryRecord) -> Void) {
+        guard let i = recoveries.firstIndex(where: { $0.id == id }) else { return }
+        edit(&recoveries[i])
+        store.saveRecoveries(recoveries)
     }
 
     func save(_ r: RecoveryRecord) {
@@ -410,17 +465,20 @@ final class ChaseLog: ObservableObject {
     // MARK: Wind chill timer
 
     var outsidePlan: OutsidePlan? {
-        guard state.outsideSince != nil, let wc = state.outsideWindChillF else { return nil }
-        return OutsidePlan(windChillF: wc, windMph: state.outsideWindMph ?? 0, defaultMinutes: Double(settings.outsideReminderMinutes))
+        guard state.outsideSince != nil else { return nil }
+        let minutes = Double(settings.outsideReminderMinutes)
+        guard let wc = state.outsideWindChillF else { return OutsidePlan(defaultMinutes: minutes) }
+        return OutsidePlan(windChillF: wc, windMph: state.outsideWindMph ?? 0, defaultMinutes: minutes)
     }
 
-    func startOutside(windChillF: Double, windMph: Double) {
+    /// nil wind chill = nothing was entered: only the plain "time to warm up" reminder.
+    func startOutside(windChillF: Double?, windMph: Double?) {
         let now = Date()
         state.outsideSince = now
         state.outsideWindChillF = windChillF
         state.outsideWindMph = windMph
         saveState()
-        scheduleOutside(since: now, windChillF: windChillF, windMph: windMph, notify: true)
+        scheduleOutside(since: now, notify: true)
     }
 
     func stopOutside() {
@@ -431,18 +489,19 @@ final class ChaseLog: ObservableObject {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["chaselog.outside.headsup", "chaselog.outside.warmup"])
     }
 
-    private func scheduleOutside(since: Date, windChillF: Double, windMph: Double, notify: Bool) {
+    private func scheduleOutside(since: Date, notify: Bool) {
         outsideTasks.forEach { $0.cancel() }
         outsideTasks = []
-        let plan = OutsidePlan(windChillF: windChillF, windMph: windMph, defaultMinutes: Double(settings.outsideReminderMinutes))
-        let wcText = "\(Int(windChillF.rounded()))"
+        guard let plan = outsidePlan else { return }
+        let degrees = state.outsideWindChillF.map { "\(Int($0.rounded()))" } ?? "unknown"
+        let cold = state.outsideWindMph == nil ? "The temperature is \(degrees) and no wind was entered" : "Wind chill is \(degrees)"
         var steps: [(String, Double, String)] = []
         if let h = plan.headsUpMinutes {
-            steps.append(("chaselog.outside.headsup", h, "You've been outside \(Int(h.rounded())) minutes. Wind chill is \(wcText). Start heading back to warm up soon."))
+            steps.append(("chaselog.outside.headsup", h, "You've been outside \(Int(h.rounded())) minutes. \(cold). Start heading back to warm up soon."))
         }
         steps.append(("chaselog.outside.warmup", plan.warmUpMinutes,
                       plan.risk.minutesLow != nil
-                        ? "Warm up now. Wind chill is \(wcText), and frostbite is possible on exposed skin."
+                        ? "Warm up now. \(cold), and frostbite is possible on exposed skin."
                         : "You've been outside \(Int(plan.warmUpMinutes.rounded())) minutes. Time to warm up."))
         for (id, minutes, text) in steps {
             let fire = since.addingTimeInterval(minutes * 60)
@@ -467,22 +526,37 @@ final class ChaseLog: ObservableObject {
 
     // MARK: Nearest observation
 
-    func fetchObservation() async {
-        guard !observationLoading else { return }
-        // Where you are now (GPS or Wi-Fi), else the chase track's last point.
-        guard let p = AppModel.shared.livePoint ?? currentPoint(maxAge: 3600)?.point ?? AppModel.shared.youPoint else {
-            observationError = "No position yet. Allow location for the app, or wait a few seconds."
-            AppModel.shared.location.requestOnce()
-            return
-        }
+    /// True when a new report came in. When it didn't, the last one stays (its age is shown) with the reason.
+    @discardableResult
+    func fetchObservation() async -> Bool {
+        guard !observationLoading else { return false }
         observationLoading = true
         defer { observationLoading = false }
+        // Where you are now; without a recent fix, wait a moment for one, then use the last known position and say so.
+        var point = currentPoint(maxAge: 300)?.point
+        var note: String?
+        if point == nil { point = await freshPoint(seconds: 5)?.point }
+        if point == nil, let old = currentPoint(maxAge: .greatestFiniteMagnitude) {
+            point = old.point
+            note = "Nearest to where you were \(Spoken.duration(minutes: max(1, Int(-old.time.timeIntervalSinceNow / 60)))) ago (no newer position)."
+        }
+        if point == nil, let listening = AppModel.shared.youPoint {
+            point = listening
+            note = "Nearest to the radio's listening point, not to you (no position yet)."
+        }
+        guard let p = point else {
+            observationError = "No position yet. Allow location for the app, or wait a few seconds."
+            return false
+        }
         do {
             observation = try await ObservationFetcher.nearest(to: p)
             observationError = nil
+            observationPlaceNote = note
+            return true
         } catch {
             observationError = (error as? ObservationError)?.localizedDescription
                 ?? "Couldn't get the nearest station: \(error.localizedDescription)"
+            return false
         }
     }
 
@@ -514,15 +588,20 @@ final class ChaseLog: ObservableObject {
 /// `/stations/{id}/observations/latest`), and if that fails the nearest airport report from aviationweather.gov.
 enum ObservationFetcher {
     static func nearest(to p: GeoPoint) async throws -> StationObservation {
+        var nws: StationObservation?
+        var failure: Error = ObservationError.noData
         do {
-            return try await fromNWS(p)
+            let o = try await fromNWS(p)
+            if ObservationChooser.isComplete(o, now: Date()) { return o }
+            nws = o
         } catch {
-            // The backup: the nearest METAR. If it fails too, say what went wrong with the NWS.
-            if let o = try? MetarParser.nearest(try await get(MetarParser.url(near: p), accept: "application/json"), to: p) {
-                return o
-            }
-            throw error
+            failure = error
         }
+        // The backup, when the NWS doesn't answer or has nothing recent with wind: the nearest METAR.
+        let metar = try? MetarParser.nearest(try await get(MetarParser.url(near: p), accept: "application/json"), to: p)
+        // If that fails too, say what went wrong with the NWS.
+        guard let best = ObservationChooser.best([nws, metar].compactMap { $0 }, now: Date()) else { throw failure }
+        return best
     }
 
     private static func fromNWS(_ p: GeoPoint) async throws -> StationObservation {
@@ -531,16 +610,21 @@ enum ObservationFetcher {
         let stations = try ObservationParser.stations(try await get(stationsURL))
         guard !stations.isEmpty else { throw ObservationError.noStations }
         var lastError: Error = ObservationError.noData
-        for s in stations.prefix(3) {
+        var found: [StationObservation] = []
+        for s in stations.prefix(6) {
             do {
                 let url = URL(string: "https://api.weather.gov/stations/\(s.id)/observations/latest")!
                 let o = try ObservationParser.observation(try await get(url), stationID: s.id, stationName: s.name)
-                if o.tempF != nil { return o }
+                if ObservationChooser.isComplete(o, now: Date()) { return o }
+                found.append(o)
             } catch {
                 lastError = error
+                // No signal or a server that hangs: don't wait it out station by station.
+                if let e = error as? ObservationError, e == .offline || e == .http(504) { break }
             }
         }
-        throw lastError
+        guard let best = ObservationChooser.best(found, now: Date()) else { throw lastError }
+        return best
     }
 
     private static func get(_ url: URL, accept: String = "application/geo+json") async throws -> Data {

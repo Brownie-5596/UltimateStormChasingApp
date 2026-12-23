@@ -14,5 +14,6 @@ enum AppModules {
         CoreCheckModule(),
         DashboardModule(),
         RadioPlusModule(),
+        MapHazardsModule(),
     ]
 }

@@ -170,6 +170,9 @@ struct ChaseMapScreen: View {
                 if let text = mapAlerts.staleText(now: ctx.date) {
                     banner(systemImage: "clock.badge.exclamationmark", text: text, color: .orange)
                 }
+                if let text = HazardsCenter.shared.mapBanner(now: ctx.date) {
+                    banner(systemImage: "road.lanes", text: text, color: .orange)
+                }
             }
             if map.loadingSharper {
                 banner(systemImage: "photo", text: "Loading sharper photos…", color: .secondary)

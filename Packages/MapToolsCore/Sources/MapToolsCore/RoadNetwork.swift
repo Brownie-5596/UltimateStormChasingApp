@@ -25,6 +25,10 @@ public final class RoadNetwork: @unchecked Sendable {
     private let shapeStart: [Int32]
     private let shapeLat: [Int32], shapeLon: [Int32]
     private let names: [String]
+    /// Name → its highway numbers ("Gateway Drive (US 2)" → US2). Only names with one.
+    private let highwaysOfName: [Int32: [String]]
+    /// "US81" → its pieces.
+    private let byHighway: [String: [Int32]]
     /// Edges at node n: adjacent[start[n]..<start[n+1]].
     let start: [Int32], adjacent: [Int32]
 
@@ -39,6 +43,7 @@ public final class RoadNetwork: @unchecked Sendable {
         var la: [Int32] = [], lo: [Int32] = [], open: [Bool] = []
         la.reserveCapacity(totalN); lo.reserveCapacity(totalN); open.reserveCapacity(totalN)
         var a: [Int32] = [], b: [Int32] = [], meters: [Float] = [], name: [Int32] = [], shape: [Int32] = [0]
+        var keys: [Int32: [String]] = [:]
         a.reserveCapacity(totalE); b.reserveCapacity(totalE); meters.reserveCapacity(totalE); name.reserveCapacity(totalE)
         shape.reserveCapacity(totalE + 1)
         var way: [UInt32] = [], flags: [UInt32] = [], surface: [UInt8] = [], kind: [UInt8] = [], speed: [UInt8] = []
@@ -71,6 +76,10 @@ public final class RoadNetwork: @unchecked Sendable {
             }
             let nameBase = Int32(allNames.count), shapeBase = Int32(sLat.count)
             allNames += g.names
+            for (i, n) in g.names.enumerated() {
+                let k = RoadKeys.highways(in: n, state: g.state)
+                if !k.isEmpty { keys[nameBase + Int32(i)] = k }
+            }
             for i in 0..<g.edgeCount {
                 a.append(index[Int(g.edgeA[i])]); b.append(index[Int(g.edgeB[i])])
                 meters.append(Float(g.edgeLength[i]) / 10)
@@ -84,6 +93,9 @@ public final class RoadNetwork: @unchecked Sendable {
         edgeA = a; edgeB = b; edgeMeters = meters; edgeName = name; shapeStart = shape
         edgeWay = way; edgeFlags = flags; edgeSurface = surface; edgeKind = kind; edgeSpeed = speed
         shapeLat = sLat; shapeLon = sLon; names = allNames
+        var by: [String: [Int32]] = [:]
+        for (i, n) in name.enumerated() { for k in keys[n] ?? [] { by[k, default: []].append(Int32(i)) } }
+        highwaysOfName = keys; byHighway = by
 
         var count = [Int32](repeating: 0, count: la.count + 1)
         for i in a.indices { count[Int(a[i]) + 1] += 1; if a[i] != b[i] { count[Int(b[i]) + 1] += 1 } }
@@ -123,6 +135,9 @@ public final class RoadNetwork: @unchecked Sendable {
 
     /// "US 81", "16th Avenue Northeast", or "" when the map has no name.
     public func name(edge: Int) -> String { names[Int(edgeName[edge])] }
+    /// The highway numbers it carries (see `RoadKeys`), [] for streets and county roads.
+    public func highways(edge: Int) -> [String] { highwaysOfName[edgeName[edge]] ?? [] }
+    func plainNames(edge: Int) -> [String] { RoadKeys.plainNames(name(edge: edge)) }
     public func surface(edge: Int) -> RoadSurface { RoadSurface(rawValue: edgeSurface[edge]) ?? .unknown }
     public func kind(edge: Int) -> RoadKind { RoadKind(rawValue: edgeKind[edge]) ?? .road }
     public func flags(edge: Int) -> RoadFlags { RoadFlags(rawValue: edgeFlags[edge]) }
@@ -138,6 +153,61 @@ public final class RoadNetwork: @unchecked Sendable {
         }
         out.append(point(node: Int(edgeB[edge])))
         return out
+    }
+
+    // MARK: Junctions
+
+    /// The junctions (or road ends) at a road piece's two ends. `line(edge:)` runs from `a` to `b`.
+    public func ends(edge: Int) -> (a: Int, b: Int) { (Int(edgeA[edge]), Int(edgeB[edge])) }
+    /// The junction at the other end of a road piece.
+    public func node(across edge: Int, from node: Int) -> Int { other(edge, from: node) }
+
+    /// One road leaving a junction.
+    public struct Exit: Hashable, Sendable {
+        public var edge: Int
+        /// The junction it leads to.
+        public var to: Int
+        /// The way it leaves, degrees.
+        public var heading: Double
+        /// You may drive it this way (not against a one-way).
+        public var allowed: Bool
+        /// Driven a → b.
+        public var forward: Bool
+    }
+
+    /// Every road at a junction. Whether you'd want to use one is `RoadConditions.blocked`.
+    public func exits(node: Int) -> [Exit] {
+        edges(at: node).map { e32 in
+            let e = Int(e32), forward = Int(edgeA[e]) == node, f = flags(edge: e)
+            var l = line(edge: e)
+            if !forward { l.reverse() }
+            // The direction right at the junction, not of the whole piece.
+            let next = l.dropFirst().first { Geo.distanceMiles(l[0], $0) > 0.01 } ?? l[l.count - 1]
+            return Exit(edge: e, to: other(e, from: node), heading: Geo.bearing(from: l[0], to: next),
+                        allowed: !f.contains(forward ? .onewayBack : .onewayForward), forward: forward)
+        }
+    }
+
+    /// The nearest junction or road end.
+    public func nearestNode(to p: GeoPoint, meters: Double = 400) -> Int? {
+        let dy = meters / 110_574, dx = dy / cos(p.lat * .pi / 180)
+        var best: (Int, Double)?
+        for e in edges(south: p.lat - dy, west: p.lon - dx, north: p.lat + dy, east: p.lon + dx) {
+            for n in [Int(edgeA[e]), Int(edgeB[e])] {
+                let d = Geo.distanceMiles(p, point(node: n)) * 1609.344
+                if d <= meters, d < (best?.1 ?? .infinity) { best = (n, d) }
+            }
+        }
+        return best?.0
+    }
+
+    /// Pieces of a numbered highway with an end (or, for long ones, a chance of a part) in the box.
+    func edges(key: String, in b: (south: Double, west: Double, north: Double, east: Double)) -> [Int] {
+        (byHighway[key] ?? []).compactMap { e32 in
+            let e = Int(e32), n = Int(edgeA[e]), reach = Double(edgeMeters[e]) / 110_574, wide = reach * 1.6
+            let y = Double(nodeLat[n]) / 1e7, x = Double(nodeLon[n]) / 1e7
+            return y > b.south - reach && y < b.north + reach && x > b.west - wide && x < b.east + wide ? e : nil
+        }
     }
 
     func edges(at node: Int) -> ArraySlice<Int32> { adjacent[Int(start[node])..<Int(start[node + 1])] }
@@ -157,8 +227,8 @@ public final class RoadNetwork: @unchecked Sendable {
         public var bearing: Double
     }
 
-    /// Edges with a part inside the box.
-    func edges(south: Double, west: Double, north: Double, east: Double) -> [Int] {
+    /// Road pieces with a part in or near the box.
+    public func edges(south: Double, west: Double, north: Double, east: Double) -> [Int] {
         var out = Set<Int>()
         let r0 = Int64((south / Self.cell).rounded(.down)), r1 = Int64((north / Self.cell).rounded(.down))
         let c0 = Int64((west / Self.cell).rounded(.down)), c1 = Int64((east / Self.cell).rounded(.down))
