@@ -51,6 +51,7 @@ INDEX_TOLERANCE = 0.0004  # degrees, about 40 m: the county index for taps and "
 # 50 states, DC and Puerto Rico (not the Pacific territories or the Virgin Islands).
 SKIP_STATES = {"AS", "GU", "MP", "VI", "UM"}
 MAX_ZOOM = 10
+MINZOOM_KEY = "_minz"     # a name's first zoom, taken out again before the file is saved
 
 
 def polygons(geom) -> list:
@@ -99,7 +100,8 @@ def write_lines(path: Path, lines: list[LineString], props: dict | None = None) 
 def write_points(path: Path, points: list[tuple[tuple[float, float], dict]], minzoom: int) -> None:
     with path.open("w") as f:
         for (x, y), props in points:
-            f.write(json.dumps({"type": "Feature", "properties": props, "tippecanoe": {"minzoom": minzoom},
+            # Not tippecanoe's own per-feature "minzoom": version 2.49 (Ubuntu's) then keeps one name per tile.
+            f.write(json.dumps({"type": "Feature", "properties": {**props, MINZOOM_KEY: minzoom},
                                 "geometry": {"type": "Point", "coordinates": [round(x, 5), round(y, 5)]}}))
             f.write("\n")
 
@@ -185,15 +187,26 @@ def tippecanoe(out: Path, layers: dict[str, Path]) -> None:
     exe = shutil.which("tippecanoe")
     if not exe:
         sys.exit("tippecanoe 2.x is needed (Ubuntu: sudo apt-get install tippecanoe)")
-    cmd = [exe, "-o", str(out), "--force", "--quiet", "-Z0", f"-z{MAX_ZOOM}",
+    join = shutil.which("tile-join")
+    if not join:
+        sys.exit("tile-join is needed (it comes with tippecanoe)")
+    raw = out.with_name("raw-" + out.name)
+    first = ["any", ["!has", MINZOOM_KEY]] + [["all", ["==", MINZOOM_KEY, z], [">=", "$zoom", z]] for z in range(MAX_ZOOM + 1)]
+    cmd = [exe, "-o", str(raw), "--force", "--quiet", "-Z0", f"-z{MAX_ZOOM}",
            "-n", "U.S. borders", "-A", "U.S. Census Bureau; NWS; Natural Earth",
            # Lines stay connected and nothing is dropped: borders must be complete at every zoom.
            "--no-feature-limit", "--no-tile-size-limit", "--simplification=4",
            # Full detail at the last zoom (about 10 m), which the map stretches when you zoom in further.
-           "--simplify-only-low-zooms"]
+           "--simplify-only-low-zooms",
+           # Every name from its first zoom on (the map leaves out the ones that would overlap).
+           "--drop-rate=1", "-j", json.dumps({name: first for name in layers})]
     for name, path in layers.items():
         cmd += ["-L", f"{name}:{path}"]
-    subprocess.run(cmd, check=True)
+    try:
+        subprocess.run(cmd, check=True)
+        subprocess.run([join, "-o", str(out), "--force", "--quiet", "--no-tile-size-limit", "-x", MINZOOM_KEY, str(raw)], check=True)
+    finally:
+        raw.unlink(missing_ok=True)
 
 
 def main() -> None:
