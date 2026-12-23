@@ -226,6 +226,29 @@ def test_no_connection_is_never_a_quiet_day(monkeypatch, tmp_path):
     assert chart.png(item)[:4] == b"\x89PNG"
 
 
+@pytest.mark.parametrize("problem", [NoConnection, NotThere])
+def test_listed_but_unreadable_runs_say_so(monkeypatch, tmp_path, problem):
+    class Broken(FakeData):
+        def field(self, *a):
+            raise problem("x")
+    monkeypatch.setattr(live, "ModelData", Broken)
+    item = live.check("Test box", 42.03, -97.42, 100, date(2026, 7, 15), T(15, 20), tmp_path, Settings())
+    assert {m["status"] for m in item["models"]} == {"missing"} and item["forecast"]["runs"] == 0
+    assert item["summary"] == ("The HRRR runs are listed but couldn't be read, so there's no answer. "
+                               "Checked Wed 1520Z (10:20 AM CDT).")
+
+
+def test_no_run_up_yet_is_not_a_failure(monkeypatch, tmp_path):
+    class Early(FakeData):
+        def has(self, model, run, valid):
+            if model.name == "RRFS":
+                raise NoConnection("x")
+            return False
+    monkeypatch.setattr(live, "ModelData", Early)
+    item = live.check("Test box", 42.03, -97.42, 100, date(2026, 7, 15), T(15, 20), tmp_path, Settings())
+    assert item["summary"].startswith("No model run covers these hours yet.")
+
+
 # ---- the test's own rules ----
 def test_outlook_groups_only_use_the_morning():
     row = lambda t, issued: {"threshold": t, "utc_expire": "2026-06-02T12:00:00Z", "utc_product_issue": issued}
