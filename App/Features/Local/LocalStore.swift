@@ -30,7 +30,7 @@ final class LocalStore: ObservableObject {
     @Published private(set) var lastRefresh: Date?
 
     let history = LocalHistory(directory: Storage.support.appendingPathComponent("LocalReports", isDirectory: true))
-    private var spoken: Set<String> = []
+    private var spoken = LocalSpokenMemory()
     private var lastFetch: [String: Date] = [:]
     private var mergeSettings: LocalMergeSettings?
     private var keywords: UrgencyKeywords?
@@ -44,7 +44,7 @@ final class LocalStore: ObservableObject {
         let recent = history.reports(from: now.addingTimeInterval(-Self.keepHours * 3600), to: now)
         for r in recent { reports[r.id] = r }
         remerge(settings: ChaseServices.shared.chase.module(LocalSettings.self))
-        spoken.formUnion(recent.map(\.id) + clusters.map(\.speechKey))
+        spoken.skip(clusters)
     }
 
     // MARK: Refresh
@@ -220,19 +220,16 @@ final class LocalStore: ObservableObject {
     private func speakNew(settings: LocalSettings, model: AppModel, now: Date) {
         let policy = LocalSpeechPolicy(settings: settings.speech)
         let you = model.youPoint
-        let candidates = visible(settings: settings, model: model).filter {
-            policy.shouldSpeak($0, alreadySpoken: spoken, you: you, now: now)
-        }
+        let candidates = spoken.candidates(visible(settings: settings, model: model), policy: policy,
+                                           ranker: UrgencyRanker(keywords: settings.keywords), you: you, now: now)
         // A warning is being read or waiting: say nothing, and look again at the next check.
         if settings.speech.enabled, !candidates.isEmpty,
            LocalSpeechPolicy.mustWait(current: model.speech.current, queue: model.speech.queue) { return }
-        // Two at a time. Closures left over are read at the next check.
+        // Everything seen counts as handled, so turning speech on later doesn't read a backlog.
+        guard settings.speech.enabled, !model.isSnoozed else { return spoken.skip(clusters) }
+        // Two at a time.
         let reading = Array(candidates.prefix(2))
-        let later = settings.speech.enabled && !model.isSnoozed
-            ? Set(candidates.filter { c in c.isLiveClosure && !reading.contains { $0.id == c.id } }.map(\.speechKey)) : []
-        // Everything else seen counts as handled, so turning speech on later doesn't read a backlog.
-        spoken.formUnion(clusters.map(\.speechKey).filter { !later.contains($0) })
-        guard settings.speech.enabled, !model.isSnoozed else { return }
+        spoken.read(reading, left: Array(candidates.dropFirst(2)), all: clusters, now: now)
         for c in reading {
             let a = Announcement(
                 id: "local-\(c.speechKey)", date: now, category: .report, title: policy.title(c), spokenText: policy.spokenText(c, you: you),

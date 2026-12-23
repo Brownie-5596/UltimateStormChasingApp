@@ -18,6 +18,7 @@ from stormengine.sources.facebook_web import parse_articles
 from stormengine.sources.rss import entries_to_items
 from stormengine.util import iso, parse_iso, utcnow
 from stormengine.web import WebApp
+from test_engine_output import clock  # noqa: F401  (the fixture)
 from test_trust_events import eng, x  # noqa: F401  (the fixture)
 
 NOW = parse_iso("2026-12-23T18:00:00Z")
@@ -471,3 +472,59 @@ async def test_the_last_pings_of_the_day_are_for_closures(eng):  # noqa: F811
         eng.store.bump("pings")
     assert not (await eng.pinger.send("local-damage", "t", "m")).sent
     assert (await eng.pinger.send("road-closed", "t", "m", closure=True, force=False)).sent == eng.pinger.type_settings("road-closed").get("on", True)
+
+
+# ---- fourth review: people in danger are never silent because of an earlier ping ----
+
+async def pings_of(eng, clock, posts, listed=True, on=("road-closed", "trusted-urgent", "local-urgent")):  # noqa: F811
+    """[(minute, text)] → how many pings each post gave."""
+    for k, v in eng.pinger.cfg["types"].items():
+        v["on"] = k in on
+    start, out = clock["t"], []
+    for n, (minute, text) in enumerate(posts):
+        clock["t"] = start + timedelta(minutes=minute)
+        eng.positions.update(Position(46.88, -96.8, clock["t"], True, "app"))
+        before = len(eng.ntfy.sent)
+        it = x(100 + n, f"s{n}", text, 0)
+        it.from_list, it.posted_at, it.fetched_at = listed, clock["t"], clock["t"]
+        await eng.ingest(eng.sources[0], [it])
+        out.append(len([m for m in eng.ntfy.sent[before:] if m["topic"] == "p"]))
+    return out
+
+
+@pytest.mark.parametrize("listed,on", [(True, ("road-closed", "trusted-urgent")), (True, ("road-closed",)), (False, ("local-urgent",))])
+async def test_a_second_rescue_hours_later_pings(eng, clock, listed, on):  # noqa: F811
+    assert await pings_of(eng, clock, [
+        (0, "I-29 closed at Fargo, people trapped in a rollover"),
+        (10, "I-29 closed at Fargo, people trapped in a rollover, ND"),
+        (300, "I-29 closed near Fargo, family trapped in a car buried in snow"),
+        (331, "I-29 closed near Fargo, two people trapped in a second car"),
+    ], listed, on) == [1, 0, 1, 1]
+
+
+async def test_a_rescue_pings_after_the_closure(eng, clock):  # noqa: F811
+    assert await pings_of(eng, clock, [
+        (0, "I-29 closed at Fargo due to blizzard"), (5, "I-29 closed at Fargo, people trapped in a car"),
+        (9, "I-29 closed at Fargo due to blizzard conditions"), (50, "People trapped in a buried car on I-29 at Fargo"),
+    ]) == [1, 1, 0, 1]
+
+
+async def test_a_worse_closure_pings_again(eng, clock):  # noqa: F811
+    assert await pings_of(eng, clock, [
+        (0, "I-29 lane blocked by a semi at Fargo"), (180, "I-29 closed from Fargo to Grand Forks due to blizzard"),
+        (190, "I-29 closed at Fargo due to blizzard"), (200, "I-29 lane blocked at Fargo")]) == [1, 1, 0, 0]
+
+
+async def test_weather_after_a_crash_pings_again(eng, clock):  # noqa: F811
+    assert await pings_of(eng, clock, [
+        (0, "I-29 closed at Fargo after a crash"), (30, "I-29 closed at Fargo, crash"),
+        (540, "I-29 closed from Fargo to Grand Forks due to blizzard, no travel advised"),
+        (550, "I-29 closed at Fargo, crash")]) == [1, 0, 1, 0]
+    # Off is off.
+    assert await pings_of(eng, clock, [(2000, "I-94 closed at Fargo due to blizzard")], on=("trusted-urgent",)) == [0]
+
+
+async def test_an_edit_that_adds_people_trapped(eng):  # noqa: F811
+    for text in ("I-29 closed at Fargo", "I-29 closed at Fargo, people trapped", "I-29 closed at Fargo, people trapped, crews coming"):
+        await eng.ingest(eng.sources[0], [x(1, "nddot", text, 5)])
+    assert sorted(i.urgency for i in eng.store.items.values()) == [0, 3]

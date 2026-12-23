@@ -51,7 +51,7 @@ pings:
   enabled: true
   # No pings between these times except priority 5 (life safety). Leave both empty for no quiet hours.
   quiet_hours: {start: "", end: "", let_through_priority: 5}
-  daily_limit: 60         # the last 10 of these are kept for road closures
+  daily_limit: 60         # the last 10 of these are kept for road closures and people in danger
   max_age_minutes: 60     # never ping about posts older than this
   types:
     local-urgent:  {on: true,  near_miles: 30}   # trapped, injuries, power lines down, tornado on the ground…

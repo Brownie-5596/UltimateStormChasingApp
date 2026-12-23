@@ -511,6 +511,64 @@ final class EngineFeedTests: XCTestCase {
         XCTAssertFalse(policy.shouldSpeak(c, alreadySpoken: [c.speechKey], you: nil, now: at(11)))
     }
 
+    // MARK: Fourth review: people in danger are never silent because something was read before
+
+    /// Plays posts one at a time, as the engine groups them, and returns the ids of what's read after each.
+    private func read(_ posts: [LocalReport], minUrgency: LocalUrgency = .critical, room: Int = 2) -> [[String]] {
+        let policy = LocalSpeechPolicy(settings: LocalSpeechSettings(enabled: true, minUrgency: minUrgency, maxMiles: 0))
+        var memory = LocalSpokenMemory(), seen: [LocalReport] = []
+        return posts.map { p in
+            seen.append(p)
+            let all = LocalMerger().merge(seen)
+            let next = memory.candidates(all, policy: policy, ranker: UrgencyRanker(), you: nil, now: p.postedAt)
+            memory.read(Array(next.prefix(room)), left: Array(next.dropFirst(room)), all: all, now: p.postedAt)
+            return next.prefix(room).map { $0.primary.id }
+        }
+    }
+
+    private func grouped(_ id: String, _ text: String, _ key: String? = "I29", trust: LocalTrust = .known, min: Double) -> LocalReport {
+        var r = post(id, text, key, trust: trust, min: min)
+        r.clusterId = "g"
+        return r
+    }
+
+    func testASecondRescueHoursLaterIsRead() {
+        let posts = [grouped("1", "I-29 closed at Fargo, people trapped in a rollover", min: 0),
+                     grouped("2", "I-29 closed at Fargo, people trapped in a rollover, crews on the way", min: 10),
+                     grouped("3", "I-29 closed near Fargo, family trapped in a car buried in snow", min: 300)]
+        XCTAssertEqual(LocalMerger().merge(posts).count, 1)
+        XCTAssertEqual(read(posts), [["1"], [], ["3"]])
+    }
+
+    /// The closure was read; then people get trapped there. Their post is what's read, not the more trusted closure again.
+    func testPeopleTrappedOnAClosedRoadAreRead() {
+        let dot = grouped("1", "I-29 closed at Fargo due to blizzard conditions", trust: .official, min: 0)
+        var rescue = grouped("2", "People trapped in a car on I-29 at Fargo", min: 5)
+        rescue.road = nil
+        let later = grouped("3", "I-29 closed at Fargo, family trapped in a car buried in snow", trust: .unconfirmed, min: 300)
+        XCTAssertEqual(read([dot, rescue, later], minUrgency: .low), [["1"], ["2"], ["3"]])
+        XCTAssertEqual(read([dot, rescue, later]), [[], ["2"], ["3"]])
+        // Both new at once: people first, and the closure isn't lost when there's room for one.
+        let policy = LocalSpeechPolicy(settings: LocalSpeechSettings(enabled: true, minUrgency: .low, maxMiles: 0))
+        var memory = LocalSpokenMemory(), order: [String] = []
+        let all = LocalMerger().merge([dot, rescue])
+        for _ in 0..<3 {
+            let next = memory.candidates(all, policy: policy, ranker: UrgencyRanker(), you: nil, now: at(6))
+            memory.read(Array(next.prefix(1)), left: Array(next.dropFirst()), all: all, now: at(6))
+            order += next.prefix(1).map { $0.primary.id }
+        }
+        XCTAssertEqual(order, ["2", "1"])
+        XCTAssertTrue(policy.spokenText(LocalCluster(id: "x", reports: [rescue], urgency: UrgencyRanker().rank(rescue)), you: nil).contains("trapped"))
+    }
+
+    func testWhatWasSkippedIsNotReadLater() {
+        let all = LocalMerger().merge([grouped("1", "I-29 closed at Fargo, people trapped", min: 0)])
+        var memory = LocalSpokenMemory()
+        memory.skip(all)
+        let policy = LocalSpeechPolicy(settings: LocalSpeechSettings(enabled: true, minUrgency: .low, maxMiles: 0))
+        XCTAssertTrue(memory.candidates(all, policy: policy, ranker: UrgencyRanker(), you: nil, now: at(1)).isEmpty)
+    }
+
     /// Closed, reopened, closed again: read again, once.
     func testClosedAgainIsReadAgain() {
         let policy = LocalSpeechPolicy(settings: LocalSpeechSettings(enabled: true, minUrgency: .low, maxMiles: 0))

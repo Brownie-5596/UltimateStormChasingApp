@@ -124,31 +124,67 @@ def road_keys(it: Item) -> set[str]:
     return {k for k in [r.get("routeKey"), *(k for n in r.get("alsoRoutes") or [] for _, k in routes(n, state))] if k}
 
 
+PING_DANGER_WINDOW = timedelta(minutes=30)
+_WEATHER = re.compile(r"\b(?:blizzard|snow\w*|whiteouts?|white\s+out|ic[ey]|drift\w*|visibility|winds?|windy|weather|winter\w*|storms?|flood\w*|"
+                      r"water|tornado\w*|dust|sleet|freezing|no\s+travel|travel\s+(?:is\s+)?not\s+advised|conditions)\b", re.I)
+_OTHER_CAUSE = re.compile(r"\b(?:crash\w*|accidents?|wrecks?|collisions?|collided|pile-?\s?ups?|roll-?\s?overs?|rolled|overturned|jackknif\w*|semis?|"
+                          r"trucks?|vehicles?|hazmat|spill\w*|fires?|grassfires?|police|construction|roadworks?|bridge\s+work|repairs?)\b", re.I)
+
+
+def in_danger(it: Item) -> bool:
+    """People trapped or hurt, lines down, a tornado on the ground."""
+    return it.urgency >= 3
+
+
+def ping_memory(it: Item, now: datetime, lat: float | None, lon: float | None) -> dict[str, Any]:
+    """What to remember about a ping for a closure or people in danger."""
+    r = it.road or {}
+    text = it.text or ""
+    weather = r.get("status") == "noTravel" or bool(_WEATHER.search(text))
+    return {"id": it.id, "cluster": it.cluster_id or it.id, "keys": sorted(road_keys(it)), "closure": is_closure(it),
+            "danger": in_danger(it), "full": r.get("status") in ("closed", "noTravel") and not r.get("partly"),
+            "cause": "weather" if weather else "other" if _OTHER_CAUSE.search(text) else "",
+            "time": iso(now), "lat": lat, "lon": lon}
+
+
 def pinged_before(it: Item, pings: list[dict[str, Any]], everyone: Iterable[Item]) -> bool:
-    """Was there a ping about this closure already: the same road, within 15 miles, and no word
-    since that the road reopened (or you called that post false)? People in danger on a road that's only been pinged as closed still ping."""
-    keys = road_keys(it)
-    if not keys or not it.place:
-        return any(p.get("cluster") == (it.cluster_id or it.id) for p in pings)
+    """Was there a ping about this already?
+
+    People in danger: only a ping about people in danger, on the same road within 15 miles or in the same group, in the
+    last 30 minutes. A ping that the road is closed never counts, so a second rescue hours later isn't silent.
+    A closure: the same road within 15 miles, in the last 12 hours, with no word since that it reopened (or you called
+    that post false). A full closure is news after a blocked lane, and so is the weather after a crash."""
+    now = utcnow()
+    me = ping_memory(it, now, None, None)
+    keys = set(me["keys"])
     left = set(keys)
     posts = {i.id: i for i in everyone}
     for p in pings:
         when = parse_iso(p.get("time"))
-        if when is None or utcnow() - when > PING_ROAD_WINDOW or p.get("lat") is None or it.urgency >= 3 > int(p.get("urgency", 0)):
-            continue
-        if miles_between(it.place.lat, it.place.lon, p["lat"], p["lon"]) > ROAD_MILES:
-            continue
         was = posts.get(p.get("id", ""))
-        if was and was.verdict == "false":
+        if when is None or now - when > (PING_DANGER_WINDOW if me["danger"] else PING_ROAD_WINDOW) or was and was.verdict == "false":
             continue
-        for k in left & set(p.get("keys") or []):
+        group = p.get("cluster") == me["cluster"]
+        near = bool(it.place) and p.get("lat") is not None and miles_between(it.place.lat, it.place.lon, p["lat"], p["lon"]) <= ROAD_MILES
+        same = keys & set(p.get("keys") or []) if near else set()
+        if me["danger"]:
+            if p.get("danger") and (group or same):
+                return True
+            continue
+        if not p.get("closure", True) or me["full"] and not p.get("full", True) or me["cause"] == "weather" and p.get("cause") == "other":
+            continue
+        if not keys or not it.place:
+            if group:
+                return True
+            continue
+        for k in left & same:
             again = any(is_open(o) and (o.road or {}).get("routeKey") == k and when < max(o.posted_at, o.fetched_at)
                         and o.posted_at <= it.posted_at and o.place
                         and miles_between(o.place.lat, o.place.lon, it.place.lat, it.place.lon) <= ROAD_MILES for o in posts.values())
             # A stranger's "it's open" can't make the phone buzz over and over: at most once in half an hour.
-            if not again or utcnow() - when < timedelta(minutes=30):
+            if not again or now - when < timedelta(minutes=30):
                 left.discard(k)
-    return not left
+    return bool(keys) and not left
 
 
 def sides(items: list[Item]) -> list[list[Item]]:

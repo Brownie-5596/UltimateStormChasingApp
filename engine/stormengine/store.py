@@ -37,7 +37,7 @@ class Store:
         self.state.setdefault("pinged", {})     # dedupe key -> when (ISO)
         self.state.setdefault("bookmarks", {})  # per-source progress (email UID, ntfy ids...)
         self.state.setdefault("read", {})       # id -> [hash of the words, what they said about a road], to notice edits
-        self.state.setdefault("road_pings", []) # closures pinged about: keys, place, urgency, when
+        self.state.setdefault("road_pings", []) # closures and people in danger pinged about (events.py ping_memory)
         self.state.setdefault("pings", [])      # recent pings for the engine-pings feed
         self.prune()
 

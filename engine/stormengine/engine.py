@@ -15,7 +15,7 @@ from . import __version__
 from .browser import BrowserManager
 from .config import Config, load_config
 from .dedupe import Deduper
-from .events import EXACT, damage_events, find_event, joinable, pinged_before, road_keys, sides
+from .events import EXACT, damage_events, find_event, in_danger, joinable, ping_memory, pinged_before, sides
 from .extract import plain
 from .extract import read as read_post
 from .geocode import Gazetteer, GeoHint
@@ -39,6 +39,9 @@ from .warnings import WarningIndex
 log = logging.getLogger("engine")
 
 USER_AGENT = f"UltimateStormChasingApp-engine/{__version__} (personal use)"
+
+
+DANGER = " !"      # in what's remembered of a post: people in danger
 
 
 def _said(text: str) -> str:
@@ -306,7 +309,7 @@ class Engine:
                     continue
             self.store.mark_seen(it.id)
             raw = it.text
-            self.store.state["read"].setdefault(it.id, [short_hash(raw or ""), _said(raw)])
+            self.store.state["read"].setdefault(it.id, [short_hash(raw or ""), self._told(raw)])
             self.trust.label(it, src.cfg)
             if it.posted_at > now + timedelta(minutes=10):
                 it.posted_at, it.time_unknown = now, True   # a wrong clock or a date of something to come
@@ -356,16 +359,20 @@ class Engine:
                 await self._consider_ping(it)
         return new
 
+    def _told(self, text: str | None) -> str:
+        return _said(text or "") + (DANGER if self.urgency.rank(text or "")[0] >= 3 else "")
+
     def _edited(self, it: Item, now: datetime) -> Item | None:
-        """A post seen before. When its words were changed and now say something else about a road (an agency that updates
-        one post), it comes in as a new post of this moment; the earlier one stays as it was."""
+        """A post seen before. When its words were changed and now say something else about a road, or that people are
+        in danger (an agency that updates one post), it comes in as a new post of this moment; the earlier one stays as it was."""
         before = self.store.state["read"].get(it.id)
         digest = short_hash(it.text or "")
         if before and before[0] == digest:
             return None
-        said = _said(it.text)
+        said = self._told(it.text)
         self.store.state["read"][it.id] = [digest, said]
-        if not before or not said or said == before[1]:
+        trapped = said.endswith(DANGER) and before and not before[1].endswith(DANGER)
+        if not before or not trapped and said.removesuffix(DANGER) in ("", before[1].removesuffix(DANGER)):
             return None
         n = 2
         while self.store.seen(f"{it.id}#{n}"):
@@ -466,9 +473,12 @@ class Engine:
         max_age = float(self.cfg.get("pings", "max_age_minutes", default=60))
         if utcnow() - it.posted_at > timedelta(minutes=max_age):
             return
-        kind = "local-urgent" if it.urgency >= 3 else "local-damage"
+        danger = in_danger(it)
+        kind = "local-urgent" if danger else "local-damage"
         if it.from_list:   # found through the source lists: these pings are off until you turn them on
-            kind = "trusted-urgent" if it.urgency >= 3 else "road-closed" if closed else "trusted-damage"
+            kind = "trusted-urgent" if danger else "road-closed" if closed else "trusted-damage"
+            if danger and closed and not self.pinger.type_settings(kind).get("on", True):
+                kind = "road-closed"     # people trapped on a closed road is still a closed road
         settings = self.pinger.type_settings(kind)
         near_miles = float(settings.get("near_miles", 30))
         dist = self._distance_from_you(it.place)
@@ -499,14 +509,16 @@ class Engine:
         if it.urgency >= 3:
             prio = 5 if dist is not None and dist <= near_miles else 4
         at = {"lat": it.place.lat if it.place else None, "lon": it.place.lon if it.place else None}
-        if closed and pinged_before(it, self.store.state["road_pings"], self.store.items.values()):
+        if (closed or danger) and pinged_before(it, self.store.state["road_pings"], self.store.items.values()):
             return   # one ping for one road and place, however many post it
+        group = f"local:{it.cluster_id}"
         r = await self.pinger.send(kind, title, body, priority=prio, click=it.url,
-                                   key=f"closure:{it.id}" if closed else f"local:{it.cluster_id}",
-                                   tags=["rotating_light"] if prio == 5 else ["warning"], closure=closed, **at)
-        if closed and (r.sent or r.reason == "quiet hours"):
-            self.store.state["road_pings"].append({"id": it.id, "cluster": it.cluster_id or it.id, "keys": sorted(road_keys(it)),
-                                                   "urgency": it.urgency, "time": iso(utcnow()), **at})
+                                   key=f"post:{it.id}" if closed or danger else group,
+                                   tags=["rotating_light"] if prio == 5 else ["warning"], closure=closed or danger, **at)
+        if (closed or danger) and (r.sent or r.reason == "quiet hours"):
+            self.store.state["road_pings"].append(ping_memory(it, utcnow(), **at))
+            if not closed:
+                self.store.state["pinged"][group] = iso(utcnow())   # damage in the same group is no news after this
 
     # ---- feeds ----
     def _on_ping(self, rec: dict[str, Any]) -> None:

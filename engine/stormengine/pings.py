@@ -106,7 +106,7 @@ class Pinger:
                 return PingResult(False, "quiet hours")
             limit = int(self.cfg.get("daily_limit", 60))
             if not closure:
-                limit -= min(10, limit // 4)      # the last ones of the day are kept for road closures
+                limit -= min(10, limit // 4)      # the last ones of the day are kept for road closures and people in danger
             if self.store.count("pings") >= limit and priority < 5:
                 return PingResult(False, "daily ping limit reached")
         if not self.topic:
