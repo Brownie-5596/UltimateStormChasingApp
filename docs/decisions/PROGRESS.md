@@ -22,7 +22,7 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 3E damage finder | feat/16-damage-finder | DONE: PR #58 merged (ties with storm reports) | – | – |
 | 3F storm watch (spec 25) | feat/25-storm-watch | DONE: PR #62 merged (155e8d5); no part passed its marks, nothing live | – | – |
 | 3G trusted sources (spec 26) | feat/26-trusted-sources | DONE: PR #61 merged, published in 0.3.103 | – | – |
-| **FINISH** | fix/24-whole-app (worktree wt-whole-fix), docs/24-swarm-finish (wt-finish) | Whole-app check done (scratchpad whole/REPORT.md); 2C agent is fixing its findings on fix/24-whole-app | PR + Mac build + merge; then docs PR, `restore/wave-3-good`, issue from scratchpad wave3-issue.md, issue #52 from dec/{top,mid,high}.md, final report, delete leftover check-ins | – |
+| **FINISH** | fix/24-whole-app, docs/24-swarm-finish | DONE: #64 and #65 merged, main green, published as 0.3.108, `restore/wave-3-good`, issues #66 (test list) and #52 (decisions) | the owner tests | – |
 
 ## Rules for lanes
 One worktree per lane at /home/user/wt-<lane>. Follow CLAUDE.md, MERGING.md, TEST_STEPS.md, spec 24. Push at least
@@ -50,3 +50,4 @@ shared two-slot queue so lanes don't overload the machine.
 - 12:45 AM: 3G PR #61 (c9338f1) built, independent review running (report: scratchpad r61).
 - 12:30 AM: five-hour limit reset; 2A, 2B, 2C, 2E restarted, 3G asked to go on.
 - 11:55 PM: IEM archived warnings give only each warning's first version; live feed checked against N W S, fine, so the radio's backup isn't affected. 2E told to redo replay warnings.
+- 8:40 AM: swarm finished. Nothing left to restart.
