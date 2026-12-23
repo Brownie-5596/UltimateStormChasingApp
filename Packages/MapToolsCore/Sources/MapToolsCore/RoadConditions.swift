@@ -188,7 +188,7 @@ public struct RoadConditions: Sendable {
     public var gaps: [String] {
         var out = hazards.gaps(now: now, kinds: RoadHazards.Kind.allCases)
         let titles = unplaced.map(\.title).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-        for t in titles.prefix(4) { out.append("Reported, but not found on this app's roads, so routes may use it: \(t).") }
+        for t in titles.prefix(4) { out.append("Not (all) found on this app's roads, so a route may use it: \(t).") }
         if titles.count > 4 { out.append("\(titles.count - 4) more closures weren't found on this app's roads.") }
         return out
     }

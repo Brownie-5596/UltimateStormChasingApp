@@ -17,13 +17,17 @@ struct HazardRoads {
     func find(_ item: RoadHazards.Item, road: RoadHazards.Road) -> Found {
         var out = Found()
         for l in item.lines where !l.isEmpty {
-            let f = l.count == 1 ? spot(l[0], road) : line(l, road)
+            let f = l.count == 1 ? spot(l[0], road) : line(l, road, closure: item.kind == .closures)
             out.edges.formUnion(f.edges)
             out.complete = out.complete && f.complete
         }
         if item.lines.isEmpty, let p = item.point { out = spot(p, road) }
         return out
     }
+
+    /// Is this place in the loaded roads? Section roads are a mile apart, so there's one within a mile. Past the last
+    /// ones, a closure belongs to a state that isn't loaded, and no route here can use it.
+    private func isHere(_ p: GeoPoint) -> Bool { net.snap(p, meters: 1700) != nil }
 
     // MARK: Flat meters
 
@@ -93,12 +97,20 @@ struct HazardRoads {
         return (la.min()! - dy, lo.min()! - dx, la.max()! + dy, lo.max()! + dx)
     }
 
+    /// The number as given, or as a US highway when no state highway here has it ("Nebraska Highway 77" is US 77).
+    private func numbers(_ key: String, in b: (south: Double, west: Double, north: Double, east: Double)) -> [String] {
+        guard key.count > 2, !key.hasPrefix("US"), !key.dropFirst(2).isEmpty, key.dropFirst(1).first?.isLetter == true,
+              net.edges(key: key, in: b).isEmpty else { return [key] }
+        return ["US" + key.dropFirst(2)]
+    }
+
     // MARK: A stretch of road
 
-    private func line(_ l: [GeoPoint], _ road: RoadHazards.Road) -> Found {
+    private func line(_ l: [GeoPoint], _ road: RoadHazards.Road, closure: Bool) -> Found {
         let flat = Flat(l[l.count / 2]), track = Track(l, flat)
         guard track.pts.count > 1 else { return spot(l[0], road) }
         guard let key = road.key else { return named(l, track, flat, road) }
+        let keys = numbers(key, in: box(l, meters: Self.acrossMedian))
 
         // The state may draw the line either way. Turn it so it runs in the direction it's about; when that isn't clear
         // (a loop, or a road that runs across its own direction), both sides count.
@@ -110,7 +122,7 @@ struct HazardRoads {
         var out = Found(), wrongWay = Set<Int>()
         let bin = 100.0, bins = max(1, Int((track.length / bin).rounded(.up)))
         var covered = [Bool](repeating: false, count: bins)
-        for e in net.edges(key: key, in: box(l, meters: Self.acrossMedian)) {
+        for e in keys.flatMap({ net.edges(key: $0, in: box(l, meters: Self.acrossMedian)) }) {
             let t = Track(net.line(edge: e), flat)
             guard t.length > 0 else { continue }
             let n = max(3, Int((t.length / 80).rounded(.up)))
@@ -133,8 +145,12 @@ struct HazardRoads {
                 for b in max(0, Int((s - half) / bin))...max(0, min(bins - 1, Int((s + half) / bin))) where b < bins { covered[b] = true }
             }
         }
+        guard closure else { return out }
         // Where no road here carries that number, the main road running along the line: a closed highway isn't skipped
         // just because the map names it differently.
+        // (Snow and ice only count on roads that match: a guess there would say something false about another road.)
+        // Just a short part of the line on another numbered highway is an interchange, and that highway isn't closed.
+        let mostly = covered.filter { !$0 }.count * 2 > bins
         var lost = 0, i = 0
         while i < bins {
             guard !covered[i] else { i += 1; continue }
@@ -147,24 +163,27 @@ struct HazardRoads {
                     let p = GeoPoint(lat: flat.o.lat + q.y / 110_574, lon: flat.o.lon + q.x / flat.kx)
                     let s = net.snap(p, meters: 60, heading: q.bearing) { e in
                         guard !wrongWay.contains(e) else { return false }
+                        let numbers = net.highways(edge: e)
+                        if !numbers.isEmpty, !mostly, !numbers.contains(where: { $0.hasPrefix(key + " ") }) { return false }
                         switch net.kind(edge: e) {
-                        case .motorway, .trunk, .primary, .secondary, .tertiary, .unclassified: return true
+                        case .motorway, .trunk: return true
+                        case .primary, .secondary, .tertiary, .unclassified: return !key.hasPrefix("I") || key.hasPrefix("IA")
                         default: return false
                         }
                     }
-                    if let s, Self.parallel(s.bearing, q.bearing) { out.edges.insert(s.edge) } else if net.covers(p) { lost += 1 }
+                    if let s, Self.parallel(s.bearing, q.bearing) { out.edges.insert(s.edge) } else if isHere(p) { lost += 1 }
                 }
             }
             i = j
         }
-        if lost * 100 > max(800, Int(track.length * 0.3)) || (out.edges.isEmpty && lost > 0) { out.complete = false }
+        if Double(lost) * bin > min(1600, max(150, track.length * 0.3)) || (out.edges.isEmpty && lost > 0) { out.complete = false }
         return out
     }
 
     /// A street, a county road, or a road the state didn't name.
     private func named(_ l: [GeoPoint], _ track: Track, _ flat: Flat, _ road: RoadHazards.Road) -> Found {
         let bin = 100.0, bins = max(1, Int((track.length / bin).rounded(.up)))
-        let want = road.name.map(RoadKeys.plain)
+        let want = road.name.map { Set(RoadKeys.plainNames($0)) }
         func pass(_ meters: Double, _ allow: (Int) -> Bool) -> (edges: Set<Int>, share: Double, inside: Int) {
             var hits: [Int: Int] = [:], found = 0, inside = 0
             for b in 0..<bins {
@@ -174,7 +193,7 @@ struct HazardRoads {
                     hits[s.edge, default: 0] += 1
                     found += 1
                     inside += 1
-                } else if net.covers(p) { inside += 1 }
+                } else if isHere(p) { inside += 1 }
             }
             let good = hits.filter { Double($0.value) * bin >= min(160, net.miles(edge: $0.key) * 1609.344 * 0.3) }.map(\.key)
             return (Set(good), inside == 0 ? 0 : Double(found) / Double(inside), inside)
@@ -182,7 +201,7 @@ struct HazardRoads {
         var best = Found(edges: [], complete: false)
         var inside = 0
         if let want {
-            let a = pass(100) { net.plainNames(edge: $0).contains(want) }
+            let a = pass(100) { !want.isDisjoint(with: net.plainNames(edge: $0)) }
             inside = a.inside
             if a.share >= 0.6, !a.edges.isEmpty { return Found(edges: a.edges) }
             best.edges = a.edges
@@ -202,16 +221,23 @@ struct HazardRoads {
 
     private func spot(_ p: GeoPoint, _ road: RoadHazards.Road) -> Found {
         guard let key = road.key else {
-            if let want = road.name.map(RoadKeys.plain) {
-                if let s = net.snap(p, meters: 150, allow: { net.plainNames(edge: $0).contains(want) })
-                    ?? net.snap(p, meters: 60, allow: { net.highways(edge: $0).isEmpty })
+            if let want = road.name.map({ Set(RoadKeys.plainNames($0)) }) {
+                // Every piece of that street at the spot: between two halves of a wide road there may be a few feet of it.
+                let b = box([p], meters: 150), flat = Flat(p)
+                let all = net.edges(south: b.south, west: b.west, north: b.north, east: b.east).compactMap { e -> (Int, Double)? in
+                    guard !want.isDisjoint(with: net.plainNames(edge: e)), let h = Track(net.line(edge: e), flat).nearest((0, 0)), h.meters <= 150 else { return nil }
+                    return (e, h.meters)
+                }
+                if let least = all.map(\.1).min() { return Found(edges: Set(all.filter { $0.1 <= least + 15 }.map(\.0))) }
+                if let s = net.snap(p, meters: 60, allow: { net.highways(edge: $0).isEmpty })
                     ?? net.snap(p, meters: 25) { return Found(edges: [s.edge]) }
             } else if let s = net.snap(p, meters: 60) { return Found(edges: [s.edge]) }
-            return Found(complete: !net.covers(p))
+            return Found(complete: !isHere(p))
         }
         let flat = Flat(p)
         var two: [(edge: Int, meters: Double)] = [], one: [(edge: Int, meters: Double, way: Double)] = []
-        for e in net.edges(key: key, in: box([p], meters: Self.acrossMedian)) {
+        let around = box([p], meters: Self.acrossMedian)
+        for e in numbers(key, in: around).flatMap({ net.edges(key: $0, in: around) }) {
             guard let h = Track(net.line(edge: e), flat).nearest((0, 0)), h.meters <= Self.acrossMedian else { continue }
             if let way = travel(e, h.bearing) {
                 if let d = road.direction, Self.turn(way, d) > 100 { continue }
@@ -221,7 +247,7 @@ struct HazardRoads {
         var out = Found()
         // At a junction the spot can be on either side of it, so both pieces count.
         let least = min(two.map(\.meters).min() ?? .infinity, one.map(\.meters).min() ?? .infinity)
-        guard least < .infinity else { return Found(complete: !net.covers(p)) }
+        guard least < .infinity else { return Found(complete: !isHere(p)) }
         for t in two where t.meters <= least + 15 { out.edges.insert(t.edge) }
         if let first = one.min(by: { $0.meters < $1.meters }) {
             // Each side of a divided highway on its own.

@@ -39,11 +39,14 @@ public enum RoadKeys {
         // "27", "85A", "31D"; not "4TH".
         let digits = words[i].prefix { $0.isASCII && $0.isNumber }, rest = words[i].dropFirst(digits.count)
         guard !digits.isEmpty, rest.count <= 1, rest.allSatisfy(\.isLetter) else { return nil }
-        let special = words[(i + 1)...].first { ["BUSINESS", "BUS", "ALT", "ALTERNATE", "BYPASS", "BYP", "SPUR", "LOOP", "TRUCK"].contains($0) }
+        let special = words[(i + 1)...].lazy.compactMap { Self.special[$0] }.first
         // "State Street 4" and "N 27 Road" aren't highways.
         if special == nil, words.count > i + 1, !words[(i + 1)...].allSatisfy({ ["N", "S", "E", "W", "NORTH", "SOUTH", "EAST", "WEST"].contains($0) }) { return nil }
         return system + digits + rest + (special.map { " \($0)" } ?? "")
     }
+
+    private static let special = ["BUSINESS": "BUSINESS", "BUS": "BUSINESS", "ALT": "ALTERNATE", "ALTERNATE": "ALTERNATE", "BYPASS": "BYPASS",
+                                  "BYP": "BYPASS", "SPUR": "SPUR", "LOOP": "LOOP", "TRUCK": "TRUCK"]
 
     private static let long = ["ST": "STREET", "AVE": "AVENUE", "AV": "AVENUE", "RD": "ROAD", "DR": "DRIVE", "BLVD": "BOULEVARD", "LN": "LANE",
                                "HWY": "HIGHWAY", "PKWY": "PARKWAY", "CT": "COURT", "PL": "PLACE", "N": "NORTH", "S": "SOUTH", "E": "EAST",

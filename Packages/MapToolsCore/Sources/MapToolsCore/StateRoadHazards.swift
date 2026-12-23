@@ -107,7 +107,7 @@ public struct StateRoadHazards: RoadHazardProviding {
         else if name == nil { title += ": \(r.title)" }
         if let old { title += " (as of \(old))" }
         return RoadHazards.Item(id: "511-\(r.id)", kind: kind, effect: planned ? .mention : effect, title: title, lines: r.lines, areas: r.areas,
-                                point: r.point, road: .init(key: r.routeKey, name: r.route, direction: r.direction))
+                                point: r.point, road: .init(key: r.route.flatMap { RoadKeys.highways(in: $0, state: r.state.rawValue).first } ?? r.routeKey, name: r.route, direction: r.direction))
     }
 
     // MARK: Black ice
