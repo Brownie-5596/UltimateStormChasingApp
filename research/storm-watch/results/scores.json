@@ -1,0 +1,2154 @@
+{
+ "settings": {
+  "turn": {
+   "degrees": 20,
+   "each": 10,
+   "methods": 2,
+   "recent_min": 12,
+   "before_min": 40,
+   "hold": 3,
+   "speed_min": 5.0,
+   "sure": 1.0,
+   "fit_km": 4.0,
+   "quiet_min": 30.0,
+   "label_guard_min": 15,
+   "peers": 0
+  },
+  "rotation": {
+   "alone": 40,
+   "floor": null,
+   "extra": "",
+   "amount": 0.0,
+   "hold": 2,
+   "off_min": 10.0,
+   "again_min": 30.0
+  },
+  "debris": {
+   "cc_max": 0.7,
+   "dbz_min": 30.0,
+   "shear_min": 0.008,
+   "vrot_min": 10.0,
+   "couplet_km": 2.5,
+   "area_min_km2": 0.8,
+   "gates_min": 5,
+   "area_max_km2": 60.0,
+   "ring_low_max": 0.35,
+   "zdr_max": 3.5,
+   "fixed_max": 0.2,
+   "streak_max": 6.0,
+   "rays_min": 2,
+   "rain_min": 0.25,
+   "line_max_km2": 40.0,
+   "noise_max": 6.0,
+   "range_min": 8.0,
+   "range_max": 120.0,
+   "turbines_max": 2,
+   "link_km": 6.0
+  }
+ },
+ "turns": {
+  "Tuning": {
+   "right": {
+    "turns": 20,
+    "caught": 12,
+    "calls": 22,
+    "true": 15,
+    "small": 4,
+    "false": 0,
+    "cannot_tell": 3,
+    "share_caught": 0.6,
+    "share_true": 0.79,
+    "delay_min": 15.5,
+    "false_per_100_storm_hours": 0.0
+   },
+   "left": {
+    "turns": 18,
+    "caught": 8,
+    "calls": 18,
+    "true": 9,
+    "small": 6,
+    "false": 1,
+    "cannot_tell": 2,
+    "share_caught": 0.44,
+    "share_true": 0.56,
+    "delay_min": 18.5,
+    "false_per_100_storm_hours": 0.3
+   },
+   "yardstick_right": {
+    "turns": 20,
+    "caught": 13,
+    "calls": 254,
+    "true": 18,
+    "small": 54,
+    "false": 57,
+    "cannot_tell": 125,
+    "share_caught": 0.65,
+    "share_true": 0.14,
+    "delay_min": 8.5,
+    "false_per_100_storm_hours": 14.8
+   },
+   "yardstick_left": {
+    "turns": 18,
+    "caught": 9,
+    "calls": 209,
+    "true": 11,
+    "small": 30,
+    "false": 46,
+    "cannot_tell": 122,
+    "share_caught": 0.5,
+    "share_true": 0.13,
+    "delay_min": 14.6,
+    "false_per_100_storm_hours": 12.0
+   },
+   "storm_hours": 384,
+   "by_day": {
+    "2023-06-29-DVN": {
+     "group": "tornado-turned",
+     "true_turns": 3,
+     "caught": 2,
+     "cannot tell": 1,
+     "small": 1,
+     "true": 3
+    },
+    "2024-04-16-FSD": {
+     "group": "tornado-turned",
+     "true_turns": 1,
+     "caught": 0,
+     "cannot tell": 1
+    },
+    "2022-03-05-DMX": {
+     "group": "tornado-straight",
+     "true_turns": 0,
+     "caught": 0
+    },
+    "2022-05-30-DLH": {
+     "group": "tornado-straight",
+     "true_turns": 0,
+     "caught": 0
+    },
+    "2024-04-27-ICT": {
+     "group": "split",
+     "true_turns": 5,
+     "caught": 3,
+     "true": 3,
+     "small": 1
+    },
+    "2024-05-24-DVN": {
+     "group": "squall-line",
+     "true_turns": 2,
+     "caught": 1,
+     "true": 1,
+     "small": 1
+    },
+    "2023-07-28-ARX": {
+     "group": "hail-no-tornado",
+     "true_turns": 9,
+     "caught": 6,
+     "true": 8,
+     "small": 1,
+     "cannot tell": 1
+    }
+   },
+   "forecast_30min": {
+    "ours": {
+     "n": 27,
+     "new_better": 15,
+     "old_miss_km": 10.9,
+     "new_miss_km": 8.8
+    },
+    "yardstick": {
+     "n": 213,
+     "new_better": 117,
+     "old_miss_km": 14.7,
+     "new_miss_km": 13.7
+    }
+   },
+   "forecasters": {
+    "n": 15,
+    "same_way_10": 3,
+    "opposite_10": 3,
+    "pairs": [
+     [
+      40,
+      0
+     ],
+     [
+      -26,
+      -9
+     ],
+     [
+      22,
+      0
+     ],
+     [
+      22,
+      7
+     ],
+     [
+      32,
+      -14
+     ],
+     [
+      -39,
+      -5
+     ],
+     [
+      -22,
+      -2
+     ],
+     [
+      44,
+      8
+     ],
+     [
+      -32,
+      11
+     ],
+     [
+      35,
+      28
+     ],
+     [
+      -24,
+      0
+     ],
+     [
+      24,
+      33
+     ],
+     [
+      -26,
+      2
+     ],
+     [
+      29,
+      50
+     ],
+     [
+      42,
+      -62
+     ]
+    ]
+   },
+   "strict_share_true": 0.58,
+   "by_confidence": {
+    "low cannot tell": 4,
+    "low small": 7,
+    "medium true": 11,
+    "low true": 10,
+    "low false": 1,
+    "medium small": 3,
+    "high true": 3,
+    "medium cannot tell": 1
+   }
+  },
+  "Scoring": {
+   "right": {
+    "turns": 43,
+    "caught": 17,
+    "calls": 34,
+    "true": 18,
+    "small": 8,
+    "false": 2,
+    "cannot_tell": 6,
+    "share_caught": 0.4,
+    "share_true": 0.64,
+    "delay_min": 22.3,
+    "false_per_100_storm_hours": 0.4
+   },
+   "left": {
+    "turns": 35,
+    "caught": 9,
+    "calls": 26,
+    "true": 10,
+    "small": 6,
+    "false": 2,
+    "cannot_tell": 8,
+    "share_caught": 0.26,
+    "share_true": 0.56,
+    "delay_min": 20.4,
+    "false_per_100_storm_hours": 0.4
+   },
+   "yardstick_right": {
+    "turns": 43,
+    "caught": 15,
+    "calls": 229,
+    "true": 17,
+    "small": 51,
+    "false": 52,
+    "cannot_tell": 109,
+    "share_caught": 0.35,
+    "share_true": 0.14,
+    "delay_min": 10.9,
+    "false_per_100_storm_hours": 11.1
+   },
+   "yardstick_left": {
+    "turns": 35,
+    "caught": 9,
+    "calls": 232,
+    "true": 9,
+    "small": 46,
+    "false": 58,
+    "cannot_tell": 119,
+    "share_caught": 0.26,
+    "share_true": 0.08,
+    "delay_min": 10.5,
+    "false_per_100_storm_hours": 12.4
+   },
+   "storm_hours": 468,
+   "by_day": {
+    "2026-04-23-DMX": {
+     "group": "tornado-turned",
+     "true_turns": 3,
+     "caught": 0,
+     "cannot tell": 1
+    },
+    "2024-04-26-OAX": {
+     "group": "tornado-turned",
+     "true_turns": 6,
+     "caught": 3,
+     "small": 2,
+     "true": 3
+    },
+    "2022-06-07-TOP": {
+     "group": "tornado-turned",
+     "true_turns": 2,
+     "caught": 2,
+     "true": 2,
+     "cannot tell": 1
+    },
+    "2026-08-12-OAX": {
+     "group": "tornado-straight",
+     "true_turns": 0,
+     "caught": 0,
+     "false": 1,
+     "small": 3
+    },
+    "2025-04-28-MPX": {
+     "group": "tornado-straight",
+     "true_turns": 4,
+     "caught": 0,
+     "cannot tell": 1
+    },
+    "2026-06-05-OAX": {
+     "group": "split",
+     "true_turns": 8,
+     "caught": 2,
+     "true": 2,
+     "small": 1,
+     "cannot tell": 1
+    },
+    "2023-05-09-TOP": {
+     "group": "split",
+     "true_turns": 3,
+     "caught": 0
+    },
+    "2026-06-09-GID": {
+     "group": "squall-line",
+     "true_turns": 6,
+     "caught": 4,
+     "true": 4,
+     "cannot tell": 1
+    },
+    "2026-06-29-FSD": {
+     "group": "squall-line",
+     "true_turns": 2,
+     "caught": 0,
+     "true": 1,
+     "small": 2,
+     "cannot tell": 1
+    },
+    "2026-09-01-OAX": {
+     "group": "hail-no-tornado",
+     "true_turns": 2,
+     "caught": 1,
+     "false": 1,
+     "true": 1
+    },
+    "2023-07-22-GID": {
+     "group": "hail-no-tornado",
+     "true_turns": 7,
+     "caught": 5,
+     "true": 5
+    }
+   },
+   "forecast_30min": {
+    "ours": {
+     "n": 40,
+     "new_better": 16,
+     "old_miss_km": 8.0,
+     "new_miss_km": 12.5
+    },
+    "yardstick": {
+     "n": 244,
+     "new_better": 128,
+     "old_miss_km": 15.2,
+     "new_miss_km": 13.7
+    }
+   },
+   "forecasters": {
+    "n": 17,
+    "same_way_10": 6,
+    "opposite_10": 2,
+    "pairs": [
+     [
+      23,
+      26
+     ],
+     [
+      25,
+      20
+     ],
+     [
+      38,
+      15
+     ],
+     [
+      -24,
+      19
+     ],
+     [
+      -42,
+      -7
+     ],
+     [
+      -21,
+      -15
+     ],
+     [
+      -23,
+      -3
+     ],
+     [
+      25,
+      -8
+     ],
+     [
+      -22,
+      22
+     ],
+     [
+      23,
+      0
+     ],
+     [
+      22,
+      0
+     ],
+     [
+      -39,
+      -4
+     ],
+     [
+      22,
+      1
+     ],
+     [
+      29,
+      17
+     ],
+     [
+      22,
+      28
+     ],
+     [
+      -23,
+      3
+     ],
+     [
+      -26,
+      0
+     ]
+    ]
+   },
+   "strict_share_true": 0.39,
+   "by_confidence": {
+    "low cannot tell": 6,
+    "medium small": 9,
+    "low small": 5,
+    "high true": 4,
+    "low true": 20,
+    "medium true": 4,
+    "medium cannot tell": 6,
+    "low false": 4,
+    "high cannot tell": 2
+   }
+  },
+  "tradeoff": {
+   "Tuning two sources agree (ours)": {
+    "10": {
+     "turns": 20,
+     "caught": 13,
+     "calls": 31,
+     "true": 16,
+     "small": 10,
+     "false": 2,
+     "cannot_tell": 3,
+     "share_caught": 0.65,
+     "share_true": 0.57,
+     "delay_min": 14.7,
+     "false_per_100_storm_hours": 0.5
+    },
+    "15": {
+     "turns": 20,
+     "caught": 12,
+     "calls": 28,
+     "true": 15,
+     "small": 9,
+     "false": 1,
+     "cannot_tell": 3,
+     "share_caught": 0.6,
+     "share_true": 0.6,
+     "delay_min": 15.5,
+     "false_per_100_storm_hours": 0.3
+    },
+    "20": {
+     "turns": 20,
+     "caught": 12,
+     "calls": 22,
+     "true": 15,
+     "small": 4,
+     "false": 0,
+     "cannot_tell": 3,
+     "share_caught": 0.6,
+     "share_true": 0.79,
+     "delay_min": 15.5,
+     "false_per_100_storm_hours": 0.0
+    },
+    "25": {
+     "turns": 20,
+     "caught": 7,
+     "calls": 16,
+     "true": 9,
+     "small": 4,
+     "false": 0,
+     "cannot_tell": 3,
+     "share_caught": 0.35,
+     "share_true": 0.69,
+     "delay_min": 14.6,
+     "false_per_100_storm_hours": 0.0
+    },
+    "30": {
+     "turns": 20,
+     "caught": 6,
+     "calls": 11,
+     "true": 7,
+     "small": 2,
+     "false": 0,
+     "cannot_tell": 2,
+     "share_caught": 0.3,
+     "share_true": 0.78,
+     "delay_min": 16.5,
+     "false_per_100_storm_hours": 0.0
+    },
+    "35": {
+     "turns": 20,
+     "caught": 4,
+     "calls": 7,
+     "true": 4,
+     "small": 1,
+     "false": 0,
+     "cannot_tell": 2,
+     "share_caught": 0.2,
+     "share_true": 0.8,
+     "delay_min": 22.5,
+     "false_per_100_storm_hours": 0.0
+    }
+   },
+   "Tuning ProbSevere motion alone": {
+    "10": {
+     "turns": 20,
+     "caught": 15,
+     "calls": 382,
+     "true": 17,
+     "small": 77,
+     "false": 93,
+     "cannot_tell": 195,
+     "share_caught": 0.75,
+     "share_true": 0.09,
+     "delay_min": 10.8,
+     "false_per_100_storm_hours": 24.2
+    },
+    "15": {
+     "turns": 20,
+     "caught": 10,
+     "calls": 315,
+     "true": 14,
+     "small": 73,
+     "false": 72,
+     "cannot_tell": 156,
+     "share_caught": 0.5,
+     "share_true": 0.09,
+     "delay_min": 6.5,
+     "false_per_100_storm_hours": 18.7
+    },
+    "20": {
+     "turns": 20,
+     "caught": 13,
+     "calls": 254,
+     "true": 18,
+     "small": 54,
+     "false": 57,
+     "cannot_tell": 125,
+     "share_caught": 0.65,
+     "share_true": 0.14,
+     "delay_min": 8.5,
+     "false_per_100_storm_hours": 14.8
+    },
+    "25": {
+     "turns": 20,
+     "caught": 8,
+     "calls": 205,
+     "true": 9,
+     "small": 41,
+     "false": 49,
+     "cannot_tell": 106,
+     "share_caught": 0.4,
+     "share_true": 0.09,
+     "delay_min": 13.5,
+     "false_per_100_storm_hours": 12.7
+    },
+    "30": {
+     "turns": 20,
+     "caught": 8,
+     "calls": 164,
+     "true": 11,
+     "small": 30,
+     "false": 42,
+     "cannot_tell": 81,
+     "share_caught": 0.4,
+     "share_true": 0.13,
+     "delay_min": 6.8,
+     "false_per_100_storm_hours": 10.9
+    },
+    "35": {
+     "turns": 20,
+     "caught": 8,
+     "calls": 124,
+     "true": 11,
+     "small": 21,
+     "false": 29,
+     "cannot_tell": 63,
+     "share_caught": 0.4,
+     "share_true": 0.18,
+     "delay_min": 6.8,
+     "false_per_100_storm_hours": 7.5
+    }
+   },
+   "Scoring two sources agree (ours)": {
+    "10": {
+     "turns": 43,
+     "caught": 20,
+     "calls": 50,
+     "true": 21,
+     "small": 16,
+     "false": 5,
+     "cannot_tell": 8,
+     "share_caught": 0.47,
+     "share_true": 0.5,
+     "delay_min": 19.3,
+     "false_per_100_storm_hours": 1.1
+    },
+    "15": {
+     "turns": 43,
+     "caught": 19,
+     "calls": 45,
+     "true": 20,
+     "small": 13,
+     "false": 4,
+     "cannot_tell": 8,
+     "share_caught": 0.44,
+     "share_true": 0.54,
+     "delay_min": 20.3,
+     "false_per_100_storm_hours": 0.9
+    },
+    "20": {
+     "turns": 43,
+     "caught": 17,
+     "calls": 34,
+     "true": 18,
+     "small": 8,
+     "false": 2,
+     "cannot_tell": 6,
+     "share_caught": 0.4,
+     "share_true": 0.64,
+     "delay_min": 22.3,
+     "false_per_100_storm_hours": 0.4
+    },
+    "25": {
+     "turns": 43,
+     "caught": 10,
+     "calls": 24,
+     "true": 10,
+     "small": 8,
+     "false": 1,
+     "cannot_tell": 5,
+     "share_caught": 0.23,
+     "share_true": 0.53,
+     "delay_min": 22.3,
+     "false_per_100_storm_hours": 0.2
+    },
+    "30": {
+     "turns": 43,
+     "caught": 8,
+     "calls": 14,
+     "true": 8,
+     "small": 3,
+     "false": 0,
+     "cannot_tell": 3,
+     "share_caught": 0.19,
+     "share_true": 0.73,
+     "delay_min": 20.5,
+     "false_per_100_storm_hours": 0.0
+    },
+    "35": {
+     "turns": 43,
+     "caught": 6,
+     "calls": 12,
+     "true": 6,
+     "small": 3,
+     "false": 0,
+     "cannot_tell": 3,
+     "share_caught": 0.14,
+     "share_true": 0.67,
+     "delay_min": 16.6,
+     "false_per_100_storm_hours": 0.0
+    }
+   },
+   "Scoring ProbSevere motion alone": {
+    "10": {
+     "turns": 43,
+     "caught": 24,
+     "calls": 392,
+     "true": 29,
+     "small": 88,
+     "false": 100,
+     "cannot_tell": 175,
+     "share_caught": 0.56,
+     "share_true": 0.13,
+     "delay_min": 11.5,
+     "false_per_100_storm_hours": 21.4
+    },
+    "15": {
+     "turns": 43,
+     "caught": 19,
+     "calls": 314,
+     "true": 22,
+     "small": 68,
+     "false": 78,
+     "cannot_tell": 146,
+     "share_caught": 0.44,
+     "share_true": 0.13,
+     "delay_min": 14.9,
+     "false_per_100_storm_hours": 16.7
+    },
+    "20": {
+     "turns": 43,
+     "caught": 15,
+     "calls": 229,
+     "true": 17,
+     "small": 51,
+     "false": 52,
+     "cannot_tell": 109,
+     "share_caught": 0.35,
+     "share_true": 0.14,
+     "delay_min": 10.9,
+     "false_per_100_storm_hours": 11.1
+    },
+    "25": {
+     "turns": 43,
+     "caught": 14,
+     "calls": 168,
+     "true": 15,
+     "small": 34,
+     "false": 40,
+     "cannot_tell": 79,
+     "share_caught": 0.33,
+     "share_true": 0.17,
+     "delay_min": 10.7,
+     "false_per_100_storm_hours": 8.6
+    },
+    "30": {
+     "turns": 43,
+     "caught": 10,
+     "calls": 114,
+     "true": 11,
+     "small": 23,
+     "false": 23,
+     "cannot_tell": 57,
+     "share_caught": 0.23,
+     "share_true": 0.19,
+     "delay_min": 10.5,
+     "false_per_100_storm_hours": 4.9
+    },
+    "35": {
+     "turns": 43,
+     "caught": 5,
+     "calls": 83,
+     "true": 6,
+     "small": 22,
+     "false": 13,
+     "cannot_tell": 42,
+     "share_caught": 0.12,
+     "share_true": 0.15,
+     "delay_min": 4.6,
+     "false_per_100_storm_hours": 2.8
+    }
+   }
+  }
+ },
+ "rotation": {
+  "Tuning": {
+   "ProbTor alone": {
+    "tornadoes": 36,
+    "found": 8,
+    "alerts": 43,
+    "false": 35,
+    "false_share": 0.81,
+    "lead_min": 32.4,
+    "mean_lead_all": 7.9,
+    "warned": 24,
+    "warn_lead_min": 15.0,
+    "before_warning_min": 18.9
+   },
+   "with rising low-level rotation": {
+    "tornadoes": 36,
+    "found": 10,
+    "alerts": 43,
+    "false": 36,
+    "false_share": 0.84,
+    "lead_min": 44.9,
+    "mean_lead_all": 11.6,
+    "warned": 24,
+    "warn_lead_min": 15.0,
+    "before_warning_min": 29.4
+   },
+   "with a tight Level II couplet": {
+    "tornadoes": 36,
+    "found": 11,
+    "alerts": 70,
+    "false": 62,
+    "false_share": 0.89,
+    "lead_min": 26.9,
+    "mean_lead_all": 9.2,
+    "warned": 24,
+    "warn_lead_min": 15.0,
+    "before_warning_min": 4.8
+   },
+   "with a right turn": {
+    "tornadoes": 36,
+    "found": 8,
+    "alerts": 44,
+    "false": 36,
+    "false_share": 0.82,
+    "lead_min": 32.4,
+    "mean_lead_all": 7.9,
+    "warned": 24,
+    "warn_lead_min": 15.0,
+    "before_warning_min": 18.9
+   },
+   "verdict": {
+    "with rising low-level rotation": {
+     "probtor_limit": 30,
+     "base": {
+      "tornadoes": 36,
+      "found": 8,
+      "alerts": 53,
+      "false": 47,
+      "false_share": 0.89,
+      "lead_min": 36.3,
+      "mean_lead_all": 8.4,
+      "warned": 24,
+      "warn_lead_min": 15.0,
+      "before_warning_min": 22.8
+     },
+     "more_found": 2,
+     "more_median_lead": 8.6,
+     "passed": true
+    },
+    "with a tight Level II couplet": {
+     "probtor_limit": 15,
+     "base": {
+      "tornadoes": 36,
+      "found": 10,
+      "alerts": 74,
+      "false": 67,
+      "false_share": 0.91,
+      "lead_min": 47.9,
+      "mean_lead_all": 11.0,
+      "warned": 24,
+      "warn_lead_min": 15.0,
+      "before_warning_min": 23.4
+     },
+     "more_found": 1,
+     "more_median_lead": -21.0,
+     "passed": true
+    },
+    "with a right turn": {
+     "probtor_limit": 30,
+     "base": {
+      "tornadoes": 36,
+      "found": 8,
+      "alerts": 53,
+      "false": 47,
+      "false_share": 0.89,
+      "lead_min": 36.3,
+      "mean_lead_all": 8.4,
+      "warned": 24,
+      "warn_lead_min": 15.0,
+      "before_warning_min": 22.8
+     },
+     "more_found": 0,
+     "more_median_lead": -3.9,
+     "passed": false
+    }
+   },
+   "sweep": {
+    "3": {
+     "tornadoes": 36,
+     "found": 14,
+     "alerts": 229,
+     "false": 217,
+     "false_share": 0.95,
+     "lead_min": 60.0,
+     "mean_lead_all": 18.8,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 31.5
+    },
+    "5": {
+     "tornadoes": 36,
+     "found": 12,
+     "alerts": 148,
+     "false": 136,
+     "false_share": 0.92,
+     "lead_min": 60.0,
+     "mean_lead_all": 16.5,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 30.5
+    },
+    "8": {
+     "tornadoes": 36,
+     "found": 13,
+     "alerts": 109,
+     "false": 98,
+     "false_share": 0.9,
+     "lead_min": 54.8,
+     "mean_lead_all": 15.5,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 28.9
+    },
+    "10": {
+     "tornadoes": 36,
+     "found": 12,
+     "alerts": 94,
+     "false": 86,
+     "false_share": 0.91,
+     "lead_min": 55.9,
+     "mean_lead_all": 15.2,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 29.4
+    },
+    "15": {
+     "tornadoes": 36,
+     "found": 10,
+     "alerts": 74,
+     "false": 67,
+     "false_share": 0.91,
+     "lead_min": 47.9,
+     "mean_lead_all": 11.0,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 23.4
+    },
+    "20": {
+     "tornadoes": 36,
+     "found": 10,
+     "alerts": 66,
+     "false": 59,
+     "false_share": 0.89,
+     "lead_min": 30.9,
+     "mean_lead_all": 9.1,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 14.9
+    },
+    "25": {
+     "tornadoes": 36,
+     "found": 9,
+     "alerts": 60,
+     "false": 53,
+     "false_share": 0.88,
+     "lead_min": 32.8,
+     "mean_lead_all": 8.5,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 22.8
+    },
+    "30": {
+     "tornadoes": 36,
+     "found": 8,
+     "alerts": 53,
+     "false": 47,
+     "false_share": 0.89,
+     "lead_min": 36.3,
+     "mean_lead_all": 8.4,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 22.8
+    },
+    "40": {
+     "tornadoes": 36,
+     "found": 8,
+     "alerts": 43,
+     "false": 35,
+     "false_share": 0.81,
+     "lead_min": 32.4,
+     "mean_lead_all": 7.9,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 18.9
+    },
+    "50": {
+     "tornadoes": 36,
+     "found": 8,
+     "alerts": 31,
+     "false": 25,
+     "false_share": 0.81,
+     "lead_min": 32.4,
+     "mean_lead_all": 7.8,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 18.9
+    },
+    "60": {
+     "tornadoes": 36,
+     "found": 8,
+     "alerts": 25,
+     "false": 19,
+     "false_share": 0.76,
+     "lead_min": 30.4,
+     "mean_lead_all": 7.6,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 16.9
+    }
+   },
+   "by_version": {
+    "ProbSevere": {
+     "tornadoes": 36,
+     "found": 8,
+     "alerts": 43,
+     "false": 35,
+     "false_share": 0.81,
+     "lead_min": 32.4,
+     "mean_lead_all": 7.9,
+     "warned": 24,
+     "warn_lead_min": 15.0,
+     "before_warning_min": 18.9
+    }
+   }
+  },
+  "Scoring": {
+   "ProbTor alone": {
+    "tornadoes": 47,
+    "found": 20,
+    "alerts": 34,
+    "false": 24,
+    "false_share": 0.71,
+    "lead_min": 37.3,
+    "mean_lead_all": 15.4,
+    "warned": 33,
+    "warn_lead_min": 22.0,
+    "before_warning_min": 13.8
+   },
+   "with rising low-level rotation": {
+    "tornadoes": 47,
+    "found": 20,
+    "alerts": 67,
+    "false": 54,
+    "false_share": 0.81,
+    "lead_min": 37.3,
+    "mean_lead_all": 15.0,
+    "warned": 33,
+    "warn_lead_min": 22.0,
+    "before_warning_min": 10.0
+   },
+   "with a tight Level II couplet": {
+    "tornadoes": 47,
+    "found": 20,
+    "alerts": 74,
+    "false": 62,
+    "false_share": 0.84,
+    "lead_min": 40.3,
+    "mean_lead_all": 16.3,
+    "warned": 33,
+    "warn_lead_min": 22.0,
+    "before_warning_min": 16.8
+   },
+   "with a right turn": {
+    "tornadoes": 47,
+    "found": 20,
+    "alerts": 39,
+    "false": 29,
+    "false_share": 0.74,
+    "lead_min": 37.3,
+    "mean_lead_all": 15.8,
+    "warned": 33,
+    "warn_lead_min": 22.0,
+    "before_warning_min": 13.8
+   },
+   "verdict": {
+    "with rising low-level rotation": {
+     "probtor_limit": 20,
+     "base": {
+      "tornadoes": 47,
+      "found": 20,
+      "alerts": 68,
+      "false": 57,
+      "false_share": 0.84,
+      "lead_min": 40.3,
+      "mean_lead_all": 16.2,
+      "warned": 33,
+      "warn_lead_min": 22.0,
+      "before_warning_min": 16.8
+     },
+     "more_found": 0,
+     "more_median_lead": -3.0,
+     "passed": false
+    },
+    "with a tight Level II couplet": {
+     "probtor_limit": 15,
+     "base": {
+      "tornadoes": 47,
+      "found": 21,
+      "alerts": 96,
+      "false": 82,
+      "false_share": 0.85,
+      "lead_min": 40.8,
+      "mean_lead_all": 17.8,
+      "warned": 33,
+      "warn_lead_min": 22.0,
+      "before_warning_min": 16.8
+     },
+     "more_found": -1,
+     "more_median_lead": -0.5,
+     "passed": false
+    },
+    "with a right turn": {
+     "probtor_limit": 30,
+     "base": {
+      "tornadoes": 47,
+      "found": 20,
+      "alerts": 46,
+      "false": 35,
+      "false_share": 0.76,
+      "lead_min": 38.3,
+      "mean_lead_all": 16.1,
+      "warned": 33,
+      "warn_lead_min": 22.0,
+      "before_warning_min": 16.8
+     },
+     "more_found": 0,
+     "more_median_lead": -1.0,
+     "passed": false
+    }
+   },
+   "sweep": {
+    "3": {
+     "tornadoes": 47,
+     "found": 22,
+     "alerts": 278,
+     "false": 258,
+     "false_share": 0.93,
+     "lead_min": 60.0,
+     "mean_lead_all": 22.0,
+     "warned": 33,
+     "warn_lead_min": 22.0,
+     "before_warning_min": 25.9
+    },
+    "5": {
+     "tornadoes": 47,
+     "found": 21,
+     "alerts": 205,
+     "false": 189,
+     "false_share": 0.92,
+     "lead_min": 47.8,
+     "mean_lead_all": 18.6,
+     "warned": 33,
+     "warn_lead_min": 22.0,
+     "before_warning_min": 19.0
+    },
+    "8": {
+     "tornadoes": 47,
+     "found": 22,
+     "alerts": 145,
+     "false": 129,
+     "false_share": 0.89,
+     "lead_min": 46.9,
+     "mean_lead_all": 19.3,
+     "warned": 33,
+     "warn_lead_min": 22.0,
+     "before_warning_min": 16.4
+    },
+    "10": {
+     "tornadoes": 47,
+     "found": 21,
+     "alerts": 125,
+     "false": 111,
+     "false_share": 0.89,
+     "lead_min": 47.9,
+     "mean_lead_all": 18.6,
+     "warned": 33,
+     "warn_lead_min": 22.0,
+     "before_warning_min": 19.0
+    },
+    "15": {
+     "tornadoes": 47,
+     "found": 21,
+     "alerts": 96,
+     "false": 82,
+     "false_share": 0.85,
+     "lead_min": 40.8,
+     "mean_lead_all": 17.8,
+     "warned": 33,
+     "warn_lead_min": 22.0,
+     "before_warning_min": 16.8
+    },
+    "20": {
+     "tornadoes": 47,
+     "found": 20,
+     "alerts": 68,
+     "false": 57,
+     "false_share": 0.84,
+     "lead_min": 40.3,
+     "mean_lead_all": 16.2,
+     "warned": 33,
+     "warn_lead_min": 22.0,
+     "before_warning_min": 16.8
+    },
+    "25": {
+     "tornadoes": 47,
+     "found": 20,
+     "alerts": 55,
+     "false": 44,
+     "false_share": 0.8,
+     "lead_min": 39.3,
+     "mean_lead_all": 16.2,
+     "warned": 33,
+     "warn_lead_min": 22.0,
+     "before_warning_min": 16.8
+    },
+    "30": {
+     "tornadoes": 47,
+     "found": 20,
+     "alerts": 46,
+     "false": 35,
+     "false_share": 0.76,
+     "lead_min": 38.3,
+     "mean_lead_all": 16.1,
+     "warned": 33,
+     "warn_lead_min": 22.0,
+     "before_warning_min": 16.8
+    },
+    "40": {
+     "tornadoes": 47,
+     "found": 20,
+     "alerts": 34,
+     "false": 24,
+     "false_share": 0.71,
+     "lead_min": 37.3,
+     "mean_lead_all": 15.4,
+     "warned": 33,
+     "warn_lead_min": 22.0,
+     "before_warning_min": 13.8
+    },
+    "50": {
+     "tornadoes": 47,
+     "found": 20,
+     "alerts": 25,
+     "false": 15,
+     "false_share": 0.6,
+     "lead_min": 33.8,
+     "mean_lead_all": 14.2,
+     "warned": 33,
+     "warn_lead_min": 22.0,
+     "before_warning_min": 10.0
+    },
+    "60": {
+     "tornadoes": 47,
+     "found": 17,
+     "alerts": 18,
+     "false": 10,
+     "false_share": 0.56,
+     "lead_min": 35.8,
+     "mean_lead_all": 12.1,
+     "warned": 33,
+     "warn_lead_min": 22.0,
+     "before_warning_min": 4.8
+    }
+   },
+   "by_version": {
+    "ProbSevere": {
+     "tornadoes": 35,
+     "found": 20,
+     "alerts": 31,
+     "false": 21,
+     "false_share": 0.68,
+     "lead_min": 37.3,
+     "mean_lead_all": 20.7,
+     "warned": 26,
+     "warn_lead_min": 26.0,
+     "before_warning_min": 13.8
+    },
+    "ProbSevere 3.0": {
+     "tornadoes": 12,
+     "found": 0,
+     "alerts": 3,
+     "false": 3,
+     "false_share": 1.0,
+     "lead_min": null,
+     "mean_lead_all": 0.0,
+     "warned": 7,
+     "warn_lead_min": 6.5,
+     "before_warning_min": null
+    }
+   }
+  },
+  "false_by_day": {
+   "2026-04-23-DMX": 1,
+   "2024-04-26-OAX": 3,
+   "2022-06-07-TOP": 5,
+   "2026-08-12-OAX": 1,
+   "2025-04-28-MPX": 10,
+   "2023-05-09-TOP": 3,
+   "2026-06-09-GID": 1
+  },
+  "alerts_by_day": {
+   "2026-04-23-DMX": 1,
+   "2024-04-26-OAX": 12,
+   "2022-06-07-TOP": 5,
+   "2026-08-12-OAX": 1,
+   "2025-04-28-MPX": 11,
+   "2023-05-09-TOP": 3,
+   "2026-06-09-GID": 1
+  },
+  "tornadoes": [
+   {
+    "day": "2022-06-07-TOP",
+    "start": "02:42",
+    "ef": "EF0",
+    "lead": null,
+    "warning_lead": null
+   },
+   {
+    "day": "2022-06-07-TOP",
+    "start": "03:15",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": null
+   },
+   {
+    "day": "2022-06-07-TOP",
+    "start": "04:02",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": 22
+   },
+   {
+    "day": "2022-06-07-TOP",
+    "start": "06:10",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": null
+   },
+   {
+    "day": "2022-06-07-TOP",
+    "start": "06:21",
+    "ef": "EF0",
+    "lead": null,
+    "warning_lead": null
+   },
+   {
+    "day": "2022-06-07-TOP",
+    "start": "06:24",
+    "ef": "EF0",
+    "lead": null,
+    "warning_lead": null
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "18:32",
+    "ef": "EF2",
+    "lead": 12,
+    "warning_lead": 31
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "19:04",
+    "ef": "EF2",
+    "lead": 44,
+    "warning_lead": 26
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "19:51",
+    "ef": "EF1",
+    "lead": 49,
+    "warning_lead": null
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "19:52",
+    "ef": "EF3",
+    "lead": 38,
+    "warning_lead": 21
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "19:57",
+    "ef": "EF1",
+    "lead": 43,
+    "warning_lead": 26
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "20:03",
+    "ef": "EF0",
+    "lead": 49,
+    "warning_lead": 32
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "20:12",
+    "ef": "EF1",
+    "lead": 58,
+    "warning_lead": 41
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "20:30",
+    "ef": "EF4",
+    "lead": 60,
+    "warning_lead": 27
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "21:07",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": 2
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "21:52",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": 33
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "21:52",
+    "ef": "EF1",
+    "lead": 30,
+    "warning_lead": 30
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "21:54",
+    "ef": "EF3",
+    "lead": 36,
+    "warning_lead": 28
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "21:59",
+    "ef": "EF0",
+    "lead": 37,
+    "warning_lead": 37
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:08",
+    "ef": "EF3",
+    "lead": 8,
+    "warning_lead": 9
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:16",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": -1
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:17",
+    "ef": "EF0",
+    "lead": 5,
+    "warning_lead": 22
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:23",
+    "ef": "EF1",
+    "lead": 11,
+    "warning_lead": 28
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:25",
+    "ef": "EF3",
+    "lead": 25,
+    "warning_lead": 26
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:40",
+    "ef": "EF1",
+    "lead": 60,
+    "warning_lead": 15
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "23:28",
+    "ef": "EF2",
+    "lead": 60,
+    "warning_lead": 50
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "23:49",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": null
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "23:52",
+    "ef": "EF2",
+    "lead": 52,
+    "warning_lead": 31
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "22:38",
+    "ef": "EF0",
+    "lead": null,
+    "warning_lead": 18
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "22:52",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": 8
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "00:32",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": null
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "00:44",
+    "ef": "EF1",
+    "lead": 20,
+    "warning_lead": 6
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "00:55",
+    "ef": "EF0",
+    "lead": 31,
+    "warning_lead": 17
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "01:07",
+    "ef": "EF0",
+    "lead": null,
+    "warning_lead": 5
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "01:13",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": 11
+   },
+   {
+    "day": "2026-04-23-DMX",
+    "start": "21:52",
+    "ef": "EFU",
+    "lead": null,
+    "warning_lead": null
+   },
+   {
+    "day": "2026-04-23-DMX",
+    "start": "22:34",
+    "ef": "EF0",
+    "lead": null,
+    "warning_lead": 30
+   },
+   {
+    "day": "2026-04-23-DMX",
+    "start": "23:17",
+    "ef": "EF0",
+    "lead": null,
+    "warning_lead": null
+   },
+   {
+    "day": "2026-04-23-DMX",
+    "start": "00:20",
+    "ef": "EF0",
+    "lead": null,
+    "warning_lead": 4
+   },
+   {
+    "day": "2026-04-23-DMX",
+    "start": "00:58",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": null
+   },
+   {
+    "day": "2026-04-23-DMX",
+    "start": "01:42",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": 3
+   },
+   {
+    "day": "2026-06-05-OAX",
+    "start": "04:13",
+    "ef": "EF0",
+    "lead": null,
+    "warning_lead": 2
+   },
+   {
+    "day": "2026-06-29-FSD",
+    "start": "05:16",
+    "ef": "EF0",
+    "lead": null,
+    "warning_lead": null
+   },
+   {
+    "day": "2026-08-12-OAX",
+    "start": "07:38",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": -3
+   },
+   {
+    "day": "2026-08-12-OAX",
+    "start": "07:50",
+    "ef": "EF0",
+    "lead": null,
+    "warning_lead": 9
+   },
+   {
+    "day": "2026-08-12-OAX",
+    "start": "07:56",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": 15
+   },
+   {
+    "day": "2026-08-12-OAX",
+    "start": "08:04",
+    "ef": "EF1",
+    "lead": null,
+    "warning_lead": 23
+   }
+  ]
+ },
+ "debris": {
+  "Tuning": {
+   "low": {
+    "paths": 40,
+    "true": 7,
+    "near": 2,
+    "false": 31,
+    "share_true": 0.18,
+    "share_true_or_near": 0.23,
+    "ef2_found": "6/6",
+    "all_found": "8/29",
+    "ef1_found": "1/15"
+   },
+   "medium": {
+    "paths": 7,
+    "true": 5,
+    "near": 1,
+    "false": 1,
+    "share_true": 0.83,
+    "share_true_or_near": 0.86,
+    "ef2_found": "5/6",
+    "all_found": "7/29",
+    "ef1_found": "1/15"
+   },
+   "high": {
+    "paths": 5,
+    "true": 4,
+    "near": 1,
+    "false": 0,
+    "share_true": 1.0,
+    "share_true_or_near": 1.0,
+    "ef2_found": "5/6",
+    "all_found": "6/29",
+    "ef1_found": "0/15"
+   },
+   "low_false_by_day": {
+    "2023-06-29-DVN": 8,
+    "2022-03-05-DMX": 3,
+    "2022-05-30-DLH": 1,
+    "2024-04-27-ICT": 5,
+    "2024-05-24-DVN": 13,
+    "2023-07-28-ARX": 1
+   },
+   "refused": {
+    "weak rotation": 871,
+    "low CC all around (dust, insects, birds or weak echo)": 161,
+    "too small": 86,
+    "one ray only (interference)": 50,
+    "at the edge of the storm, too little rain echo around it": 49,
+    "same spot in earlier scans (wind farm or clutter)": 36,
+    "looks like insects or big wet hail (high ZDR)": 16,
+    "too far from the radar": 3
+   }
+  },
+  "Scoring": {
+   "low": {
+    "paths": 32,
+    "true": 12,
+    "near": 0,
+    "false": 20,
+    "share_true": 0.38,
+    "share_true_or_near": 0.38,
+    "ef2_found": "5/8",
+    "all_found": "14/44",
+    "ef1_found": "7/21"
+   },
+   "medium": {
+    "paths": 11,
+    "true": 8,
+    "near": 0,
+    "false": 3,
+    "share_true": 0.73,
+    "share_true_or_near": 0.73,
+    "ef2_found": "4/8",
+    "all_found": "7/44",
+    "ef1_found": "3/21"
+   },
+   "high": {
+    "paths": 8,
+    "true": 7,
+    "near": 0,
+    "false": 1,
+    "share_true": 0.88,
+    "share_true_or_near": 0.88,
+    "ef2_found": "4/8",
+    "all_found": "6/44",
+    "ef1_found": "2/21"
+   },
+   "low_false_by_day": {
+    "2025-04-28-MPX": 2,
+    "2026-06-05-OAX": 7,
+    "2023-05-09-TOP": 6,
+    "2026-06-09-GID": 1,
+    "2026-06-29-FSD": 4
+   },
+   "refused": {
+    "weak rotation": 1345,
+    "low CC all around (dust, insects, birds or weak echo)": 286,
+    "same spot in earlier scans (wind farm or clutter)": 194,
+    "too small": 65,
+    "at the edge of the storm, too little rain echo around it": 34,
+    "beam in or near the melting layer": 18,
+    "one ray only (interference)": 12,
+    "looks like insects or big wet hail (high ZDR)": 8,
+    "too far from the radar": 4
+   }
+  },
+  "tornadoes": [
+   {
+    "day": "2026-04-23-DMX",
+    "start": "21:52",
+    "ef": "EFU",
+    "beam_km": 1.7,
+    "found": false
+   },
+   {
+    "day": "2026-04-23-DMX",
+    "start": "22:34",
+    "ef": "EF0",
+    "beam_km": 1.6,
+    "found": false
+   },
+   {
+    "day": "2026-04-23-DMX",
+    "start": "23:17",
+    "ef": "EF0",
+    "beam_km": 2.0,
+    "found": false
+   },
+   {
+    "day": "2026-04-23-DMX",
+    "start": "00:20",
+    "ef": "EF0",
+    "beam_km": 0.5,
+    "found": false
+   },
+   {
+    "day": "2026-04-23-DMX",
+    "start": "00:58",
+    "ef": "EF1",
+    "beam_km": 2.9,
+    "found": false
+   },
+   {
+    "day": "2026-04-23-DMX",
+    "start": "01:42",
+    "ef": "EF1",
+    "beam_km": 1.3,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "18:32",
+    "ef": "EF2",
+    "beam_km": 1.9,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "19:04",
+    "ef": "EF2",
+    "beam_km": 2.5,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "19:51",
+    "ef": "EF1",
+    "beam_km": 0.8,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "19:52",
+    "ef": "EF3",
+    "beam_km": 0.6,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "19:57",
+    "ef": "EF1",
+    "beam_km": 0.5,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "20:03",
+    "ef": "EF0",
+    "beam_km": 0.5,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "20:12",
+    "ef": "EF1",
+    "beam_km": 0.3,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "20:30",
+    "ef": "EF4",
+    "beam_km": 0.1,
+    "found": true,
+    "after_start_min": 17,
+    "after_observed_min": 28
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "21:07",
+    "ef": "EF1",
+    "beam_km": 1.2,
+    "found": true,
+    "after_start_min": 17,
+    "after_observed_min": 7
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "21:52",
+    "ef": "EF1",
+    "beam_km": 0.7,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "21:52",
+    "ef": "EF1",
+    "beam_km": 0.9,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "21:54",
+    "ef": "EF3",
+    "beam_km": 0.5,
+    "found": true,
+    "after_start_min": 13,
+    "after_observed_min": 5
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "21:59",
+    "ef": "EF0",
+    "beam_km": 0.9,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:08",
+    "ef": "EF3",
+    "beam_km": 0.7,
+    "found": true,
+    "after_start_min": 11,
+    "after_observed_min": 20
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:16",
+    "ef": "EF1",
+    "beam_km": 1.7,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:17",
+    "ef": "EF0",
+    "beam_km": 1.1,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:23",
+    "ef": "EF1",
+    "beam_km": 1.2,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:25",
+    "ef": "EF3",
+    "beam_km": 1.2,
+    "found": true,
+    "after_start_min": 7,
+    "after_observed_min": 14
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "22:40",
+    "ef": "EF1",
+    "beam_km": 0.8,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "23:28",
+    "ef": "EF2",
+    "beam_km": 1.8,
+    "found": false
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "23:49",
+    "ef": "EF1",
+    "beam_km": 1.8,
+    "found": true,
+    "after_start_min": 17,
+    "after_observed_min": 42
+   },
+   {
+    "day": "2024-04-26-OAX",
+    "start": "23:52",
+    "ef": "EF2",
+    "beam_km": 1.3,
+    "found": false
+   },
+   {
+    "day": "2022-06-07-TOP",
+    "start": "02:42",
+    "ef": "EF0",
+    "beam_km": 0.7,
+    "found": false
+   },
+   {
+    "day": "2022-06-07-TOP",
+    "start": "03:15",
+    "ef": "EF1",
+    "beam_km": 1.4,
+    "found": false
+   },
+   {
+    "day": "2022-06-07-TOP",
+    "start": "04:02",
+    "ef": "EF1",
+    "beam_km": 1.4,
+    "found": false
+   },
+   {
+    "day": "2022-06-07-TOP",
+    "start": "06:10",
+    "ef": "EF1",
+    "beam_km": 0.4,
+    "found": false
+   },
+   {
+    "day": "2022-06-07-TOP",
+    "start": "06:21",
+    "ef": "EF0",
+    "beam_km": 0.5,
+    "found": false
+   },
+   {
+    "day": "2022-06-07-TOP",
+    "start": "06:24",
+    "ef": "EF0",
+    "beam_km": 0.5,
+    "found": false
+   },
+   {
+    "day": "2026-08-12-OAX",
+    "start": "07:38",
+    "ef": "EF1",
+    "beam_km": 1.6,
+    "found": false
+   },
+   {
+    "day": "2026-08-12-OAX",
+    "start": "07:50",
+    "ef": "EF0",
+    "beam_km": 1.3,
+    "found": false
+   },
+   {
+    "day": "2026-08-12-OAX",
+    "start": "07:56",
+    "ef": "EF1",
+    "beam_km": 1.2,
+    "found": false
+   },
+   {
+    "day": "2026-08-12-OAX",
+    "start": "08:04",
+    "ef": "EF1",
+    "beam_km": 1.2,
+    "found": false
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "22:38",
+    "ef": "EF0",
+    "beam_km": 0.9,
+    "found": false
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "22:52",
+    "ef": "EF1",
+    "beam_km": 1.0,
+    "found": false
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "00:32",
+    "ef": "EF1",
+    "beam_km": 1.3,
+    "found": true,
+    "after_start_min": 8
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "00:44",
+    "ef": "EF1",
+    "beam_km": 1.3,
+    "found": false
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "00:55",
+    "ef": "EF0",
+    "beam_km": 1.3,
+    "found": false
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "01:07",
+    "ef": "EF0",
+    "beam_km": 1.3,
+    "found": false
+   },
+   {
+    "day": "2025-04-28-MPX",
+    "start": "01:13",
+    "ef": "EF1",
+    "beam_km": 1.4,
+    "found": false
+   },
+   {
+    "day": "2026-06-05-OAX",
+    "start": "04:13",
+    "ef": "EF0",
+    "beam_km": 1.7,
+    "found": false
+   },
+   {
+    "day": "2026-06-29-FSD",
+    "start": "05:16",
+    "ef": "EF0",
+    "beam_km": 1.7,
+    "found": false
+   }
+  ],
+  "known_after_start_min": 13.0,
+  "known_after_observed_min": 17.0,
+  "false_list": [
+   {
+    "day": "2023-05-09-TOP",
+    "time": "16:55",
+    "radar": "KUEX",
+    "looks": 4,
+    "rating": "medium",
+    "cc": 0.61,
+    "beam_km": 1.9
+   },
+   {
+    "day": "2023-05-09-TOP",
+    "time": "17:20",
+    "radar": "KUEX",
+    "looks": 5,
+    "rating": "high",
+    "cc": 0.21,
+    "beam_km": 2.3
+   },
+   {
+    "day": "2023-05-09-TOP",
+    "time": "17:59",
+    "radar": "KUEX",
+    "looks": 2,
+    "rating": "medium",
+    "cc": 0.46,
+    "beam_km": 1.9
+   }
+  ]
+ }
+}
