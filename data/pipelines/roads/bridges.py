@@ -61,6 +61,9 @@ def fetch(ctx: BuildContext) -> list[dict]:
             lon, lat = g[0], g[1]
         if not lat or not lon:
             continue
+        if not ctx.state.near(lon, lat):
+            log.warning("Bridge %s left out: its position (%s, %s) isn't in %s", p.get("STRUCTURE_NUMBER_008"), lat, lon, ctx.state.name)
+            continue
         under = str(p.get("SERVICE_UND_042B") or "").strip()
         year = int(p["YEAR_BUILT_027"]) if str(p.get("YEAR_BUILT_027") or "").isdigit() else None
         rebuilt = int(p["YEAR_RECONSTRUCTED_106"]) if str(p.get("YEAR_RECONSTRUCTED_106") or "").isdigit() else None
