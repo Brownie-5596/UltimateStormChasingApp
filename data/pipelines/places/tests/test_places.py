@@ -75,6 +75,11 @@ def test_unnamed_shape_next_to_a_named_station_is_the_same_place():
     assert [p.id for p in stations.merge(osm, [])] == ["n1", "n3", "n4"]         # two unnamed ones: can't tell, both stay
 
 
+def test_two_shapes_of_one_station_count_once():
+    osm = [gas("n1", -100.0, 48.0, name="Gastrak"), gas("n2", -100.0008, 48.0, name="Gastrak"), gas("n3", -100.0, 48.0005, name="Joe's")]
+    assert [p.id for p in stations.merge(osm, [])] == ["n1", "n3"]
+
+
 def test_store_that_doesnt_say_it_sells_fuel_isnt_added():
     c = chain("x", -101, 48, brand="Yesway")
     c.sells_fuel = False

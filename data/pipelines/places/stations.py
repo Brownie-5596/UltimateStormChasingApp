@@ -99,6 +99,15 @@ def merge(osm: list[Place], chains: list[Chain]) -> list[Place]:
     before = len(out)
     out = [p for p in out if named(p) or not near.within(p.lon, p.lat, UNNAMED_M)]
     log.info("Left out %d unnamed shapes next to a named station", before - len(out))
+    # The same goes for two shapes of the same name (the store and its pumps, or the map and the chain's list).
+    name = lambda p: p.extra["chain"].brand if "chain" in p.extra else p.tags.get("brand") or p.tags.get("name") or ""  # noqa: E731
+    near, gone = Near(out, lambda p: (p.lon, p.lat)), set()
+    for p in out:
+        if p.id not in gone:
+            gone |= {q.id for _, q in near.within(p.lon, p.lat, UNNAMED_M)
+                     if q.id != p.id and "chain" not in q.extra and same_brand(name(p), name(q))}
+    out = [p for p in out if p.id not in gone]
+    log.info("Left out %d second shapes of the same station", len(gone))
     log.info("Gas stations: %d (%d from OSM, %d matched to a chain list, %d only on a chain list)", len(out), len(osm),
              matched, added)
     return out
