@@ -20,7 +20,7 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 3C initiation detector | feat/14-initiation-detector | DONE: PR #59 merged (weak results) | – | – |
 | 3D initiation timing | feat/15-initiation-timing | DONE: PR #53 merged; panel fix #57 rides in #56 | – | – |
 | 3E damage finder | feat/16-damage-finder | DONE: PR #58 merged (ties with storm reports) | – | – |
-| 3F storm watch (spec 25) | feat/25-storm-watch | running | PR | – |
+| 3F storm watch (spec 25) | feat/25-storm-watch | PR #62 ready (no part passed its marks; research only, nothing live) | merge right after #56, not before (keeps #56 current) | #56 |
 | 3G trusted sources (spec 26) | feat/26-trusted-sources | running | Mac build after #56 merges, PR | – |
 
 ## Rules for lanes
@@ -46,3 +46,4 @@ shared two-slot queue so lanes don't overload the machine.
 - A push that only merges docs or data doesn't start a Mac build; start it by hand (build-ios.yml dispatch).
 - 10:40 PM: release page moves past 0.3.73; the exact file was sent to the owner in chat. This session can't create releases.
 - 11:50 PM: SAFETY FIXES WAITING FOR A MAC: PR #56 (fix/24-stop-position 9299c0a, holds #57 and #60 too). Merge, check main, tell the owner.
+- 11:55 PM: IEM archived warnings give only each warning's first version; live feed checked against N W S, fine, so the radio's backup isn't affected. 2E told to redo replay warnings.
