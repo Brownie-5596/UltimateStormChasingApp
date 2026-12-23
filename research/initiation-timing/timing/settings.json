@@ -1,0 +1,8 @@
+{
+ "field": "refc",
+ "limit": 40,
+ "pixels": 9,
+ "share": 0.25,
+ "correction_minutes": 0,
+ "widen_hours": 1
+}

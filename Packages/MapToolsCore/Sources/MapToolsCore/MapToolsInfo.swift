@@ -100,7 +100,7 @@ public struct ToolRoutesLayer: MapLayerModule {
     public let presets: Set<String> = ["chase"]
     public let legend = [MapLegendItem("Route shown from Escape or Intercept", color: "#0A84FF"),
                          MapLegendItem("Its unpaved parts", color: "#FF9F0A", swatch: .dashed),
-                         MapLegendItem("Where the storm's core may be in the next hour", color: "#FF3B30", swatch: .fill)]
+                         MapLegendItem("Where the storm's danger area may be in the next hour", color: "#FF3B30", swatch: .fill)]
     let store: MapToolsStore
 
     public init(store: MapToolsStore) { self.store = store }
@@ -133,8 +133,15 @@ public struct ToolRoutesLayer: MapLayerModule {
                 for c in storm.motion == .moving ? storm.positions(at: now.addingTimeInterval(t)) : (t == 0 ? storm.points : []) {
                     let ring = stride(from: 0.0, to: 360, by: 15).map { Geo.destination(from: c, bearingDegrees: $0, miles: threat.radius(t)) }
                     b.shape(GeoShape(ring: ring), properties: ["kind": "threat"])
+                    // Its hook side: back and to the right.
+                    if storm.motion == .moving, let d = storm.towardDegrees {
+                        let miles = StormThreat.hookMiles + threat.radius(t) - StormThreat.coreMiles
+                        let side = [c] + stride(from: 90.0, through: 180, by: 15).map { Geo.destination(from: c, bearingDegrees: Geo.normalizeDegrees(d + $0), miles: miles) }
+                        b.shape(GeoShape(ring: side), properties: ["kind": "threat"])
+                    }
                 }
             }
+            if let edge = storm.outline(at: now) { b.shape(GeoShape(ring: edge), properties: ["kind": "threat"]) }
             if storm.motion == .moving, let a = storm.positions(at: now).first, let z = storm.positions(at: now.addingTimeInterval(3600)).first {
                 b.line([a, z], properties: ["kind": "path"])
             }
@@ -158,7 +165,7 @@ public struct ToolRoutesLayer: MapLayerModule {
         var best: (storm: TrackedStorm, miles: Double)?
         for s in store.storms where s.age(now: now) <= TrackedStorm.uselessAfter {
             let miles = s.positions(at: now).map { Geo.distanceMiles($0, point) }.min() ?? .infinity
-            guard miles <= 4 || s.polygon.map({ Geo.contains($0, point) }) ?? false else { continue }
+            guard miles <= 4 || s.outline(at: now).map({ Geo.contains(GeoShape(ring: $0), point) }) ?? false || s.polygon.map({ Geo.contains($0, point) }) ?? false else { continue }
             if miles < best?.miles ?? .infinity { best = (s, miles) }
         }
         guard let s = best?.storm else { return nil }
@@ -183,7 +190,7 @@ public struct ToolRoutesLayer: MapLayerModule {
                               legs: [], miles: line.miles.last ?? 0, seconds: (line.miles.last ?? 0) / ahead.speedMPH * 3600, milesBySurface: [:],
                               cautions: [], notChecked: [], edges: [])
             var worst: (w: StormSide.Warning, storm: TrackedStorm)?
-            for storm in store.storms where storm.age(now: ahead.time) <= Self.freshStorm && storm.positions(at: ahead.time).contains(where: { Geo.distanceMiles($0, ahead.position) < 40 }) {
+            for storm in store.storms where storm.age(now: ahead.time) <= Self.freshStorm && storm.positions(at: ahead.time).contains(where: { Geo.distanceMiles($0, ahead.position) < 60 }) {
                 if case .warnings(let w) = StormSide.check(drive, storm: storm, now: ahead.time), let first = w.first,
                    first.zone > worst?.w.zone ?? .front || worst == nil { worst = (first, storm) }
             }
@@ -192,7 +199,7 @@ public struct ToolRoutesLayer: MapLayerModule {
                 let what: String
                 switch w.zone {
                 case .hook: what = "goes into the back right side of a storm, where a tornado may be"
-                case .core: what = "goes into a storm's core"
+                case .core: what = "goes into or right next to a storm's core"
                 case .front: what = "crosses close in front of a storm"
                 }
                 out.append(DrivingAlert(id: "maptools.side.\(storm.id).\(w.zone.rawValue)", title: "\(w.zone.title) · \(min < 1 ? "now" : "\(min) min")",

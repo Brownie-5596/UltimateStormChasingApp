@@ -17,6 +17,7 @@ struct Grid {
         var flags: RoadFlags = []
         var name = ""
         var speed: UInt8 = 55
+        var kind = RoadKind.secondary
     }
 
     var size = 20
@@ -68,7 +69,7 @@ struct Grid {
         put(lat); put(lon); put(nodeFlags); put(a); put(b)
         put(roads.map { UInt32((hypot(Double($0.b.0 - $0.a.0), Double($0.b.1 - $0.a.1)) * 16093.44).rounded()) })
         put(roads.indices.map { UInt32($0 + 1) }); put(roads.map(\.flags.rawValue))
-        put(roads.map(\.surface.rawValue)); put(roads.map { _ in RoadKind.secondary.rawValue }); put(roads.map(\.speed))
+        put(roads.map(\.surface.rawValue)); put(roads.map(\.kind.rawValue)); put(roads.map(\.speed))
         put(roads.indices.map { UInt32($0 + 1) }); put([UInt32](repeating: 0, count: m + 1))
         put(nameStart); put(text + more)
         put(riverName); put(riverStart); put(rLat); put(rLon)
@@ -93,6 +94,22 @@ struct Grid {
 enum Fixtures {
     static func data(_ name: String) throws -> Data {
         try Data(contentsOf: XCTUnwrap(Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Fixtures")))
+    }
+
+    /// Real radar storms over the Plains and Midwest, cut from NOAA's archived ProbSevere files: at least 20% severe or 5%
+    /// tornado, with their outlines. Every 10 minutes of April 26-27, 2024, or 23:00 UTC on the 12 busiest days of April to July 2026.
+    static func outlines(_ name: String) throws -> [(time: Date, storms: [TrackedStorm])] {
+        struct File: Decodable { var time: Double; var cells: [Cell] }
+        struct Cell: Decodable { var id: String; var ps: Double, pt: Double, e: Double, s: Double; var ring: [[Double]] }
+        return try JSONDecoder().decode([File].self, from: data(name)).map { f in
+            let time = Date(timeIntervalSince1970: f.time)
+            return (time, f.cells.compactMap { c in
+                // Meters per second toward the east and the south.
+                let mph = hypot(c.e, c.s) * 2.23694, toward = Geo.normalizeDegrees(atan2(c.e, -c.s) * 180 / .pi)
+                return TrackedStorm.radar(id: "radar-\(c.id)", title: "Radar storm", outline: c.ring.map { GeoPoint(lat: $0[1], lon: $0[0]) }, time: time,
+                                          towardDegrees: mph < 1 ? nil : toward, speedMPH: mph, tornado: c.pt >= 20)
+            })
+        }
     }
 
     /// Real NWS tornado warnings and their updates: Omaha/Valley, April 26-27, 2024, and Grand Forks, June 20-21, 2025

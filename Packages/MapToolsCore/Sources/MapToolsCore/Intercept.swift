@@ -80,20 +80,22 @@ public struct InterceptPlan: Sendable {
         }
         let horizon = options.horizonMinutes * 60
         // The storm grows less certain with time; for choosing where to stand, stay out of its own core, not the whole cone.
-        let near = StormThreat(storm: storm, depart: now, coreMiles: StormSide.core)
+        let near = StormThreat(storm: storm, depart: now, coreMiles: StormThreat.middleMiles, hook: false)
         let reach = router.reach(from: origin, depart: now, heading: heading, maxSeconds: horizon, avoiding: near, margin: 300)
         let net = router.network
+        // A wide storm: stand outside its outline, not under it.
+        let stand = max(options.offsetMiles, near.rightReach + StormThreat.edgeMiles)
 
         // Every reachable junction near the line `offset` miles right of the path, with enough time to spare.
         struct Spot { var node: Int; var along: Double; var right: Double; var wait: Double; var score: Double }
         var bySlice: [Int: Spot] = [:]
         for n32 in reach.nodes {
             let n = Int(n32), p = net.point(node: n)
-            guard let r = threat.relative(p, at: now), r.along > 0, abs(r.right - options.offsetMiles) <= 2 else { continue }
+            guard let r = threat.relative(p, at: now), r.along > 0, abs(r.right - stand) <= 2 else { continue }
             let there = r.along / mph * 3600, t = Double(reach.seconds[n]), wait = there - t
             guard there <= horizon, wait >= options.marginMinutes * 60 else { continue }
             // One candidate for each 10 minutes of the storm's track: closest to the offset, on a good road, with ways out.
-            var score = abs(r.right - options.offsetMiles)
+            var score = abs(r.right - stand)
             var paved = false, ways = 0
             for e in net.edges(at: n) where router.conditions.blocked(net, Int(e)) == nil {
                 ways += 1
@@ -126,6 +128,18 @@ public struct InterceptPlan: Sendable {
             }
             found.append(Candidate(route: route, arrive: arrive, stormThere: there, offsetMiles: s.right,
                                    beforeSunset: sun.sunset.map { arrive < $0 }, sunset: sun.sunset, fuel: f, waysOut: out, cautions: cautions))
+        }
+        // What a closure or bad road changed.
+        if !found.isEmpty, !router.conditions.touched.isEmpty {
+            let open = router.withoutReports
+            let usual = open.reach(from: origin, depart: now, heading: heading, maxSeconds: horizon, avoiding: near, margin: 300)
+            for i in found.indices {
+                guard let node = reach.node(endingAt: found[i].route) else { continue }
+                found[i].route.avoids = router.left(found[i].route, usual: open.route(usual, to: node))
+            }
+        }
+        if router.isSideUnsure(origin, heading: heading) {
+            out.cautions.append("You may be on either side of \(router.roadName(origin.edge)), and the app can't tell while you're not moving. Check that you can start the way each route says.")
         }
         // Not two that are the same drive a few miles apart: keep the soonest, a middle one and the latest.
         if found.count > 4 { found = [found[0], found[found.count / 3], found[found.count * 2 / 3], found[found.count - 1]] }

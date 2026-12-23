@@ -11,12 +11,12 @@ public struct RoadConditions: Sendable {
     /// Closures and other blocks that couldn't (fully) be put on a road here. They're said with every route.
     public let unplaced: [RoadHazards.Item]
     /// Edge → what's there. Only edges a hazard touches.
-    let touched: [Int32: Touch]
+    private(set) var touched: [Int32: Touch]
     /// Nov 1 – Apr 30: seasonal roads are taken as closed.
     let seasonalClosed: Bool
     /// Per node: two separate ways out of it on roads you'd use. False on dead-end roads of any length, and in areas
     /// with a single road in.
-    let through: [Bool]
+    private(set) var through: [Bool]
 
     struct Touch: Hashable, Sendable {
         var blocked = false
@@ -34,7 +34,9 @@ public struct RoadConditions: Sendable {
         seasonalClosed = [11, 12, 1, 2, 3, 4].contains(cal.component(.month, from: now))
         var t: [Int32: Touch] = [:], lost: [RoadHazards.Item] = []
         for (i, item) in hazards.items.enumerated() {
-            let found = Self.roads(of: item, in: network)
+            var found = Self.roads(of: item, in: network)
+            // Near a state line the same road is in both states' files. What's true for one copy is true for the other.
+            if !item.lines.isEmpty || item.point != nil { found.edges = network.withCopies(found.edges) }
             if !found.complete, item.kind == .closures, item.effect != .mention { lost.append(item) }
             for e in found.edges {
                 var x = t[Int32(e)] ?? Touch()
@@ -52,6 +54,23 @@ public struct RoadConditions: Sendable {
         let (r, known, winter) = (rules, mudKnown, seasonalClosed)
         through = Self.throughNodes(network) { e in
             t[Int32(e)]?.blocked != true && Self.usable(network, e, rules: r, mudKnown: known, seasonalClosed: winter)
+        }
+    }
+
+    /// The same rules with no reports at all: only for saying what a report made the route avoid.
+    var withoutReports: RoadConditions {
+        var c = self
+        c.touched = [:]
+        return c
+    }
+
+    /// A gate closes farm tracks and small roads. On a highway or its ramps it's a snow gate, open until someone reports
+    /// the road closed.
+    private static func gateCloses(_ net: RoadNetwork, _ e: Int) -> Bool {
+        guard net.flags(edge: e).contains(.gate) else { return false }
+        switch net.kind(edge: e) {
+        case .motorway, .trunk, .primary, .secondary, .motorwayLink, .trunkLink, .primaryLink, .secondaryLink: return false
+        default: return net.highways(edge: e).isEmpty
         }
     }
 
@@ -107,7 +126,7 @@ public struct RoadConditions: Sendable {
     /// Same answer as `blocked` == nil for the road's own facts, without the words.
     private static func usable(_ net: RoadNetwork, _ e: Int, rules: RoadRules, mudKnown: Bool, seasonalClosed: Bool) -> Bool {
         let f = net.flags(edge: e)
-        if !f.isDisjoint(with: [.closed, .privateRoad, .gate, .ford]) { return false }
+        if !f.isDisjoint(with: [.closed, .privateRoad, .ford]) || gateCloses(net, e) { return false }
         if f.contains(.seasonal), seasonalClosed { return false }
         if f.contains(.impassableWhenWet), !mudKnown { return false }
         switch net.surface(edge: e) {
@@ -225,7 +244,7 @@ public struct RoadConditions: Sendable {
         let f = net.flags(edge: e)
         if f.contains(.closed) { return "You marked it closed" }
         if f.contains(.privateRoad) { return "Private road" }
-        if f.contains(.gate) { return "Gate" }
+        if Self.gateCloses(net, e) { return "Gate" }
         if f.contains(.ford) { return "Low-water crossing" }
         if f.contains(.seasonal), seasonalClosed { return "Seasonal road" }
         if f.contains(.impassableWhenWet), !(mudKnown) { return "You marked it impassable when wet" }

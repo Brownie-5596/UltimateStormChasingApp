@@ -46,7 +46,7 @@ public struct StateRoadHazards: RoadHazardProviding {
         if obs.isEmpty, check.isCurrent, ![5, 6, 7, 8, 9].contains(cal.component(.month, from: now)) {
             winterCheck = .partial(asOf: oldest, missing: "black ice wasn't estimated, because no weather station readings are loaded")
         }
-        return RoadHazards(checks: [.closures: check, .winter: winterCheck], items: items)
+        return RoadHazards(checks: [.closures: check, .winter: winterCheck], items: items, area: .init(center: point, miles: miles))
     }
 
     // MARK: Can a state be trusted?

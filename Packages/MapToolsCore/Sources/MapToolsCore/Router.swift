@@ -43,6 +43,9 @@ public struct Route: Hashable, Sendable, Identifiable {
     public var cautions: [String]
     /// What nobody could check ("Not checked: road closures."). Never empty unless everything was current.
     public var notChecked: [String]
+    /// Closed or bad roads the quickest way would have used ("Closed: I-80, De Soto to West Des Moines"): why this
+    /// route goes another way.
+    public var avoids: [String] = []
     /// The network's edges in driving order, with the direction (true = a → b).
     public var edges: [Step]
 
@@ -66,6 +69,15 @@ public struct Route: Hashable, Sendable, Identifiable {
         self.cautions = cautions
         self.notChecked = notChecked
         self.edges = edges
+    }
+
+    /// "Starts west on I 80". On a divided highway, or when you're standing still, the app may have you on the wrong
+    /// side, so this is always shown for you to check.
+    public var starts: String {
+        guard let a = points.first?.point else { return "" }
+        let b = points.first { Geo.distanceMiles(a, $0.point) > 0.05 }?.point ?? end
+        guard a != b else { return "" }
+        return "Starts \(Compass.name(for: Geo.bearing(from: a, to: b)))" + (legs.first.map { " on \($0.road)" } ?? "")
     }
 
     public var end: GeoPoint { points.last?.point ?? GeoPoint(lat: 0, lon: 0) }
@@ -116,8 +128,9 @@ public struct Reach: Sendable {
     let via: [Int32]
     /// Reached nodes, best first.
     public let nodes: [Int32]
-    /// The drive goes through the storm's area for a while (it began there).
-    let throughStorm: Bool
+
+    /// The node a route from this search ends at.
+    func node(endingAt route: Route) -> Int? { route.id.split(separator: "-").last.flatMap { Int($0) } }
 
     public func seconds(node: Int) -> Double? { seconds[node].isFinite ? Double(seconds[node]) : nil }
 }
@@ -151,7 +164,14 @@ public struct Router: Sendable {
     /// The road you're on. It may itself be a road the router avoids (you're already there).
     public func locate(_ p: GeoPoint, heading: Double? = nil, meters: Double = 3000) throws -> RoadNetwork.Snap {
         guard network.edgeCount > 0, network.covers(p) else { throw Failure.noRoads }
-        if let s = network.snap(p, meters: 40, heading: heading) { return s }
+        if let s = network.snap(p, meters: 40, driving: heading) {
+            // The near side of a divided highway goes the other way: with a bad fix, your own side can be a bit farther.
+            if let heading, network.isAgainst(s, heading: heading),
+               let own = network.snap(p, meters: 120, driving: heading, allow: {
+                   network.kind(edge: $0) == network.kind(edge: s.edge) && !network.flags(edge: $0).isDisjoint(with: [.onewayForward, .onewayBack])
+               }), !network.isAgainst(own, heading: heading) { return own }
+            return s
+        }
         // Off the road (a yard, a parking lot): the nearest road you'd be willing to use, else any road.
         guard let s = network.snap(p, meters: meters, allow: { conditions.blocked(network, $0) == nil })
             ?? network.snap(p, meters: meters) else { throw Failure.notNearRoad }
@@ -160,20 +180,52 @@ public struct Router: Sendable {
 
     // MARK: Search
 
-    /// How the search treats the storm.
-    enum StormRule {
-        case ignore
-        /// Never on a road while the storm is over it, or within `margin` seconds before.
-        case avoid(StormThreat, margin: Double)
-        /// You're already in its area: get out of it fastest.
-        case leave(StormThreat)
+    func roadName(_ e: Int) -> String {
+        let n = network.name(edge: e).replacingOccurrences(of: ";", with: " / ")
+        return n.isEmpty ? "this road" : n
+    }
+
+    /// The other side of a divided highway is right there, and nothing says which side you're on.
+    func isSideUnsure(_ s: RoadNetwork.Snap, heading: Double?) -> Bool {
+        guard heading == nil, !network.flags(edge: s.edge).isDisjoint(with: [.onewayForward, .onewayBack]) else { return false }
+        let way = network.travel(s)
+        return network.snap(s.point, meters: 120, driving: Geo.normalizeDegrees(way + 180), allow: { e in
+            e != s.edge && network.kind(edge: e) == network.kind(edge: s.edge) && !network.flags(edge: e).isDisjoint(with: [.onewayForward, .onewayBack])
+        }).map { network.isAgainst($0, heading: way) } ?? false
+    }
+
+    /// One storm the search keeps out of the way of.
+    struct Keep: Sendable {
+        var threat: StormThreat
+        /// Be off a road this many seconds before the area gets there.
+        var margin: Double
+        /// You start in its hook side, this far from its middle: there you may only go outward, at 15 mph or better.
+        var outFrom: Double?
+
+        func isBad(_ x: Double, _ y: Double, _ t: Double) -> Bool {
+            if threat.dangerous(x, y, t, margin: margin) { return true }
+            guard let d = outFrom, threat.inHook(x, y, t, more: threat.doubt + threat.growth * max(0, t)) else { return false }
+            return threat.middle(x, y, t) < d - 0.2 + max(0, t - 45) / 3600 * 15
+        }
+    }
+
+    /// How the search treats storms.
+    struct StormRule: Sendable {
+        /// Roads they'd catch you on are never used.
+        var keep: [Keep] = []
+        /// Being in one of these areas is allowed but costs extra, more the deeper it is.
+        var dislike: [StormThreat] = []
+        /// Warned areas: three times the cost.
+        var warned: [GeoShape] = []
+
+        static let ignore = StormRule()
     }
 
     /// Everywhere reachable within `maxSeconds`, staying out of the storm's way when one is given.
     public func reach(from origin: RoadNetwork.Snap, depart: Date, heading: Double? = nil, maxSeconds: Double = 3600,
                       avoiding threat: StormThreat? = nil, margin: Double = 300) -> Reach {
         reach(from: origin, depart: depart, heading: heading, maxSeconds: maxSeconds,
-              storm: threat.map { .avoid($0, margin: margin) } ?? .ignore, until: nil)
+              storm: threat.map { StormRule(keep: [Keep(threat: $0, margin: margin)]) } ?? .ignore, until: nil)
     }
 
     func reach(from origin: RoadNetwork.Snap, depart: Date, heading: Double?, maxSeconds: Double, storm: StormRule,
@@ -186,6 +238,10 @@ public struct Router: Sendable {
         var heap = Heap()
         var left = targets
 
+        let inWarned: [(GeoShape, south: Double, west: Double, north: Double, east: Double)] = storm.warned.compactMap { g in
+            Geo.bounds(g.polygons.flatMap(\.outer)).map { (g, $0.minLat, $0.minLon, $0.maxLat, $0.maxLon) }
+        }
+
         // Leaving: both ways along the road you're on, slower if you have to turn around.
         let e0 = origin.edge
         let flags0 = net.flags(edge: e0)
@@ -193,16 +249,17 @@ public struct Router: Sendable {
         for forward in [true, false] {
             if forward ? flags0.contains(.onewayBack) : flags0.contains(.onewayForward) { continue }
             let node = Int(forward ? net.edgeB[e0] : net.edgeA[e0])
-            var t = full * (forward ? 1 - origin.fraction : origin.fraction)
+            var t = full * (forward ? 1 - origin.fraction : origin.fraction), turning = 0.0
             if let heading {
                 let way = forward ? origin.bearing : origin.bearing + 180
                 let d = abs((heading - way).truncatingRemainder(dividingBy: 360))
-                if min(d, 360 - d) > 100 { t += 30 }
+                if min(d, 360 - d) > 100 { turning = 30 }
             }
-            if case .avoid(let s, let margin) = storm {
-                let q = s.xy(net.point(node: node))
-                if s.dangerous(q.x, q.y, t, margin: margin) { continue }
+            if !storm.keep.isEmpty {
+                let first = Self.part(net.line(edge: e0), from: origin.fraction, to: forward ? 1 : 0)
+                if storm.keep.contains(where: { crosses($0, first, t0: turning, t1: turning + t) }) { continue }
             }
+            t += turning
             if Float(t) < cost[node] { cost[node] = Float(t); seconds[node] = Float(t); heap.push(Float(t), Int32(node)) }
         }
 
@@ -224,16 +281,16 @@ public struct Router: Sendable {
                 guard let s = conditions.seconds(net, e) else { continue }
                 let t = t0 + s
                 if t > maxSeconds { continue }
+                if storm.keep.contains(where: { touches($0, edge: e, from: node, to: next, t0: t0, t1: t) }) { continue }
                 var extra = 0.0
-                switch storm {
-                case .ignore: break
-                case .avoid(let threat, let margin):
-                    if touches(threat, edge: e, from: node, to: next, t0: t0, t1: t, margin: margin) { continue }
-                case .leave(let threat):
-                    // Time spent inside costs ten times as much as time outside, more the deeper it is.
+                for threat in storm.dislike {
                     let q = threat.xy(net.point(node: next)), p = threat.xy(net.point(node: node))
-                    let mid = min(threat.clearance((p.x + q.x) / 2, (p.y + q.y) / 2, (t0 + t) / 2), threat.clearance(q.x, q.y, t))
-                    if mid < 0 { extra = s * (10 + 2 * -mid) }
+                    let deep = min(threat.clearance((p.x + q.x) / 2, (p.y + q.y) / 2, (t0 + t) / 2), threat.clearance(q.x, q.y, t))
+                    if deep < 0 { extra += s * (1 - deep) }
+                }
+                if !inWarned.isEmpty {
+                    let p = net.point(node: next)
+                    if inWarned.contains(where: { p.lat > $0.south && p.lat < $0.north && p.lon > $0.west && p.lon < $0.east && Geo.contains($0.0, p) }) { extra += 2 * s }
                 }
                 let new = c + Float(s * conditions.dislike(net, e) + extra)
                 if new < cost[next] {
@@ -245,34 +302,43 @@ public struct Router: Sendable {
             }
         }
         for i in seconds.indices where !done[i] { seconds[i] = .infinity }
-        var through = false
-        if case .leave = storm { through = true }
-        return Reach(depart: depart, origin: origin, seconds: seconds, via: via, nodes: nodes, throughStorm: through)
+        return Reach(depart: depart, origin: origin, seconds: seconds, via: via, nodes: nodes)
     }
 
     /// Would you be in the storm's way anywhere on this road? Checked every quarter mile or so.
-    private func touches(_ s: StormThreat, edge: Int, from: Int, to: Int, t0: Double, t1: Double, margin: Double) -> Bool {
-        let a = s.xy(network.point(node: from)), b = s.xy(network.point(node: to))
+    private func touches(_ k: Keep, edge: Int, from: Int, to: Int, t0: Double, t1: Double) -> Bool {
+        let s = k.threat, a = s.xy(network.point(node: from)), b = s.xy(network.point(node: to))
         let miles = network.miles(edge: edge)
         // Far away: nothing on this road can be reached by the storm in that time.
         let speed = hypot(s.vx, s.vy) + s.growth
-        if s.clearance(a.x, a.y, t0) > miles + speed * (t1 - t0 + margin) { return false }
+        if s.least(a.x, a.y, t0) - (k.outFrom == nil ? 0 : StormThreat.hookMiles + StormThreat.edgeMiles) > miles + speed * (t1 - t0 + k.margin) { return false }
         let chord = hypot(b.x - a.x, b.y - a.y)
-        if miles > 0.3, miles > chord * 1.2 {
+        if miles > 0.3, miles > chord * 1.02 {
             var line = network.line(edge: edge)
             if Int(network.edgeA[edge]) != from { line.reverse() }
-            var run = 0.0
-            for i in 1..<line.count {
-                run += Geo.distanceMiles(line[i - 1], line[i])
-                let q = s.xy(line[i])
-                if s.dangerous(q.x, q.y, t0 + (t1 - t0) * min(1, run / miles), margin: margin) { return true }
-            }
-            return false
+            return crosses(k, line, t0: t0, t1: t1)
         }
         let n = max(1, Int((miles / 0.25).rounded(.up)))
-        for k in 1...n {
-            let f = Double(k) / Double(n)
-            if s.dangerous(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, t0 + (t1 - t0) * f, margin: margin) { return true }
+        for i in 1...n {
+            let f = Double(i) / Double(n)
+            if k.isBad(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, t0 + (t1 - t0) * f) { return true }
+        }
+        return false
+    }
+
+    /// The same along a line driven from its first point at `t0` to its last at `t1`.
+    private func crosses(_ k: Keep, _ line: [GeoPoint], t0: Double, t1: Double) -> Bool {
+        let q = line.map(k.threat.xy)
+        var lengths = [0.0]
+        for i in q.indices.dropFirst() { lengths.append(lengths[i - 1] + hypot(q[i].x - q[i - 1].x, q[i].y - q[i - 1].y)) }
+        guard let total = lengths.last, total > 0 else { return q.first.map { k.isBad($0.x, $0.y, t0) } ?? false }
+        for i in q.indices.dropFirst() {
+            let d = lengths[i] - lengths[i - 1], n = max(1, Int((d / 0.25).rounded(.up)))
+            for j in 1...n {
+                let f = Double(j) / Double(n)
+                if k.isBad(q[i - 1].x + (q[i].x - q[i - 1].x) * f, q[i - 1].y + (q[i].y - q[i - 1].y) * f,
+                           t0 + (t1 - t0) * (lengths[i - 1] + d * f) / total) { return true }
+            }
         }
         return false
     }
@@ -286,8 +352,9 @@ public struct Router: Sendable {
         let b = try locate(to)
         if a.edge == b.edge, let r = sameRoad(a, b, depart: depart) { return r }
         let ends = [net(b, forward: false), net(b, forward: true)]
+        let rule = threat.map { StormRule(keep: [Keep(threat: $0, margin: 300)]) } ?? .ignore, targets = Set(ends.map { Int32($0.node) })
         let r = reach(from: a, depart: depart, heading: heading, maxSeconds: maxSeconds,
-                      storm: threat.map { .avoid($0, margin: 300) } ?? .ignore, until: Set(ends.map { Int32($0.node) }))
+                      storm: rule, until: targets)
         let full = network.miles(edge: b.edge) / conditions.mph(network, b.edge) * 3600
         let f = network.flags(edge: b.edge)
         let options = ends.compactMap { e -> (node: Int, forward: Bool, total: Double)? in
@@ -295,7 +362,34 @@ public struct Router: Sendable {
             return (e.node, e.forward, s + full * (e.forward ? b.fraction : 1 - b.fraction))
         }
         guard let best = options.min(by: { $0.total < $1.total }) else { throw Failure.noRoute }
-        return build(r, to: best.node, last: (b, best.forward))
+        var out = build(r, to: best.node, last: (b, best.forward))
+        if !conditions.touched.isEmpty {
+            let open = withoutReports
+            out.avoids = left(out, usual: open.build(open.reach(from: a, depart: depart, heading: heading, maxSeconds: maxSeconds, storm: rule, until: [Int32(best.node)]),
+                                                     to: best.node, last: (b, best.forward)))
+        }
+        return out
+    }
+
+    /// The same roads as if nothing had been reported: what you'd drive on an ordinary day.
+    var withoutReports: Router { Router(network: network, conditions: conditions.withoutReports) }
+
+    /// The closed and bad roads that the ordinary way uses and this route doesn't.
+    func left(_ route: Route, usual: Route?) -> [String] {
+        guard let usual else { return [] }
+        let mine = Set(route.edges.map(\.edge))
+        var items: [Int] = []
+        for s in usual.edges where !mine.contains(s.edge) {
+            guard let t = conditions.touched[Int32(s.edge)], t.blocked || t.slow > 1 else { continue }
+            for i in t.items where !items.contains(i) {
+                switch conditions.hazards.items[i].effect {
+                case .blocks: items.append(i)
+                case .slows: if !t.blocked { items.append(i) }
+                case .mention: break
+                }
+            }
+        }
+        return items.map { conditions.hazards.items[$0].title }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
     }
 
     private func net(_ s: RoadNetwork.Snap, forward: Bool) -> (node: Int, forward: Bool) {
@@ -305,7 +399,7 @@ public struct Router: Sendable {
     private func sameRoad(_ a: RoadNetwork.Snap, _ b: RoadNetwork.Snap, depart: Date) -> Route? {
         let forward = b.fraction >= a.fraction, f = network.flags(edge: a.edge)
         if forward ? f.contains(.onewayBack) : f.contains(.onewayForward) { return nil }
-        return assemble([(a.edge, forward, a.fraction, b.fraction)], depart: depart, id: "same", throughStorm: false)
+        return assemble([(a.edge, forward, a.fraction, b.fraction)], depart: depart, id: "same")
     }
 
     /// The drive to a node found by `reach`.
@@ -326,14 +420,13 @@ public struct Router: Sendable {
         steps.append((o.edge, first, o.fraction, first ? 1 : 0))
         steps.reverse()
         if let last { steps.append((last.snap.edge, last.forward, last.forward ? 0 : 1, last.snap.fraction)) }
-        return assemble(steps, depart: r.depart, id: "\(o.edge)-\(node)", throughStorm: r.throughStorm)
+        return assemble(steps, depart: r.depart, id: "\(o.edge)-\(node)")
     }
 
-    private func assemble(_ steps: [(edge: Int, forward: Bool, from: Double, to: Double)], depart: Date, id: String,
-                          throughStorm: Bool) -> Route {
+    private func assemble(_ steps: [(edge: Int, forward: Bool, from: Double, to: Double)], depart: Date, id: String) -> Route {
         var points: [Route.TimedPoint] = [], legs: [Route.Leg] = [], miles = 0.0, t = 0.0
         var bySurface: [RoadSurface: Double] = [:]
-        var busy = 0, rail = 0, rivers: [String] = [], mentions: [String] = []
+        var busy = 0, rail = 0, rivers: [String] = [], mentions: [String] = [], gates: [String] = [], unchecked = 0.0
         for (k, s) in steps.enumerated() {
             let line = Self.part(network.line(edge: s.edge), from: s.from, to: s.to)
             let share = abs(s.to - s.from), d = network.miles(edge: s.edge) * share
@@ -358,6 +451,11 @@ public struct Router: Sendable {
             if let touch = conditions.touched[Int32(s.edge)] {
                 for i in touch.items where !mentions.contains(conditions.hazards.items[i].title) { mentions.append(conditions.hazards.items[i].title) }
             }
+            if f.contains(.gate), conditions.seasonalClosed, !name.isEmpty, !gates.contains(name) { gates.append(name) }
+            if let area = conditions.hazards.area {
+                let at = line[line.count / 2]
+                if Geo.distanceMiles(area.center, at) > area.miles { unchecked += d }
+            }
             if name.isEmpty { name = surface == .unknown ? "road" : "\(surface.title.lowercased()) road" }
             if let l = legs.last, l.road == name, l.surface == surface {
                 legs[legs.count - 1].miles += d
@@ -368,7 +466,16 @@ public struct Router: Sendable {
             }
         }
         var cautions = mentions
-        if throughStorm { cautions.append("You're already in this storm's area. This is the quickest way out of it on roads the app knows.") }
+        var gaps = conditions.gaps
+        if unchecked > 0.05, let area = conditions.hazards.area {
+            let text = "Closures not checked on \(RouteWords.miles(unchecked)) of this route: road reports were only loaded for \(Int(area.miles)) miles around you."
+            cautions.append(text)
+            gaps.append(text)
+        }
+        if points.contains(where: { CanadaBorder.miles($0.point) < CanadaBorder.near }) {
+            cautions.append("Goes to the Canadian border. You can't count on crossing: it takes papers and time, and the crossing may be closed.")
+        }
+        if !gates.isEmpty { cautions.append("Snow gates on \(gates.prefix(3).joined(separator: ", ")). No report says they're shut, but they close in blizzards.") }
         let dirt = bySurface[.dirt] ?? 0, rough = (bySurface[.minmaint] ?? 0) + (bySurface[.trail] ?? 0), unknown = bySurface[.unknown] ?? 0
         if dirt > 0.05 { cautions.append("\(RouteWords.miles(dirt)) of dirt road" + (conditions.mudKnown ? "." : ": it may be mud after rain, and that couldn't be checked.")) }
         if rough > 0.05 { cautions.append("\(RouteWords.miles(rough)) of minimum maintenance road or trail.") }
@@ -378,7 +485,7 @@ public struct Router: Sendable {
         if rivers.count == 1 { cautions.append("Crosses the \(rivers[0]). If that bridge is blocked, there may be no other nearby.") }
         if rivers.count > 1 { cautions.append("Crosses these rivers: \(rivers.joined(separator: ", ")). If a bridge is blocked, there may be no other nearby.") }
         return Route(id: id, depart: depart, points: points, legs: legs, miles: miles, seconds: t, milesBySurface: bySurface,
-                     cautions: cautions, notChecked: conditions.gaps,
+                     cautions: cautions, notChecked: gaps,
                      edges: steps.map { .init(edge: $0.edge, forward: $0.forward) })
     }
 

@@ -7,7 +7,7 @@ public enum StormSide {
     public enum Zone: Int, Comparable, Sendable {
         /// Crossing in front of it with little time to spare.
         case front = 0
-        /// Heavy rain and hail.
+        /// Heavy rain and hail, or right next to it.
         case core
         /// Back right: the hook, inflow notch and rear-flank wind.
         case hook
@@ -17,7 +17,7 @@ public enum StormSide {
         public var title: String {
             switch self {
             case .front: return "Crosses close in front of the storm"
-            case .core: return "Goes into the storm's core"
+            case .core: return "Goes into or right next to the storm's core"
             case .hook: return "Goes into the storm's hook side"
             }
         }
@@ -38,20 +38,19 @@ public enum StormSide {
         case unknown(String)
     }
 
-    /// Size of the core around the storm's marked point, and how far back and right the hook side reaches (miles).
-    static let core = 3.0, hookReach = 7.0
     public static let lookAhead = 15 * 60.0
 
-    /// Which part of the storm a place is in at a time. `more` widens every zone (old data).
+    /// Which part of the storm a place is in at a time: the same danger area the escape check uses (`StormThreat`).
+    /// `more` widens every zone (old data).
     public static func zone(_ p: GeoPoint, at date: Date, threat: StormThreat, more: Double = 0) -> Zone? {
         guard let r = threat.relative(p, at: date) else { return nil }
-        let d = hypot(r.along, r.right)
-        // Back right quarter, plus a mile of slack across the storm's own line.
-        if r.along <= 1 + more, r.right >= -1 - more, d <= hookReach + more { return .hook }
-        if d <= core + more { return .core }
+        let q = threat.xy(p), t = date.timeIntervalSince(threat.depart)
+        if threat.inHook(q.x, q.y, t, more: more) { return .hook }
+        if threat.middle(q.x, q.y, t) <= StormThreat.coreMiles + more { return .core }
+        if let e = threat.fromEdge(q.x, q.y, t), e <= StormThreat.edgeMiles + more { return .core }
         // Ahead of it, in its path, with under 10 minutes to spare.
         let speed = hypot(threat.vx, threat.vy)
-        if r.along > 0, abs(r.right) <= core + more, r.along / speed < 600 { return .front }
+        if r.along > 0, abs(r.right) <= StormThreat.middleMiles + more, r.along / speed < 600 { return .front }
         return nil
     }
 
@@ -59,7 +58,7 @@ public enum StormSide {
         guard storm.age(now: now) <= TrackedStorm.uselessAfter else { return .unknown("The storm's position is over an hour old.") }
         guard storm.motion == .moving else { return .unknown("The storm's motion isn't known, so its sides aren't either.") }
         let threat = StormThreat(storm: storm, depart: now)
-        let more = threat.growth * storm.age(now: now)
+        let more = threat.doubt
         var found: [Zone: Warning] = [:]
         var t = 0.0
         let end = min(route.seconds, lookAhead)

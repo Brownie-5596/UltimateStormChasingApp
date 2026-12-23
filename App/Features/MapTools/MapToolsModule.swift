@@ -83,8 +83,12 @@ final class MapToolsCenter: ObservableObject {
     /// Closures, mud, flooding and winter roads. A module that knows about one adds itself here from its `start(services:)`.
     var hazardSources: [any RoadHazardProviding] = [OwnRoadMarks(), StateRoadReports()]
 
-    /// Storms the tools can use, nearest first: warnings with a position, then radar storms.
+    /// Storms the tools can use, nearest first: warnings with a position, radar storms, and one you typed.
     @Published private(set) var storms: [TrackedStorm] = []
+    /// The storm to open the page on (from the red button on the Radio tab).
+    @Published var asked: String?
+    /// The storms known right now, all of them: every way out is checked against these.
+    private var known: [TrackedStorm] = []
     /// A storm you typed in.
     @Published var typed: TrackedStorm? { didSet { updateStorms() } }
     @Published private(set) var loadedStates: [String] = []
@@ -130,16 +134,27 @@ final class MapToolsCenter: ObservableObject {
     // MARK: Storms
 
     func updateStorms(now: Date = Date()) {
-        let you = model.youPoint
-        var list = model.activeAlerts.map(\.alert)
-            .filter { ["Tornado Warning", "Severe Thunderstorm Warning"].contains($0.event) && ($0.endTime ?? .distantFuture) > now }
-            .compactMap(TrackedStorm.init(alert:))
+        // Your device's own position. The radio's listening point can be far from you.
+        let you = model.livePoint
+        var list: [TrackedStorm] = []
+        // One entry for each warning: an update keeps its warning's number, and the newest one counts.
+        let alerts: [WeatherAlert] = model.activeAlerts.map(\.alert).filter { a in
+            ["Tornado Warning", "Severe Thunderstorm Warning"].contains(a.event) && (a.endTime ?? .distantFuture) > now
+        }
+        let warnings: [TrackedStorm] = alerts.compactMap { TrackedStorm(alert: $0) }.sorted { $0.time > $1.time }
+        for w in warnings where !list.contains(where: { $0.id == w.id }) { list.append(w) }
         if let s = DashboardStore.shared.storms {
-            list += RadarCell.cells(from: s.value, fetchedAt: s.fetchedAt).filter { $0.probSevere >= 20 || $0.probTor >= 5 }.map { c in
-                TrackedStorm(id: "radar-\(c.id)", title: "Radar storm, \(Int(c.probSevere.rounded()))% severe, \(Int(c.probTor.rounded()))% tornado",
-                             source: .radar, points: [c.center], time: c.time, towardDegrees: c.heading, speedMPH: c.speedMPH, tornado: c.probTor >= 20)
+            for cell in s.value.cells {
+                let c = RadarCell(cell, time: s.value.valid ?? s.fetchedAt)
+                guard c.probSevere >= 20 || c.probTor >= 5 else { continue }
+                let title = "Radar storm, \(Int(c.probSevere.rounded()))% severe, \(Int(c.probTor.rounded()))% tornado"
+                // Placed by its outline: the middle in NOAA's file is rounded, and can be far off.
+                if let t = TrackedStorm.radar(id: "radar-\(c.id)", title: title, outline: cell.outline, time: c.time, towardDegrees: c.heading,
+                                              speedMPH: c.speedMPH, tornado: c.probTor >= 20) { list.append(t) }
             }
         }
+        if let typed { list.append(typed) }
+        known = list
         list = list.filter { $0.age(now: now) <= TrackedStorm.uselessAfter }
         if let you {
             var near: [(storm: TrackedStorm, order: Double)] = []
@@ -152,9 +167,24 @@ final class MapToolsCenter: ObservableObject {
             near.sort { $0.order < $1.order }
             list = near.prefix(30).map { $0.storm }
         }
-        if let typed { list.insert(typed, at: 0) }
         storms = list
         store.storms = list
+    }
+
+    /// Every storm known, and how old the warnings and radar storms are.
+    var otherStorms: OtherStorms {
+        var ok: Date? = model.sourceStatus["NWS alerts"]?.lastSuccess
+        if model.alertSource == .backup, let b = model.sourceStatus[StormMonitor.backupStatusName]?.lastSuccess { ok = max(ok ?? b, b) }
+        // Turned off in the radio's settings, or only loaded around a listening point somewhere else: then they aren't all here.
+        let allOn = ["Tornado Warning", "Severe Thunderstorm Warning"].allSatisfy {
+            let r = model.profile.rule(for: $0)
+            return r.enabled && r.mode != .off
+        }
+        var near = true
+        if model.settings.general.limitToNearbyStates, let you = model.livePoint, let ref = model.currentReferencePoint {
+            near = Geo.distanceMiles(you, ref) < 100
+        }
+        return OtherStorms(storms: known, warnings: allOn && near ? ok : nil, radar: DashboardStore.shared.storms?.fetchedAt)
     }
 
     /// Downloads the newest radar storms (the Dashboard's copy, at most every 2 minutes).
@@ -204,14 +234,14 @@ final class MapToolsCenter: ObservableObject {
     }
 
     /// What's known about bad roads around a place, from every source. One that takes over 5 seconds counts as "not checked".
-    func hazards(near p: GeoPoint, now: Date = Date()) async -> RoadHazards {
-        await RoadHazards.gather(from: hazardSources, near: p, now: now)
+    func hazards(near p: GeoPoint, miles: Double = 90, now: Date = Date()) async -> RoadHazards {
+        await RoadHazards.gather(from: hazardSources, near: p, miles: miles, now: now)
     }
 
     /// The roads around a place with what's known about them, ready for routes.
-    func router(near p: GeoPoint, now: Date = Date()) async -> Router {
+    func router(near p: GeoPoint, miles: Double = 90, now: Date = Date()) async -> Router {
         await loadRoads(near: p)
-        let h = await hazards(near: p, now: now), rules = store.settings.rules, net = store.network ?? RoadNetwork([])
+        let h = await hazards(near: p, miles: miles, now: now), rules = store.settings.rules, net = store.network ?? RoadNetwork([])
         return await Task.detached(priority: .userInitiated) { Router(network: net, rules: rules, hazards: h, now: now) }.value
     }
 
@@ -221,21 +251,57 @@ final class MapToolsCenter: ObservableObject {
         return l.course
     }
 
+    // MARK: Your position
+
+    /// Where this device last said it was, however old. Look at `PositionFix.problem` before starting a route from it.
+    var fix: PositionFix? {
+        guard let l = model.location.location else { return nil }
+        return PositionFix(point: GeoPoint(lat: l.coordinate.latitude, lon: l.coordinate.longitude), time: l.timestamp,
+                           accuracyMeters: l.horizontalAccuracy, speedMPH: l.speed >= 0 ? l.speed * 2.23694 : nil)
+    }
+
+    /// Why no route can start from your position now, or nil.
+    func positionProblem(now: Date = Date()) -> String? {
+        guard let fix else { return PositionFix.missing }
+        return fix.problem(now: now)
+    }
+
+    /// Asks for a new position when the last one isn't good enough, and waits a few seconds for it.
+    func freshPosition() async -> GeoPoint? {
+        if positionProblem() != nil || (fix?.age(now: Date()) ?? 0) > 20 { model.location.requestOnce() }
+        for _ in 0..<20 where positionProblem() != nil { try? await Task.sleep(nanoseconds: 400_000_000) }
+        return positionProblem() == nil ? fix?.point : nil
+    }
+
+    /// What to say about the position a route started from.
+    private func positionNotes(now: Date) -> [String] {
+        guard let fix else { return [PositionFix.missing] }
+        return fix.problem(now: now).map { ["\($0) These routes may not start where you are."] } ?? fix.notes(now: now)
+    }
+
     // MARK: Tools
 
+    /// Ways out, checked against every storm known.
     func escape(from you: GeoPoint, storm: TrackedStorm) async -> EscapeCheck {
-        let now = Date(), h = heading
+        let now = Date(), h = heading, others = otherStorms
         let r = await router(near: you, now: now)
-        return await Task.detached(priority: .userInitiated) { EscapeCheck.run(from: you, heading: h, storm: storm, router: r, now: now) }.value
+        var c = await Task.detached(priority: .userInitiated) {
+            EscapeCheck.run(from: you, heading: h, storm: storm, others: others, router: r, now: now)
+        }.value
+        c.cautions = positionNotes(now: now) + c.cautions
+        return c
     }
 
     func intercept(from you: GeoPoint, storm: TrackedStorm, gallons: Double?) async -> InterceptPlan {
         let now = Date(), h = heading, s = store.settings
-        let r = await router(near: you, now: now)
+        // Closures for everywhere it could send you, not only around you.
+        let r = await router(near: you, miles: RoadHazards.reach(minutes: s.intercept.horizonMinutes), now: now)
         let fuel = gallons.map { InterceptPlan.Fuel(gallons: $0, mpg: s.mpg) }
-        return await Task.detached(priority: .userInitiated) {
+        var p = await Task.detached(priority: .userInitiated) {
             InterceptPlan.run(from: you, heading: h, storm: storm, router: r, now: now, options: s.intercept, fuel: fuel)
         }.value
+        p.cautions = positionNotes(now: now) + p.cautions
+        return p
     }
 
     /// Gallons left, from the chase log's last fill-up (taken as a full tank) and the miles since. Nil without one in

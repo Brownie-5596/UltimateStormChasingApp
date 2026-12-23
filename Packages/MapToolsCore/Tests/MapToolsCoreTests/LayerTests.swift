@@ -61,7 +61,7 @@ final class LayerTests: XCTestCase {
         let r = try Grid(size: 5).router().route(from: Grid.p(0, 0), to: Grid.p(3, 0), depart: Grid.now)
         let storm = Grid.storm(-14, 0, toward: 90, mph: 30)
         let b = ToolRoutesLayer.geoJSON(route: r, storm: storm, network: nil, now: Grid.now)
-        XCTAssertEqual(b.features.count, 7 + 1 + 2)
+        XCTAssertEqual(b.features.count, 7 * 2 + 1 + 2, "a circle and a hook side for each 10 minutes, the path, the route and its end")
         let old = Grid.storm(-14, 0, toward: 90, mph: 30, age: 4000)
         XCTAssertEqual(ToolRoutesLayer.geoJSON(route: r, storm: old, network: nil, now: Grid.now).features.count, 2, "no path drawn from an old position")
     }
