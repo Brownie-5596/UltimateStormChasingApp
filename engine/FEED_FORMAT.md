@@ -150,6 +150,26 @@ Only while chasing with a position from the app (source kind `glm`). Flashes fro
 
 `time` is the start of the 20-second GLM file. Positions are good to a few miles.
 
+### `initiation-timing`: when the models start storms over a target (HTTP only)
+
+Written by `research/initiation-timing` (spec 15), not by the engine, so it's missing until that tool has run on the
+same PC. One item. Unlike the other feeds its keys are snake_case, as spec 15 and the Dashboard's reader have them:
+
+```json
+{"id": "initiation:2026-07-19:42.03,-97.42", "target": {"name": "Norfolk, NE", "lat": 42.03, "lon": -97.42, "box_km": 100},
+ "generated_at": "2026-07-19T15:20:00Z", "window_start": "…", "window_end": "…",
+ "summary": "Models start storms 21Z to 23Z (4 PM to 6 PM CDT)… Checked Sun 1520Z (10:20 AM CDT).",
+ "forecast": {"storm": true, "time": "…", "early": "…", "late": "…", "runs_with_storm": 4, "runs": 4},
+ "trend_hours": 1.5,
+ "models": [{"model": "HRRR", "run": "14Z", "run_time": "…", "status": "storm", "ci_time_40dbz": "…",
+             "ci_time_kain": "…", "uh_time": null, "cap_break_time": "…"}],
+ "refs_chance": {"run": "12Z", "run_time": "…", "hours": [{"time": "…", "percent": 40}]},
+ "problems": [], "replay": false, "image_url": "data:image/png;base64,…"}
+```
+
+`status`: `storm`, `already` (there at the first hour looked at), `quiet`, `missing` (couldn't be read; never treat it as
+quiet). The file stays after the tool stops, so always show `generated_at` or the summary, which ends with its own time.
+
 ## 4. What the app sends to the engine
 
 ### Its position ("Where's the owner")
