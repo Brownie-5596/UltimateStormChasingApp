@@ -23,6 +23,20 @@ If time or usage runs out, what's finished must already be merged and usable. Th
 - Report honestly. "Built but not tried on a real iPad" is not "tested". Never show made-up or sample data as live.
 - Never change the original radio repo or the radar overlay repo. Never write the owner's name on GitHub.
 
+## Running overnight
+The owner is asleep and the session will hit its five-hour usage limit at least once. Plan for being cut off at any time.
+- **Wake yourself up.** Before starting any lane, if this session has a tool that sends a message back into it later
+  (for example `send_later`), schedule hourly check-ins from now until 9 AM Central: "Check the swarm: read
+  `docs/decisions/PROGRESS.md`, open pull requests and branches, restart any lane that stopped, and continue spec 24."
+  Schedule them all up front, because a check-in due while the limit is on may not run. When one arrives and work is
+  already going, just carry on. Cancel what's left once everything is finished. If there's no such tool, say so in your
+  first message.
+- **Agents push at least every 30 minutes** of work, even unfinished work, to their own branch. Unpushed work can be lost.
+- **Keep `docs/decisions/PROGRESS.md` current** on the branch `swarm/progress`: each lane's branch, state, what's next
+  and what it's blocked on. Read that branch first after any interruption.
+- **Don't use paid usage credits** and never use the owner's one-time limit reset. That's his to decide.
+- After a cutoff, storm work comes first again if Stage 1 isn't published.
+
 ## Decision log
 Every question an agent would have asked the owner, and every assumption that changes what he sees or how something
 works, gets logged when it's made, not from memory at the end. Skip routine coding choices he'd have no opinion on.

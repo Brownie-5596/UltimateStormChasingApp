@@ -247,7 +247,8 @@ storm-ready build) first and tell me the moment it's published. Then keep going 
 steps. Only you merge, one pull request at a time, following docs/MERGING.md. Keep going without stopping to ask me:
 when you or a subagent has a question, pick the best answer, log it in the decision log the way spec 24 says (question,
 options, what you picked and why, assumptions, how sure, what you did), and continue. I'll review them all later. Stop
-only for something big, as spec 24 defines it, and then stop only that lane and keep the rest running. If earlier swarm
+only for something big, as spec 24 defines it, and then stop only that lane and keep the rest running. This runs overnight and
+will hit the five-hour limit, so set up the check-ins in "Running overnight" before anything else. If earlier swarm
 work exists, continue it instead of starting over. Privacy check: my first name is <TYPE YOUR FIRST NAME HERE>. Never
 write it anywhere on GitHub, and tell every subagent the same.
 ```
