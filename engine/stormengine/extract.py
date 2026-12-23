@@ -37,11 +37,14 @@ _REOPEN = re.compile(
 # Not open yet: "will not reopen tonight", "expected to reopen by noon", "closed until it reopens". The road is closed.
 _LATER = re.compile(r"\b(?:will|\w+'ll|won'?t|expect(?:s|ed)?|should|could|may|might|hop(?:es?|ing)|plans?|aims?|to\s+be|anticipated|scheduled)\b[^.;!?\n]{0,60}$|"
                     r"\b(?:until|when|once|not|n'?t|cannot|yet\s+to)\b[^.,;!?\n]{0,40}$|\bto\s+(?:(?:be|fully|partially)\s+)*$", re.I)
-_LATER_AFTER = re.compile(r"^\s*(?:[^.,;!?\n]{0,30}\s)?(?:soon|later|tomorrow|(?:by|around)\s+(?:about\s+)?(?:\d|noon|midnight|morning|evening))", re.I)
+_LATER_AFTER = re.compile(r"^\s*(?:[^.,;!?\n]{0,30}\s)?(?:soon|later|tomorrow|(?:by|around)\s+(?:about\s+)?(?:\d|noon|midnight|morning|evening)|"
+                          r"(?:on\s+)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d))", re.I)
+# "on track for the reopening of I-64" says nothing about now; "NDDOT is reopening I-29" does.
+_REOPENING = re.compile(r"\b(?:is|are|now|begun|started)\s+(?:\w+\s+)?$", re.I)
 _BEFORE = re.compile(r"\bbefore\b[^.,;!?\n]{0,40}$", re.I)
 _UNSURE = re.compile(r"\b(?:think|heard|hear|guess(?:ing)?|probably|maybe|perhaps|apparently|supposedly|hopefully|wish|rumou?r|looks\s+like|"
                      r"any(?:one|body)\s+know|not\s+sure)\b", re.I)
-_OPEN_OTHER = re.compile(r"\b(?:shelters?|warming|cent(?:er|re)|stores?|offices?|schools?|library|museum|restaurants?|business(?:es)?|clinic|lobby|"
+_OPEN_OTHER = re.compile(r"\b(?:shelters?|warming|cent(?:er|re)|stores?|offices?|schools?|library|museum|restaurants?|business(?:es)?(?!\s+(?:route|loop))|clinic|lobby|"
                          r"hotels?|church(?:es)?|rest\s+areas?|parks?|campgrounds?|registration|applications?)\b", re.I)
 # Said to be closed now, whatever else the post says about reopening.
 _STILL = re.compile(r"\b(?:remain(?:s|ed|ing)?|stay(?:s|ed|ing)?|still|continues?\s+to\s+be|kept|keeping)\s+(?:\w+\s+){0,3}?"
@@ -244,7 +247,9 @@ def _openings(body: str) -> tuple[bool, bool]:
             if _BEFORE.search(before):      # "before it reopens": not yet. "closed for hours before reopening": told afterwards
                 later = later or m.group(0).lower().split()[0].endswith("opens")
                 continue
-            if _LATER.search(before) or (_LATER_AFTER.search(part[m.end():]) and re.search(r"open(?:s|ing)$", m.group(0), re.I)):
+            if m.group(0).lower().endswith("opening") and not _REOPENING.search(before):
+                continue
+            if _LATER.search(before) or (_LATER_AFTER.search(part[m.end():]) and re.search(r"open(?:s|ing)?$", m.group(0), re.I)):
                 later = True
             elif not _UNSURE.search(part):
                 now = True
@@ -353,7 +358,7 @@ def read(text: str, state: str | None = None) -> Findings:
         return Findings()
     text = re.sub(r"\b([apAP])\.\s?[mM]\.(?=\s+[A-Z]|\s*$)", r"\1m.", text)
     text = re.sub(r"\b([ap])\.\s?m\.", r"\1m", text, flags=re.I)
-    text = re.sub(r"\b(St|Ft|Mt|Hwy|Rd|Ave|Co|Jct|No|approx|Dr|Sgt|Lt)\.(?=\s)", r"\1", text)   # so a sentence isn't cut there
+    text = re.sub(r"\b(St|Ft|Mt|Hwy|Rd|Ave|Co|Jct|No|approx|Dr|Sgt|Lt|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec)\.(?=\s)", r"\1", text)   # so a sentence isn't cut there
     f = Findings()
     f.road = _road(text, state)
     f.damage = _damage(text)

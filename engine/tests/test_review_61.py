@@ -241,3 +241,22 @@ def test_more_private_details(text, gone):
     "Gusts to 70-80 mph, 1.25 inch hail, 58.12 mph at US 2 mile 312.", "Two people were trapped.", "Iowa State Patrol rescued two people."])
 def test_places_and_numbers_stay(text):
     assert scrub(text) == text
+
+
+@pytest.mark.parametrize("text,status", [      # from real posts met while checking the rules on unseen ones
+    ("There’s no estimated time for when I-35 will reopen south of Albert Lea. MnDOT said it’ll reopen once the freeway is back open in Iowa.",
+     "closed"),
+    ("The interstate is closed both ways, with eastbound targeted to reopen before Monday rush hour.", "closed"),
+    ("Troopers say it'll be well after midnight before I-80 opens up again west of Ogallala.", "closed"),
+    ("I-90 Rapid City to Wall: OPEN. Wall to Murdo: CLOSED.", "closed"),
+    ("Highway 1 ramps reopen Dec. 23 as the closure shifts", "closed"),
+    ("Both directions of I-80 reopened. Westbound traffic is detoured while the westbound tunnel is closed.", "closed"),
+    ("Crews still on track for Monday morning rush hour reopening of Interstate 64", None),
+    ("Burger King is hosting the grand reopening of its location just off Cornhusker Highway", None),
+    ("Officers blocked protesters from walking onto I-25", None),
+    ("False alarm folks, Highway 20 was never shut down near Fort Dodge.", None),
+    ("Northbound US-131 business route reopens after a car fire", "reopened"),
+    ("I-80 in Nevada has reopened after a tunnel fire", "reopened"),
+])
+def test_real_wordings(text, status):
+    assert (read(text).road or {}).get("status") == status
