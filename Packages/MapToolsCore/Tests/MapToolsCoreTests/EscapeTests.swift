@@ -91,6 +91,100 @@ final class EscapeTests: XCTestCase {
         XCTAssertTrue(c.options.allSatisfy { !Geo.contains(warned.polygon!, $0.route.end) })
     }
 
+    func testNeverThroughAnotherTornadoWarning() {
+        let router = Grid(size: 30).router(), you = Grid.p(0, 0), s = Grid.storm(-14, 0, toward: 90, mph: 30)
+        // A warned strip half a mile wide between two roads, all the way across the south, for a storm far off.
+        func strip(_ tornado: Bool) -> TrackedStorm {
+            var w = Grid.storm(-60, -60, toward: 270, mph: 20, polygon: GeoShape(ring: [Grid.p(-40, -2.7), Grid.p(40, -2.7), Grid.p(40, -2.2), Grid.p(-40, -2.2)]))
+            w.id = "strip"; w.tornado = tornado; w.tornadoPossible = !tornado
+            return w
+        }
+        func run(_ o: [TrackedStorm]) -> EscapeCheck { EscapeCheck.run(from: you, storm: s, others: .init(storms: o, warnings: Grid.now, radar: Grid.now), router: router, now: Grid.now) }
+        XCTAssertTrue(run([]).options.contains { $0.route.end.lat < you.lat }, "south is a way out without it")
+        let c = run([strip(true)])
+        XCTAssertFalse(c.options.isEmpty)
+        XCTAssertTrue(c.options.allSatisfy { $0.route.end.lat > you.lat - 0.04 }, "\(c.options.map { ($0.route.end.lat - you.lat, $0.route.end.lon - you.lon, $0.route.miles) })")
+        // Only "tornado possible" in a severe warning: said, with its right name.
+        let soft = run([strip(false)])
+        XCTAssertFalse((soft.cautions + soft.options.flatMap(\.route.cautions)).contains { $0.contains("tornado warning") })
+        for o in soft.options where o.route.end.lat < you.lat - 0.05 { XCTAssertTrue(o.route.cautions.contains { $0.contains("says a tornado is possible") }) }
+        // Strips on every side: nothing left, and it says what's in the way.
+        var ring = strip(true)
+        ring.polygon = GeoShape(polygons: [[(-40, -2.7), (40, -2.7), (40, -2.2), (-40, -2.2)], [(-40, 2.2), (40, 2.2), (40, 2.7), (-40, 2.7)],
+                                           [(2.2, -3), (2.7, -3), (2.7, 3), (2.2, 3)], [(-2.7, -3), (-2.2, -3), (-2.2, 3), (-2.7, 3)]].map { p in .init(outer: p.map { Grid.p($0.0, $0.1) }) })
+        let none = run([ring])
+        XCTAssertEqual(none.outcome, .noWayOut)
+        XCTAssertTrue(none.why.contains { $0.contains("Other storms or their warnings") }, "\(none.why)")
+    }
+
+    func testBrokenNumbersCountAsUnknownMotion() {
+        let router = Grid(size: 20).router()
+        for (d, v) in [(Double.nan, 40.0), (90, .nan), (90, .infinity), (.infinity, 40), (90, 400)] {
+            for x in [-10.0, -2] {
+                let s = Grid.storm(x, 0, toward: d, mph: v)
+                XCTAssertEqual(s.motion, .unknown)
+                let c = EscapeCheck.run(from: Grid.p(0, 0), storm: s, router: router, now: Grid.now)
+                XCTAssertTrue(c.cautions.contains { $0.contains("motion isn't known") })
+                XCTAssertTrue(c.options.allSatisfy { $0.closestMiles >= 3 })
+            }
+        }
+        XCTAssertEqual(RouteWords.miles(.nan), "an unknown distance")
+    }
+
+    func testTornadoPossibleIsNotATornadoWarning() throws {
+        var a = try XCTUnwrap(Fixtures.warnings().first { $0.event == "Tornado Warning" && $0.motion != nil })
+        XCTAssertEqual(TrackedStorm(alert: a)?.tornado, true)
+        a.event = "Severe Thunderstorm Warning"
+        a.tornadoDetection = .possible
+        let s = try XCTUnwrap(TrackedStorm(alert: a))
+        XCTAssertFalse(s.tornado)
+        XCTAssertTrue(s.tornadoPossible)
+    }
+
+    func testSaysWhyThereIsNoWayOut() {
+        let router = Grid(size: 30).router()
+        func why(_ s: TrackedStorm, _ r: Router? = nil) -> [String] {
+            let c = EscapeCheck.run(from: Grid.p(0, 0), storm: s, others: .init(storms: [], warnings: Grid.now, radar: Grid.now), router: r ?? router, now: Grid.now)
+            XCTAssertEqual(c.outcome, .noWayOut)
+            return c.why
+        }
+        XCTAssertTrue(why(Grid.storm(-1, 0, toward: 90, mph: 30))[0].contains("storm's core"))
+        // Seven miles from the middle, but inside what radar outlines.
+        let wide = TrackedStorm.radar(id: "r", title: "Radar storm", outline: [Grid.p(-16, -4), Grid.p(2, -4), Grid.p(2, 4), Grid.p(-16, 4)], time: Grid.now,
+                                      towardDegrees: 90, speedMPH: 30, tornado: false)!
+        XCTAssertTrue(why(wide)[0].contains("inside a storm's outline"), "\(why(wide))")
+        // The only road, straight down the path.
+        let line = (-20..<20).map { Grid.Road(a: ($0, 0), b: ($0 + 1, 0), name: "Only Road") }
+        let only = Router(network: RoadNetwork([Grid.graph(line)]), now: Grid.now)
+        XCTAssertTrue(why(Grid.storm(-14, 0, toward: 90, mph: 45), only)[0].contains("in time"))
+        // Every road but that one closed.
+        let shut = RoadHazards.Item(id: "x", kind: .closures, effect: .blocks, title: "Closed: everything around",
+                                    areas: [GeoPolygon(outer: [Grid.p(-31, 0.4), Grid.p(31, 0.4), Grid.p(31, 31), Grid.p(-31, 31)])])
+        let shut2 = RoadHazards.Item(id: "y", kind: .closures, effect: .blocks, title: "Closed: everything around",
+                                     areas: [GeoPolygon(outer: [Grid.p(-31, -31), Grid.p(31, -31), Grid.p(31, -0.4), Grid.p(-31, -0.4)])])
+        let r = Router(network: router.network, hazards: .init(items: [shut, shut2]), now: Grid.now), w = why(Grid.storm(-14, 0, toward: 90, mph: 45), r)
+        XCTAssertTrue(w.contains { $0.contains("Closed or bad roads are in the way: Closed: everything around") }, "\(w)")
+        // Old: more room.
+        let old = why(Grid.storm(-42, 0, toward: 90, mph: 40, age: 45 * 60))
+        XCTAssertTrue(old.contains { $0.contains("old") }, "\(old)")
+    }
+
+    func testStayingPutIsMentionedOnlyWhenItMissesYou() {
+        let router = Grid(size: 20).router(), far = Grid.storm(-5, 25, toward: 90, mph: 30)
+        func run(_ s: TrackedStorm, _ o: [TrackedStorm] = []) -> EscapeCheck {
+            EscapeCheck.run(from: Grid.p(0, 0), storm: s, others: .init(storms: o, warnings: Grid.now, radar: Grid.now), router: router, now: Grid.now)
+        }
+        let text = run(far).staying ?? ""
+        XCTAssertTrue(text.contains("may be the better choice") && text.contains("isn't a promise"))
+        XCTAssertFalse(text.lowercased().contains("safe"))
+        XCTAssertNil(run(Grid.storm(-14, 0, toward: 90, mph: 30)).staying, "in its path")
+        XCTAssertNil(run(Grid.storm(-5, 11, toward: 90, mph: 30)).staying, "a near miss")
+        XCTAssertNil(run(Grid.storm(-5, 25, toward: 90, mph: 30, age: 20 * 60)).staying, "old position")
+        var other = Grid.storm(-14, 0, toward: 90, mph: 30)
+        other.id = "other"
+        XCTAssertNil(run(far, [other]).staying, "another storm is coming")
+    }
+
     func testAnUpdateIsTheSameStorm() throws {
         let all = try Fixtures.warnings().filter { $0.event == "Tornado Warning" && $0.motion != nil && $0.primaryVTEC != nil }
         let (_, list) = try XCTUnwrap(Dictionary(grouping: all, by: \.eventKey).first { Set($0.value.map(\.id)).count > 1 })

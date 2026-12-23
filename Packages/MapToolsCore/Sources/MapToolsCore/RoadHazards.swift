@@ -175,6 +175,7 @@ public struct RoadRules: Codable, Hashable, Sendable {
 
 public enum RouteWords {
     public static func ago(_ seconds: TimeInterval) -> String {
+        guard seconds.isFinite else { return "at an unknown time" }
         let m = Int(max(0, seconds) / 60)
         if m < 1 { return "just now" }
         if m < 60 { return "\(m) min ago" }
@@ -183,9 +184,10 @@ public enum RouteWords {
     }
 
     /// "0.4 mi", "12 mi".
-    public static func miles(_ m: Double) -> String { m < 9.95 ? String(format: "%.1f mi", m) : "\(Int(m.rounded())) mi" }
+    public static func miles(_ m: Double) -> String { !m.isFinite ? "an unknown distance" : m < 9.95 ? String(format: "%.1f mi", m) : "\(Int(m.rounded())) mi" }
 
     public static func minutes(_ s: Double) -> String {
+        guard s.isFinite else { return "an unknown time" }
         let m = max(1, Int((s / 60).rounded(.up)))
         return m < 60 ? "\(m) min" : "\(m / 60) hr \(m % 60) min"
     }

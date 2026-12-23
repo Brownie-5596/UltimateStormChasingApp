@@ -262,8 +262,18 @@ final class MapToolsCenter: ObservableObject {
 
     /// Why no route can start from your position now, or nil.
     func positionProblem(now: Date = Date()) -> String? {
-        guard let fix else { return PositionFix.missing }
-        return fix.problem(now: now)
+        let why = fix.map { $0.problem(now: now) } ?? PositionFix.missing
+        let off = model.location.authorization == .denied || model.location.authorization == .restricted
+        return why.map { off ? "\($0) Location is off for this app: turn it on in the Settings app." : $0 }
+    }
+
+    /// Standing still, iOS sends nothing new, and a position gets too old while you read or type. Asks again when it's
+    /// about to. Runs until it's cancelled (the page closed).
+    func keepPosition() async {
+        while !Task.isCancelled {
+            if positionProblem() != nil || (fix?.age(now: Date()) ?? .infinity) > 30 { model.location.requestOnce() }
+            try? await Task.sleep(nanoseconds: 15_000_000_000)
+        }
     }
 
     /// Asks for a new position when the last one isn't good enough, and waits a few seconds for it.

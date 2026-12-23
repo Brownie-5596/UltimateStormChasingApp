@@ -62,6 +62,10 @@ public struct EscapeCheck: Sendable {
     public var barriers: [String]
     /// Closed or bad roads that quicker ways out would have used.
     public var avoids: [String] = []
+    /// Why there's no clear way out. Filled in whenever the outcome is `noWayOut`.
+    public var why: [String] = []
+    /// Said when the storm should miss you by a good distance: driving may not be the better choice.
+    public var staying: String?
 
     public var options: [Option] { if case .options(let o) = outcome { return o } else { return [] } }
 
@@ -78,6 +82,8 @@ public struct EscapeCheck: Sendable {
     static let clear = 1.0
     /// When you're not in its path anyway, a way out must get you at least this much farther from it (miles).
     static let gain = 2.0
+    /// Missing you by at least this much (miles), staying put is mentioned.
+    static let missesBy = 5.0
     /// Another storm must stay away from a way out at least this long after you get there.
     static let othersFor = 1800.0
     /// Ways out closer than this to the storm's own direction are only offered when there's nothing else.
@@ -103,6 +109,12 @@ public struct EscapeCheck: Sendable {
             out.cautions.append("You're also in the danger area of another storm: \(t.storm.title), \(RouteWords.miles(t.milesFromMiddle(you, at: now))) from its middle.")
         }
 
+        let inWarning = ([storm] + near.storms).contains { ($0.tornado || $0.tornadoPossible) && $0.isWarned(at: now) && inWarnedArea(you, $0) }
+        if c.miles >= missesBy, storm.motion == .moving, storm.age(now: now) <= TrackedStorm.oldAfter, !inWarning,
+           rest.allSatisfy({ t in let p = t.xy(you); return t.closest(p.x, p.y, horizon: horizon).miles > 0 }) {
+            out.staying = "Staying where you are may be the better choice: driving can bring you closer to this storm or another one. That isn't a promise. Storms turn and new ones form, so keep watching it and know where the nearest sturdy building is."
+        }
+
         let origin: RoadNetwork.Snap
         do { origin = try router.locate(you, heading: heading) } catch {
             out.outcome = .failed(error.localizedDescription)
@@ -118,18 +130,33 @@ public struct EscapeCheck: Sendable {
         // Never through any storm's core or hook side. First only roads that stay out of the whole danger area; when there
         // are none (you may already be in it), roads that pass through the rest of it. Nothing after that.
         let all = [threat] + rest
-        guard let cores = keeps(all, at: origin.point) else { return out }
-        let isIn = all.contains { $0.clearanceMiles(origin.point, at: now) <= 0 }
-        let warned = near.storms.filter { $0.tornado && $0.isWarned(at: now) }.compactMap(\.polygon).filter { !Geo.contains($0, you) }
-        var rule = Router.StormRule(keep: all.map { .init(threat: $0, margin: margin) }, warned: warned), options: [Option] = [], reach: Reach?
-        let already = !isIn && c.miles >= clear ? c.miles + gain : clear
-        for whole in isIn ? [false] : [true, false] {
-            if !whole { rule.keep = cores; rule.dislike = all }
-            let r = router.reach(from: origin, depart: now, heading: heading, maxSeconds: horizon, storm: rule, until: nil)
-            options = best(r, router: router, threat: threat, rest: rest, near: near.storms, cores: cores, you: you, atLeast: already)
-            reach = r
-            if !options.isEmpty { break }
+        guard let cores = keeps(all, at: origin.point) else {
+            out.why = insideWhy(all, at: origin.point)
+            return out
         }
+        let isIn = all.contains { $0.clearanceMiles(origin.point, at: now) <= 0 }
+        let already = !isIn && c.miles >= clear ? c.miles + gain : clear
+        // Another tornado warning is never driven through, unless you're in it already.
+        func areas(_ of: (TrackedStorm) -> Bool) -> [GeoShape] {
+            near.storms.filter { of($0) && $0.isWarned(at: now) }.compactMap(\.polygon).filter { !Geo.contains($0, you) && !Geo.contains($0, origin.point) }
+        }
+        let never = areas(\.tornado), maybe = areas(\.tornadoPossible)
+        // Out of the whole danger area first, then out of the cores only. `alone`: as if the picked storm were the only one.
+        func search(_ router: Router, alone: Bool = false) -> (options: [Option], reach: Reach?, rule: Router.StormRule) {
+            let some = alone ? [threat] : all, mine = alone ? cores.filter { $0.threat.storm.id == storm.id } : cores
+            var rule = Router.StormRule(keep: some.map { .init(threat: $0, margin: margin) }, warned: alone ? [] : maybe, never: alone ? [] : never)
+            var reach: Reach?
+            for whole in isIn ? [false] : [true, false] {
+                if !whole { rule.keep = mine; rule.dislike = some }
+                let r = router.reach(from: origin, depart: now, heading: heading, maxSeconds: horizon, storm: rule, until: nil)
+                reach = r
+                let o = best(r, router: router, threat: threat, rest: alone ? [] : rest, near: alone ? [] : near.storms, cores: mine, you: you, atLeast: already)
+                if !o.isEmpty { return (o, r, rule) }
+            }
+            return ([], reach, rule)
+        }
+        let found = search(router), reach = found.reach, rule = found.rule
+        var options = found.options
         if !options.isEmpty, isIn {
             out.cautions.append(cores.contains { $0.outFrom != nil }
                 ? "You're on a storm's hook side now. These lead straight away from its middle, if it keeps going the same way."
@@ -148,6 +175,9 @@ public struct EscapeCheck: Sendable {
                 for t in router.left(options[0].route, usual: o.route) where !mine.contains(t) && !out.avoids.contains(t) { out.avoids.append(t) }
             }
         }
+        if options.isEmpty {
+            out.why = why(storm: storm, others: near.storms, situation: out.situation, already: already, router: router) { r, alone in search(r, alone: alone).options }
+        }
         out.barriers = barriers(options: options, threat: threat, you: you, router: router)
         out.outcome = options.isEmpty ? .noWayOut : .options(options)
         return out
@@ -162,6 +192,52 @@ public struct EscapeCheck: Sendable {
             guard d > core.radius(0), core.fromEdge(q.x, q.y, 0).map({ $0 > core.doubt }) ?? true else { return nil }
             if core.clearance(q.x, q.y, 0) > 0 { out.append(.init(threat: core, margin: coreMargin)) } else {
                 out.append(.init(threat: StormThreat(storm: t.storm, depart: t.depart, coreMiles: StormThreat.middleMiles, hook: false), margin: coreMargin, outFrom: d))
+            }
+        }
+        return out
+    }
+
+    /// "You're in the core": the reason no road is looked for at all.
+    private static func insideWhy(_ all: [StormThreat], at you: GeoPoint) -> [String] {
+        all.compactMap { t in
+            let core = StormThreat(storm: t.storm, depart: t.depart, coreMiles: StormThreat.middleMiles)
+            let q = core.xy(you), d = core.middle(q.x, q.y, 0), name = "\(t.storm.title), \(RouteWords.miles(d)) from its middle"
+            let old = core.doubt >= 1 ? " Its position is from \(RouteWords.ago(t.storm.age(now: t.depart))), so more room around it counts." : ""
+            if d <= core.radius(0) { return "You're in or right next to a storm's core (\(name)). The app doesn't pick roads from there.\(old)" }
+            guard let e = core.fromEdge(q.x, q.y, 0), e <= core.doubt else { return nil }
+            return "You're \(e <= 0 ? "inside" : "right at the edge of") a storm's outline on radar (\(name)). The app doesn't pick roads from there.\(old)"
+        }
+    }
+
+    /// What stops every road: looked at again without the other storms, and without the reported closures.
+    private static func why(storm: TrackedStorm, others: [TrackedStorm], situation: Situation?, already: Double, router: Router,
+                            search: (Router, Bool) -> [Option]) -> [String] {
+        var out: [String] = []
+        let reports = !router.conditions.touched.isEmpty, open = router.withoutReports
+        func closed(_ o: [Option]) -> String {
+            var names: [String] = []
+            for e in o.flatMap(\.route.edges) {
+                if let t = router.conditions.touched[Int32(e.edge)], t.blocked, let n = router.conditions.blocked(router.network, e.edge), !names.contains(n) { names.append(n) }
+            }
+            return names.isEmpty ? "" : ": \(names.prefix(3).joined(separator: "; "))"
+        }
+        let alone = others.isEmpty ? [] : search(router, true), clear = reports ? search(open, false) : []
+        let old = ([storm] + others).filter { $0.age(now: router.conditions.now) > TrackedStorm.oldAfter || $0.motion == .unknown }
+        if !alone.isEmpty { out.append("Other storms or their warnings are in the way. Roads lead away from this storm, but too close to another one.") }
+        if !clear.isEmpty { out.append("Closed or bad roads are in the way\(closed(clear)).") }
+        if out.isEmpty, reports, !others.isEmpty {
+            let both = search(open, true)
+            if !both.isEmpty { out.append("Other storms and closed or bad roads together are in the way\(closed(both)).") }
+        }
+        if !old.isEmpty, old.contains(where: { $0.id == storm.id }) || !alone.isEmpty || out.isEmpty {
+            out.append(old.contains { $0.id == storm.id } ? "This storm's position is old or its motion isn't known, so much more room around it counts as dangerous."
+                                                          : "Another storm's position is old or its motion isn't known, so much more room around it counts as dangerous.")
+        }
+        if out.isEmpty {
+            switch situation {
+            case .inPath(let m): out.append("No road this app knows gets you clear of it in time. Its danger area may reach you in about \(max(1, Int(m))) min.")
+            case .outside: out.append("You're not in its path now, and no road this app knows gets you at least \(Int(gain)) miles farther from it without a risk on the way.")
+            default: out.append("No road this app knows gets you clear of it without going through its core or hook side.")
             }
         }
         return out
@@ -184,7 +260,9 @@ public struct EscapeCheck: Sendable {
                              you: GeoPoint, atLeast: Double) -> [Option] {
         let net = router.network
         let warned = near.filter { $0.isWarned(at: r.depart) }
-        let tornado = warned.filter(\.tornado).compactMap(\.polygon), severe = warned.filter { !$0.tornado }.compactMap(\.polygon)
+        // Nothing ends in a tornado warning, or in a severe one that says a tornado is possible.
+        let tornado = warned.filter(\.tornado).compactMap(\.polygon), maybe = warned.filter(\.tornadoPossible).compactMap(\.polygon)
+        let severe = warned.filter { !$0.tornado }.compactMap(\.polygon), never = tornado.filter { !Geo.contains($0, you) && !Geo.contains($0, r.origin.point) }.compactMap(Router.Closed.init)
         struct Exit { var node: Int; var side: Side; var octant: Int; var bearing: Double; var clear: Double; var score: Double; var racing: Bool }
         var bestBy: [Int: Exit] = [:]
         for n32 in r.nodes where router.conditions.through[Int(n32)] {
@@ -194,7 +272,7 @@ public struct EscapeCheck: Sendable {
             guard threat.clearance(q.x, q.y, t) >= clear else { continue }
             let c = threat.closest(q.x, q.y, horizon: horizon)
             guard c.miles >= atLeast, !inWarnedArea(p, threat.storm) else { continue }
-            guard !rest.contains(where: { reaches($0, p, from: t, for: othersFor) }), !tornado.contains(where: { Geo.contains($0, p) }) else { continue }
+            guard !rest.contains(where: { reaches($0, p, from: t, for: othersFor) }), !tornado.contains(where: { Geo.contains($0, p) }), !maybe.contains(where: { Geo.contains($0, p) }) else { continue }
             var side = Side.away
             if let rel = threat.relative(p, at: r.depart) {
                 // Straight ahead of the storm is never a way out, however far: it's still coming.
@@ -224,14 +302,14 @@ public struct EscapeCheck: Sendable {
             // Much slower than the best one isn't a choice worth reading while driving.
             if let first = out.first, route.seconds > max(first.route.seconds * 2, first.route.seconds + 900) { continue }
             // Looked at once more along the finished drive, every few seconds.
-            guard let pass = passes(route, cores: cores) else { continue }
+            guard let pass = passes(route, cores: cores), !never.contains(where: { $0.meets(route.line) }) else { continue }
             let all = [threat] + rest
             if all.contains(where: { a in route.seconds > 0 && stride(from: 0, through: route.seconds, by: 15).contains { a.clearanceMiles(route.position(at: $0), at: r.depart.addingTimeInterval($0)) < 0 } }) {
                 route.cautions.insert("Goes through the edge of a storm's danger area, \(RouteWords.miles(pass.miles)) from its middle at the closest (in \(RouteWords.minutes(pass.at))).", at: 0)
             }
             let end = route.end
-            if tornado.contains(where: { g in !Geo.contains(g, you) && route.line.contains { Geo.contains(g, $0) } }) {
-                route.cautions.insert("Goes through another tornado warning.", at: 0)
+            if maybe.contains(where: { g in !Geo.contains(g, you) && (Router.Closed(g)?.meets(route.line) ?? false) }) {
+                route.cautions.insert("Goes through a severe thunderstorm warning that says a tornado is possible.", at: 0)
             }
             if severe.contains(where: { Geo.contains($0, end) }) { route.cautions.insert("Ends inside a severe thunderstorm warning.", at: 0) }
             for t in rest {

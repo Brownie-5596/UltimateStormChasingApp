@@ -5,3 +5,5 @@ shapely>=2.0
 numpy>=1.26
 requests>=2.31
 pytest>=8
+rasterio>=1.4
+timezonefinder>=6.5
