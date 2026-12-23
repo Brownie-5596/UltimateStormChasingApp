@@ -1,0 +1,3 @@
+# Only for "python -m damagefinder satellite" (looking for fresh streaks days later)
+rasterio>=1.4
+scipy>=1.14

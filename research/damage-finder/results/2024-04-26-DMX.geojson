@@ -1,0 +1,1062 @@
+{
+ "type": "FeatureCollection",
+ "title": "2024-04-26-DMX",
+ "experimental": true,
+ "caution": "Ranked guesses from radar and reports, not a survey. Real damage can be missing from this list. Ask before going onto private land, and stay clear of emergency crews and downed power lines.",
+ "windowStart": "2024-04-26T12:00:00Z",
+ "windowEnd": "2024-04-27T12:00:00Z",
+ "generated": "2026-12-23T04:48:12Z",
+ "notes": [
+  "59 storm reports used. 0 written by or quoting a survey were left out, and 0 came after the cutoff time.",
+  "No debris file, so debris signatures were not checked. That says nothing about any spot.",
+  "No damage posts file from the engine, so local posts were not checked.",
+  "Newest rotation file used: 2024-04-27 12:00 UTC."
+ ],
+ "sources": "NOAA MRMS and ProbSevere, NEXRAD Level II, N W S storm reports via Iowa Environmental Mesonet, U.S. Census TIGER roads",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.23251,
+     41.0708
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 1,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 129.8,
+    "time": "2024-04-27T00:25:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.021 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 83%",
+     "KDMX saw 35 kt of rotation, 3965 ft up",
+     "radar wind up to 105 mph, 3965 ft up",
+     "3 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 13.7,
+     "radar wind": 10.0,
+     "tornado reports": 46.2
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.74,
+    "radarPeak": [
+     -94.2325,
+     41.0775
+    ],
+    "rotation_per_s": 0.0207,
+    "storm_heading": 52,
+    "probtor_pct": 83,
+    "radar": "KDMX",
+    "beam_height_km": 1.2,
+    "vrot_kt": 35,
+    "radar_wind_mph": 105,
+    "tornado_reports": 3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.5173,
+     41.60063
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 2,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 122.5,
+    "time": "2024-04-27T01:54:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.015 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 80%",
+     "KDMX saw 43 kt of rotation, 768 ft up",
+     "2 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 20.3,
+     "tornado reports": 42.2
+    },
+    "road": "E University Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.21,
+    "radarPeak": [
+     -93.5175,
+     41.6025
+    ],
+    "rotation_per_s": 0.0149,
+    "storm_heading": 33,
+    "probtor_pct": 80,
+    "radar": "KDMX",
+    "beam_height_km": 0.2,
+    "vrot_kt": 43,
+    "radar_wind_mph": 53,
+    "tornado_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.83731,
+     40.9706
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 3,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 116.2,
+    "time": "2024-04-27T01:29:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.016 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 79%",
+     "KDMX saw 40 kt of rotation, 3921 ft up",
+     "radar wind up to 88 mph, 3921 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 17.7,
+     "radar wind": 9.5,
+     "tornado reports": 28.9
+    },
+    "road": "Freedom St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.77,
+    "radarPeak": [
+     -93.8375,
+     40.9775
+    ],
+    "rotation_per_s": 0.0163,
+    "storm_heading": 39,
+    "probtor_pct": 79,
+    "radar": "KDMX",
+    "beam_height_km": 1.2,
+    "vrot_kt": 40,
+    "radar_wind_mph": 88,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.26251,
+     41.92196
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 4,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 110.9,
+    "time": "2024-04-26T23:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.012 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 85%",
+     "KOAX saw 41 kt of rotation, 5923 ft up",
+     "radar wind up to 92 mph, 5923 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 29.3,
+     "tornado chance": 25.0,
+     "radar rotation": 18.6,
+     "radar wind": 10.0,
+     "tornado reports": 28.0
+    },
+    "road": "U Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.06,
+    "radarPeak": [
+     -95.2625,
+     41.9225
+    ],
+    "rotation_per_s": 0.0124,
+    "storm_heading": 29,
+    "probtor_pct": 85,
+    "radar": "KOAX",
+    "beam_height_km": 1.8,
+    "vrot_kt": 41,
+    "radar_wind_mph": 92,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.29918,
+     41.03249
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 5,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 127.1,
+    "time": "2024-04-27T00:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.016 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 89%",
+     "KDMX saw 40 kt of rotation, 4366 ft up",
+     "radar wind up to 104 mph, 4366 ft up",
+     "2 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 17.5,
+     "radar wind": 10.0,
+     "tornado reports": 39.6
+    },
+    "road": "Co Rd P39",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.14,
+    "radarPeak": [
+     -94.2975,
+     41.0325
+    ],
+    "rotation_per_s": 0.0158,
+    "storm_heading": 47,
+    "probtor_pct": 89,
+    "radar": "KDMX",
+    "beam_height_km": 1.3,
+    "vrot_kt": 40,
+    "radar_wind_mph": 104,
+    "tornado_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.08279,
+     41.54748
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 6,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 101.6,
+    "time": "2024-04-27T02:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.012 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 62%",
+     "KDMX saw 41 kt of rotation, 2186 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 29.4,
+     "tornado chance": 25.0,
+     "radar rotation": 18.2,
+     "tornado reports": 29.0
+    },
+    "road": "W 24th St S",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.39,
+    "radarPeak": [
+     -93.0875,
+     41.5475
+    ],
+    "rotation_per_s": 0.0124,
+    "storm_heading": 58,
+    "probtor_pct": 62,
+    "radar": "KDMX",
+    "beam_height_km": 0.7,
+    "vrot_kt": 41,
+    "radar_wind_mph": 42,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.49062,
+     40.88764
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 7,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 101.3,
+    "time": "2024-04-27T00:10:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.011 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 87%",
+     "KDMX saw 38 kt of rotation, 5914 ft up",
+     "radar wind up to 87 mph, 5914 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 23.1,
+     "tornado chance": 25.0,
+     "radar rotation": 16.0,
+     "radar wind": 9.2,
+     "tornado reports": 28.0
+    },
+    "road": "Yellowstone Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.26,
+    "radarPeak": [
+     -94.4875,
+     40.8875
+    ],
+    "rotation_per_s": 0.0106,
+    "storm_heading": 46,
+    "probtor_pct": 87,
+    "radar": "KDMX",
+    "beam_height_km": 1.8,
+    "vrot_kt": 38,
+    "radar_wind_mph": 87,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.29905,
+     41.44749
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 8,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 95.0,
+    "time": "2024-04-27T03:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.015 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 54%",
+     "KDMX saw 72 kt of rotation, 2362 ft up",
+     "radar wind up to 127 mph, 2362 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 25.0,
+     "radar wind": 10.0
+    },
+    "road": "Victor Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.13,
+    "radarPeak": [
+     -94.2975,
+     41.4475
+    ],
+    "rotation_per_s": 0.015,
+    "storm_heading": 51,
+    "probtor_pct": 54,
+    "radar": "KDMX",
+    "beam_height_km": 0.7,
+    "vrot_kt": 72,
+    "radar_wind_mph": 127
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.84709,
+     41.3475
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 9,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 90.9,
+    "time": "2024-04-27T01:18:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.008 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 82%",
+     "KDMX saw 26 kt of rotation, 1698 ft up",
+     "radar wind up to 69 mph, 1698 ft up",
+     "2 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 14.4,
+     "tornado chance": 25.0,
+     "radar rotation": 6.0,
+     "radar wind": 3.6,
+     "tornado reports": 41.8
+    },
+    "road": "Valleyview Trl",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.03,
+    "radarPeak": [
+     -93.8475,
+     41.3475
+    ],
+    "rotation_per_s": 0.0081,
+    "storm_heading": 19,
+    "probtor_pct": 82,
+    "radar": "KDMX",
+    "beam_height_km": 0.5,
+    "vrot_kt": 26,
+    "radar_wind_mph": 69,
+    "tornado_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.76752,
+     41.0425
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 10,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 103.6,
+    "time": "2024-04-27T01:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.018 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 81%",
+     "KDMX saw 26 kt of rotation, 3450 ft up",
+     "radar wind up to 74 mph, 3450 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 5.9,
+     "radar wind": 5.1,
+     "tornado reports": 32.6
+    },
+    "road": "N Fillmore St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.0,
+    "radarPeak": [
+     -93.7675,
+     41.0425
+    ],
+    "rotation_per_s": 0.0181,
+    "storm_heading": 43,
+    "probtor_pct": 81,
+    "radar": "KDMX",
+    "beam_height_km": 1.1,
+    "vrot_kt": 26,
+    "radar_wind_mph": 74,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.83801,
+     41.4975
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 11,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 87.3,
+    "time": "2024-04-27T01:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.010 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 54%",
+     "KDMX saw 30 kt of rotation, 984 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 21.8,
+     "tornado chance": 25.0,
+     "radar rotation": 8.9,
+     "tornado reports": 31.6
+    },
+    "road": "Vintage Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.04,
+    "radarPeak": [
+     -93.8375,
+     41.4975
+    ],
+    "rotation_per_s": 0.0102,
+    "storm_heading": 49,
+    "probtor_pct": 54,
+    "radar": "KDMX",
+    "beam_height_km": 0.3,
+    "vrot_kt": 30,
+    "radar_wind_mph": 57,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.09741,
+     40.78238
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 12,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 82.8,
+    "time": "2024-04-27T01:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.016 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 93%",
+     "KDMX saw 35 kt of rotation, 5700 ft up",
+     "radar wind up to 88 mph, 5700 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 13.2,
+     "radar wind": 9.5
+    },
+    "road": "Co Rd J25",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.54,
+    "radarPeak": [
+     -94.0975,
+     40.7775
+    ],
+    "rotation_per_s": 0.0159,
+    "storm_heading": 56,
+    "probtor_pct": 93,
+    "radar": "KDMX",
+    "beam_height_km": 1.7,
+    "vrot_kt": 35,
+    "radar_wind_mph": 88
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.10949,
+     41.17748
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 13,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 77.5,
+    "time": "2024-04-27T01:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.013 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 83%",
+     "KDMX saw 26 kt of rotation, 3016 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 31.2,
+     "tornado chance": 25.0,
+     "radar rotation": 5.8,
+     "wind reports": 15.5
+    },
+    "road": "Co Rd P61",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.58,
+    "radarPeak": [
+     -94.1025,
+     41.1775
+    ],
+    "rotation_per_s": 0.0129,
+    "storm_heading": 44,
+    "probtor_pct": 83,
+    "radar": "KDMX",
+    "beam_height_km": 0.9,
+    "vrot_kt": 26,
+    "radar_wind_mph": 58,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.27747,
+     41.15727
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 14,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 105.4,
+    "time": "2024-04-27T00:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.015 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 89%",
+     "KDMX saw 33 kt of rotation, 3605 ft up",
+     "radar wind up to 71 mph, 3605 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 11.3,
+     "radar wind": 4.0,
+     "tornado reports": 30.1
+    },
+    "road": "Adair-Union Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.53,
+    "radarPeak": [
+     -94.2775,
+     41.1525
+    ],
+    "rotation_per_s": 0.0148,
+    "storm_heading": 47,
+    "probtor_pct": 89,
+    "radar": "KDMX",
+    "beam_height_km": 1.1,
+    "vrot_kt": 33,
+    "radar_wind_mph": 71,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.41747,
+     41.0575
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 15,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 86.4,
+    "time": "2024-04-27T00:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 89%",
+     "KDMX saw 21 kt of rotation, 4621 ft up",
+     "radar wind up to 86 mph, 4621 ft up",
+     "2 tornado reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 8.9,
+     "tornado chance": 25.0,
+     "radar rotation": 1.7,
+     "radar wind": 8.7,
+     "tornado reports": 42.1
+    },
+    "road": "170th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.56,
+    "radarPeak": [
+     -94.4175,
+     41.0525
+    ],
+    "rotation_per_s": 0.0066,
+    "storm_heading": 47,
+    "probtor_pct": 89,
+    "radar": "KDMX",
+    "beam_height_km": 1.4,
+    "vrot_kt": 21,
+    "radar_wind_mph": 86,
+    "tornado_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.75666,
+     41.61231
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 16,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 71.5,
+    "time": "2024-04-27T03:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.009 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 86%",
+     "KDMX saw 51 kt of rotation, 443 ft up",
+     "radar wind up to 76 mph, 443 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 15.9,
+     "tornado chance": 25.0,
+     "radar rotation": 25.0,
+     "radar wind": 5.7
+    },
+    "road": "",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.07,
+    "radarPeak": [
+     -93.7575,
+     41.6125
+    ],
+    "rotation_per_s": 0.0085,
+    "storm_heading": 55,
+    "probtor_pct": 86,
+    "radar": "KDMX",
+    "beam_height_km": 0.1,
+    "vrot_kt": 51,
+    "radar_wind_mph": 76
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.3325,
+     41.34576
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 17,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 69.3,
+    "time": "2024-04-27T02:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.010 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 68%",
+     "KDMX saw 45 kt of rotation, 2175 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 22.2,
+     "tornado chance": 25.0,
+     "radar rotation": 22.1
+    },
+    "road": "Keokuk St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.19,
+    "radarPeak": [
+     -93.3325,
+     41.3475
+    ],
+    "rotation_per_s": 0.0104,
+    "storm_heading": 45,
+    "probtor_pct": 68,
+    "radar": "KDMX",
+    "beam_height_km": 0.7,
+    "vrot_kt": 45,
+    "radar_wind_mph": 55
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.18586,
+     40.72249
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 18,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 80.5,
+    "time": "2024-04-27T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.017 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 93%",
+     "KDMX did not see clear rotation there",
+     "radar wind up to 83 mph, 6295 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 17.5,
+     "tornado chance": 25.0,
+     "radar wind": 7.9,
+     "tornado reports": 30.1
+    },
+    "road": "Co Rd P54",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.28,
+    "radarPeak": [
+     -94.1825,
+     40.7225
+    ],
+    "rotation_per_s": 0.0174,
+    "storm_heading": 52,
+    "probtor_pct": 93,
+    "radar": "KDMX",
+    "beam_height_km": 1.9,
+    "vrot_kt": 19,
+    "radar_wind_mph": 83,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.61261,
+     41.53761
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 19,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 78.0,
+    "time": "2024-04-27T01:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.010 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 83%",
+     "KDMX saw 23 kt of rotation, 813 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 22.6,
+     "tornado chance": 25.0,
+     "radar rotation": 2.6,
+     "tornado reports": 27.7
+    },
+    "road": "SE 1st Ct",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.02,
+    "radarPeak": [
+     -93.6125,
+     41.5375
+    ],
+    "rotation_per_s": 0.0105,
+    "storm_heading": 52,
+    "probtor_pct": 83,
+    "radar": "KDMX",
+    "beam_height_km": 0.2,
+    "vrot_kt": 23,
+    "radar_wind_mph": 40,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.44726,
+     41.6275
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 20,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 77.1,
+    "time": "2024-04-27T02:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.017 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 80%",
+     "KDMX saw 39 kt of rotation, 900 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 25.0,
+     "radar rotation": 17.1
+    },
+    "road": "Spring Ct SE",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.02,
+    "radarPeak": [
+     -93.4475,
+     41.6275
+    ],
+    "rotation_per_s": 0.0172,
+    "storm_heading": 33,
+    "probtor_pct": 80,
+    "radar": "KDMX",
+    "beam_height_km": 0.3,
+    "vrot_kt": 39,
+    "radar_wind_mph": 52
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.24313,
+     40.69499
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 1,
+    "road": "",
+    "kmFromRadarPeak": 0.16,
+    "radarHailInches": 2.2,
+    "time": "2024-04-27T00:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.11501,
+     40.79693
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 2,
+    "road": "170th St",
+    "kmFromRadarPeak": 0.21,
+    "radarHailInches": 2.14,
+    "time": "2024-04-27T01:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.09712,
+     41.55499
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 3,
+    "road": "State Hwy 14",
+    "kmFromRadarPeak": 0.18,
+    "radarHailInches": 1.58,
+    "time": "2024-04-27T02:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.40561,
+     40.58501
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 4,
+    "road": "135th Ave",
+    "kmFromRadarPeak": 0.05,
+    "radarHailInches": 1.37,
+    "time": "2024-04-27T00:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.37604,
+     40.995
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 5,
+    "road": "High and Dry Rd",
+    "kmFromRadarPeak": 0.09,
+    "radarHailInches": 1.35,
+    "time": "2024-04-27T00:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.16504,
+     41.48713
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 6,
+    "road": "Briggs St",
+    "kmFromRadarPeak": 0.24,
+    "radarHailInches": 1.3,
+    "time": "2024-04-27T02:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  }
+ ]
+}

@@ -25,4 +25,8 @@ helping stranded drivers. Nobody publishes a public road-by-road drift map, so w
 Runs for a past event and for today, produces the grid, the road layer and the ping item.
 
 ## Status
-_Not started._
+_Proof of concept built (`research/drift-map/`), 2026-12-23._ It makes the driftability grid, the per-road layer
+(PMTiles) and the ping item, and was run for the December 23, 2026 storm. The weather half was checked against airport
+visibility in three past blizzards; results and limits are in `research/drift-map/README.md`. Not done: road cuts and
+fills, plow operators' problem spots, county roads, checking the road-by-road part, sending the pings, and showing the
+layer in the app.
