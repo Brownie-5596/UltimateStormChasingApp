@@ -1,0 +1,245 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "74",
+   "type": "Feature",
+   "properties": {
+    "wfo": "AFG",
+    "type": "Z",
+    "magf": null,
+    "county": "Nome",
+    "typetext": "BLIZZARD",
+    "state": "AK",
+    "remark": "Blizzard conditions were observed in Wales from 12 PM to 4:45 PM with gusts up to 45 mph and quarter mile or less visibility.",
+    "city": "Wales",
+    "source": "ASOS/AWOS",
+    "unit": null,
+    "valid": "2026-12-22T01:45:00Z",
+    "lon": -168.09,
+    "lat": 65.62,
+    "qualifier": null,
+    "product_id": "202612221033-PAFG-NWAK59-LSRAFG",
+    "st": "AK",
+    "magnitude": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -168.09,
+     65.62
+    ]
+   }
+  },
+  {
+   "id": "138",
+   "type": "Feature",
+   "properties": {
+    "wfo": "BUF",
+    "type": "S",
+    "magf": 0.3,
+    "county": "Oswego",
+    "typetext": "SNOW",
+    "state": "NY",
+    "remark": "&&",
+    "city": "1 E Central Square",
+    "source": "CoCoRaHS",
+    "unit": "inch",
+    "valid": "2026-12-22T12:20:00Z",
+    "lon": -76.13,
+    "lat": 43.28,
+    "qualifier": "M",
+    "product_id": "202612221420-KBUF-NWUS51-LSRBUF",
+    "st": "NY",
+    "magnitude": "0.3"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -76.13,
+     43.28
+    ]
+   }
+  },
+  {
+   "id": "174",
+   "type": "Feature",
+   "properties": {
+    "wfo": "PQR",
+    "type": "S",
+    "magf": 29.0,
+    "county": "Skamania",
+    "typetext": "SNOW",
+    "state": "WA",
+    "remark": "The period of the Snow report was 55 hours.",
+    "city": "3 SE Mount Saint Helens",
+    "source": "Mesonet",
+    "unit": "inch",
+    "valid": "2026-12-22T15:00:00Z",
+    "lon": -122.15,
+    "lat": 46.15,
+    "qualifier": "M",
+    "product_id": "202612221940-KPQR-NWUS56-LSRPQR",
+    "st": "WA",
+    "magnitude": "29"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.15,
+     46.15
+    ]
+   }
+  },
+  {
+   "id": "218",
+   "type": "Feature",
+   "properties": {
+    "wfo": "FGZ",
+    "type": "q",
+    "magf": null,
+    "county": "Coconino",
+    "typetext": "SNOW SQUALL",
+    "state": "AZ",
+    "remark": "Visibility 1/4 mile or less from 8:53 - 9:33 with peak wind gusts of 35 mph.",
+    "city": "5 S Fort Valley",
+    "source": "Department of Hig",
+    "unit": null,
+    "valid": "2026-12-22T03:53:00Z",
+    "lon": -111.74,
+    "lat": 35.2,
+    "qualifier": null,
+    "product_id": "202612220934-KFGZ-NWUS55-LSRFGZ",
+    "st": "AZ",
+    "magnitude": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -111.74,
+     35.2
+    ]
+   }
+  },
+  {
+   "id": "2186",
+   "type": "Feature",
+   "properties": {
+    "wfo": "MSO",
+    "type": "5",
+    "magf": 0.25,
+    "county": "Lincoln",
+    "typetext": "FREEZING RAIN",
+    "state": "MT",
+    "remark": "&&",
+    "city": "6 S Libby",
+    "source": "Trained Spotter",
+    "unit": "inch",
+    "valid": "2026-12-15T16:00:00Z",
+    "lon": -115.52,
+    "lat": 48.3,
+    "qualifier": "M",
+    "product_id": "202612160322-KMSO-NWUS55-LSRMSO",
+    "st": "MT",
+    "magnitude": "0.25"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -115.52,
+     48.3
+    ]
+   }
+  },
+  {
+   "id": "528",
+   "type": "Feature",
+   "properties": {
+    "wfo": "CYS",
+    "type": "A",
+    "magf": 58.0,
+    "county": "Laramie",
+    "typetext": "HIGH SUST WINDS",
+    "state": "WY",
+    "remark": "Observation Site ID: UP226 Data Provider: Synoptic (UPR)",
+    "city": "10 NW Natural Fort",
+    "source": "Mesonet",
+    "unit": "mph",
+    "valid": "2026-12-19T02:14:00Z",
+    "lon": -105.04,
+    "lat": 41.08,
+    "qualifier": "M",
+    "product_id": "202612190307-KCYS-NWUS55-LSRCYS",
+    "st": "WY",
+    "magnitude": "58"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.04,
+     41.08
+    ]
+   }
+  },
+  {
+   "id": "234",
+   "type": "Feature",
+   "properties": {
+    "wfo": "LUB",
+    "type": "2",
+    "magf": 0.25,
+    "county": "Lubbock",
+    "typetext": "BLOWING DUST",
+    "state": "TX",
+    "remark": "Estimated visibility of quarter mile or less due to convectively driven blowing dust.",
+    "city": "4 SW Lubbock",
+    "source": "NWS Employee",
+    "unit": "mile",
+    "valid": "2026-12-22T19:30:00Z",
+    "lon": -101.88,
+    "lat": 33.53,
+    "qualifier": "E",
+    "product_id": "202612222025-KLUB-NWUS54-LSRLUB",
+    "st": "TX",
+    "magnitude": "0.25"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.88,
+     33.53
+    ]
+   }
+  },
+  {
+   "id": "6",
+   "type": "Feature",
+   "properties": {
+    "wfo": "LUB",
+    "type": "2",
+    "magf": 0.25,
+    "county": "Lubbock",
+    "typetext": "DUST STORM",
+    "state": "TX",
+    "remark": "Photo showing a convectively driven wall of blowing dust.",
+    "city": "3 W Ransom Canyon",
+    "source": "Trained Spotter",
+    "unit": "mile",
+    "valid": "2026-12-22T19:40:00Z",
+    "lon": -101.73,
+    "lat": 33.52,
+    "qualifier": "E",
+    "product_id": "202612230122-KLUB-NWUS54-LSRLUB",
+    "st": "TX",
+    "magnitude": "0.25"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.73,
+     33.52
+    ]
+   }
+  }
+ ]
+}
