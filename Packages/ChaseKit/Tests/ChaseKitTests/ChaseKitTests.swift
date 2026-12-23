@@ -362,6 +362,117 @@ final class RemoteFeedTests: XCTestCase {
     }
 }
 
+/// Answers in turn and remembers the cursors it was asked with.
+final class ScriptedTransport: RemoteFeedTransport, @unchecked Sendable {
+    var answers: [String]
+    var asked: [String?] = []
+    init(_ a: [String]) { answers = a }
+    func fetch(feed name: String) async throws -> Data { try await fetch(feed: name, since: nil) }
+    func fetch(feed name: String, since cursor: String?) async throws -> Data {
+        asked.append(cursor)
+        guard !answers.isEmpty else { throw RemoteFeedError.http(502) }
+        return Data(answers.removeFirst().utf8)
+    }
+}
+
+final class RemoteFeedDeltaTests: XCTestCase {
+    private func env(_ items: String, extra: String) -> String {
+        """
+        {"format":"ultimate-chase-feed","version":1,"feed":"local-reports","generated":"2026-12-23T18:00:00Z","items":[\(items)],\(extra)}
+        """
+    }
+
+    func testOnlyWhatsNewIsMerged() async throws {
+        let t = ScriptedTransport([
+            env(#"{"id":"a","text":"one","later":7},{"id":"b","text":"two"}"#, extra: #""cursor":"e-1","full":true"#),
+            env(#"{"id":"c","text":"three"},{"id":"a","text":"one, corrected"}"#, extra: #""cursor":"e-2","full":false,"removed":["b"]"#),
+            env("", extra: #""cursor":"e-2","full":false,"removed":[]"#),
+            env(#"{"id":"z","text":"after a restart"}"#, extra: #""cursor":"f-1","full":true"#),
+        ])
+        let client = RemoteFeedClient(transport: t, cache: OfflineStore(root: tempDir()))
+        func ids() async throws -> [String] { try await client.fetch("local-reports", as: SampleReport.self).feed.items.map(\.id) }
+        var got = try await ids()
+        XCTAssertEqual(got, ["a", "b"])
+        let second = try await client.fetch("local-reports", as: SampleReport.self)
+        XCTAssertEqual(second.feed.items, [SampleReport(id: "c", text: "three"), SampleReport(id: "a", text: "one, corrected")])
+        got = try await ids()
+        XCTAssertEqual(got, ["c", "a"])
+        got = try await ids()
+        XCTAssertEqual(got, ["z"])
+        XCTAssertEqual(t.asked, [nil, "e-1", "e-2", "e-2"])
+    }
+
+    func testChangesWithoutASavedCopyAskForEverything() async throws {
+        let t = ScriptedTransport([
+            env("", extra: #""cursor":"e-2","full":false"#),
+            env(#"{"id":"a","text":"one"}"#, extra: #""cursor":"e-2","full":true"#),
+        ])
+        let r = try await RemoteFeedClient(transport: t, cache: nil).fetch("local-reports", as: SampleReport.self)
+        XCTAssertEqual(r.feed.items.map(\.id), ["a"])
+    }
+
+    func testBackupTopic() async throws {
+        let first = env(#"{"id":"a","text":"from the PC"}"#, extra: #""cursor":"e-1","full":true"#)
+        let t = ScriptedTransport([first])
+        var backup = try XCTUnwrap(NtfyBackup(server: "https://ntfy.example", topic: "abc_1"))
+        let news = env(#"{"id":"n","text":"from the backup"}"#, extra: #""x":1"#)
+        let other = news.replacingOccurrences(of: "local-reports", with: "engine-status")
+        func line(_ id: String, _ m: String) throws -> String {
+            String(decoding: try JSONEncoder().encode(["id": id, "event": "message", "message": m]), as: UTF8.self)
+        }
+        let body = [#"{"id":"o","event":"open"}"#, try line("m1", news), try line("m2", other), try line("m3", "hello")].joined(separator: "\n")
+        backup.load = { req in
+            XCTAssertTrue(req.url!.absoluteString.hasPrefix("https://ntfy.example/abc_1/json?poll=1&since="))
+            return req.url!.absoluteString.hasSuffix("since=12h") ? Data(body.utf8) : Data()
+        }
+        let client = RemoteFeedClient(transport: t, cache: OfflineStore(root: tempDir()), backup: backup)
+        let direct = try await client.fetch("local-reports", as: SampleReport.self)
+        XCTAssertFalse(direct.backup)
+        for _ in 0..<2 {   // the second poll has nothing new and keeps what's there
+            let r = try await client.fetch("local-reports", as: SampleReport.self)
+            XCTAssertTrue(r.backup && r.fromCache)
+            XCTAssertNotNil(r.error)
+            XCTAssertEqual(r.feed.items.map(\.id), ["n", "a"])
+        }
+        // The engine is asked with its own cursor again, so nothing is missed.
+        XCTAssertEqual(t.asked, [nil, "e-1", "e-1"])
+        // Lightning never comes from the backup.
+        do {
+            _ = try await client.fetch("lightning", as: SampleReport.self)
+            XCTFail("should throw")
+        } catch {}
+        XCTAssertNil(NtfyBackup(server: "https://ntfy.sh", topic: "a/b"))
+        XCTAssertNil(NtfyBackup(server: "http://ntfy.sh", topic: "ab"))
+    }
+
+    func testKeyAndPosition() throws {
+        let s = RemoteFeedSettings(baseURL: "https://my-pc.tail1.ts.net")
+        let http = try XCTUnwrap(RemoteFeedClient(settings: s, cache: nil, key: " k1 ").transport as? HTTPFeedTransport)
+        let req = http.request(feed: "local-reports", since: "e-1")
+        XCTAssertEqual(req.url?.absoluteString, "https://my-pc.tail1.ts.net/feeds/local-reports.json?since=e-1")
+        XCTAssertEqual(req.value(forHTTPHeaderField: "Authorization"), "Bearer k1")
+        // Never unencrypted.
+        let plain = HTTPFeedTransport(baseURL: URL(string: "http://example.com/feeds")!, key: "k1").request(feed: "x", since: nil)
+        XCTAssertNil(plain.value(forHTTPHeaderField: "Authorization"))
+        XCTAssertNil(EngineLink(settings: RemoteFeedSettings(baseURL: "http://example.com/feeds"), key: "k1"))
+        XCTAssertNil(EngineLink(settings: s, key: ""))
+
+        let link = try XCTUnwrap(EngineLink(settings: s, key: "k1"))
+        let pos = try link.positionRequest(lat: 47.123456, lon: -97.987654, chasing: true)
+        XCTAssertEqual(pos.url?.absoluteString, "https://my-pc.tail1.ts.net/api/position")
+        let body = try JSONDecoder.chaseKit.decode(JSONValue.self, from: XCTUnwrap(pos.httpBody)).objectValue
+        XCTAssertEqual(body, ["lat": .number(47.12), "lon": .number(-97.99), "chasing": .bool(true)])
+        XCTAssertFalse(String(decoding: pos.httpBody ?? Data(), as: UTF8.self).contains("123456"))
+    }
+
+    func testNewSettingsGetDefaults() throws {
+        let s = try ChaseSettingsIO.decode(Data(#"{"remoteFeeds":{"baseURL":"https://x.ts.net/feeds"}}"#.utf8))
+        XCTAssertEqual(s.remoteFeeds.baseURL, "https://x.ts.net/feeds")
+        XCTAssertTrue(s.remoteFeeds.sharePosition)
+        XCTAssertEqual(s.remoteFeeds.ntfyServer, "https://ntfy.sh")
+    }
+}
+
 // MARK: - Export
 
 final class ExportKitTests: XCTestCase {
