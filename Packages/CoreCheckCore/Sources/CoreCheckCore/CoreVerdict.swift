@@ -114,6 +114,11 @@ public struct CoreVerdict: Hashable, Sendable {
         let path = s.drive?.line ?? []
         func nearPath(_ g: GeoShape, _ miles: Double) -> Bool { path.contains { (Geo.distance(from: $0.point, to: g)?.miles ?? .infinity) <= miles } }
         for a in warnings {
+            if a.geometry == nil, ["Tornado Warning", "Severe Thunderstorm Warning", "Flash Flood Warning"].contains(a.event) {
+                add(.high, .data, "warning.area", "A \(a.event.lowercased()) came without its area, so it can't be told if it's for this storm.",
+                    spoken: "a warning's area isn't known")
+                continue
+            }
             switch a.event {
             case "Tornado Warning":
                 if on(a) { add(.stayOut, .storm, "tornado", "Tornado warning on this storm.", spoken: "it has a tornado warning") }

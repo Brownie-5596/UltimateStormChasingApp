@@ -390,6 +390,11 @@ New announcement types live in `AnnouncementCategory` (StormRadioCore): `.stormT
 - Closures, mud, flooding and winter roads: implement `RoadHazardProviding` and add it to
   `MapToolsCenter.shared.hazardSources`. A kind nobody reports as `.current` is shown as not checked.
 
+### Core check (spec 27)
+`Packages/CoreCheckCore`: `CoreVerdict.check(CoreSituation)` is the whole verdict (nil = not checked, which only raises
+the risk). Open a storm's card from anywhere with the map route `corecheck:<ProbSevere storm number>`. Its closures and
+floods come from the same `MapToolsCenter.shared.hazardSources`.
+
 ## Folder ownership
 
 | Folder / file | Owner |

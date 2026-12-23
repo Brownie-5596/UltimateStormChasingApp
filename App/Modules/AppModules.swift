@@ -11,6 +11,7 @@ enum AppModules {
         LocalModule(),
         ChaseLogModule(),
         MapToolsModule(),
+        CoreCheckModule(),
         DashboardModule(),
         RadioPlusModule(),
     ]

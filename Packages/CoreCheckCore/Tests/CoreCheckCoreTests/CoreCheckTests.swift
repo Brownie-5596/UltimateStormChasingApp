@@ -92,6 +92,9 @@ final class FeedTests: XCTestCase {
         let t = try XCTUnwrap(h.trend(h.latest!.storms[0]))
         XCTAssertEqual(try XCTUnwrap(t.hail), 1, accuracy: 0.001)
         XCTAssertEqual(t.core, .growing)
+        XCTAssertEqual(h.ids(h.latest!.storms[0]), ["b", "a"])
+        XCTAssertEqual(h.follow("a")?.id, "b")
+        XCTAssertNil(h.follow("gone"))
         XCTAssertNil(CoreTrend([storm()]))
         var tall = storm(age: 960); tall.echoTop50 = 9
         XCTAssertEqual(CoreTrend([tall, storm()])?.core, .collapsing)
@@ -166,6 +169,7 @@ final class VerdictTests: XCTestCase {
         }
         XCTAssertEqual(check { $0.trend = nil }.level, .high)
         XCTAssertEqual(check { $0.reports = nil }.level, .high)
+        XCTAssertEqual(check { $0.warnings = [warning("Tornado Warning") { $0.geometry = nil }] }.level, .high)
         XCTAssertEqual(check { $0.reportsAsOf = nil }.level, .high)
         // And missing data never takes away a "Stay out".
         var c = storm(); c.mesh = 2.5; c.probHail = nil; c.vil = nil

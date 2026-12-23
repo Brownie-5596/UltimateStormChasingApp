@@ -43,4 +43,28 @@ Replay past storms, including tornadic and giant-hail ones. Every tornado-warned
 of 1.75 in or more within the next 15 minutes counts as a miss if the card said "Lower risk". Report those numbers.
 
 ## Status
-Not started.
+Built and tested on Linux; not yet compiled for the iPad and never tried on one. Decisions: `docs/decisions/2E.md`.
+
+**Replay of past storms** (20 storm days, April to September 2026, Plains and Midwest, a look about every 5 minutes, 3
+minutes after each radar scan; `ReplayTests`). The road was assumed perfect and it was assumed to be daytime, so only
+the storm itself decided. A "miss" is a "Lower risk" on a tornado-warned storm, or on one with a hail report of 1.75 in
+or more in the next 15 minutes. The limits were chosen on the first 12 days; the other 8 weren't looked at before.
+
+| | 12 days used to choose | 8 days not used |
+|---|---|---|
+| Looks at a storm | 71,133 | 36,453 |
+| Said Lower / High / Stay out | 16,957 / 37,901 / 16,275 | 8,542 / 17,578 / 10,333 |
+| Tornado-warned: **misses** | **0** of 1,719 | **0** of 1,282 |
+| Hail 1.75 in or more within 15 min: **misses** | **0** of 644 (34 High, 610 Stay out) | **0** of 420 (17 High, 403 Stay out) |
+| Tornado reported within 15 min: Lower | 0 of 265 (1 High) | 0 of 166 (1 High) |
+| Lower, then a hail report of 1 in to under 1.75 in | 1 | 1 |
+
+What these numbers don't show:
+- Tornado-warned storms can't be missed while warnings load, because the warning itself means "Stay out". From radar
+  numbers alone, 33 of 1,719 and 23 of 1,282 would have been "Lower risk". That's why missing warnings mean "Stay out".
+- Only reported hail counts. Hail in empty country with nobody there isn't in the reports, so real misses can exist.
+- Neighboring looks at the same storm aren't independent, and days before 2026 don't have the core height data.
+
+Not done: "Lower risk" can't appear until spec 08 adds its closures and flooding to the routing tools (not checked is
+never clear). There's no light live rain-rate source, so rain is a rough guess from the strongest echo and isn't part of
+the verdict; flash flood warnings are.

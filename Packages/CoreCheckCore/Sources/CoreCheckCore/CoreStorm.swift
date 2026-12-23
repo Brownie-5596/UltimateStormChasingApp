@@ -213,6 +213,16 @@ public struct CoreHistory: Codable, Hashable, Sendable {
         return out.reversed()
     }
 
+    /// This storm's numbers, newest first (NOAA changes them when storms split or merge).
+    public func ids(_ storm: CoreStorm) -> [String] {
+        track(storm).reversed().reduce(into: []) { if !$0.contains($1.id) { $0.append($1.id) } }
+    }
+
+    /// The storm in the newest scan that used to have this number. Nil when it can't be found any more.
+    public func follow(_ id: String) -> CoreStorm? {
+        latest?.storms.first { $0.id == id } ?? latest?.storms.first { ids($0).contains(id) }
+    }
+
     public func trend(_ storm: CoreStorm) -> CoreTrend? { CoreTrend(track(storm)) }
 }
 
