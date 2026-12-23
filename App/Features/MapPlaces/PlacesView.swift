@@ -32,6 +32,9 @@ struct PlacesView: View {
                     } footer: {
                         Text(dataText)
                     }
+                    if let p = store.mine.problem {
+                        Label(p, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    }
                     if center.saveFailed {
                         Label("Your last change couldn't be saved. Is the iPad's storage full?", systemImage: "exclamationmark.triangle").foregroundStyle(.red)
                     }
@@ -98,11 +101,11 @@ struct PlacesView: View {
             .buttonStyle(.borderedProminent)
             let _ = center.revision
             if let t = store.mine.contents.filledUp {
-                Text("Last fill-up: \(t.ago)").foregroundStyle(.secondary)
+                Text("Last fill-up: \(t.ago)\(now.timeIntervalSince(t) < LastGas.fillUpLasts ? "" : ". Too long ago to use; tap again next time.")").foregroundStyle(.secondary)
             }
         } footer: {
             Text(s.tankRangeMiles > 0
-                 ? "Used with your tank range (\(Int(s.tankRangeMiles)) miles) to warn when the next gas is past what's left. Miles come from the GPS track, which only records while the radio's power button is on."
+                 ? "Used with your tank range (\(Int(s.tankRangeMiles)) miles) to warn when the next gas is past what's left. Miles come from the GPS track, which only records while the radio's power button is on: driving with it off isn't counted, so you may have less left. A fill-up counts for three days."
                  : "To be warned when the next gas is past your range, set how far a full tank goes: the slider button at the top right.")
         }
     }
@@ -122,7 +125,7 @@ struct PlacesView: View {
             ForEach(near) { n in
                 Button { center.showOnMap(n.item.point, layer: PlacesInfo.shelter) } label: {
                     row(title: n.item.titleAndTown,
-                        detail: "\(n.item.kind == .gas ? (n.item.cn == 1 ? "Gas canopy" : "Gas canopy likely") : n.item.what) · \(PlaceCards.openText(n.item, now: now))\nClearance \(Clearance.check(n.item.clearanceFeet, truckInches: s.truckHeightInches).text(truckInches: s.truckHeightInches))",
+                        detail: "\(n.item.kind == .gas ? (n.item.cn == 1 ? "Gas canopy" : "Gas canopy likely") : n.item.what) · \(PlaceCards.openText(n.item, now: now))\nClearance \(Clearance.check(n.item.clearanceFeet, truckInches: s.truckHeightInches).text(truckInches: s.truckHeightInches))\((n.item.ac ?? PlaceCards.accessNote(n.item)).map { "\n" + $0 } ?? "")",
                         miles: n.miles, bearing: n.bearing, icon: PlaceCards.coverSymbol(n.item.kind), color: clearanceColor(n.item))
                 }
                 .foregroundStyle(.primary)
@@ -359,7 +362,6 @@ struct PullOffEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmDelete = false
     @State private var photoProblem = false
-    @State private var kept = false
 
     var body: some View {
         Form {
@@ -399,12 +401,10 @@ struct PullOffEditView: View {
         .navigationTitle(isNew ? "New pull-off spot" : spot.title)
         .confirmationDialog("Delete this spot and its photos?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
-                kept = true
                 center.delete(center.store.mine.contents.pullOffs.first { $0.id == spot.id } ?? spot)
                 dismiss()
             }
         }
-        .onDisappear(perform: dropUnusedPhotos)
     }
 
     private var saved: PullOff? { center.store.mine.contents.pullOffs.first { $0.id == spot.id } }
@@ -415,14 +415,7 @@ struct PullOffEditView: View {
             if let i = c.pullOffs.firstIndex(where: { $0.id == spot.id }) { c.pullOffs[i] = spot } else { c.pullOffs.append(spot) }
         }
         guard !center.saveFailed else { return }
-        kept = true
         for f in removed { if let u = PlacesCenter.photoURL(f) { try? FileManager.default.removeItem(at: u) } }
         dismiss()
-    }
-
-    /// Photos added but never saved with the spot.
-    private func dropUnusedPhotos() {
-        guard !kept else { return }
-        for f in Set(spot.photos).subtracting(saved?.photos ?? []) { if let u = PlacesCenter.photoURL(f) { try? FileManager.default.removeItem(at: u) } }
     }
 }

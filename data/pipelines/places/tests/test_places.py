@@ -46,6 +46,34 @@ def test_classify():
     assert k(amenity="shelter") is None                     # a picnic shelter is neither
 
 
+def test_fuel_that_isnt_for_a_pickup():
+    ok = lambda **t: poi.classify({"amenity": "fuel", **{a.replace("__", ":"): b for a, b in t.items()}}, 0) is not None  # noqa: E731
+    for n in ["Grand Forks Airport Authority", "Phillips 66 Aviation Fuel", "Truck Fuel Only", "Propane", "100LL Pump",
+              "Metrolitan Utilities District CNG Filling Station", "University Landing Strip", "Minot AFB Gas Station / Shoppette",
+              "Crystal Oil - Diesel", "AAFES Mini Mall Fuel", "100LL Self-Service"]:
+        assert not ok(name=n), n
+    for n in ["Otte Oil & Propane", "ARCO KOTACO FUEL and PROPANE", "Crystal Oil - Gasoline", "Airport BP", "Truck Stop", "Farmers Union Oil"]:
+        assert ok(name=n), n
+    assert not ok(fuel__cng="yes") and not ok(fuel__propane="yes", fuel__diesel="no")
+    assert ok(fuel__cng="yes", fuel__octane_87="yes") and ok(fuel__diesel="yes") and ok()
+
+
+def test_roofs_that_arent_shelter():
+    for t in [{"name": "Big Top Tent"}, {"name": "Home Bleachers"}, {"name": "Canada Border Services Agency"}, {"leisure": "pitch"}]:
+        assert poi.classify({"building": "roof", **t}, 900) is None, t
+    assert poi.classify({"building": "roof", "name": "Sale Barn"}, 900)
+
+
+def test_bases_airfields_and_the_border():
+    import shapely
+    base, field = shapely.box(-101.1, 48, -101, 48.1), shapely.box(-97.1, 47, -97, 47.1)
+    P = lambda k, i, x, y, **t: poi.Place(k, i, x, y, t)  # noqa: E731
+    ps = [P(poi.GAS, "onbase", -101.05, 48.05, brand="Shell"), P(poi.GAS, "airside", -97.05, 47.05), P(poi.GAS, "airport", -97.06, 47.05, brand="BP"),
+          P(poi.GAS, "town", -99, 48), P(poi.ROOF, "line", -102.5, 48.998), P(poi.ROOF, "crossing", -96, 41.001), P(poi.ROOF, "barn", -99, 48)]
+    kept = poi.reachable(ps, [(-96, 41)], [("base", base), ("airfield", field)], lambda p: "brand" in p.tags)
+    assert [p.id for p in kept] == ["airport", "town", "barn"]
+
+
 def test_never_offers_a_bridge_or_tunnel_as_cover():
     assert poi.classify({"building": "roof", "bridge": "yes"}, 900) is None
     assert poi.classify({"amenity": "parking", "covered": "yes", "tunnel": "yes"}, 900) is None
@@ -209,6 +237,20 @@ def flat_terrain(height=300.0, w=1.3, h=0.9):
     rows, cols = int(h * terrain.N), int(w * terrain.N)
     return terrain.Terrain(-98 - w / 2, 47 + h / 2, np.full((rows, cols), int(height * 10), np.int16),
                            np.zeros((rows, cols), np.uint8), np.zeros((rows, cols), np.uint8))
+
+
+def test_unknown_river_crossings_arent_made_up():
+    import shapely
+    flat, cid = Flat(-98, 48), int(hexgrid.cell(-98, 48))
+    x, y = flat.xy(hexgrid.center(cid))
+    line = shapely.linestrings([(x - 3000, y), (x + 3000, y)])
+
+    def river(**p):
+        return chase.parts(cid, {}, 1.0, (shapely.STRtree([line]), [(line, {"name": "Missouri River", **p})]), flat, None)
+    both, one, none = river(up_mi=4.0, down_mi=6.0), river(up_mi=4.0, down_mi=None), river()
+    assert both["rvg"] == 10 and "rva" not in both
+    assert one["rvg"] == 4 and one["rva"] == 1
+    assert none["rvn"] == "Missouri River" and "rvg" not in none and "rv" not in none
 
 
 def test_flat_ground_horizon():

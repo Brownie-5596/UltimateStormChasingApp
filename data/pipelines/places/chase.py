@@ -84,8 +84,13 @@ def parts(cid: int, miles: dict[str, float], land: float, river, flat, t: Terrai
         if len(hit):
             pr = pieces[int(hit[0])][1]
             up, down = pr.get("up_mi"), pr.get("down_mi")
-            gap = (up if up is not None else 15) + (down if down is not None else 15)
-            p["rv"], p["rvn"], p["rvg"] = ramp(gap, 20, 3), pr["name"], round(gap)
+            p["rvn"] = pr["name"]
+            known = [v for v in (up, down) if v is not None]
+            if known:                      # no crossing known either way: no river part at all, never a made-up number
+                gap = sum(known)
+                p["rv"], p["rvg"] = ramp(gap, 20, 3), round(gap)
+                if len(known) == 1:
+                    p["rva"] = 1           # "at least": the crossing the other way isn't in the data
         else:
             p["rv"] = 100
     if t is not None:

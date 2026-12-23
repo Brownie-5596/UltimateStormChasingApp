@@ -16,6 +16,9 @@ public struct OpeningHours: Hashable, Sendable {
     /// Open stretches in minutes from Monday 00:00, sorted, joined, within 0…10080.
     let spans: [Range<Int>]
 
+    /// Hours on public holidays, when they're listed ("PH off" is an empty list). Nil: nothing is said about them.
+    let holidays: [Range<Int>]?
+
     public var always: Bool { spans == [0..<Self.week] }
 
     static let dayNames = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
@@ -24,7 +27,7 @@ public struct OpeningHours: Hashable, Sendable {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return nil }
         var days = [[(Int, Int)]](repeating: [], count: 7)
-        var any = false
+        var any = false, ph: [(Int, Int)]?
         for part in t.split(separator: ";") {
             let rule = part.trimmingCharacters(in: .whitespaces)
             if rule.isEmpty { continue }
@@ -33,7 +36,8 @@ public struct OpeningHours: Hashable, Sendable {
                 any = true
                 continue
             }
-            guard let (which, times) = Self.rule(rule) else { return nil }
+            guard let (which, times, onHolidays) = Self.rule(rule) else { return nil }
+            if onHolidays { ph = times }
             // Holiday-only rules say nothing about a normal week.
             guard !which.isEmpty else { continue }
             any = true
@@ -55,10 +59,11 @@ public struct OpeningHours: Hashable, Sendable {
             if let l = joined.last, r.0 <= l.1 { joined[joined.count - 1].1 = max(l.1, r.1) } else { joined.append(r) }
         }
         spans = joined.map { $0.0..<$0.1 }
+        holidays = ph.map { $0.map { $0.0..<$0.1 }.sorted { $0.lowerBound < $1.lowerBound } }
     }
 
-    /// "Mo-Fr,Su 06:00-12:00,13:00-22:00" → days and times. Nil when any of it isn't understood.
-    private static func rule(_ s: String) -> (Set<Int>, [(Int, Int)])? {
+    /// "Mo-Fr,Su 06:00-12:00,13:00-22:00" → days, times, and whether it's for public holidays too. Nil when any of it isn't understood.
+    private static func rule(_ s: String) -> (Set<Int>, [(Int, Int)], Bool)? {
         var dayPart = "", timePart = ""
         // Days come first, times start at the first digit or "off"/"closed".
         let lower = s.lowercased()
@@ -70,12 +75,13 @@ public struct OpeningHours: Hashable, Sendable {
         } else { return nil }
         dayPart = dayPart.trimmingCharacters(in: CharacterSet(charactersIn: " :"))
 
-        var which = Set<Int>()
+        var which = Set<Int>(), ph = false
         if dayPart.isEmpty {
             which = Set(0..<7)
         } else {
             for piece in dayPart.split(separator: ",").map({ $0.trimmingCharacters(in: .whitespaces) }) {
-                if piece == "PH" || piece == "SH" { continue }
+                if piece == "PH" { ph = true; continue }
+                if piece == "SH" { continue }
                 let ends = piece.split(separator: "-").map { dayNames.firstIndex(of: String($0)) }
                 guard (1...2).contains(ends.count), let a = ends[0], let b = ends[ends.count - 1] else { return nil }
                 var d = a
@@ -92,7 +98,7 @@ public struct OpeningHours: Hashable, Sendable {
             times.append((a, b))
         }
         if times.isEmpty && !timePart.isEmpty { return nil }
-        return (which, times)
+        return (which, times, ph)
     }
 
     private static func minutes(_ s: String) -> Int? {
@@ -102,9 +108,15 @@ public struct OpeningHours: Hashable, Sendable {
     }
 
     public func state(at date: Date, timeZone: TimeZone) -> State {
-        if always { return .open(closesIn: nil) }
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = timeZone
+        if let holidays, Self.publicHoliday(date, cal) {
+            let c = cal.dateComponents([.hour, .minute], from: date)
+            let now = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+            if let s = holidays.first(where: { $0.contains(now) }) { return .open(closesIn: s.upperBound - now) }
+            return .closed(opensIn: holidays.first { $0.lowerBound > now }.map { $0.lowerBound - now })
+        }
+        if always { return .open(closesIn: nil) }
         let c = cal.dateComponents([.weekday, .hour, .minute], from: date)
         let now = ((c.weekday ?? 1) + 5) % 7 * Self.day + (c.hour ?? 0) * 60 + (c.minute ?? 0)
         if let s = spans.first(where: { $0.contains(now) }) {
@@ -114,6 +126,18 @@ public struct OpeningHours: Hashable, Sendable {
         }
         let next = spans.first { $0.lowerBound > now }.map { $0.lowerBound - now } ?? spans.first.map { $0.lowerBound + Self.week - now }
         return .closed(opensIn: next)
+    }
+
+    /// The federal holidays, which "PH" in a place's hours means.
+    static func publicHoliday(_ date: Date, _ cal: Calendar) -> Bool {
+        let c = cal.dateComponents([.month, .day, .weekday], from: date)
+        guard let m = c.month, let d = c.day, let w = c.weekday else { return false }
+        switch (m, d) {
+        case (1, 1), (6, 19), (7, 4), (11, 11), (12, 25): return true
+        case (1, 15...21), (2, 15...21), (5, 25...31), (9, 1...7), (10, 8...14): return w == 2
+        case (11, 22...28): return w == 5
+        default: return false
+        }
     }
 
     /// Days when posted hours often don't hold (in the place's own time zone).

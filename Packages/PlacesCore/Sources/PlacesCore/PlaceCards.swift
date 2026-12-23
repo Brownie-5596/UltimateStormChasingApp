@@ -106,7 +106,7 @@ public enum PlaceCards {
         if p.kind == .gas { rows.append(Row("Cover", p.cn == 1 ? "Gas canopy (on the map)" : "Gas canopy likely, not confirmed")) }
         rows.append(Row("Clearance", c.text(truckInches: truckInches)))
         rows += hoursRows(p, now: now)
-        if let ac = p.ac { rows.append(Row("Access", ac)) }
+        if let ac = p.ac ?? accessNote(p) { rows.append(Row("Access", ac)) }
         if let s = sturdy {
             rows.append(Row("Tornado? Go inside", "\(s.item.titleAndTown), \(AheadOfMe.shortDistance(s.miles)) \(Compass.abbreviation(for: s.bearing))"))
         }
@@ -115,6 +115,11 @@ public enum PlaceCards {
                              text: "\(PlacesInfo.overpassNote) A roof helps with hail falling straight down, not hail blown sideways.",
                              actions: [.init("Directions", systemImage: "arrow.triangle.turn.up.right.diamond", .directions(p.point))],
                              layerID: PlacesInfo.shelter)
+    }
+
+    /// A roof on the map says nothing about whose it is.
+    public static func accessNote(_ p: PlaceItem) -> String? {
+        p.kind == .roof ? "May be private or in use: not checked" : p.kind == .covered ? "May be private: not checked" : nil
     }
 
     public static func coverSymbol(_ k: PlaceItem.Kind?) -> String {
@@ -219,7 +224,11 @@ public enum PlaceCards {
             case .maintenance: return f.double("mn").map { "\(Int($0))% minimum maintenance or trail" }
             case .trees: return f.double("trp").map { "\(Int($0))% under trees" }
             case .terrain: return f.double("rel").map { "\(Int($0)) ft from low to high" }
-            case .rivers: return f.string("rvn").map { "\($0): about \(pct("rvg")) mi between crossings" } ?? (parts[.rivers] != nil ? "No big river close by" : nil)
+            case .rivers:
+                guard let name = f.string("rvn") else { return parts[.rivers] != nil ? "No big river close by" : nil }
+                guard f.double("rvg") != nil else { return "\(name): distance between crossings isn't known" }
+                return f.double("rva") == 1 ? "\(name): at least \(pct("rvg")) mi between crossings; the next one the other way isn't in the data"
+                    : "\(name): about \(pct("rvg")) mi between crossings"
             case .signal: return parts[.signal] == nil ? nil : "Data worked in \(Int(parts[.signal] ?? 0))% of your checks"
             }
         }

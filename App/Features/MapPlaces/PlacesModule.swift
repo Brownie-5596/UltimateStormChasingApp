@@ -75,6 +75,23 @@ final class PlacesCenter: ObservableObject {
             .store(in: &cancellables)
         reload()
         refresh()
+        clearUnusedPhotos()
+    }
+
+    /// Photos added to a pull-off spot that was never saved. Done at the next start, a day later, so nothing being
+    /// edited loses its photos.
+    private func clearUnusedPhotos() {
+        let mine = store.mine
+        Task.detached(priority: .utility) {
+            guard let dir = MyPlacesStore.defaultFolder()?.appendingPathComponent("photos"),
+                  let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+            let unused = Set(mine.unusedPhotos(of: files.map(\.lastPathComponent)))
+            for u in files where unused.contains(u.lastPathComponent) {
+                guard let d = try? u.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
+                      Date().timeIntervalSince(d) > 86400 else { continue }
+                try? FileManager.default.removeItem(at: u)
+            }
+        }
     }
 
     /// Reads the downloaded files off the main thread.
@@ -147,9 +164,9 @@ final class PlacesCenter: ObservableObject {
         }
     }
 
-    /// Miles driven since "I just filled up", from the GPS track. Nil when you haven't tapped it.
+    /// Miles driven since "I just filled up", from the GPS track. Nil when you haven't tapped it lately.
     nonisolated static func milesSinceFill(store: PlacesStore, track: TrackStore) -> Double? {
-        guard let t = store.mine.contents.filledUp else { return nil }
+        guard let t = store.mine.contents.filledUp, Date().timeIntervalSince(t) < LastGas.fillUpLasts else { return nil }
         return LastGas.milesDriven(track.points(from: t, to: Date()).map(\.point))
     }
 

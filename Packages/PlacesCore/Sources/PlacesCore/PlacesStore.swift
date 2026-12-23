@@ -114,55 +114,123 @@ public final class PlacesStore: @unchecked Sendable {
 
     // MARK: Last gas
 
-    private var pending: (alert: DrivingAlert, at: GeoPoint, heading: Double, time: Date)?
-    private var checked: (at: GeoPoint, heading: Double, time: Date)?
-    private var checking = false
-    private var said: [String: Date] = [:]
-    private let queue = DispatchQueue(label: "places.lastgas", qos: .utility)
+    /// A stretch without gas that a warning was given for.
+    struct Stretch {
+        var id: String
+        var range: Bool
+        /// Where on the odometer the next gas (or the end of what's known) is.
+        var target: Double
+        var since: Date
+    }
 
-    /// The warning for right now, computed on the spot.
-    public func lastGas(_ ctx: AheadContext, milesSinceFill: Double? = nil) -> DrivingAlert? {
+    struct GapState {
+        var odometer = 0.0
+        var last: GeoPoint?
+        var checked: (at: GeoPoint, heading: Double, time: Date)?
+        var checking = false
+        /// Warnings must come out of two checks in a row: a turn in a town can look like leaving it.
+        var candidate: LastGas.Warning?
+        var offer: DrivingAlert?
+        var stretch: Stretch?
+        var count = 0
+    }
+
+    private var gap = GapState()
+    private let queue = DispatchQueue(label: "places.lastgas", qos: .utility)
+    /// A warning is offered this long. The driving alerts say it once the radio is quiet, and don't repeat it within 15
+    /// minutes, so this has to stay under that.
+    static let offerFor: TimeInterval = 14 * 60
+    /// The fuel warning comes back after this long.
+    static let rangeAgain: TimeInterval = 40 * 60
+
+    private func warning(_ ctx: AheadContext, milesSinceFill: Double?) -> (LastGas.Warning, LastGas.Nearest?)? {
         let s = settings
         guard s.lastGasOn, let ahead = graph?.ahead(from: ctx.position, heading: ctx.heading) else { return nil }
         let left = s.tankRangeMiles > 0 ? milesSinceFill.map { max(0, s.tankRangeMiles - $0) } : nil
         guard let w = LastGas.evaluate(ahead, station: { self.item($0) }, mark: { self.mine.mark($0) }, speedMPH: ctx.speedMPH, now: ctx.time,
                                        threshold: s.lastGasMiles, rangeLeft: left) else { return nil }
-        let near = nearest(to: ctx.position, count: 1) { p in
-            p.kind == .gas && LastGas.usable(p, mark: self.mine.mark(p.id), miles: 0, speedMPH: ctx.speedMPH, now: ctx.time)
-        }.first
-        return LastGas.alert(w, nearest: near.map { ($0.item, $0.miles, $0.bearing) }, now: ctx.time)
+        let near = LastGas.nearest(ahead) { id, miles in
+            guard let p = self.item(id), LastGas.usable(p, mark: self.mine.mark(id), miles: miles, speedMPH: ctx.speedMPH, now: ctx.time) else { return nil }
+            return p
+        }
+        return (w, near)
     }
 
-    /// For the driving alerts, which must answer right away: starts a check in the background every mile or so (or
-    /// after a turn), and hands over the newest answer while it still applies. Each warning is given once in 2 hours.
+    /// The warning for right now, computed on the spot.
+    public func lastGas(_ ctx: AheadContext, milesSinceFill: Double? = nil) -> DrivingAlert? {
+        warning(ctx, milesSinceFill: milesSinceFill).map { LastGas.alert($0.0, nearest: $0.1, now: ctx.time) }
+    }
+
+    /// For the driving alerts, which must answer right away: starts a check in the background every half mile (or after a
+    /// turn) and hands over the newest answer for as long as it applies, so one that had to wait for the radio still gets
+    /// said. A stretch without gas keeps one id from "last gas" to the next station.
     public func lastGasAlerts(_ ctx: AheadContext, milesSinceFill: @escaping @Sendable () -> Double?) -> [DrivingAlert] {
         lock.lock()
         defer { lock.unlock() }
-        said = said.filter { ctx.time.timeIntervalSince($0.value) < 7200 }
-        let due = checked.map { c in
-            Geo.distanceMiles(c.at, ctx.position) >= 1 || FuelGraph.turn(c.heading, ctx.heading) > 40 || ctx.time.timeIntervalSince(c.time) > 120
+        if let l = gap.last { gap.odometer += Geo.distanceMiles(l, ctx.position) }
+        gap.last = ctx.position
+        let turned = gap.checked.map { FuelGraph.turn($0.heading, ctx.heading) > 40 } ?? false
+        if turned { gap.offer = nil }
+        let due = gap.checked.map { c in
+            turned || Geo.distanceMiles(c.at, ctx.position) >= 0.5 || ctx.time.timeIntervalSince(c.time) > 120
         } ?? true
-        if due, !checking {
-            checking = true
-            checked = (ctx.position, ctx.heading, ctx.time)
+        if due, !gap.checking {
+            gap.checking = true
+            gap.checked = (ctx.position, ctx.heading, ctx.time)
+            let odometer = gap.odometer
             queue.async { [weak self] in
                 guard let self else { return }
-                let found = self.lastGas(ctx, milesSinceFill: milesSinceFill())
+                let found = self.warning(ctx, milesSinceFill: milesSinceFill())
                 self.locked {
-                    self.pending = found.map { ($0, ctx.position, ctx.heading, ctx.time) }
-                    self.checking = false
+                    self.gap.settle(found, odometer: odometer, now: ctx.time)
+                    self.gap.checking = false
                 }
             }
         }
-        guard let p = pending, said[p.alert.id] == nil, ctx.time.timeIntervalSince(p.time) < 60,
-              FuelGraph.turn(p.heading, ctx.heading) <= 40 else { return [] }
-        said[p.alert.id] = ctx.time
-        pending = nil
-        return [p.alert]
+        if let c = gap.checked, ctx.time.timeIntervalSince(c.time) > 180 { return [] }
+        return gap.offer.map { [$0] } ?? []
     }
+
+    /// For tests: a new drive.
+    func forgetDrive() { waitForCheck(); locked { gap = GapState() } }
 
     /// For tests: waits for a running check.
     func waitForCheck() { queue.sync {} }
+}
+
+extension PlacesStore.GapState {
+    /// Decides whether a finished check is worth saying: not when it's the stretch already warned about.
+    mutating func settle(_ found: (LastGas.Warning, LastGas.Nearest?)?, odometer: Double, now: Date) {
+        let before = candidate
+        candidate = found?.0
+        guard let (w, near) = found else { offer = nil; return }
+        guard before != nil else { return }
+        let target: Double, range: Bool
+        var sure = true
+        switch w {
+        case .last(_, let miles, let g, let atLeast): target = odometer + miles + g; range = false; sure = !atLeast
+        case .none(let g, let atLeast, _): target = odometer + g; range = false; sure = !atLeast
+        case .range(_, let g, _): target = odometer + g; range = true
+        }
+        // The same stretch: its next gas isn't reached yet, and it hasn't turned out much farther than was said. A fuel
+        // warning is a new thing even in a stretch that was already announced.
+        let same = stretch.map { s in
+            odometer < s.target && (!sure || target <= s.target + 10) && (!range || s.range)
+        } ?? false
+        if same, let s = stretch {
+            let age = now.timeIntervalSince(s.since)
+            if range, age > PlacesStore.rangeAgain {
+                stretch?.since = now
+            } else if age > PlacesStore.offerFor {
+                offer = nil
+                return
+            }
+        } else {
+            count += 1
+            stretch = PlacesStore.Stretch(id: "places.gas.\(range ? "range" : "gap")|\(count)", range: range, target: target, since: now)
+        }
+        offer = LastGas.alert(w, nearest: near, id: stretch?.id, now: now)
+    }
 }
 
 /// Can you pay at the pump? Your mark first, then the map, then "probably" for big chains.

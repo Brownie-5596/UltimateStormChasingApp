@@ -41,9 +41,16 @@ public final class FuelGraph: @unchecked Sendable {
     public struct Ahead: Sendable {
         /// Stations ahead by road, nearest first.
         public var stations: [Found]
+        /// Stations you'd have to turn around for, by road, nearest first.
+        public var behind: [Found] = []
         /// Where the road data runs out ahead (a state line with no file for the next state). Past this many miles
         /// nothing is known.
         public var dataEndsMiles: Double?
+        /// The nearest such place down any road ahead, even one you'd reach sooner by turning around. "No gas for at least
+        /// 118 miles" is only true up to here.
+        public var anyEndMiles: Double?
+        /// The same for the way back.
+        public var dataEndsBehindMiles: Double?
         /// How far the search went.
         public var searchedMiles: Double
     }
@@ -177,58 +184,100 @@ public final class FuelGraph: @unchecked Sendable {
         return d > 180 ? 360 - d : d
     }
 
-    /// Everything ahead: from the road you're on, without turning around, within 60° of the way you're heading (the
-    /// first mile: 90°). Nil when no main road is within 3 miles.
-    public func ahead(from p: GeoPoint, heading: Double, maxMiles: Double = 120) -> Ahead? {
-        guard let s = nearest(p, within: 3) else { return nil }
-        func isAhead(_ q: GeoPoint, within: Double = 60) -> Bool {
-            let d = Geo.distanceMiles(p, q)
-            return d < 0.05 || Self.turn(Geo.bearing(from: p, to: q), heading) <= (d < 1 ? 90 : within)
+    /// The road you're on: the nearest one that runs the way you're driving, so a crossroad under the truck doesn't
+    /// win over the highway.
+    private func roadUnder(_ p: GeoPoint, heading: Double) -> (snap: Snap, sure: Bool)? {
+        guard let near = nearest(p, within: 3) else { return nil }
+        guard near.off <= Self.onRoadMiles else { return (near, false) }
+        func across(_ s: Snap) -> Double { let t = Self.turn(s.bearing, heading); return min(t, 180 - t) }
+        if across(near) <= 30 { return (near, true) }
+        var best = near, bestCost = near.off + Self.onRoadMiles * across(near) / 90
+        for e in edgesNear(p) where e != near.edge {
+            guard let s = nearest(p, within: Self.onRoadMiles, where: { $0 == e }) else { continue }
+            let cost = s.off + Self.onRoadMiles * across(s) / 90
+            if cost < bestCost { best = s; bestCost = cost }
         }
-        var dist: [Int: Double] = [:]
-        var heap = MinHeap()
-        var found: [String: Double] = [:]
-        var dataEnd: Double?
+        return (best, across(best) <= 50)
+    }
 
+    static let onRoadMiles = 0.12
+
+    private func edgesNear(_ p: GeoPoint) -> Set<Int> {
+        var out = Set<Int>()
+        for i in -1...1 { for j in -1...1 {
+            for e in grid[Self.key(p.lat + Double(i) * Self.cell, p.lon + Double(j) * Self.cell)] ?? [] { out.insert(Int(e)) }
+        } }
+        return out
+    }
+
+    /// Something is ahead when the way there by road starts forward. Going forward may be a bit longer than turning
+    /// around would be (a winding road, two highways to the same town), but not a lot: around the block and back is
+    /// behind you.
+    static let detour = 1.25
+
+    /// Every station and every end of the data by road, sorted into ahead of you and behind you. There's no guess about
+    /// which way you'll turn: a station down any road ahead counts as ahead. When it isn't clear which way you're going
+    /// on the road (a parking lot, a crossroad), everything counts as ahead. Nil when no main road is within 3 miles.
+    public func ahead(from p: GeoPoint, heading: Double, maxMiles: Double = 120) -> Ahead? {
+        guard let (s, sure) = roadUnder(p, heading: heading) else { return nil }
+        let start = sure ? 0 : s.off * 1.3
+        let a = Int(ea[s.edge]), b = Int(eb[s.edge])
+        let toA = (node: a, miles: start + s.along), toB = (node: b, miles: start + em[s.edge] - s.along)
+        guard sure else {
+            let r = reach([toA, toB], onStart: s, side: 0, at: start, maxMiles: maxMiles)
+            return Ahead(stations: Self.sorted(r.stations), behind: [], dataEndsMiles: r.ends.values.min(), anyEndMiles: r.ends.values.min(),
+                         searchedMiles: maxMiles)
+        }
+        let towardB = Self.turn(s.bearing, heading) <= 90
+        // A little farther back than forward, so nothing is missed at the edge of the search.
+        let f = reach([towardB ? toB : toA], onStart: s, side: towardB ? 1 : -1, at: 0, maxMiles: maxMiles * Self.detour)
+        let r = reach([towardB ? toA : toB], onStart: s, side: towardB ? -1 : 1, at: 0, maxMiles: maxMiles)
+        func isAhead(_ forward: Double, _ back: Double?) -> Bool { forward <= (back ?? .infinity) * Self.detour }
+        let front = f.stations.filter { $0.value <= maxMiles && isAhead($0.value, r.stations[$0.key]) }
+        let back = r.stations.filter { front[$0.key] == nil }
+        let end = f.ends.filter { $0.value <= maxMiles && isAhead($0.value, r.ends[$0.key]) }.values.min()
+        return Ahead(stations: Self.sorted(front), behind: Self.sorted(back), dataEndsMiles: end, anyEndMiles: f.ends.values.min(),
+                     dataEndsBehindMiles: r.ends.values.min(), searchedMiles: maxMiles)
+    }
+
+    private static func sorted(_ d: [String: Double]) -> [Found] {
+        d.map { Found(stationID: $0.key, miles: $0.value) }.sorted { ($0.miles, $0.stationID) < ($1.miles, $1.stationID) }
+    }
+
+    /// Road miles from the start to every station and data end. `side`: which part of the start road counts (1 toward
+    /// its end, -1 toward its beginning, 0 both). It never comes back over the start road.
+    private func reach(_ seeds: [(node: Int, miles: Double)], onStart s: Snap, side: Int, at start: Double,
+                       maxMiles: Double) -> (stations: [String: Double], ends: [Int: Double]) {
+        var dist: [Int: Double] = [:], found: [String: Double] = [:], end: [Int: Double] = [:]
+        var heap = MinHeap()
         func offer(_ st: OnEdge, _ d: Double) {
             let total = d + st.off
-            guard total <= maxMiles, isAhead(st.point) else { return }
-            if total < found[st.id] ?? .infinity { found[st.id] = total }
+            if total <= maxMiles, total < found[st.id] ?? .infinity { found[st.id] = total }
         }
         func push(_ n: Int, _ d: Double) {
             if d <= maxMiles, d < dist[n] ?? .infinity { dist[n] = d; heap.push(d, n) }
         }
-        /// Enters edge `e` at `along`, `d` miles from you, going both ways (or only one).
-        func enter(_ e: Int, _ along: Double, _ d: Double, towardA: Bool = true, towardB: Bool = true) {
-            for st in onEdge[e] ?? [] where (st.along <= along && towardA) || (st.along >= along && towardB) {
-                offer(st, d + abs(st.along - along))
-            }
-            if towardA { push(Int(ea[e]), d + along) }
-            if towardB { push(Int(eb[e]), d + em[e] - along) }
+        for st in onEdge[s.edge] ?? [] where side == 0 || (st.along - s.along) * Double(side) >= 0 {
+            offer(st, start + abs(st.along - s.along))
         }
-
-        let onRoad = s.off <= 0.12
-        if onRoad {
-            let forward = Self.turn(s.bearing, heading) <= 90
-            enter(s.edge, s.along, 0, towardA: !forward, towardB: forward)
-        } else {
-            enter(s.edge, s.along, s.off * 1.3)
-        }
+        for x in seeds { push(x.node, x.miles) }
         while let (d, n) = heap.pop() {
             guard d <= dist[n] ?? .infinity else { continue }
-            // Roads that leave the state off to the side don't count: only the ones about where you're going.
-            if ends.contains(n), isAhead(node[n], within: 30) { dataEnd = min(dataEnd ?? .infinity, d) }
-            for st in stitches[n] ?? [] { enter(st.edge, st.along, d) }
+            if ends.contains(n) { end[n] = d }
+            for st in stitches[n] ?? [] where st.edge != s.edge {
+                for x in onEdge[st.edge] ?? [] { offer(x, d + abs(x.along - st.along)) }
+                push(Int(ea[st.edge]), d + st.along)
+                push(Int(eb[st.edge]), d + em[st.edge] - st.along)
+            }
             for e32 in adj[n] {
                 let e = Int(e32)
-                if e == s.edge && onRoad { continue }        // that would be turning around
+                if e == s.edge { continue }
                 let fromA = Int(ea[e]) == n
                 for st in onEdge[e] ?? [] { offer(st, d + (fromA ? st.along : em[e] - st.along)) }
                 push(Int(fromA ? eb[e] : ea[e]), d + em[e])
             }
         }
-        return Ahead(stations: found.map { Found(stationID: $0.key, miles: $0.value) }.sorted { ($0.miles, $0.stationID) < ($1.miles, $1.stationID) },
-                     dataEndsMiles: dataEnd, searchedMiles: maxMiles)
+        return (found, end)
     }
 
     /// A small binary heap of (distance, node).

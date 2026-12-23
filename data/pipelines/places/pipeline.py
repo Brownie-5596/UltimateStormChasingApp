@@ -82,7 +82,9 @@ def build(ctx: BuildContext) -> list[Output]:
     chains = [c for c in chains if near.contains(shapely.points(c.lon, c.lat))]
     places = [p for p in found.places if near.contains(shapely.points(p.lon, p.lat))]
     gas = stations.merge([p for p in places if p.kind == poi.GAS], chains)
-    recs = stations.records(gas + [p for p in places if p.kind != poi.GAS], found.towns, found.roofs, time_zone())
+    kept = poi.reachable(gas + [p for p in places if p.kind != poi.GAS], found.border, found.closed_off,
+                         lambda p: "chain" in p.extra or bool(p.tags.get("brand")))
+    recs = stations.records(kept, found.towns, found.roofs, time_zone())
     out_points = ctx.out / f"places-{st.key}-points.json"
     out_points.write_text(json.dumps({"format": "ultimate-chase-places", "version": 1, "state": st.code,
                                       "dataVersion": ctx.data_version, "items": recs}, separators=(",", ":"), ensure_ascii=False))

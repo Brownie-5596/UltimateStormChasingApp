@@ -54,7 +54,7 @@ struct PlacesSettingsView: View {
             } header: {
                 Text("Last gas")
             } footer: {
-                Text("Spoken while you drive: near the last station, and once more after you pass it. Never over a warning, and only when the Gas stations layer is on. It follows the main roads ahead of you. Near a state line it needs the next state's file too: it stays quiet rather than guess.")
+                Text("Spoken while you drive: near the last station or after you pass it, once for each stretch without gas, and again if it turns out longer. Never over a warning, and only when the Gas stations layer is on. It follows the main roads: a station down any road ahead counts, so it stays quiet when you could turn off to get gas. Near a state line it needs the next state's file too: it stays quiet, or says \"at least\", rather than guess.")
             }
 
             Section {

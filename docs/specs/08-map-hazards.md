@@ -33,4 +33,15 @@ zone at dusk; road closed ahead (511).
 All layers show for ND and NE at least, with legends, tap cards and the driving alerts.
 
 ## Status
-_Not started._
+**Winter half built (swarm lane 1B, pull request #43); not yet tried on an iPad or on the road.**
+
+- In: 511 closures, no travel advised, conditions, crashes and cameras for ND, NE, SD, MN, IA and KS; black ice likely
+  (bridges first); blowing snow (WSSI, day 1) and roads the 511s report it on; whiteout escape (towns, rest areas,
+  open shelters); stuck drivers (best effort); "road closed ahead", "no travel advised ahead", "black ice likely on the
+  bridge ahead" and low-visibility alerts; a status page and map banner for states that couldn't be checked.
+- Left out: truck stops (no free list found), South Dakota rest areas and pavement temperatures, Kansas road stations
+  (not shared), plow trackers, places where slide-offs cluster, blowing snow for days 2 and 3.
+- Changed: WSSI's "Ground Blizzard" part no longer exists, so its Blowing Snow part is used.
+- Not started (lane 2A, same folders): mud, flood spots and low-water crossings, hydroplaning, deer zones. Add their
+  layer ids to `HazardsInfo.layers`, their settings to `HazardsSettings` and register them in `HazardsCenter.start`.
+- Decisions: `docs/decisions/1B.md`.

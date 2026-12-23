@@ -12,12 +12,28 @@ from pathlib import Path
 import osmium
 import shapely
 
+from pipelines.roads.geo import meters
+
 log = logging.getLogger("pipeline")
 
 GAS, GARAGE, CARWASH, COVERED, ROOF, STURDY, REST, STORM = ("gas", "garage", "carwash", "covered", "roof", "sturdy", "rest",
                                                             "storm")
 PRIVATE = {"no", "private", "permit", "residents", "employees", "agricultural", "forestry", "military"}
 MIN_ROOF_M2 = 300
+# Fuel that isn't for him: aircraft, truck lanes, propane, natural gas, and pumps on a base. By name, because the map
+# rarely says it any other way.
+NOT_FOR_CARS = re.compile(
+    r"aviation|avgas|\b100 ?ll\b|\bjet ?a\b|airport authority|air ?strip|landing strip|air ?field|\baero\b"
+    r"|\btrucks? (fuel|diesel) only|\btrucks? only|\bdiesel( only)?$"
+    r"|^(lp|propane)( gas)?( (refill|exchange|tanks?|sales|only|station|depot))*$|\bcng\b|\blng\b|natural gas"
+    r"|\bafb\b|\baafes\b|\busaf\b|air force|\barmy\b|shoppette|national guard", re.I)
+CAR_FUEL = re.compile(r"fuel:(octane_\d+|e\d+|gasoline|diesel|ethanol.*)$")
+OTHER_FUEL = re.compile(r"fuel:(cng|lng|lpg|propane|lh2|h\d+|avgas|100ll|91ul|jeta1?|electricity|adblue)$", re.I)
+# Open roofs nobody can park a truck under, or shouldn't: border stations, tents, stands, stages, platforms.
+NOT_A_SHELTER = re.compile(r"border|customs|\btent\b|bleacher|grandstand|stadium|amphitheat|theat(er|re)|bowl\b|\bstage\b|band ?shell"
+                           r"|tabernacle|transit|\bbus\b|platform|pool", re.I)
+BORDER_M = 500
+CANADA_LAT = 48.985        # the 49th parallel, less a mile: every big roof up there is the border station's
 PLACES = {"city", "town", "village", "hamlet"}
 FT = 3.28084
 
@@ -25,7 +41,8 @@ FILTER = ["nwr/amenity=fuel,parking,car_wash,hospital,school,college,university,
           "community_centre,police,fire_station,place_of_worship,shelter",
           "nwr/building=roof,school,church,hospital,university,college,civic,public,retail,supermarket",
           "nwr/shop=supermarket,department_store,mall,doityourself,wholesale", "nwr/highway=rest_area,services",
-          "n/place=city,town,village,hamlet"]
+          "n/place=city,town,village,hamlet",
+          "nwr/barrier=border_control", "wr/landuse=military", "wr/aeroway=aerodrome"]
 
 
 @dataclass
@@ -72,6 +89,17 @@ def _private(tags: dict) -> bool:
     return (tags.get("access") or "").lower() in PRIVATE or (tags.get("motor_vehicle") or "").lower() in PRIVATE
 
 
+def for_cars(tags: dict) -> bool:
+    """False for a fuel place that's clearly not a gas station for a pickup."""
+    if NOT_FOR_CARS.search(" ".join(tags.get(k) or "" for k in ("name", "brand", "operator")).strip()) or \
+            any(NOT_FOR_CARS.search(tags.get(k) or "") for k in ("name", "brand", "operator")):
+        return False
+    if tags.get("aeroway") or tags.get("hgv") == "only" or tags.get("motorcar") == "no" or tags.get("seamark:type"):
+        return False
+    sold = [k for k, v in tags.items() if k.startswith("fuel:") and v == "yes"]
+    return any(CAR_FUEL.match(k) for k in sold) or not any(OTHER_FUEL.match(k) for k in sold)
+
+
 STURDY_AMENITY = {"hospital": "Hospital", "school": "School", "college": "College", "university": "University",
                   "townhall": "City hall", "courthouse": "Courthouse", "library": "Library",
                   "community_centre": "Community center", "police": "Police station", "fire_station": "Fire station",
@@ -91,7 +119,7 @@ def classify(tags: dict, area: float) -> tuple[str, str] | None:
         return None
     a = tags.get("amenity")
     if a == "fuel":
-        return None if _private(tags) else (GAS, "Gas station")
+        return None if _private(tags) or not for_cars(tags) else (GAS, "Gas station")
     if tags.get("shelter_type") == "storm_shelter" or tags.get("emergency") == "storm_shelter" or tags.get("building") == "storm_shelter":
         return STORM, "Storm shelter"
     if a == "parking":
@@ -111,7 +139,10 @@ def classify(tags: dict, area: float) -> tuple[str, str] | None:
         return REST, "Rest area" if tags["highway"] == "rest_area" else "Travel plaza"
     if tags.get("building") == "roof":
         # A big open roof. Small ones (picnic shelters, bus stops) don't fit a truck.
-        return (ROOF, "Big roof or overhang") if area >= MIN_ROOF_M2 and not _private(tags) else None
+        if area < MIN_ROOF_M2 or _private(tags) or NOT_A_SHELTER.search(f"{tags.get('name', '')} {tags.get('operator', '')}") or \
+                a or tags.get("barrier") or any(tags.get(k) for k in ("leisure", "sport", "railway", "public_transport", "stage")):
+            return None
+        return ROOF, "Big roof or overhang"
     if not tags.get("name"):
         return None
     # A node has no size; a mapped outline has to be a real building, not a shed.
@@ -141,6 +172,8 @@ class _Reader(osmium.SimpleHandler):
         self.places: list[Place] = []
         self.towns: list[Town] = []
         self.roofs: list[tuple[float, float, float]] = []   # every building=roof: lon, lat, m² (gas canopies)
+        self.border: list[tuple[float, float]] = []         # border stations: lon, lat
+        self.closed_off: list = []                          # bases and airfields: (kind, shape)
         self._wkb = osmium.geom.WKBFactory()
 
     def node(self, n):
@@ -151,13 +184,15 @@ class _Reader(osmium.SimpleHandler):
             self.towns.append(Town(tags["name"], n.location.lon, n.location.lat,
                                    {"city": 3, "town": 2, "village": 1, "hamlet": 0}[tags["place"]]))
             return
+        if tags.get("barrier") == "border_control":
+            self.border.append((n.location.lon, n.location.lat))
         c = classify(tags, 0)
         if c:
             self.places.append(Place(c[0], f"n{n.id}", n.location.lon, n.location.lat, tags, 0, c[1]))
 
     def area(self, a):
         tags = {t.k: t.v for t in a.tags}
-        if not any(k in tags for k in ("amenity", "building", "shop", "highway", "emergency")):
+        if not any(k in tags for k in ("amenity", "building", "shop", "highway", "emergency", "barrier", "landuse", "aeroway")):
             return
         try:
             g = shapely.from_wkb(self._wkb.create_multipolygon(a), on_invalid="ignore")
@@ -170,9 +205,32 @@ class _Reader(osmium.SimpleHandler):
         m2 = g.area * (111_320 * math.cos(math.radians(c.y))) * 110_574
         if tags.get("building") == "roof":
             self.roofs.append((c.x, c.y, m2))
+        if tags.get("barrier") == "border_control" or re.search(r"border|customs", f"{tags.get('name', '')} {tags.get('operator', '')}", re.I) \
+                and tags.get("building"):
+            self.border.append((c.x, c.y))
+        if tags.get("landuse") == "military":
+            self.closed_off.append(("base", g))
+        elif tags.get("aeroway") == "aerodrome":
+            self.closed_off.append(("airfield", g))
         k = classify(tags, m2)
         if k:
             self.places.append(Place(k[0], ("w" if a.from_way() else "r") + str(a.orig_id()), c.x, c.y, tags, m2, k[1]))
+
+
+def reachable(places: list[Place], border, closed_off, has_brand) -> list[Place]:
+    """Without the pumps on a base or an airfield (a chain's station at the airport stays) and the border's roofs."""
+    tree = shapely.STRtree([g for _, g in closed_off]) if closed_off else None
+    out = []
+    for p in places:
+        if p.kind == GAS and tree is not None:
+            kinds = {closed_off[i][0] for i in tree.query(shapely.points(p.lon, p.lat), predicate="within")}
+            if "base" in kinds or ("airfield" in kinds and not has_brand(p)):
+                continue
+        if p.kind == ROOF and (p.lat > CANADA_LAT or any(meters((p.lon, p.lat), b) < BORDER_M for b in border)):
+            continue
+        out.append(p)
+    log.info("Left out %d pumps on bases and airfields and roofs at the border", len(places) - len(out))
+    return out
 
 
 def read(path: Path) -> _Reader:

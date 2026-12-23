@@ -48,6 +48,17 @@ public struct StationMark: Codable, Hashable, Sendable {
         if t == .insideOnly { tags.remove(.payAtPump) }
         tags.insert(t)
     }
+
+    /// Only the position is needed; anything missing or from a newer version is left at its default.
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        lat = try c.decode(Double.self, forKey: .lat)
+        lon = try c.decode(Double.self, forKey: .lon)
+        tags = Set(((try? c.decode([String].self, forKey: .tags)) ?? []).compactMap(Tag.init))
+        note = (try? c.decode(String.self, forKey: .note)) ?? ""
+        updated = (try? c.decode(Date.self, forKey: .updated)) ?? Date(timeIntervalSince1970: 0)
+        name = (try? c.decode(String.self, forKey: .name)) ?? ""
+    }
 }
 
 /// A safe place to stop that you saved.
@@ -81,6 +92,18 @@ public struct PullOff: Codable, Hashable, Identifiable, Sendable {
         self.note = note; self.photos = photos
     }
 
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        lat = try c.decode(Double.self, forKey: .lat)
+        lon = try c.decode(Double.self, forKey: .lon)
+        id = (try? c.decode(String.self, forKey: .id)) ?? UUID().uuidString
+        created = (try? c.decode(Date.self, forKey: .created)) ?? Date(timeIntervalSince1970: 0)
+        name = (try? c.decode(String.self, forKey: .name)) ?? ""
+        kind = (try? c.decode(Kind.self, forKey: .kind)) ?? .other
+        note = (try? c.decode(String.self, forKey: .note)) ?? ""
+        photos = (try? c.decode([String].self, forKey: .photos)) ?? []
+    }
+
     public var point: GeoPoint { GeoPoint(lat: lat, lon: lon) }
     public var title: String { name.isEmpty ? kind.title : name }
 }
@@ -98,21 +121,51 @@ public final class MyPlacesStore: @unchecked Sendable {
         }
     }
 
+    /// The saved file, read piece by piece so one bad entry doesn't take the rest with it.
+    private struct Loose: Decodable {
+        struct Maybe<T: Decodable>: Decodable {
+            var value: T?
+            init(from d: Decoder) throws { value = try? T(from: d) }
+        }
+        var stations: [String: Maybe<StationMark>]?
+        var pullOffs: [Maybe<PullOff>]?
+        var filledUp: Maybe<Date>?
+
+        /// The readable part, and how many entries weren't.
+        var contents: (Contents, lost: Int) {
+            let s = (stations ?? [:]).compactMapValues(\.value), p = (pullOffs ?? []).compactMap(\.value)
+            return (Contents(stations: s, pullOffs: p, filledUp: filledUp?.value), (stations?.count ?? 0) - s.count + (pullOffs?.count ?? 0) - p.count)
+        }
+    }
+
     private let url: URL?
     private let lock = NSLock()
     private var _contents = Contents()
-    /// The file was there but couldn't be read; it was set aside, not overwritten.
+    /// The file was there but couldn't be read, or not all of it; a copy as it was is kept here.
     public private(set) var setAside: URL?
 
     public init(url: URL?) {
         self.url = url
         guard let url, let data = try? Data(contentsOf: url) else { return }
-        if let c = try? JSONDecoder.chaseKit.decode(Contents.self, from: data) {
+        let aside = url.deletingPathExtension().appendingPathExtension("unreadable-\(Int(Date().timeIntervalSince1970)).json")
+        if let (c, lost) = (try? JSONDecoder.chaseKit.decode(Loose.self, from: data))?.contents {
             _contents = c
+            guard lost > 0 else { return }
+            problem = "\(lost) of your saved gas marks and pull-off spots couldn't be read. The rest are here, and a copy of the file is kept on the iPad."
+            if (try? data.write(to: aside, options: .atomic)) != nil { setAside = aside }
         } else {
-            let aside = url.deletingPathExtension().appendingPathExtension("unreadable-\(Int(Date().timeIntervalSince1970)).json")
+            problem = "Your saved gas marks and pull-off spots couldn't be read, so this starts empty. The old file is kept on the iPad."
             if (try? FileManager.default.moveItem(at: url, to: aside)) != nil { setAside = aside }
         }
+    }
+
+    /// What to tell you when the saved file couldn't be read, or not all of it.
+    public private(set) var problem: String?
+
+    /// Photo files no spot uses, for clearing out. Empty when the saved file had a problem: those photos may belong to it.
+    public func unusedPhotos(of files: [String]) -> [String] {
+        guard problem == nil else { return [] }
+        return files.filter { !Set(contents.pullOffs.flatMap(\.photos)).contains($0) }
     }
 
     public static func defaultFolder() -> URL? {
