@@ -51,7 +51,9 @@ of December 23; it hasn't run on them yet.**
   low-water crossings, river gauges, streams forecast to flood, current estimated flood water, your "Water over the road"
   marks; hydroplaning from radar; deer stretches from land cover; an alert for each, with off / banner / voice.
 - Data files: `hazards-<st>.pmtiles` and `hazards-<st>-ahead.json` (`data/pipelines/hazards/pipeline.py`), 3 to 18 MB a
-  state, built for all six. Until the release `layers-hazards` is published, crossings and deer don't show and mud doesn't know the soil.
+  state. ND, SD, NE, MN and KS are published in the release `layers-hazards` (December 23). Iowa built and passed the checks
+  (run 51288706882) but isn't published: the map-data server refused the three publishing tries. To add it, run Data layers with
+  pipeline `hazards`, states `IA`, publish on. Without a state's file, crossings and deer don't show and mud doesn't know the soil.
 - Mud alerts also need the Roads download (which roads are unpaved).
 - Mud and fords only warn on the road you're on, using the paved highways in the lookup file.
 - Left out: FEMA flood zones, which way is upstream, water over roads that have a bridge, animals other than deer.
