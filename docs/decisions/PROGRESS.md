@@ -10,8 +10,8 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 1B winter hazards, 511 | feat/08-winter-hazards | DONE: PR #43 merged, published in 0.3.73 (STAGE 1 DONE, restore/storm-ready, issues #51 and #52) | – | – |
 | 1C road files | fix/24-1c-tiles | DONE: PR #46 merged, all 6 states published and checked | – | – |
 | 1D independent review | – | done for Stage 1 | – | – |
-| 2A rest of spec 08 | feat/08b-map-hazards | PR #54: 6 serious fixed (45be89f); quieting the missing-file banner, rain offset, building hazard files for six states on GitHub | re-check, Mac build, merge with [skip data] | – |
-| 2B places | feat/09-map-places | PR #49 MERGED (0a517b8); main build 51291244371 running; KS file build failed, being re-run | when main is green: comment, tell the owner the version | – |
+| 2A rest of spec 08 | feat/08b-map-hazards | PR #54 fixed (d884174), Mac build started, re-check running (r54/REVIEW2.md); layers-hazards published for ND SD NE MN KS | merge with [skip data]; **Iowa file: re-run Data layers pipeline hazards, states IA, publish on (server refused it before 4 AM)** | – |
+| 2B places | feat/09-map-places | PR #49 MERGED (0a517b8); main build 51291244371 queued; places files published for all six states | when main is green: comment, tell the owner the version | – |
 | 2C tools | feat/10-map-tools | PR #47 re-reviewed: no dangerous route; last fixes being made (position when parked, tornado warning polygons) | Mac build, merge with [skip data], then Data layers pipeline routing, states all | – |
 | 2D icons | feat/24-icons | DONE: #39 and #48 merged, published in 0.3.80 | – | – |
 | 2E core check (spec 27) | feat/27-core-check | PR #55 safe, all fixes in (1383dea), Mac build 51288916779 queued | after #47: merge (needs main merged in and a green head) | #47 |
@@ -21,7 +21,7 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 3D initiation timing | feat/15-initiation-timing | DONE: PR #53 merged; panel fix #57 rides in #56 | – | – |
 | 3E damage finder | feat/16-damage-finder | DONE: PR #58 merged (ties with storm reports) | – | – |
 | 3F storm watch (spec 25) | feat/25-storm-watch | DONE: PR #62 merged (155e8d5); no part passed its marks, nothing live | – | – |
-| 3G trusted sources (spec 26) | feat/26-trusted-sources | PR #61 check 3: two ways a closure can vanish (r61/REVIEW3.md), being fixed with a random-order test | short check, one Mac build together with 2C and 2E if possible | – |
+| 3G trusted sources (spec 26) | feat/26-trusted-sources | PR #61 fixed (1380b5d), last short check running | Mac build, merge | – |
 
 ## Rules for lanes
 One worktree per lane at /home/user/wt-<lane>. Follow CLAUDE.md, MERGING.md, TEST_STEPS.md, spec 24. Push at least
