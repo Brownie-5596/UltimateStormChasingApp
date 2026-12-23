@@ -54,7 +54,7 @@ public struct EscapeCheck: Sendable {
     public var cautions: [String]
     /// What couldn't be checked.
     public var notChecked: [String]
-    /// "The Missouri River is 3 mi west and no crossing can be reached in time."
+    /// "The Missouri River is 3 mi west of you, and no route across it was found in time."
     public var barriers: [String]
 
     public var options: [Option] { if case .options(let o) = outcome { return o } else { return [] } }
@@ -194,7 +194,7 @@ public struct EscapeCheck: Sendable {
             let way = Compass.name(for: bearing)
             if crossed { out.append("The \(hit.name) is \(RouteWords.miles(hit.miles)) \(way) of you. A route here uses a bridge over it.") }
             else if options.contains(where: { $0.side == side }) { out.append("The \(hit.name) is \(RouteWords.miles(hit.miles)) \(way) of you, past where these routes end.") }
-            else { out.append("The \(hit.name) blocks the way \(way), \(RouteWords.miles(hit.miles)) from you. No crossing can be reached in time.") }
+            else { out.append("The \(hit.name) is \(RouteWords.miles(hit.miles)) \(way) of you, and no route across it was found in time.") }
         }
         return out
     }

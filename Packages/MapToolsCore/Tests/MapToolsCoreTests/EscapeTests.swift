@@ -61,7 +61,7 @@ final class EscapeTests: XCTestCase {
         g.rivers = [.init(name: "Platte River", line: [Grid.p(-25, -2.5), Grid.p(25, -2.5)])]
         let c = EscapeCheck.run(from: Grid.p(0, 0), storm: Grid.storm(-14, 0, toward: 90, mph: 30), router: g.router(), now: Grid.now)
         XCTAssertTrue(c.options.allSatisfy { $0.side == .left || $0.side == .behind })
-        XCTAssertTrue(c.barriers.contains { $0.contains("Platte River blocks the way south") }, "\(c.barriers)")
+        XCTAssertTrue(c.barriers.contains { $0.contains("Platte River") && $0.contains("no route across it") }, "\(c.barriers)")
     }
 
     func testNoWayOut() {

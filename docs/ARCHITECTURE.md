@@ -378,6 +378,18 @@ New announcement types live in `AnnouncementCategory` (StormRadioCore): `.stormT
   (`RadioActivityAttributes`, content `RadioLiveState`) is started and updated by `RadioLiveActivityController` while
   the radio is on (local updates only, restarted before iOS's 8-hour limit).
 
+### Offline routing (spec 10)
+`Packages/MapToolsCore`, all plain Swift, off the main thread:
+- `RoadGraph(contentsOf:)` reads one state's `routing-<st>.json` (OfflineStore folder `routing`); `RoadNetwork([graphs])`
+  joins states at the line. In the app: `MapToolsCenter.shared.loadRoads(near:)`, then `MapToolsCenter.shared.store.network`.
+- `Router(network:rules:hazards:now:)`: `route(from:to:depart:)`, `reach(from:depart:maxSeconds:avoiding:)` +
+  `route(_:to:)` for many destinations, `turnOffs(along:)`, `isDeadEnd(edge:from:)`.
+- `Route`: timed `points`, `legs`, `position(at:)`, `passages(inside:)` (when and where the drive is inside something that
+  moves), and `cautions` and `notChecked`, which must always be shown with it. Never call a route safe.
+- `TrackedStorm.towardDegrees` is where a storm is GOING; NWS motion is where it comes FROM (`init(alert:)` converts).
+- Closures, mud, flooding and winter roads: implement `RoadHazardProviding` and add it to
+  `MapToolsCenter.shared.hazardSources`. A kind nobody reports as `.current` is shown as not checked.
+
 ## Folder ownership
 
 | Folder / file | Owner |

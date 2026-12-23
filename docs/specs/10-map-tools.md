@@ -24,4 +24,15 @@ motion, SpotterNetwork positions.
 Escape check and intercept calculator work offline for ND and NE; chaser density and signal layers show.
 
 ## Status
-_Not started._
+Built, not yet tried on an iPad.
+- **Escape & intercept** (Chase tab, first after My chase; one tap from the Radio tab during a tornado or severe
+  thunderstorm warning; or tap a storm on the map): escape check and intercept calculator, for warnings, radar storms and
+  storms you type in.
+- **Offline routing** on this app's own road graph (`Packages/MapToolsCore`, data pipeline `routing`, release
+  `layers-routing`). The research suggested a routing library or our own graph; our own won (docs/decisions/2C.md).
+- **Driving alerts**: road goes into a storm's core or hook side, busy road (chasers), no data ahead before.
+- **Map layers**: routes, chaser traffic heat map, my cell signal.
+- **Not checked yet**: closures, mud, flooding and winter road conditions. The interface is there
+  (`RoadHazardProviding`), and until spec 08's data is connected every route says these weren't checked.
+- **Left out**: the FCC coverage background (docs/decisions/2C.md).
+- Livestreams: tapping a chaser on the map's Chasers and spotters layer (spec 01) already opens them.
