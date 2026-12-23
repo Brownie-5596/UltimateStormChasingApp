@@ -276,8 +276,11 @@ public struct AlertPhraser {
         guard let end = a.endTime else { return nil }
         let mins = Spoken.minutesBetween(ctx.now, end)
         if mins <= 0 { return "It has expired" }
+        if let start = startsLater(a, ctx), options.expiresClock || options.expiresRelative {
+            return "It is in effect from \(dayClock(start, ctx, sayAMPM: true)) until \(dayClock(end, ctx, sayAMPM: true))"
+        }
         let clock = Spoken.clock(end, use24Hour: options.use24Hour, sayAMPM: options.sayAMPM, timeZone: ctx.timeZone)
-        if mins > 180 { return options.expiresClock || options.expiresRelative ? "It is in effect until \(clock)" : nil }
+        if mins > 180 { return options.expiresClock || options.expiresRelative ? "It is in effect until \(dayClock(end, ctx))" : nil }
         switch (options.expiresRelative, options.expiresClock) {
         case (true, true): return "It expires in \(Spoken.duration(minutes: mins)), at \(clock)"
         case (true, false): return "It expires in \(Spoken.duration(minutes: mins))"
@@ -439,7 +442,7 @@ public struct AlertPhraser {
             "relativeDirection": relativeFragment(a, ctx) ?? "",
         ]
         if let end = a.endTime {
-            v["expiresAt"] = Spoken.clock(end, use24Hour: options.use24Hour, sayAMPM: options.sayAMPM, timeZone: ctx.timeZone)
+            v["expiresAt"] = dayClock(end, ctx)
             v["expiresIn"] = Spoken.duration(minutes: max(0, Spoken.minutesBetween(ctx.now, end)))
         }
         return v

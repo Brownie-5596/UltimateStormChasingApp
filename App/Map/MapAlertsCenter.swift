@@ -7,7 +7,7 @@ import MapCore
 /// Every active NWS alert for the map (spec 20), separate from the radio: the radio only downloads and keeps the
 /// alerts its profile speaks, this downloads all of them for the chase states, their neighbors and where the map is
 /// looking (or the whole U.S.). Runs only while the Map is on screen, about once a minute; the radio's own checks
-/// are never slowed by it. While api.weather.gov fails, warnings come from the backup source.
+/// are never slowed by it. While api.weather.gov fails, storm-based warnings come from the backup source.
 @MainActor
 final class MapAlertsCenter: ObservableObject {
     static let shared = MapAlertsCenter()
@@ -41,6 +41,7 @@ final class MapAlertsCenter: ObservableObject {
             .removeDuplicates()
             .sink { [weak self] _ in self?.push() }
             .store(in: &cancellables)
+        loadSaved()
         // Read the outlines once, off the main thread.
         DispatchQueue.global(qos: .utility).async { NWSOutlines.shared.warmUp() }
     }
@@ -90,21 +91,69 @@ final class MapAlertsCenter: ObservableObject {
         let now = Date()
         do {
             let list = try await client.activeAlerts(states: states)
-            alerts = list.filter { $0.status == "Actual" && $0.messageType != "Cancel" && ($0.endTime.map { $0 > now } ?? true) }
+            // Leaves out messages a newer one replaced, so counties upgraded to a blizzard warning don't also show the
+            // old winter storm warning.
+            alerts = AlertSegments.inEffect(list, now: now)
             asOf = Date()
             onBackup = false
             problem = nil
+            save()
         } catch {
-            let p = AlertDownloadProblem(error)
+            var p = AlertDownloadProblem(error)
+            var backup: [WeatherAlert]?
+            if p != .noInternet {
+                do {
+                    backup = try await client.backupWarnings(now: now)
+                } catch {
+                    // Neither server answers: on a hotspot with no cell signal, requests just time out.
+                    if p == .serverNotAnswering, [.noInternet, .serverNotAnswering].contains(AlertDownloadProblem(error)) { p = .noInternet }
+                }
+            }
             problem = p
-            if p != .noInternet, let backup = try? await client.backupWarnings(now: now) {
-                // Watches, advisories and statements stay as last downloaded; warnings come from the backup.
-                let keep = alerts.filter { NWSAlertCategory.of(event: $0.event) != .warning && ($0.endTime.map { $0 > now } ?? true) }
-                alerts = backup + keep
-                onBackup = true
+            onBackup = backup != nil
+            if let backup {
+                // The backup only has storm-based warnings. Blizzard, winter storm and other county-wide alerts stay as
+                // last downloaded, until their own end time.
+                alerts = StormMonitor.mergeBackup(backup, tracked: alerts, now: now)
+            } else {
+                alerts = AlertSegments.inEffect(alerts, now: now)
             }
         }
         push()
+    }
+
+    // MARK: Last download, kept for opening the app with no signal
+
+    private static let savedName = "map-alerts.json"
+    private var lastSave = Date.distantPast
+
+    private func save() {
+        guard let asOf, asOf.timeIntervalSince(lastSave) > 120 else { return }
+        lastSave = asOf
+        let list = alerts
+        let store = ChaseServices.shared.offline
+        Task.detached(priority: .utility) {
+            guard let data = try? JSONEncoder().encode(list) else { return }
+            _ = try? store.save(data, module: "map", name: Self.savedName,
+                                meta: OfflineMeta(title: "Weather alerts on the map", source: "api.weather.gov", downloadedAt: asOf))
+        }
+    }
+
+    /// Alerts from the last download that haven't ended, shown with their age until a new download works.
+    private func loadSaved() {
+        let store = ChaseServices.shared.offline
+        Task.detached(priority: .utility) {
+            guard let saved = store.cached(module: "map", name: Self.savedName),
+                  Date().timeIntervalSince(saved.savedAt) < 24 * 3600,
+                  let list = try? JSONDecoder().decode([WeatherAlert].self, from: saved.data) else { return }
+            await MainActor.run {
+                let center = MapAlertsCenter.shared
+                guard center.asOf == nil, center.alerts.isEmpty else { return }
+                center.alerts = AlertSegments.inEffect(list, now: Date())
+                center.asOf = saved.savedAt
+                center.push()
+            }
+        }
     }
 
     /// Redraws the four layers (outlines are looked up off the main thread).
@@ -147,14 +196,20 @@ final class MapAlertsCenter: ObservableObject {
     /// "Alerts as of 1:52 PM" once the last good download is more than three minutes old.
     func staleText(now: Date) -> String? {
         guard viewers > 0 else { return nil }
-        if onBackup {
-            return "The N W S alert server isn't answering: warnings are from the backup source (Iowa Environmental Mesonet)."
+        let time = asOf.map { d in
+            Calendar.current.isDate(d, inSameDayAs: now) ? d.formatted(date: .omitted, time: .shortened)
+                : d.formatted(.dateTime.weekday(.abbreviated).hour().minute())
         }
-        guard let asOf else {
+        if onBackup {
+            return "The N W S alert server isn't answering. Storm warnings are from the backup source (Iowa Environmental Mesonet). "
+                + (time.map { "Blizzard, winter storm and other county-wide alerts are as of \($0); newer ones are missing." }
+                   ?? "It has no blizzard, winter storm or other county-wide alerts, so those are missing.")
+        }
+        guard let asOf, let time else {
             return problem.map { "Alerts didn't load. \($0.text)" }
         }
         guard now.timeIntervalSince(asOf) > 180 else { return nil }
-        return "Alerts as of \(asOf.formatted(date: .omitted, time: .shortened))" + (problem.map { ". \($0.text)" } ?? "")
+        return "Alerts as of \(time)" + (problem.map { ". \($0.text)" } ?? "")
     }
 }
 

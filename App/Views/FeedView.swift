@@ -286,9 +286,9 @@ struct AlertDetailView: View {
             if a.tornadoDamage != .none { row("Tornado damage", a.tornadoDamage.spoken) }
             if let s = a.sourceText { row("Source", s) }
             if let m = a.motion { row("Motion", "\(Compass.abbreviation(for: m.headingDegrees)) at \(Int(m.speedMPH)) mph") }
-            if let t = a.issuedTime { row("Issued", t.formatted(date: .omitted, time: .shortened)) }
-            if let t = a.sent { row("Last update", t.formatted(date: .omitted, time: .shortened)) }
-            if let t = a.endTime { row("Expires", t.formatted(date: .omitted, time: .shortened)) }
+            if let t = a.issuedTime { row("Issued", ClockText.short(t)) }
+            if let t = a.sent { row("Last update", ClockText.short(t)) }
+            if let t = a.endTime { row("Expires", ClockText.short(t)) }
             row("Office", a.senderName)
         }
         .font(.subheadline)
