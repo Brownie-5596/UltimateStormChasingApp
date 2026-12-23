@@ -175,7 +175,7 @@ struct PanelTile: View {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                         .accessibilityLabel(store.error(panel) ?? "")
                 }
-                if let d = store.fetchedAt(panel) { AgeText(date: d) }
+                if let d = store.fetchedAt(panel) { AgeText(date: d, staleAfter: panel == .initiation ? InitiationReading.staleAfter : 30 * 60) }
                 Image(systemName: "arrow.up.left.and.arrow.down.right").foregroundStyle(.secondary).font(.caption)
             }
             PanelPreview(panel: panel)
@@ -219,7 +219,7 @@ struct PanelFullScreen: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack {
-                        if let d = store.fetchedAt(panel) { AgeText(date: d) }
+                        if let d = store.fetchedAt(panel) { AgeText(date: d, staleAfter: panel == .initiation ? InitiationReading.staleAfter : 30 * 60) }
                         Button {
                             Task { await store.refresh([panel], force: true) }
                         } label: {

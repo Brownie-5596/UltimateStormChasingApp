@@ -126,8 +126,9 @@ def check(name: str, lat: float, lon: float, box_km: float, day: date, now: date
     newest = max((r["run_time"] for r in counted), default=None)
     line = summary(result, end, trend, now, datetime.strptime(newest, "%Y-%m-%dT%H:%M:%SZ") if newest else None,
                    sum(r["status"] == "already" for r in counted))
-    if not counted and down:
-        line = "Couldn't reach the model files, so there's no answer. " + line.split(". ", 1)[-1]
+    if not counted and ("HRRR" in down or any(r["model"] == "HRRR" for r in rows)):
+        why = "Couldn't reach the model files" if "HRRR" in down else "The HRRR runs are listed but couldn't be read"
+        line = f"{why}, so there's no answer. " + line.split(". ", 1)[-1]
     for r in rows:
         r.pop("_time", None)
     return {

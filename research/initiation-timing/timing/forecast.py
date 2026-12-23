@@ -103,7 +103,7 @@ def summary(f: Forecast, end: datetime, trend: float | None, checked: datetime, 
             already: int = 0) -> str:
     """One plain line. It carries its own time, because it may be read long after it was made."""
     if not f.runs:
-        return f"No model run covers these hours yet. Checked {clock(checked)}."
+        return f"No model run covers these hours yet. Checked {checked.astimezone(CENTRAL):%a} {clock(checked)}."
     count = f"{f.with_storm} of {f.runs} runs"
     if already and already * 2 >= f.runs:
         text = f"Models already have storms in the box now ({already} of {f.runs} runs)."
