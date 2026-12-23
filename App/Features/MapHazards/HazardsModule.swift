@@ -75,6 +75,13 @@ final class HazardsCenter: ObservableObject {
                 self?.push()
             }
             .store(in: &cancellables)
+        // A layer that was just switched on gets its data right away.
+        services.$chase
+            .map { $0.module(MapSettings.self) }
+            .removeDuplicates()
+            .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
+            .sink { [weak self] _ in self?.checkWinter() }
+            .store(in: &cancellables)
         AppModel.shared.location.$location
             .compactMap { $0 }
             .sink { [weak self] loc in if loc.speed >= 2.5 { self?.lastMoving = Date() } }
