@@ -1,7 +1,8 @@
 import Foundation
 import StormRadioCore
 
-/// Quiet hours: between `start` and `end` (local time), only messages at or above `breakthroughPriority` are played.
+/// Quiet hours: between `start` and `end` (local time), only new warnings and messages at or above
+/// `breakthroughPriority` are played.
 /// Everything else still goes to the feed (and its notification), silently.
 public struct QuietHours: Codable, Hashable, Sendable {
     public var enabled: Bool
@@ -10,7 +11,7 @@ public struct QuietHours: Codable, Hashable, Sendable {
     public var endMinute: Int
     /// Weekdays it applies to (1 = Sunday … 7 = Saturday), by the day quiet hours start.
     public var weekdays: [Int]
-    /// Messages at or above this priority still play (tornado warnings are 9–10, severe 7–8 by default).
+    /// Messages at or above this priority still play. New warnings always play (`isNewWarning`).
     public var breakthroughPriority: Int
     /// When quiet hours end, say how many messages came in meanwhile.
     public var summaryAtEnd: Bool
@@ -56,9 +57,21 @@ public struct QuietHours: Codable, Hashable, Sendable {
         return nil
     }
 
+    /// A warning that just started to matter to you: newly issued, now in range, you drove into it, or a storm is headed
+    /// your way. Quiet hours never silence these (a blizzard warning is only priority 5). Its updates and endings, and
+    /// advisories and watches, follow the priority setting.
+    public static func isNewWarning(_ a: Announcement) -> Bool {
+        guard let event = a.kind, event.hasSuffix("Warning") else { return false }
+        switch a.category {
+        case .warning, .path: return true
+        case .location: return a.title.hasPrefix("Entered")
+        default: return false
+        }
+    }
+
     /// Lets the message through, or turns it into a silent feed entry. Never drops anything.
     public func apply(_ a: Announcement, now: Date, calendar: Calendar = .current) -> Announcement {
-        guard a.priority < breakthroughPriority, a.mode != .off, isQuiet(at: now, calendar: calendar) else { return a }
+        guard a.priority < breakthroughPriority, !Self.isNewWarning(a), a.mode != .off, isQuiet(at: now, calendar: calendar) else { return a }
         var out = a
         out.mode = .notifyOnly
         return out
