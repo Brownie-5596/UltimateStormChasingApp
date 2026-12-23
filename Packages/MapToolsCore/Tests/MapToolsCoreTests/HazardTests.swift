@@ -140,7 +140,8 @@ final class StateRoadHazardTests: XCTestCase {
         let i29 = (0..<b.net.edgeCount).filter { b.net.highways(edge: $0).contains("I29") }
         XCTAssertFalse(i29.isEmpty)
         XCTAssertTrue(i29.allSatisfy { b.c.touched[Int32($0)]?.blocked != true })
-        XCTAssertTrue(b.c.unplaced.isEmpty, "\(b.c.unplaced)")
+        // One of them goes on past the piece of the map cut out here, and that's said.
+        XCTAssertEqual(b.c.unplaced.map(\.id), ["511-ia-IASEG-3750108"])
     }
 
     /// Hillsboro to Buxton, North Dakota, with only the southbound side changed to "Closed".

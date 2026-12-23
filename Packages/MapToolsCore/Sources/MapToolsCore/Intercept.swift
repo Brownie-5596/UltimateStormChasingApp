@@ -63,7 +63,7 @@ public struct InterceptPlan: Sendable {
     public static func run(from you: GeoPoint, heading: Double? = nil, storm: TrackedStorm, router: Router, now: Date,
                            options: Options = Options(), fuel: Fuel? = nil, timeZone: TimeZone = .current) -> InterceptPlan {
         var out = InterceptPlan(outcome: .none(""), cautions: storm.cautions(now: now),
-                                notChecked: router.conditions.hazards.gaps(now: now, kinds: RoadHazards.Kind.allCases))
+                                notChecked: router.conditions.gaps)
         guard storm.age(now: now) <= TrackedStorm.uselessAfter else {
             out.outcome = .none("The storm's position is over an hour old. Get a newer one first.")
             return out

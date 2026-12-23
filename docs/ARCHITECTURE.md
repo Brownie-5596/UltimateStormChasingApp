@@ -389,8 +389,19 @@ New announcement types live in `AnnouncementCategory` (StormRadioCore): `.stormT
 - `Route`: timed `points`, `legs`, `position(at:)`, `passages(inside:)` (when and where the drive is inside something that
   moves), and `cautions` and `notChecked`, which must always be shown with it. Never call a route safe.
 - `TrackedStorm.towardDegrees` is where a storm is GOING; NWS motion is where it comes FROM (`init(alert:)` converts).
-- Closures, mud, flooding and winter roads: implement `RoadHazardProviding` and add it to
-  `MapToolsCenter.shared.hazardSources`. A kind nobody reports as `.current` is shown as not checked.
+- In the app, `MapToolsCenter.shared.router(near:now:)` gives a `Router` with the roads and everything known about them, and
+  `hazards(near:now:)` only the latter. Outside the app: `RoadHazards.gather(from:near:miles:now:timeout:)`.
+- Junctions, on `RoadNetwork`: `nearestNode(to:meters:)`, `exits(node:)` (each `Exit` has `edge`, `to`, `heading`, `allowed`,
+  `forward`), `ends(edge:)`, `node(across:from:)`, `point(node:)`, `edges(south:west:north:east:)`, `highways(edge:)`
+  ("US81"). Whether you'd use a road: `RoadConditions.blocked(_:_:)`.
+- `Route`, `Route.TimedPoint`, `Route.Leg` and `Route.Step` have public initializers.
+- Closures and winter roads come from spec 08 through `StateRoadHazards` (reads `HazardStore` and `WinterStore`). For mud,
+  flooding or anything else: implement `RoadHazardProviding` and add it to `MapToolsCenter.shared.hazardSources`. A kind nobody
+  reports as `.current` is shown as not checked, and so is every kind of a source that takes over 5 seconds.
+- Give a hazard its `road` (number, name, direction) when you know it: then only that road is touched. A closure that isn't on
+  any road here goes in `RoadConditions.unplaced`. Show `RoadConditions.gaps`, not `RoadHazards.gaps`: it has both.
+- `Deadline.within(seconds:)` waits only so long for anything. A task group doesn't: it waits for all its tasks, also after
+  `cancelAll()`.
 
 ## Folder ownership
 
