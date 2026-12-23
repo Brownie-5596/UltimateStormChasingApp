@@ -74,6 +74,8 @@ public struct EscapeCheck: Sendable {
     static let coreMargin = 120.0
     /// How far past the danger area a way out must be.
     static let clear = 1.0
+    /// When you're not in its path anyway, a way out must get you at least this much farther from it (miles).
+    static let gain = 2.0
     /// Another storm must stay away from a way out at least this long after you get there.
     static let othersFor = 1800.0
     /// Ways out closer than this to the storm's own direction are only offered when there's nothing else.
@@ -118,10 +120,11 @@ public struct EscapeCheck: Sendable {
         let isIn = all.contains { $0.clearanceMiles(origin.point, at: now) <= 0 }
         let warned = near.storms.filter { $0.tornado && $0.isWarned(at: now) }.compactMap(\.polygon).filter { !Geo.contains($0, you) }
         var rule = Router.StormRule(keep: all.map { .init(threat: $0, margin: margin) }, warned: warned), options: [Option] = [], reach: Reach?
+        let already = !isIn && c.miles >= clear ? c.miles + gain : clear
         for whole in isIn ? [false] : [true, false] {
             if !whole { rule.keep = cores; rule.dislike = all }
             let r = router.reach(from: origin, depart: now, heading: heading, maxSeconds: horizon, storm: rule, until: nil)
-            options = best(r, router: router, threat: threat, rest: rest, near: near.storms, cores: cores, you: you)
+            options = best(r, router: router, threat: threat, rest: rest, near: near.storms, cores: cores, you: you, atLeast: already)
             reach = r
             if !options.isEmpty { break }
         }
@@ -139,7 +142,7 @@ public struct EscapeCheck: Sendable {
                 options[i].route.avoids = router.left(options[i].route, usual: open.route(usual, to: node))
             }
             let mine = Set(options.flatMap(\.route.avoids))
-            for o in best(usual, router: open, threat: threat, rest: rest, near: near.storms, cores: cores, you: you) {
+            for o in best(usual, router: open, threat: threat, rest: rest, near: near.storms, cores: cores, you: you, atLeast: already) {
                 for t in router.left(options[0].route, usual: o.route) where !mine.contains(t) && !out.avoids.contains(t) { out.avoids.append(t) }
             }
         }
@@ -176,7 +179,7 @@ public struct EscapeCheck: Sendable {
 
     /// The three best different ways out of a search.
     private static func best(_ r: Reach, router: Router, threat: StormThreat, rest: [StormThreat], near: [TrackedStorm], cores: [Router.Keep],
-                             you: GeoPoint) -> [Option] {
+                             you: GeoPoint, atLeast: Double) -> [Option] {
         let net = router.network
         let warned = near.filter { $0.isWarned(at: r.depart) }
         let tornado = warned.filter(\.tornado).compactMap(\.polygon), severe = warned.filter { !$0.tornado }.compactMap(\.polygon)
@@ -188,7 +191,7 @@ public struct EscapeCheck: Sendable {
             // Quick test first: must be clear right now.
             guard threat.clearance(q.x, q.y, t) >= clear else { continue }
             let c = threat.closest(q.x, q.y, horizon: horizon)
-            guard c.miles >= clear, !inWarnedArea(p, threat.storm) else { continue }
+            guard c.miles >= atLeast, !inWarnedArea(p, threat.storm) else { continue }
             guard !rest.contains(where: { reaches($0, p, from: t, for: othersFor) }), !tornado.contains(where: { Geo.contains($0, p) }) else { continue }
             var side = Side.away
             if let rel = threat.relative(p, at: r.depart) {

@@ -36,7 +36,7 @@ final class SafetyCheckTests: XCTestCase {
                 let r = o.route
                 var least = [Double](repeating: .infinity, count: storms.count), inHook = false
                 let start = storms.map { SafetyCheckTests.miles($0, you, now) }, threats = storms.map { StormThreat(storm: $0, depart: now) }
-                let hookAtStart = zip(storms, threats).map { StormSide.zone(you, at: now, threat: $1, more: $1.doubt) == .hook }
+                let hookAtStart = zip(storms, threats).map { StormSide.zone(r.points[0].point, at: now, threat: $1, more: $1.doubt) == .hook }
                 var i = 1
                 for t in stride(from: 0.0, through: r.seconds, by: 5) {
                     // Its own reading of the timed points, not the app's.
@@ -52,7 +52,7 @@ final class SafetyCheckTests: XCTestCase {
                 let low = least.min() ?? .infinity
                 closest = min(closest, low)
                 if low < 3 { middle += 1; bad.append("\(label): \(o.side) comes \(low) mi from a middle") }
-                if inHook { hook += 1; bad.append("\(label): \(o.side) goes into a hook side") }
+                if inHook { hook += 1; bad.append("\(label): \(o.side) goes into a hook side, starting at \(you.lat),\(you.lon)") }
                 for k in storms.indices.dropFirst() where start[k] > 8 && least[k] < 5 { otherStorm += 1; bad.append("\(label): \(o.side) \(least[k]) mi from another storm") }
                 for s in storms.dropFirst() where s.tornado {
                     if let g = s.polygon, (s.expires ?? .distantFuture) > now, Geo.contains(g, r.end) { endsWarned += 1; bad.append("\(label): \(o.side) ends in another tornado warning") }
@@ -119,7 +119,7 @@ final class SafetyCheckTests: XCTestCase {
     }
 
     private var seeds: [UInt64] {
-        ProcessInfo.processInfo.environment["SAFETY_SEEDS"]?.split(separator: ",").compactMap { UInt64($0) } ?? [42, 7]
+        ProcessInfo.processInfo.environment["SAFETY_SEEDS"]?.split(separator: ",").compactMap { UInt64($0) } ?? [42, 7, 20261223, 90210, 31337]
     }
 
     private static let spring = Date(timeIntervalSince1970: 1_780_005_600)
