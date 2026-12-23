@@ -79,13 +79,80 @@ final class MarkedRoadsTests: XCTestCase {
         XCTAssertEqual(r.conditions.touched.filter { $0.value.blocked }.count, 4)
         // Both sides of a divided highway.
         let divided = RoadNetwork([Grid.graph([.init(a: (0, 0), b: (4, 0), flags: .onewayForward, name: "I 29"), .init(a: (0, 1), b: (4, 1), name: "Other")])])
-        XCTAssertEqual(RoadWater.roads(at: Grid.p(2, 0), in: divided).count, 1)
+        XCTAssertEqual(RoadWater.roads(at: Grid.p(2, 0), in: divided).edges.count, 1)
         // The same road in two states' files.
         let nd = Grid.graph([.init(a: (0, 0), b: (4, 0), name: "Line Road"), .init(a: (0, 0), b: (0, 1), name: "A")], state: "ND") { _, _ in true }
         let mn = Grid.graph([.init(a: (0, 0), b: (2, 0), name: "Line Road"), .init(a: (2, 0), b: (4, 0), name: "Line Road")], state: "MN") { _, _ in true }
         let net = RoadNetwork([nd, mn]), c = RoadConditions(network: net, hazards: hazards([mark(1, 0)]), now: now)
         XCTAssertTrue(c.touched[0]?.blocked == true && c.touched[2]?.blocked == true)
         XCTAssertNil(c.touched[1])
+    }
+
+    /// Two roads cross without a junction at (0, 0). Water there is on the lower one, wherever the GPS puts the mark.
+    func testWaterUnderABridge() throws {
+        func net(up: RoadFlags, low: RoadFlags = [], reversed: Bool = false) -> RoadNetwork {
+            let roads: [Grid.Road] = [.init(a: (-1, 0), b: (1, 0), flags: up, name: "I 29"), .init(a: (0, -1), b: (0, 1), flags: low, name: "Low Road"),
+                                      .init(a: (1, 0), b: (3, 0), name: "I 29")]
+            return RoadNetwork([Grid.graph(reversed ? roads.reversed() : roads)])
+        }
+        func names(_ n: RoadNetwork, _ x: Double, _ y: Double) -> (Set<String>, [String]) {
+            let c = RoadConditions(network: n, hazards: hazards([mark(x, y)]), now: now)
+            for e in c.touched.keys { XCTAssertNotNil(c.blocked(n, Int(e))); XCTAssertFalse(c.water(on: Int(e)).isEmpty) }
+            return (Set(c.touched.keys.map { n.name(edge: Int($0)) }), c.gaps.filter { $0.contains("different levels") })
+        }
+        // 0.012 miles is 19 m: nearer to the bridge than to the road under it, or the other way around.
+        for (x, y) in [(0.0, 0.0), (0.012, 0), (-0.012, 0.002), (0, 0.012), (0.01, 0.01)] {
+            for r in [false, true] {
+                let a = names(net(up: .bridge, reversed: r), x, y)
+                XCTAssertEqual(a.0, ["Low Road"], "\(x) \(y)")
+                XCTAssertTrue(a.1.isEmpty)
+                // The file doesn't know which one is lower: both, and it's said.
+                for n in [net(up: [], reversed: r), net(up: .bridge, low: .bridge, reversed: r)] {
+                    let b = names(n, x, y)
+                    XCTAssertEqual(b.0, ["I 29", "Low Road"], "\(x) \(y)")
+                    XCTAssertEqual(b.1.count, 1)
+                    XCTAssertTrue(b.1.first?.hasPrefix("Water you marked 1 hr") ?? false)
+                }
+            }
+        }
+        // Farther along, only the road it's on.
+        XCTAssertEqual(names(net(up: .bridge), 0.05, 0).0, ["I 29"])
+        XCTAssertEqual(names(net(up: .bridge), 0, 0.05).0, ["Low Road"])
+        // A normal junction isn't two levels.
+        XCTAssertTrue(router([mark(1, 0)]).conditions.twoLevels.isEmpty)
+    }
+
+    /// Right on a mark at a junction: any road there can be the way out, whichever one the app takes for yours.
+    func testStartOnAMarkedJunction() throws {
+        // Only one of the four roads leads to B; the others are dead ends.
+        let ends: [(Int, Int)] = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        for k in 0..<4 {
+            for one in [RoadFlags(), .onewayForward] {
+                var roads = ends.enumerated().map { i, e in Grid.Road(a: (0, 0), b: e, flags: i == k ? [] : one, name: "R\(i)") }
+                roads.append(.init(a: ends[k], b: (ends[k].0 * 3, ends[k].1 * 3), name: "Out"))
+                let net = RoadNetwork([Grid.graph(roads)]), to = Grid.p(Double(ends[k].0) * 2.5, Double(ends[k].1) * 2.5)
+                for (dx, dy) in [(0.0, 0.0), (0.005, 0), (0, -0.005)] {
+                    func go(_ m: [HazardMark]) throws -> Route { try Router(network: net, hazards: hazards(m), now: now).route(from: Grid.p(dx, dy), to: to, depart: now) }
+                    let r = try go([mark(0, 0)])
+                    XCTAssertEqual(r.miles, 2.5, accuracy: 0.03)
+                    XCTAssertTrue(r.cautions.contains { $0.contains("Water you marked") }, "\(r.cautions)")
+                    // Never through water farther along that road.
+                    XCTAssertThrowsError(try go([mark(0, 0), mark(Double(ends[k].0) * 0.5, Double(ends[k].1) * 0.5)]))
+                }
+                // Coming up to it, the junction stays closed.
+                if one.isEmpty {
+                    let from = ends[(k + 2) % 4]
+                    XCTAssertThrowsError(try Router(network: net, hazards: hazards([mark(0, 0)]), now: now).route(from: Grid.p(Double(from.0) * 0.1, Double(from.1) * 0.1), to: to, depart: now))
+                }
+            }
+        }
+    }
+
+    func testRoadsComeInAFixedOrder() {
+        let net = Grid(size: 8).router().network, b = (south: Grid.p(0, -3).lat, west: Grid.p(-3, 0).lon, north: Grid.p(0, 3).lat, east: Grid.p(3, 0).lon)
+        let all = net.edges(south: b.south, west: b.west, north: b.north, east: b.east)
+        XCTAssertGreaterThan(all.count, 50)
+        XCTAssertEqual(all, Array(Set(all)).sorted())
     }
 
     /// A mark that isn't on any road here is said with every route. One outside the loaded roads isn't.

@@ -251,8 +251,9 @@ public struct Router: Sendable {
         let flags0 = net.flags(edge: e0)
         let full = net.miles(edge: e0) / conditions.mph(net, e0) * 3600
         for forward in [true, false] {
-            if forward ? flags0.contains(.onewayBack) : flags0.contains(.onewayForward) { continue }
             let node = Int(forward ? net.edgeB[e0] : net.edgeA[e0])
+            // At a junction with a water mark you may take any of its roads, also when the nearest one is a one-way.
+            if forward ? flags0.contains(.onewayBack) : flags0.contains(.onewayForward), !conditions.mayLeave(net, e0, from: node, you: origin.point) { continue }
             // You may leave a closed road you're on, but not through water you marked on it.
             if conditions.hasWater(net, e0, spot: origin.fraction, to: forward ? 1 : 0) { continue }
             var t = full * (forward ? 1 - origin.fraction : origin.fraction), turning = 0.0
@@ -288,7 +289,8 @@ public struct Router: Sendable {
                 if done[next] { continue }
                 let one = net.edgeFlags[e] & 3
                 if one != 0, (one == 1) != forward { continue }
-                guard let s = conditions.seconds(net, e) else { continue }
+                let leaving = !conditions.water.isEmpty && via[node] < 0 && e != e0 && conditions.mayLeave(net, e, from: node, you: origin.point)
+                guard let s = conditions.seconds(net, e, leaving: leaving) else { continue }
                 let t = t0 + s
                 if t > maxSeconds { continue }
                 if storm.keep.contains(where: { touches($0, edge: e, from: node, to: next, t0: t0, t1: t) }) { continue }
@@ -500,8 +502,10 @@ public struct Router: Sendable {
                 if !rivers.contains(river) { rivers.append(river) }
             }
             if let touch = conditions.touched[Int32(s.edge)] {
-                // Water on the part of this road you don't drive isn't on the route.
-                let dry = conditions.water(on: s.edge).filter { !(min(s.from, s.to)...max(s.from, s.to)).contains($0.fraction) }.map(\.item)
+                // Water on the part of this road you don't drive isn't on the route, unless you start right at it.
+                let dry = conditions.water(on: s.edge).filter { w in
+                    !(min(s.from, s.to)...max(s.from, s.to)).contains(w.fraction) && !(k == 0 && abs(w.fraction - s.from) * network.miles(edge: s.edge) <= RoadWater.here)
+                }.map(\.item)
                 for i in touch.items where !dry.contains(i) && !mentions.contains(conditions.hazards.items[i].title) { mentions.append(conditions.hazards.items[i].title) }
             }
             if f.contains(.gate), conditions.seasonalClosed, !name.isEmpty, !gates.contains(name) { gates.append(name) }
