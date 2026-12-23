@@ -142,8 +142,12 @@ public struct LocalMerger: Sendable {
         .sorted { a, b in a.urgency.level != b.urgency.level ? a.urgency.level > b.urgency.level : a.lastAt > b.lastAt }
     }
 
+    /// Storm reports all link to one general page (the NWS report map, SpotterNetwork, mPING), so the same link
+    /// doesn't mean the same report.
+    static let sharedLinkKinds: Set<LocalSourceKind> = [.nwsLSR, .spotterNetwork, .mping]
+
     private func same(_ a: Prepared, _ b: Prepared) -> Bool {
-        if let ua = a.report.url, !ua.isEmpty, ua == b.report.url { return true }
+        if let ua = a.report.url, !ua.isEmpty, ua == b.report.url, !Self.sharedLinkKinds.contains(a.report.sourceKind) { return true }
         if let ca = a.report.clusterId, !ca.isEmpty, ca == b.report.clusterId { return true }
         guard abs(a.report.postedAt.timeIntervalSince(b.report.postedAt)) <= settings.maxMinutes * 60 else { return false }
         if let ea = a.event, let eb = b.event, ea != eb { return false }

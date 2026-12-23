@@ -312,7 +312,7 @@ struct LastMarkCard: View {
     }
 
     private var position: String {
-        var s = String(format: "%.4f, %.4f", mark.lat ?? 0, mark.lon ?? 0)
+        guard var s = mark.positionText else { return "" }
         if let h = mark.heading { s += " · heading \(Int(h.rounded()))°" }
         if let v = mark.speed { s += String(format: " · %.0f mph", v * 2.236936) }
         return s
@@ -352,6 +352,9 @@ struct MarkEditSheet: View {
                     LabeledContent("Time", value: mark.time.formatted(date: .abbreviated, time: .standard))
                     if let lat = mark.lat, let lon = mark.lon {
                         LabeledContent("Place", value: String(format: "%.5f, %.5f", lat, lon))
+                        if let d = mark.positionDelaySeconds, abs(d) >= 30, let t = mark.positionText {
+                            Text(t).font(.caption).foregroundStyle(.orange)
+                        }
                     } else {
                         Text("No GPS position for this mark.").foregroundStyle(.secondary)
                     }

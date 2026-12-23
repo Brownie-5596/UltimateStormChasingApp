@@ -115,6 +115,13 @@ public struct OutsidePlan: Equatable, Sendable {
     public var headsUpMinutes: Double?
     public var risk: FrostbiteRisk
 
+    /// No temperature entered: nothing is known about the risk, so only the plain reminder.
+    public init(defaultMinutes: Double) {
+        risk = .low
+        warmUpMinutes = defaultMinutes
+        headsUpMinutes = nil
+    }
+
     /// - Parameter defaultMinutes: when frostbite isn't expected, remind after this long anyway.
     public init(windChillF: Double, windMph: Double, defaultMinutes: Double) {
         risk = FrostbiteRisk(windChillF: windChillF)

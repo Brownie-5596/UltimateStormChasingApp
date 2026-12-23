@@ -40,6 +40,9 @@ struct WinterView: View {
                 .frame(maxWidth: 900)
                 .frame(maxWidth: .infinity)
             }
+            // A live position while this screen is open: the nearest station and a recovery's place depend on it.
+            .onAppear { AppModel.shared.location.want("winter") }
+            .onDisappear { AppModel.shared.location.unwant("winter") }
             .navigationTitle("Winter & recovery")
             .navigationDestination(item: $openRecovery) { id in RecoveryEditView(recoveryID: id) }
             .sheet(isPresented: $addGear) { NavigationStack { GearEditView(gear: GearItem(kind: .kineticRope, name: ""), isNew: true) } }
@@ -56,12 +59,20 @@ struct WinterView: View {
     @ViewBuilder private var windChillCard: some View {
         ChaseCard(title: "Wind chill timer", systemImage: "thermometer.snowflake") {
             if let since = log.state.outsideSince, let plan = log.outsidePlan {
-                let wc = log.state.outsideWindChillF ?? 0
                 Text("Outside for").font(.caption).foregroundStyle(.secondary)
                 ElapsedText(since: since, font: .system(size: glance ? 72 : 52, weight: .bold, design: .rounded))
-                Text("Wind chill \(Int(wc.rounded()))° · \(plan.risk.title)").font(glance ? .title2.bold() : .headline)
-                    .foregroundStyle(riskColor(plan.risk))
-                Text(plan.risk.frostbiteText)
+                if let wc = log.state.outsideWindChillF {
+                    let noWind = log.state.outsideWindMph == nil
+                    Text("\(noWind ? "Temperature" : "Wind chill") \(Int(wc.rounded()))° · \(plan.risk.title)").font(glance ? .title2.bold() : .headline)
+                        .foregroundStyle(riskColor(plan.risk))
+                    Text(plan.risk.frostbiteText)
+                    if noWind {
+                        Text("No wind was entered: with wind, frostbite comes faster than this.").font(.callout).foregroundStyle(.orange)
+                    }
+                } else {
+                    Text("No temperature entered, so the frostbite risk isn't known.").font(glance ? .title2.bold() : .headline)
+                        .foregroundStyle(.orange)
+                }
                 Text("Warm up by \(since.addingTimeInterval(plan.warmUpMinutes * 60).chaseLogClock)"
                      + (plan.headsUpMinutes.map { " (heads-up at \(since.addingTimeInterval($0 * 60).chaseLogClock))" } ?? ""))
                     .font(.callout).foregroundStyle(.secondary)
@@ -90,11 +101,11 @@ struct WinterView: View {
                 HStack {
                     Button {
                         Task {
-                            await log.fetchObservation()
-                            if let o = log.observation {
-                                tempF = o.tempF.map { $0.rounded() }
-                                windMph = (o.windMph ?? 0).rounded()
-                            }
+                            // Fill in only a new, recent report: never old numbers as if they were current.
+                            guard await log.fetchObservation(), let o = log.observation,
+                                  ObservationChooser.isFresh(o, now: Date()) else { return }
+                            tempF = o.tempF.map { $0.rounded() }
+                            windMph = o.windMph.map { $0.rounded() }
                         }
                     } label: {
                         Label(log.observationLoading ? "Getting…" : "Nearest station", systemImage: "antenna.radiowaves.left.and.right")
@@ -102,22 +113,33 @@ struct WinterView: View {
                     }
                     .disabled(log.observationLoading)
                     if let k = log.openChase?.kestrel.last, k.tempF != nil {
-                        Button("Last Kestrel", systemImage: "wind") {
+                        Button("Kestrel at \(k.time.chaseLogClock)", systemImage: "wind") {
                             tempF = k.tempF
                             windMph = k.gustMph ?? k.windMph ?? windMph
                         }
                     }
                 }
                 .buttonStyle(.bordered)
+                if let e = log.observationError {
+                    Text(log.observation == nil ? e : "\(e) This is the last report the app has:").font(.callout).foregroundStyle(.orange)
+                }
                 if let o = log.observation {
-                    Text(StationText.summary(o, from: AppModel.shared.youPoint))
-                        .font(.callout).foregroundStyle(.secondary)
-                } else if let e = log.observationError {
-                    Text(e).font(.caption).foregroundStyle(.orange)
+                    TimelineView(.periodic(from: .now, by: 60)) { ctx in
+                        let age = ObservationChooser.age(o, now: ctx.date)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(StationText.summary(o, from: AppModel.shared.youPoint)).foregroundStyle(.secondary)
+                            Text(age.text).foregroundStyle(age.old ? Color.orange : Color.secondary)
+                            if o.windMph == nil {
+                                Text("That station didn't report wind: enter the wind yourself.").foregroundStyle(.orange)
+                            }
+                            if let n = log.observationPlaceNote { Text(n).foregroundStyle(.orange) }
+                        }
+                        .font(.callout)
+                    }
                 }
                 BigButton(title: "Going outside", systemImage: "figure.walk", tint: .blue) {
                     UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-                    log.startOutside(windChillF: windChill ?? tempF ?? 32, windMph: windMph ?? 0)
+                    log.startOutside(windChillF: windChill ?? tempF, windMph: windMph)
                 }
                 Text("Reminds you to warm up (spoken and as a notification) before frostbite time, using the N W S wind chill and Environment Canada's frostbite times. Without a temperature it reminds you after \(log.settings.outsideReminderMinutes) minutes.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -162,10 +184,10 @@ struct WinterView: View {
     }
 
     private func addPull(_ r: RecoveryRecord, gear: GearItem) {
-        var x = r
-        if let i = x.gearUse.firstIndex(where: { $0.gearID == gear.id }) { x.gearUse[i].pulls += 1 } else { x.gearUse.append(GearUse(gearID: gear.id, pulls: 1)) }
-        if !x.methods.contains(.kineticRope) && gear.kind == .kineticRope { x.methods.append(.kineticRope) }
-        log.save(x)
+        log.change(r.id) { x in
+            if let i = x.gearUse.firstIndex(where: { $0.gearID == gear.id }) { x.gearUse[i].pulls += 1 } else { x.gearUse.append(GearUse(gearID: gear.id, pulls: 1)) }
+            if !x.methods.contains(.kineticRope) && gear.kind == .kineticRope { x.methods.append(.kineticRope) }
+        }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 
@@ -233,7 +255,8 @@ struct RecoveryRow: View {
 struct RecoveryEditView: View {
     let recoveryID: String
     @ObservedObject private var log = ChaseLog.shared
-    @State private var r: RecoveryRecord?
+    /// Always the saved copy, so a position or a pull added meanwhile is never overwritten.
+    private var r: RecoveryRecord? { log.recoveries.first { $0.id == recoveryID } }
     @State private var confirmDelete = false
     @Environment(\.dismiss) private var dismiss
 
@@ -245,15 +268,10 @@ struct RecoveryEditView: View {
                 ProgressView()
             }
         }
-        .onAppear { r = log.recoveries.first { $0.id == recoveryID } }
-        .onDisappear { if let r { log.save(r) } }
     }
 
     private func set(_ change: (inout RecoveryRecord) -> Void) {
-        guard var x = r else { return }
-        change(&x)
-        r = x
-        log.save(x)
+        log.change(recoveryID, change)
     }
 
     private func bind<T>(_ kp: WritableKeyPath<RecoveryRecord, T>, _ fallback: T) -> Binding<T> {
@@ -337,14 +355,11 @@ struct RecoveryEditView: View {
             }
             Section("Photos") {
                 if !x.photos.isEmpty {
-                    PhotoStrip(photos: x.photos) { p in
-                        log.removePhoto(p, fromRecovery: recoveryID)
-                        r = log.recoveries.first { $0.id == recoveryID }
-                    }
+                    PhotoStrip(photos: x.photos) { p in log.removePhoto(p, fromRecovery: recoveryID) }
                 }
                 HStack {
-                    PhotoAddButton(title: "Before") { d in log.addPhoto(d, toRecovery: recoveryID, kind: .before); reload() }
-                    PhotoAddButton(title: "After") { d in log.addPhoto(d, toRecovery: recoveryID, kind: .after); reload() }
+                    PhotoAddButton(title: "Before") { d in log.addPhoto(d, toRecovery: recoveryID, kind: .before) }
+                    PhotoAddButton(title: "After") { d in log.addPhoto(d, toRecovery: recoveryID, kind: .after) }
                 }
             }
             Section("Notes") {
@@ -359,13 +374,10 @@ struct RecoveryEditView: View {
         .confirmationDialog("Delete this recovery?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
                 log.delete(x)
-                r = nil
                 dismiss()
             }
         }
     }
-
-    private func reload() { r = log.recoveries.first { $0.id == recoveryID } }
 }
 
 // MARK: - Gear
