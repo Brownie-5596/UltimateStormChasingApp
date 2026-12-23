@@ -61,6 +61,7 @@ pings:
     road-closed:    {on: false, near_miles: 30}  # a road reported closed or blocked
     nws-winter:    {on: true}                    # blizzard / snow squall warnings, ground blizzard wording
     nws-warning:   {on: false}                   # warnings you're in or near (the app already announces these)
+    nws-graphics:  {on: true}                    # new graphics from the NWS offices near you (at most 12 a day)
     first-storm:   {on: true}                    # from the storm initiation detector (spec 14)
     lightning:     {on: true}                    # close lightning (glm source below)
     module:        {on: true}                    # anything else another tool sends
@@ -174,6 +175,15 @@ sources:
     within_miles: 30
     ping_miles: 10
     enabled: true
+
+  # Remembers when a plow last drove each state highway (free, no login). SD publishes no plow positions.
+  - kind: plows
+    name: Plow recorder
+    states: [ND, MN, IA, NE, KS]
+
+  # Pings you about new graphics from the 4 nearest NWS offices (free, no login).
+  - kind: nws_graphics
+    name: NWS graphics
 
   # OPTIONAL, COSTS MONEY: X's official API instead of the browser (pay per post read). See README.
   # - kind: x_api

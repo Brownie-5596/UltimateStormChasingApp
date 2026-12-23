@@ -77,6 +77,7 @@ DEFAULTS: dict[str, Any] = {
             "road-closed": {"on": False, "near_miles": 30},
             "nws-winter": {"on": True},
             "nws-warning": {"on": False},
+            "nws-graphics": {"on": True},
             "first-storm": {"on": True},
             "lightning": {"on": True},
             "module": {"on": True},
@@ -108,6 +109,9 @@ DEFAULTS: dict[str, Any] = {
     },
     "sources": [],
 }
+
+# Sources every setup gets, also with a config.yaml from before they existed. An entry with `enabled: false` turns one off.
+STANDARD_SOURCES = [{"kind": "plows", "name": "Plow recorder"}, {"kind": "nws_graphics", "name": "NWS graphics"}]
 
 SOURCE_DEFAULTS: dict[str, Any] = {
     "enabled": True,
@@ -305,6 +309,8 @@ def load_config(path: Path = CONFIG_FILE, env_path: Path = ENV_FILE) -> Config:
         warnings.append("config.yaml not found; using config.example.yaml. Run setup to make your own copy.")
         text = EXAMPLE_CONFIG_FILE.read_text(encoding="utf-8")
     data, w = parse_config_text(text)
+    kinds = {s["kind"] for s in data["sources"]}
+    data["sources"] += normalize_sources([s for s in STANDARD_SOURCES if s["kind"] not in kinds], w)
     return Config(data=data, env=load_env(env_path), warnings=warnings + w, path=path)
 
 

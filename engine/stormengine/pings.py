@@ -17,7 +17,7 @@ from .util import iso, parse_iso, short_hash, trim, utcnow
 log = logging.getLogger("engine.pings")
 
 KNOWN_TYPES = ("local-urgent", "local-damage", "trusted-urgent", "trusted-damage", "road-closed", "nws-winter",
-               "nws-warning", "first-storm", "lightning", "module", "engine-health", "test")
+               "nws-warning", "nws-graphics", "first-storm", "lightning", "module", "engine-health", "test")
 
 
 class NtfyBudget:
@@ -82,7 +82,7 @@ class Pinger:
     async def send(self, kind: str, title: str, message: str, *, priority: int = 3, click: str | None = None,
                    tags: list[str] | None = None, key: str | None = None, cooldown_minutes: float = 0,
                    lat: float | None = None, lon: float | None = None, force: bool = False,
-                   closure: bool = False) -> PingResult:
+                   closure: bool = False, attach: str | None = None) -> PingResult:
         if kind not in KNOWN_TYPES:
             kind_settings = self.type_settings("module")
         else:
@@ -107,18 +107,20 @@ class Pinger:
             limit = int(self.cfg.get("daily_limit", 60))
             if not closure:
                 limit -= min(10, limit // 4)      # the last ones of the day are kept for road closures and people in danger
-            if self.store.count("pings") >= limit and priority < 5:
+            # Graphics have their own daily limit (their source counts them), so they never use up the warnings' share.
+            if kind != "nws-graphics" and self.store.count("pings") >= limit and priority < 5:
                 return PingResult(False, "daily ping limit reached")
         if not self.topic:
             return PingResult(False, "no ping topic set (NTFY_PING_TOPIC in .env)")
         if not self.budget.can_send(for_ping=True):
             return PingResult(False, "ntfy's daily message allowance is used up")
         ok = await self.ntfy.publish(self.topic, trim(message, 3000), title=trim(title, 200), priority=priority,
-                                     tags=tags, click=click)
+                                     tags=tags, click=click, attach=attach)
         if not ok:
             return PingResult(False, self.ntfy.last_error or "ntfy didn't accept it")
         self.budget.used()
-        self.store.bump("pings")
+        if kind != "nws-graphics":
+            self.store.bump("pings")
         if key:
             self.store.state["pinged"][key] = iso(now)
         self._record(kind, title, message, priority, click, lat, lon, sent=True, why=None, closure=closure)

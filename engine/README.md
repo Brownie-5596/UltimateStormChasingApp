@@ -12,6 +12,7 @@ A helper that runs on your Windows PC while you chase. It watches what the iPad 
   the post or photo is old. It also picks out **road closures** and **damage** and groups posts about the same place;
 - **pings your iPhone** through the free **ntfy** app: urgent reports near you, blizzard and ground-blizzard alerts,
   close lightning, "first storm going up" from the storm detector, and problems with the engine itself;
+- **remembers when roads were last plowed**, and pings you about **new Weather Service graphics** (both below);
 - **publishes a feed** the iPad app reads (format: [FEED_FORMAT.md](FEED_FORMAT.md)), and a status page on the PC.
 
 It runs on your own PC only. Nothing private goes into the GitHub repo: your settings are in `config.yaml` and
@@ -154,7 +155,8 @@ plugged in, put my device to sleep after: **Never**".
     down, tornado on the ground, within 30 mi (`pings › types › local-urgent › near_miles`).
   - **4 (Time Sensitive)**: the same kind of report near one of your bases when the app hasn't sent a position,
     blizzard and snow squall warnings near you or home, close lightning (within 10 mi), "first storm going up".
-  - **3 (normal)**: winter alerts that mention a ground blizzard or blowing snow; engine problems.
+  - **3 (normal)**: winter alerts that mention a ground blizzard or blowing snow; new Weather Service graphics; engine
+    problems.
   - Tap a ping to open the original post.
 - **Quiet hours**: in Settings under `pings:` set `quiet_hours: {start: "23:00", end: "07:00",
   let_through_priority: 5}`; only priority 5 gets through then. Turn any ping type off with `on: false`.
@@ -200,6 +202,47 @@ county; Iowa, Minnesota, South Dakota and Kansas have the statewide ones and the
 
 What the labels mean: **Official** is the agency itself. **Known source** is an established scanner account or news
 outlet. **Not confirmed** is everyone else: nobody official has said it yet, which doesn't mean it's wrong.
+
+## When was this road last plowed?
+
+The states show where their plows are right now, but not where they've been. So the engine looks every 3 to 4 minutes
+(every 18 or so when no plow is moving) and writes down which mile of highway a plow drove, which way, and when. The app
+shows it. It keeps the last 72 hours, also after a restart. It's on by itself; there's nothing to set up or log in to.
+
+- **Which states:** North Dakota, Minnesota, Iowa, Nebraska and Kansas. South Dakota doesn't publish its plows.
+- **Only while the PC runs.** It can't look back, except a little when it starts: about half an hour in Minnesota, a
+  quarter of an hour in North Dakota, and up to an hour of plow photos in Iowa. Leave the PC on before and during a
+  storm. The app is told about the times nothing was recorded.
+- **It runs a little behind:** the states' lists are 5 to 20 minutes old when they arrive. The time shown is when the plow
+  was there, not when the engine heard about it.
+- **"A plow drove here" isn't "this road is clear".** No state says if the blade was down or if it was spreading salt, and
+  snow can blow right back.
+- **No time shown doesn't mean it wasn't plowed.** When it isn't sure which road a plow was on (two roads side by side, a
+  turn, more than 15 minutes between two positions) it writes down nothing. Only state highways are covered, no county
+  roads or city streets, and plows without a tracker aren't seen.
+- One thing it can't rule out: in North Dakota, where the list doesn't name the road, a plow on a frontage road
+  right beside a highway can count as being on the highway.
+- **Check on it:** the status page has a **Plow recorder** table with the trucks seen, since when it's recording and the
+  last check for each state.
+- **To turn it off,** or watch fewer states, add this under `sources:` in Settings (with `enabled: true` for fewer states):
+  ```
+    - kind: plows
+      name: Plow recorder
+      states: [ND, MN, IA, NE, KS]
+      enabled: false
+  ```
+
+## New Weather Service graphics
+
+NWS offices make graphics during a storm (snow totals, timing, wind chill) and put them on X, but many also go on their
+own site as "weather stories". The engine checks those every 5 minutes and pings you when there's a new or updated one,
+with the picture. Tap it to open the office's page. No X account is needed. Quick posts that an office only puts on X
+aren't in there.
+
+- **Which offices:** the 4 nearest to you while the app sends your position, otherwise the 4 nearest to your bases.
+- **How many:** at most one ping per office every 10 minutes (several new graphics come as one) and 12 a day. They're
+  counted on their own, so they never use up the daily limit your warnings share.
+- **To turn it off:** in Settings under `pings:` › `types:`, set `nws-graphics: {on: false}`.
 
 ## Reading the feed on the iPad
 
@@ -306,7 +349,8 @@ engine/
   stormengine/            the engine (Python 3.11+)
     engine.py             runs sources, turns finds into items (place, urgency, duplicates), pings, feeds
     sources/              one file per source kind: x_web, facebook_web, bluesky, email_imap, rss, nws_alerts,
-                          glm_lightning, x_api (optional, paid)
+                          glm_lightning, plows, nws_graphics, x_api (optional, paid)
+    plowlog.py            plow positions + highway pieces -> when each mile was last driven (sources/plows.py asks)
     browser.py            the shared, slow, logged-in Chrome (Playwright, persistent profile in .profile/)
     geocode.py            offline place finder (Census towns and counties in stormengine/data/)
     urgency.py, dedupe.py ranking and duplicate merging (same rules as spec 04)

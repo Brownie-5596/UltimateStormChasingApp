@@ -29,9 +29,9 @@ class FakeNtfy:
         self.sent = []
         self.last_error = None
 
-    async def publish(self, topic, message, *, title=None, priority=3, tags=None, click=None):
+    async def publish(self, topic, message, *, title=None, priority=3, tags=None, click=None, attach=None):
         self.sent.append({"topic": topic, "message": message, "title": title, "priority": priority,
-                          "tags": tags, "click": click})
+                          "tags": tags, "click": click, "attach": attach})
         return True
 
     async def poll(self, topic, since):
