@@ -1,0 +1,325 @@
+{
+ "chosen": {
+  "field": "refc",
+  "limit": 40,
+  "pixels": 9,
+  "share": 0.25,
+  "correction_minutes": 0,
+  "widen_hours": 1
+ },
+ "table": [
+  {
+   "settings": {
+    "field": "refc",
+    "limit": 40,
+    "pixels": 4,
+    "share": 0.25,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.50625
+  },
+  {
+   "settings": {
+    "field": "refc",
+    "limit": 40,
+    "pixels": 4,
+    "share": 0.5,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.50625
+  },
+  {
+   "settings": {
+    "field": "refc",
+    "limit": 40,
+    "pixels": 4,
+    "share": 0.75,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.50625
+  },
+  {
+   "settings": {
+    "field": "refc",
+    "limit": 40,
+    "pixels": 9,
+    "share": 0.25,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.4375
+  },
+  {
+   "settings": {
+    "field": "refc",
+    "limit": 40,
+    "pixels": 9,
+    "share": 0.5,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.4375
+  },
+  {
+   "settings": {
+    "field": "refc",
+    "limit": 40,
+    "pixels": 9,
+    "share": 0.75,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.58125
+  },
+  {
+   "settings": {
+    "field": "ref10c",
+    "limit": 35,
+    "pixels": 4,
+    "share": 0.25,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.8875
+  },
+  {
+   "settings": {
+    "field": "ref10c",
+    "limit": 35,
+    "pixels": 4,
+    "share": 0.5,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.6875
+  },
+  {
+   "settings": {
+    "field": "ref10c",
+    "limit": 35,
+    "pixels": 4,
+    "share": 0.75,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.4875
+  },
+  {
+   "settings": {
+    "field": "ref10c",
+    "limit": 35,
+    "pixels": 9,
+    "share": 0.25,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.725
+  },
+  {
+   "settings": {
+    "field": "ref10c",
+    "limit": 35,
+    "pixels": 9,
+    "share": 0.5,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.875
+  },
+  {
+   "settings": {
+    "field": "ref10c",
+    "limit": 35,
+    "pixels": 9,
+    "share": 0.75,
+    "correction_minutes": 0,
+    "widen_hours": 0
+   },
+   "cost": 1.675
+  }
+ ],
+ "tune_scores": {
+  "set": "tune",
+  "cases": 20,
+  "settings": {
+   "field": "refc",
+   "limit": 40,
+   "pixels": 9,
+   "share": 0.25,
+   "correction_minutes": 0,
+   "widen_hours": 1
+  },
+  "boxes": {
+   "100": {
+    "storm_days": 11,
+    "scores": {
+     "Our forecast (4 HRRR runs)": {
+      "cost": 1.44,
+      "hits": 8,
+      "misses": 3,
+      "false_alarms": 1,
+      "quiet_right": 8,
+      "mean_size_of_error": 2.31,
+      "median_error": 0.06,
+      "within_1h": 4
+     },
+     "Usual time by risk": {
+      "cost": 2.09,
+      "hits": 11,
+      "misses": 0,
+      "false_alarms": 4,
+      "quiet_right": 5,
+      "mean_size_of_error": 2.61,
+      "median_error": 0.0,
+      "within_1h": 2
+     },
+     "Usual time, every day": {
+      "cost": 3.09,
+      "hits": 11,
+      "misses": 0,
+      "false_alarms": 9,
+      "quiet_right": 0,
+      "mean_size_of_error": 2.61,
+      "median_error": 0.0,
+      "within_1h": 2
+     },
+     "Newest HRRR alone": {
+      "cost": 1.43,
+      "hits": 8,
+      "misses": 3,
+      "false_alarms": 1,
+      "quiet_right": 8,
+      "mean_size_of_error": 1.59,
+      "median_error": 0.12,
+      "within_1h": 3
+     },
+     "NAM 3 km alone": {
+      "cost": 1.71,
+      "hits": 9,
+      "misses": 2,
+      "false_alarms": 3,
+      "quiet_right": 6,
+      "mean_size_of_error": 1.72,
+      "median_error": 0.0,
+      "within_1h": 4
+     }
+    },
+    "ours_minus": {
+     "Usual time by risk": {
+      "difference": -0.65,
+      "low": -1.57,
+      "high": 0.28
+     },
+     "Usual time, every day": {
+      "difference": -1.65,
+      "low": -2.7,
+      "high": -0.5
+     },
+     "Newest HRRR alone": {
+      "difference": 0.01,
+      "low": -0.3,
+      "high": 0.35
+     },
+     "NAM 3 km alone": {
+      "difference": -0.28,
+      "low": -1.12,
+      "high": 0.59
+     }
+    },
+    "first_storm_inside_window": "7 of 8"
+   },
+   "200": {
+    "storm_days": 15,
+    "scores": {
+     "Our forecast (4 HRRR runs)": {
+      "cost": 2.08,
+      "hits": 12,
+      "misses": 3,
+      "false_alarms": 1,
+      "quiet_right": 4,
+      "mean_size_of_error": 2.79,
+      "median_error": 0.38,
+      "within_1h": 4
+     },
+     "Usual time by risk": {
+      "cost": 2.02,
+      "hits": 14,
+      "misses": 1,
+      "false_alarms": 1,
+      "quiet_right": 4,
+      "mean_size_of_error": 2.64,
+      "median_error": -0.25,
+      "within_1h": 4
+     },
+     "Usual time, every day": {
+      "cost": 2.62,
+      "hits": 15,
+      "misses": 0,
+      "false_alarms": 5,
+      "quiet_right": 0,
+      "mean_size_of_error": 2.47,
+      "median_error": 0.0,
+      "within_1h": 5
+     },
+     "Newest HRRR alone": {
+      "cost": 1.86,
+      "hits": 11,
+      "misses": 4,
+      "false_alarms": 0,
+      "quiet_right": 5,
+      "mean_size_of_error": 3.2,
+      "median_error": -1.0,
+      "within_1h": 5
+     },
+     "NAM 3 km alone": {
+      "cost": 1.94,
+      "hits": 14,
+      "misses": 1,
+      "false_alarms": 2,
+      "quiet_right": 3,
+      "mean_size_of_error": 2.62,
+      "median_error": -0.25,
+      "within_1h": 6
+     }
+    },
+    "ours_minus": {
+     "Usual time by risk": {
+      "difference": 0.06,
+      "low": -0.8,
+      "high": 0.88
+     },
+     "Usual time, every day": {
+      "difference": -0.54,
+      "low": -1.71,
+      "high": 0.54
+     },
+     "Newest HRRR alone": {
+      "difference": 0.22,
+      "low": -0.36,
+      "high": 0.89
+     },
+     "NAM 3 km alone": {
+      "difference": 0.14,
+      "low": -0.5,
+      "high": 0.75
+     }
+    },
+    "first_storm_inside_window": "11 of 12"
+   }
+  },
+  "trend": {
+   "days": 3,
+   "trend_pointed_right": 0
+  },
+  "cap": {
+   "cap_broke_and_storm": 6,
+   "cap_broke_no_storm": 3,
+   "cap_held_but_storm": 5,
+   "cap_held_no_storm": 6,
+   "median_hours_from_cap_to_storm": 3.25
+  }
+ }
+}
