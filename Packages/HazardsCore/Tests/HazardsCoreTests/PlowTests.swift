@@ -77,6 +77,11 @@ final class PlowTests: XCTestCase {
         XCTAssertTrue(roads.passes(a, at(42.5, -94.7, 19), state: .ia, route: "US 20").isEmpty, "10 miles in a minute")
         XCTAssertTrue(roads.passes(at(42.45, -94.9, 20), at(42.45, -94.8, 10), state: .ia, route: "US 20").isEmpty, "a county road 3 miles south")
         XCTAssertTrue(roads.passes(a, b, state: .ne, route: "US 20").isEmpty, "another state")
+        XCTAssertTrue(roads.passes(at(42.5, -94.9, 24), at(42.5, -94.87, 10), state: .ia, route: "US 20").isEmpty, "1.5 miles in 14 minutes")
+        let one = PlowRoads(reports: [road("US 20", [(42.5, -95.0), (42.5, -94.6)])])
+        XCTAssertFalse(one.passes(a, b, state: .ia, route: nil).isEmpty)
+        XCTAssertTrue(one.passes(a, b, state: .ia, route: "Main St").isEmpty, "the state says it's on a street")
+        XCTAssertTrue(one.passes(a, b, state: .ia, route: "IA 4").isEmpty, "the state says another road")
     }
 
     // MARK: What's kept
@@ -108,6 +113,16 @@ final class PlowTests: XCTestCase {
         XCTAssertEqual(store.pieces(now: now), first)
         store.add([Plow(id: "ia-9", state: .ia, route: "US 20", fixes: [at(42.5, -94.8, -300), at(42.5, -94.7, -306)])], state: .ia, roads: report, now: now)
         XCTAssertEqual(store.pieces(now: now), first)
+    }
+
+    /// The PC cuts roads a little differently: its westbound pass must not show as "no plow seen" on the app's piece.
+    func testCardLooksAtThePiecesBesideIt() throws {
+        let store = PlowStore()
+        store.add([Plow(id: "ia-1", state: .ia, route: "US 20", fixes: [at(42.5, -94.9, 30), at(42.5, -94.7, 18)])], state: .ia, roads: checked([road("US 20", [(42.5, -95.0), (42.5, -94.6)])]), now: now)
+        let mine = try XCTUnwrap(store.pieces(now: now).first)
+        let line = mine.line.map { GeoPoint(lat: $0.lat + 0.003, lon: $0.lon + 0.002) }
+        store.set(pc: .init(pieces: [PlowedPiece(state: "IA", route: "US 20", line: line, passes: ["W": now.addingTimeInterval(-600)])], since: [:], gaps: [:], at: now, problems: [:]))
+        XCTAssertEqual(Set(try XCTUnwrap(store.piece(mine.key, now: now)).passes.keys), ["E", "W"])
     }
 
     func testFromYourPC() throws {

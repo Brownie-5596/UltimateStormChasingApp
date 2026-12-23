@@ -228,19 +228,26 @@ public struct PlowRoads: Sendable {
     func passes(_ a: PlowFix, _ b: PlowFix, state: HazardState, route: String?) -> [(piece: Int, at: Date, way: String)] {
         let secs = b.at.timeIntervalSince(a.at), d = Geo.distanceMiles(a.point, b.point)
         guard secs > 0, secs <= Self.limits.gap, d >= Self.limits.minMiles, Self.limits.mph.contains(d / secs * 3600) else { return [] }
+        // Slow over a long time: it could have left the road and come back (the PC recorder's test showed this).
+        if d / secs * 3600 < 12, secs > 300 { return [] }
         let both = routes(at: a.point, state: state).intersection(routes(at: b.point, state: state))
-        let said = route.flatMap { RoadText.routeKey($0, state: state) }
-        guard let key = said.flatMap({ both.contains($0) ? $0 : nil }) ?? (both.count == 1 ? both.first : nil) else { return [] }
+        // When the state names its road, it has to be that one. A street or ramp isn't a highway.
+        let named = route.map { RoadText.routeKey($0, state: state) }
+        guard let key = named ?? (both.count == 1 ? both.first : nil), both.contains(key) else { return [] }
         let reach = 1.25 * d + 0.2, pad = (reach - d) / 2 / 50
         let lo = Self.cell(GeoPoint(lat: min(a.point.lat, b.point.lat) - pad, lon: min(a.point.lon, b.point.lon) - pad * 1.5))
         let hi = Self.cell(GeoPoint(lat: max(a.point.lat, b.point.lat) + pad, lon: max(a.point.lon, b.point.lon) + pad * 1.5))
         var found = Set<Int>()
         for x in lo.x...hi.x { for y in lo.y...hi.y { for i in grid[Cell(x: x, y: y)] ?? [] where pieces[i].key == key && pieces[i].state == state { found.insert(i) } } }
-        let way = Self.way(from: a.point, to: b.point)
+        let to = Geo.project(b.point, origin: a.point)
         return found.sorted().compactMap { i in
             let m = pieces[i].middle, x = Geo.distanceMiles(a.point, m), y = Geo.distanceMiles(m, b.point)
-            guard x + y <= reach, x <= d + 0.1, y <= d + 0.1 else { return nil }
-            return (i, a.at.addingTimeInterval(secs * x / (x + y)), way)
+            guard x + y <= reach, x <= d, y <= d else { return nil }
+            let l = pieces[i].line, p = Geo.project(l[0], origin: a.point), q = Geo.project(l[l.count - 1], origin: a.point)
+            let size = ((q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y)).squareRoot(), ahead = ((q.x - p.x) * to.x + (q.y - p.y) * to.y) / d
+            // This bit runs across the way it went: the direction would be a guess.
+            guard size > 0, abs(ahead) >= 0.35 * size else { return nil }
+            return (i, a.at.addingTimeInterval(secs * x / (x + y)), ahead > 0 ? Self.way(from: l[0], to: l[l.count - 1]) : Self.way(from: l[l.count - 1], to: l[0]))
         }
     }
 
@@ -349,7 +356,17 @@ public final class PlowStore: @unchecked Sendable {
             .sorted { ($0.latest!, $0.key) < ($1.latest!, $1.key) }
     }
 
-    func piece(_ key: String, now: Date) -> PlowedPiece? { pieces(now: now).first { $0.key == key } }
+    /// For the card: with the passes of pieces beside it. The app and the PC cut roads differently, and the other side of
+    /// a divided highway can be its own piece, so "no plow seen" has to look at all of them.
+    func piece(_ key: String, now: Date) -> PlowedPiece? {
+        let all = pieces(now: now)
+        guard var p = all.first(where: { $0.key == key }), let s = HazardState(rawValue: p.state) else { return nil }
+        let route = RoadText.routeKey(p.route, state: s)
+        for q in all where q.state == p.state && RoadText.routeKey(q.route, state: s) == route && Geo.distanceMiles(q.middle, p.middle) < 0.6 {
+            p.passes.merge(q.passes) { max($0, $1) }
+        }
+        return p
+    }
 
     /// How long a state has been watched, by the PC if it's recording, else by the app since it was opened.
     func watched(_ state: String) -> (since: Date, byPC: Bool)? {

@@ -18,6 +18,8 @@ No state publishes it, so it's worked out from plow positions. A missed pass is 
 - Highways come from the 511 winter road reports, cut into pieces of about a mile.
 - Two positions of a truck count when they're at most 15 minutes apart, it moved at least 0.15 miles at 3 to 80 mph,
   and both are within 0.1 mile of the same highway. If two highways fit and the feed doesn't name one, nothing counts.
+- When the state names the truck's road, it has to be that one. Under 12 mph for more than 5 minutes doesn't count: the
+  truck could have left the road and come back.
 - No color means "no plow seen", never "not plowed". The card says the blade may have been up, and that wind can drift
   the road shut again.
 - The colors are drawn beside the road, so closures and 511 conditions stay visible. None is green.
