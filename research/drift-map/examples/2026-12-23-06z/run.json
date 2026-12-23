@@ -1,0 +1,39 @@
+{
+ "label": "Experimental model output, not an official forecast",
+ "cycle": "2026-12-23T06:00:00Z",
+ "made": "2026-12-23T07:52:49Z",
+ "start": "2026-12-23T12:00:00Z",
+ "end": "2026-12-24T12:00:00Z",
+ "box": [
+  -97.6,
+  40.0,
+  -91.6,
+  44.2
+ ],
+ "history_hours": 48,
+ "history_hours_missing": 0,
+ "tree_tiles": "81 of 81",
+ "miles_by_worst_risk": {
+  "Little or none": 9555,
+  "Low": 1931,
+  "Moderate": 4059,
+  "High": 4909,
+  "Very high": 84
+ },
+ "miles_by_whiteout_risk": {
+  "Little or none": 9744,
+  "Low": 2347,
+  "Moderate": 4231,
+  "High": 4133,
+  "Very high": 84
+ },
+ "miles_by_drifting_risk": {
+  "Little or none": 11057,
+  "Low": 2107,
+  "Moderate": 4462,
+  "High": 2912,
+  "Very high": 0
+ },
+ "miles_drift_prone_for_this_wind": 16089,
+ "miles_total": 20539
+}
