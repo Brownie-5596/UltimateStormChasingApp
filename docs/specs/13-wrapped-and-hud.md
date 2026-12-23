@@ -26,4 +26,13 @@ its approach and inputs; **don't change that repo**.
 Both run on a sample chase export and produce the files.
 
 ## Status
-_Not started._
+Built, with tests, in `tools/media/wrapped/` and `tools/media/hud/`. Both run on sample exports written by the app's own export code and
+produce the files. **Not yet tried** on a Windows PC, in Premiere, on Instagram, or with a real chase export.
+
+Changed from the plan:
+- The HUD is drawn with our own code, not gopro-dashboard-overlay as the research suggested (decision 3B-1).
+- Pressure comes from Kestrel readings. The app doesn't record the iPhone's barometer.
+- First echo comes from the decision journal or `--first-echo`. It isn't worked out from radar data.
+- The radar overlay repo is still empty, so there was nothing to match. The HUD keeps to one corner and follows the clip's size and frame rate.
+
+Choices are in `docs/decisions/3B.md`.

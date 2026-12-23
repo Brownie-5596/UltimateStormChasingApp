@@ -1,0 +1,19 @@
+{
+  "about": "SAMPLE. Made-up survey and warning text for the made-up chase in this folder, in the formats the real servers send.",
+  "survey": {
+    "type": "FeatureCollection",
+    "features": [
+      {"type": "Feature", "id": 1,
+       "geometry": {"type": "LineString", "coordinates": [[-98.668, 47.171], [-98.62, 47.182], [-98.565, 47.196], [-98.50, 47.206], [-98.452, 47.221]]},
+       "properties": {"wfo": "BIS", "event_id": "SAMPLE", "stormdate": 1781048460000, "starttime": 1781048460000, "endtime": 1781049660000,
+                      "length": 10.8, "width": 250, "efscale": "EF2", "efnum": 2, "maxwind": 125, "comments": "SAMPLE, not a real survey."}}
+    ]
+  },
+  "messages": [
+    {"key": "KBIS.SV.W.0101", "valid": "2026-06-09T22:34:00Z", "text": "TIME...MOT...LOC 2233Z 245DEG 24KT 4708 9914 \n"},
+    {"key": "KBIS.TO.W.0014", "valid": "2026-06-09T23:14:00Z", "text": "TIME...MOT...LOC 2313Z 250DEG 26KT 4713 9884 \n"},
+    {"key": "KBIS.TO.W.0014", "valid": "2026-06-09T23:41:00Z", "text": "TIME...MOT...LOC 2341Z 252DEG 25KT 4717 9866 \n"},
+    {"key": "KBIS.TO.W.0015", "valid": "2026-06-09T23:56:00Z", "text": "TIME...MOT...LOC 2356Z 250DEG 27KT 4721 9849 \n"},
+    {"key": "KBIS.TO.W.0015", "valid": "2026-06-10T00:18:00Z", "text": "TIME...MOT...LOC 0018Z 248DEG 27KT 4727 9825 \n"}
+  ]
+}
