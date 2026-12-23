@@ -97,7 +97,7 @@ public final class MapToolsStore: @unchecked Sendable {
 public struct ToolRoutesLayer: MapLayerModule {
     public static let source = MapToolsInfo.routes
     public let info = MapToolsInfo.layer(MapToolsInfo.routes)
-    public let presets: Set<String> = ["chase"]
+    public let presets: Set<String> = ["chase", "winter", "night"]  // the way-out alerts only work while this layer is on
     public let legend = [MapLegendItem("Route shown from Escape or Intercept", color: "#0A84FF"),
                          MapLegendItem("Its unpaved parts", color: "#FF9F0A", swatch: .dashed),
                          MapLegendItem("Where the storm's danger area may be in the next hour", color: "#FF3B30", swatch: .fill)]

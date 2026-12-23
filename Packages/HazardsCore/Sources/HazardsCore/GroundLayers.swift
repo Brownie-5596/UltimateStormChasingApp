@@ -27,7 +27,7 @@ public final class MudLayer: MapLayerModule {
     public init(store: GroundStore = .shared, now: @escaping () -> Date = { Date() }) { self.store = store; self.now = now }
 
     public var info: MapLayerInfo { HazardsInfo.layer(HazardsInfo.mud) }
-    public var presets: Set<String> { [MapPreset.chaseID, MapPreset.nightID] }
+    public var presets: Set<String> { [MapPreset.chaseID, MapPreset.winterID, MapPreset.nightID] }
 
     public var legend: [MapLegendItem] {
         [MapLegendItem("Dirt roads likely muddy (estimate)", color: Self.color(.likely), swatch: .fill), MapLegendItem("Dirt roads could be muddy (estimate)", color: Self.color(.possible), swatch: .fill),
@@ -87,7 +87,7 @@ public final class WaterLayer: MapLayerModule {
     public init(store: GroundStore = .shared, now: @escaping () -> Date = { Date() }) { self.store = store; self.now = now }
 
     public var info: MapLayerInfo { HazardsInfo.layer(HazardsInfo.water) }
-    public var presets: Set<String> { [MapPreset.chaseID, MapPreset.nightID] }
+    public var presets: Set<String> { [MapPreset.chaseID, MapPreset.winterID, MapPreset.nightID] }
 
     public var legend: [MapLegendItem] {
         [MapLegendItem("Crossing could well be under water (estimate, within 25 miles)", color: Self.color(.likely), swatch: .icon, systemName: "water.waves"),
@@ -183,7 +183,7 @@ public final class HydroLayer: MapLayerModule {
     public init(store: GroundStore = .shared, now: @escaping () -> Date = { Date() }) { self.store = store; self.now = now }
 
     public var info: MapLayerInfo { HazardsInfo.layer(HazardsInfo.hydro) }
-    public var presets: Set<String> { [MapPreset.chaseID, MapPreset.nightID] }
+    public var presets: Set<String> { [MapPreset.chaseID, MapPreset.winterID, MapPreset.nightID] }
     public var legend: [MapLegendItem] {
         [MapLegendItem("About an inch of rain an hour (radar estimate)", color: Self.colors[0], swatch: .fill), MapLegendItem("2 inches an hour or more", color: Self.colors[1], swatch: .fill),
          MapLegendItem("Radar couldn't be read here", color: "#8E8E93", swatch: .fill),

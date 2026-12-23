@@ -448,3 +448,15 @@ final class RealReleaseTests: XCTestCase {
         XCTAssertNotNil(store.surfaceIndex(at: GeoPoint(lat: 41.3, lon: -96)))
     }
 }
+
+/// A preset turns off every layer that isn't in it, and driving alerts only work while their layer is on.
+final class PresetAlertTests: XCTestCase {
+    func testNoPresetTurnsOffASafetyAlert() {
+        let layers: [any MapLayerModule] = [RoadSurfaceLayer(), RoadIntersectionsLayer(), RailroadsLayer(), RoadCorrectionsLayer()]
+        for preset in MapPreset.all {
+            var s = MapSettings()
+            s.apply(preset, layers: layers.map(\.info), members: Dictionary(uniqueKeysWithValues: layers.map { ($0.info.id, $0.presets) }), profile: "p")
+            for l in layers { XCTAssertTrue(s.isVisible(l.info, profile: "p"), "\(preset.title) turns off \(l.info.id)") }
+        }
+    }
+}

@@ -182,7 +182,7 @@ struct HazardsSettingsView: View {
         } header: {
             Text("Driving alerts")
         } footer: {
-            Text("Shown on the map and spoken through the radio's voice, never over a warning. Each needs its map layer switched on (the Winter preset has them all). "
+            Text("Shown on the map and spoken through the radio's voice, never over a warning. Each needs its map layer switched on (the Chase, Winter and Night photo presets keep them all on). "
                  + "The states mostly report highways: a closed county or township road usually isn't in here. "
                  + "So the radio doesn't talk all the time, mud is spoken at most once an hour, hydroplaning every half hour, each ford every 10 minutes and deer once a morning or evening. The rest are banners. Closures, ice and whiteouts always go first.")
         }
