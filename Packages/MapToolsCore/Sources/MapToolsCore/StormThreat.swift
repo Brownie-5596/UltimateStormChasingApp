@@ -24,7 +24,10 @@ public struct TrackedStorm: Identifiable, Hashable, Sendable {
     /// The storm itself as radar outlined it at `time`: it can reach many miles from the middle. Nil when there's none.
     public var outline: [GeoPoint]?
     public var expires: Date?
+    /// A Tornado Warning (or a strong tornado chance on radar).
     public var tornado: Bool
+    /// A severe thunderstorm warning whose tags say a tornado is possible. Not a tornado warning.
+    public var tornadoPossible = false
 
     public init(id: String, title: String, source: Source, points: [GeoPoint], time: Date, towardDegrees: Double?, speedMPH: Double?,
                 polygon: GeoShape? = nil, expires: Date? = nil, tornado: Bool = false, outline: [GeoPoint]? = nil) {
@@ -67,7 +70,8 @@ public struct TrackedStorm: Identifiable, Hashable, Sendable {
         // The event's own number stays the same through its updates, so your pick and your routes stay when it's re-issued.
         self.init(id: alert.primaryVTEC?.eventKey ?? alert.id, title: alert.event, source: .warning(alert.event), points: points, time: when, towardDegrees: toward,
                   speedMPH: mph, polygon: alert.geometry, expires: alert.endTime,
-                  tornado: alert.event == "Tornado Warning" || alert.tornadoDetection != .unknown)
+                  tornado: alert.event == "Tornado Warning")
+        tornadoPossible = !tornado && alert.tornadoDetection != .unknown
     }
 
     public enum Motion: Hashable, Sendable { case moving, nearlyParked, unknown }

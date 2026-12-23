@@ -217,6 +217,8 @@ public struct Router: Sendable {
         var dislike: [StormThreat] = []
         /// Warned areas: three times the cost.
         var warned: [GeoShape] = []
+        /// Areas no road is used in, however short the way through.
+        var never: [GeoShape] = []
 
         static let ignore = StormRule()
     }
@@ -242,6 +244,8 @@ public struct Router: Sendable {
             Geo.bounds(g.polygons.flatMap(\.outer)).map { (g, $0.minLat, $0.minLon, $0.maxLat, $0.maxLon) }
         }
 
+        let never = storm.never.compactMap(Closed.init)
+
         // Leaving: both ways along the road you're on, slower if you have to turn around.
         let e0 = origin.edge
         let flags0 = net.flags(edge: e0)
@@ -258,6 +262,10 @@ public struct Router: Sendable {
             if !storm.keep.isEmpty {
                 let first = Self.part(net.line(edge: e0), from: origin.fraction, to: forward ? 1 : 0)
                 if storm.keep.contains(where: { crosses($0, first, t0: turning, t1: turning + t) }) { continue }
+            }
+            if !never.isEmpty {
+                let first = Self.part(net.line(edge: e0), from: origin.fraction, to: forward ? 1 : 0)
+                if never.contains(where: { $0.meets(first) }) { continue }
             }
             t += turning
             if Float(t) < cost[node] { cost[node] = Float(t); seconds[node] = Float(t); heap.push(Float(t), Int32(node)) }
@@ -282,6 +290,11 @@ public struct Router: Sendable {
                 let t = t0 + s
                 if t > maxSeconds { continue }
                 if storm.keep.contains(where: { touches($0, edge: e, from: node, to: next, t0: t0, t1: t) }) { continue }
+                if !never.isEmpty {
+                    let a = net.point(node: node), b = net.point(node: next), miles = net.miles(edge: e)
+                    if never.contains(where: { $0.isNear(a, within: miles) && $0.meets(net.line(edge: e)) }) { continue }
+                    if never.contains(where: { $0.isNear(b, within: 0) && Geo.contains($0.shape, b) }) { continue }
+                }
                 var extra = 0.0
                 for threat in storm.dislike {
                     let q = threat.xy(net.point(node: next)), p = threat.xy(net.point(node: node))
@@ -303,6 +316,39 @@ public struct Router: Sendable {
         }
         for i in seconds.indices where !done[i] { seconds[i] = .infinity }
         return Reach(depart: depart, origin: origin, seconds: seconds, via: via, nodes: nodes)
+    }
+
+    /// An area a road may not touch.
+    struct Closed: Sendable {
+        let shape: GeoShape
+        private let south: Double, west: Double, north: Double, east: Double
+
+        init?(_ g: GeoShape) {
+            guard let b = Geo.bounds(g.polygons.flatMap(\.outer)) else { return nil }
+            shape = g
+            (south, west, north, east) = (b.minLat, b.minLon, b.maxLat, b.maxLon)
+        }
+
+        func isNear(_ p: GeoPoint, within miles: Double) -> Bool {
+            let dy = miles / 68, dx = miles / 40
+            return p.lat > south - dy && p.lat < north + dy && p.lon > west - dx && p.lon < east + dx
+        }
+
+        /// Is any of the line inside, or does it cut across a corner?
+        func meets(_ line: [GeoPoint]) -> Bool {
+            if line.contains(where: { isNear($0, within: 0) && Geo.contains(shape, $0) }) { return true }
+            for (a, b) in zip(line, line.dropFirst()) {
+                if max(a.lat, b.lat) < south || min(a.lat, b.lat) > north || max(a.lon, b.lon) < west || min(a.lon, b.lon) > east { continue }
+                for ring in shape.polygons.map(\.outer) where ring.count > 2 {
+                    var c = ring[ring.count - 1]
+                    for d in ring {
+                        if AheadLine.cross(a, b, c, d) != nil { return true }
+                        c = d
+                    }
+                }
+            }
+            return false
+        }
     }
 
     /// Would you be in the storm's way anywhere on this road? Checked every quarter mile or so.

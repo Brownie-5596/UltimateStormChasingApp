@@ -18,6 +18,10 @@ final class SafetyCheckTests: XCTestCase {
         var hook = 0
         /// Inside the outline of any radar storm, moved forward in time.
         var inOutline = 0
+        /// Through another tornado warning you weren't in, however short.
+        var throughWarned = 0
+        /// "No clear way out" without a reason.
+        var noReason = 0
         /// Over 8 miles from another storm at the start, then within 5 miles of its middle.
         var otherStorm = 0
         /// Ends in another storm's tornado warning.
@@ -32,7 +36,11 @@ final class SafetyCheckTests: XCTestCase {
 
         mutating func add(_ c: EscapeCheck, you: GeoPoint, storms: [TrackedStorm], router: Router, now: Date, label: String) {
             runs += 1
-            if c.options.isEmpty { none += 1; return }
+            if c.options.isEmpty {
+                none += 1
+                if c.outcome == .noWayOut, c.why.isEmpty { noReason += 1; bad.append("\(label): no reason") }
+                return
+            }
             for o in c.options {
                 options += 1
                 let r = o.route
@@ -59,6 +67,8 @@ final class SafetyCheckTests: XCTestCase {
                 if inHook { hook += 1; bad.append("\(label): \(o.side) goes into a hook side, starting at \(you.lat),\(you.lon)") }
                 for k in storms.indices.dropFirst() where start[k] > 8 && least[k] < 5 { otherStorm += 1; bad.append("\(label): \(o.side) \(least[k]) mi from another storm") }
                 for s in storms.dropFirst() where s.tornado {
+                    if let g = s.polygon, (s.expires ?? .distantFuture) > now, !Geo.contains(g, you), !Geo.contains(g, r.points[0].point),
+                       stride(from: 0.0, through: r.seconds, by: 2).contains(where: { Geo.contains(g, r.position(at: $0)) }) { throughWarned += 1; bad.append("\(label): \(o.side) goes through another tornado warning") }
                     if let g = s.polygon, (s.expires ?? .distantFuture) > now, Geo.contains(g, r.end) { endsWarned += 1; bad.append("\(label): \(o.side) ends in another tornado warning") }
                 }
                 if storms.contains(where: { s in
@@ -72,7 +82,7 @@ final class SafetyCheckTests: XCTestCase {
 
         var words: String {
             "runs \(runs), no clear way out \(none), ways out \(options): under 3 mi from any middle \(middle), into a storm's outline \(inOutline), into a hook side \(hook), "
-                + "within 5 mi of another storm \(otherStorm), ending in another tornado warning \(endsWarned), danger not said \(unsaid), going nowhere \(nowhere), "
+                + "within 5 mi of another storm \(otherStorm), ending in another tornado warning \(endsWarned), through one \(throughWarned), no reason given \(noReason), danger not said \(unsaid), going nowhere \(nowhere), "
                 + "closest \(String(format: "%.2f", closest)) mi, broken \(broken.sorted())"
         }
 
@@ -85,6 +95,8 @@ final class SafetyCheckTests: XCTestCase {
             XCTAssertEqual(hook, 0, file: file, line: line)
             XCTAssertEqual(otherStorm, 0, file: file, line: line)
             XCTAssertEqual(endsWarned, 0, file: file, line: line)
+            XCTAssertEqual(throughWarned, 0, file: file, line: line)
+            XCTAssertEqual(noReason, 0, file: file, line: line)
             XCTAssertEqual(unsaid, 0, file: file, line: line)
             XCTAssertEqual(nowhere, 0, file: file, line: line)
             XCTAssertEqual(broken, [], file: file, line: line)

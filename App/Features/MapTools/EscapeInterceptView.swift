@@ -96,9 +96,13 @@ struct EscapeInterceptContent: View {
         }
         .onAppear { model.location.want("maptools") }
         .onDisappear { model.location.unwant("maptools") }
+        .task { await center.keepPosition() }
         .task {
             await center.refreshStorms()
             if gallons == nil, let g = await center.estimatedGallons() { gallons = g; gallonsEstimated = true }
+            _ = await center.freshPosition()
+            // Only now it's known which storms and roads are near you.
+            center.updateStorms()
             if let you = model.livePoint { await center.loadRoads(near: you) }
         }
     }
@@ -272,6 +276,7 @@ struct EscapeInterceptContent: View {
         if let s = c.situation {
             Text(situation(s)).font(.title2.bold()).frame(maxWidth: .infinity, alignment: .leading)
         }
+        if let s = c.staying { Text(s).font(.title3).frame(maxWidth: .infinity, alignment: .leading) }
         notes("Be careful", c.cautions, "exclamationmark.triangle.fill", .orange)
         switch c.outcome {
         case .options(let list):
@@ -283,6 +288,7 @@ struct EscapeInterceptContent: View {
             }
         case .noWayOut:
             Text(EscapeCheck.shelter).font(.title2.bold()).foregroundStyle(.red).frame(maxWidth: .infinity, alignment: .leading)
+            notes("Why there's none", c.why, "questionmark.circle", .primary)
         case .stormTooOld:
             Text("This storm's position is over an hour old. Pick a newer one.").font(.title3.bold())
         case .failed(let why):
@@ -380,8 +386,23 @@ private struct TypeStormSheet: View {
     @State private var known = true
     @State private var toward = 45.0
     @State private var mph = 35.0
+    /// Waiting for a position, and why the last try didn't bring one.
+    @State private var looking = false
+    @State private var failed: String?
+    @State private var placing: Task<Void, Never>?
 
     private static let points = stride(from: 0.0, to: 360, by: 22.5).map { $0 }
+
+    /// Asks for a current position, and says why when there's none.
+    private func look() async -> GeoPoint? {
+        guard !looking else { return nil }
+        looking = true
+        failed = nil
+        let you = await center.freshPosition()
+        looking = false
+        if you == nil { failed = center.positionProblem() ?? PositionFix.missing }
+        return you
+    }
 
     private func direction(_ title: String, _ value: Binding<Double>) -> some View {
         Picker(title, selection: value) {
@@ -393,8 +414,13 @@ private struct TypeStormSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                if let why = center.positionProblem() {
-                    Section { Text("\(why) The storm is placed from where you are, so this waits for a current position.").foregroundStyle(.orange) }
+                if looking {
+                    Section { HStack(spacing: 10) { ProgressView(); Text("Looking for your position. The storm is placed from where you are.") } }
+                } else if let failed {
+                    Section {
+                        Text("\(failed) The storm is placed from where you are, so it can't be used yet.").foregroundStyle(.orange)
+                        Button { Task { _ = await look() } } label: { Label("Look for my position again", systemImage: "location").frame(minHeight: 44) }
+                    }
                 }
                 Section("Where it is") {
                     direction("Direction from you", $where_)
@@ -412,19 +438,22 @@ private struct TypeStormSheet: View {
                     }
                 }
             }
+            .task { _ = await look() }
+            // Closed while still looking: the storm isn't used.
+            .onDisappear { placing?.cancel() }
             .navigationTitle("Type in a storm")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Use it") {
-                        guard center.positionProblem() == nil, let you = center.fix?.point else { return }
+                    Button("Use it") { placing = Task {
+                        guard let you = await look(), !Task.isCancelled else { return }
                         done(TrackedStorm(id: "typed", title: "Storm you typed in", source: .typed,
                                           points: [Geo.destination(from: you, bearingDegrees: where_, miles: miles)], time: Date(),
                                           towardDegrees: known ? toward : nil, speedMPH: known ? mph : nil))
                         dismiss()
-                    }
-                    .disabled(center.positionProblem() != nil)
+                    } }
+                    .disabled(looking)
                 }
             }
         }
