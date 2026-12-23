@@ -11,16 +11,16 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 1C road files | fix/24-1c-tiles | DONE: PR #46 merged, all 6 states published and checked | – | – |
 | 1D independent review | – | done for Stage 1 | – | – |
 | 2A rest of spec 08 | feat/08b-map-hazards | draft PR #54; first Mac build failed, compile errors being fixed | Mac build after #56 merges, review | – |
-| 2B places | feat/09-map-places | PR #49 fixed (2e58008), Mac build green; reviewer re-checking; SD, MN, IA, KS files being built | merge main in, Mac build, merge with [skip data] | review |
+| 2B places | feat/09-map-places | PR #49 re-checked: merge once dead-end claims are fixed (Fort Yates, Wing); fix at 4c26b01, being tested with all states | merge main in, Mac build, merge with [skip data] | review |
 | 2C tools | feat/10-map-tools | PR #47: compiles on a Mac; review found 6 serious (ways out through the storm). Being fixed | re-check with simulations, merge with [skip data], then Data layers pipeline `routing`, states all, publish on | – |
-| 2D icons | feat/24-icons | DONE: #39 and #48 merged (ab6f423) | main build must pass, comment | – |
+| 2D icons | feat/24-icons | DONE: #39 and #48 merged, published in 0.3.80 | – | – |
 | 2E core check (spec 27) | feat/27-core-check | draft PR #55: review found 8 serious; first fixing wrong storm positions on main (fix/24-storm-center) | that fix first, then #55 | #47 |
 | 3A drift map | feat/17-drift-map | DONE: PR #45 merged | refresh with 06Z run at 2:15 AM (scheduled) in a new PR | – |
 | 3B wrapped + HUD | feat/13-wrapped-hud | DONE: PR #50 merged | – | – |
 | 3C initiation detector | feat/14-initiation-detector | DONE: PR #59 merged (weak results) | – | – |
 | 3D initiation timing | feat/15-initiation-timing | DONE: PR #53 merged; panel fix #57 rides in #56 | – | – |
 | 3E damage finder | feat/16-damage-finder | DONE: PR #58 merged (ties with storm reports) | – | – |
-| 3F storm watch (spec 25) | feat/25-storm-watch | PR #62 ready (no part passed its marks; research only, nothing live) | merge right after #56, not before (keeps #56 current) | #56 |
+| 3F storm watch (spec 25) | feat/25-storm-watch | DONE: PR #62 merged (155e8d5); no part passed its marks, nothing live | – | – |
 | 3G trusted sources (spec 26) | feat/26-trusted-sources | running | Mac build after #56 merges, PR | – |
 
 ## Rules for lanes
@@ -45,5 +45,6 @@ shared two-slot queue so lanes don't overload the machine.
 - 3G waits for a free slot: the machine is full (load 13 on 4 cores).
 - A push that only merges docs or data doesn't start a Mac build; start it by hand (build-ios.yml dispatch).
 - 10:40 PM: release page moves past 0.3.73; the exact file was sent to the owner in chat. This session can't create releases.
-- 11:50 PM: SAFETY FIXES WAITING FOR A MAC: PR #56 (fix/24-stop-position 9299c0a, holds #57 and #60 too). Merge, check main, tell the owner.
+- 12:35 AM: PR #56 (holds #57 and #60) MERGED as 096edf3. main build 51266540679 running: when green, comment on #56, tell the owner the version, update issue #51 step 6. If red, revert.
+- 12:30 AM: five-hour limit reset; 2A, 2B, 2C, 2E restarted, 3G asked to go on.
 - 11:55 PM: IEM archived warnings give only each warning's first version; live feed checked against N W S, fine, so the radio's backup isn't affected. 2E told to redo replay warnings.
