@@ -26,7 +26,7 @@ from .config import CONFIG_FILE, ConfigError, load_config, parse_config_text
 from .position import Position
 from .publish import compact, envelope
 from .store import closures_first, last_pings
-from .util import parse_iso, read_json, utcnow, web_link
+from .util import iso, parse_iso, read_json, utcnow, web_link
 
 log = logging.getLogger("engine.web")
 FEEDS = ("local-reports", "engine-status", "engine-pings", "damage-events", "lightning", "initiation-timing")
@@ -176,7 +176,7 @@ class WebApp:
         page = f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport"
 content="width=device-width,initial-scale=1">{meta}<title>{esc(title)}</title><style>{STYLE}</style></head><body>
 <header><h1>Storm chase engine</h1><a class="btn" href="/">Status</a> <a class="btn" href="/config">Settings</a>
-<span class="muted">Feeds: {" · ".join(f'<a href="/feeds/{f}.json">{f}</a>' for f in FEEDS)}</span></header>
+<span class="muted">Feeds: {" · ".join(f'<a href="/feeds/{f}.json">{f}</a>' for f in (*FEEDS, 'plow-log'))}</span></header>
 <main>{body}</main></body></html>"""
         return web.Response(text=page, content_type="text/html")
 
@@ -234,6 +234,14 @@ warning covers their area (unless set otherwise).</p>
         out.append("<section><h2>Sources</h2><table><tr><th>Source</th><th>State</th><th>Details</th><th></th>"
                    f"<th></th></tr>{''.join(rows) or '<tr><td>No sources yet: add some in Settings.</td></tr>'}"
                    "</table></section>")
+
+        plows = next((s for s in eng.sources if s.kind == "plows" and s.state != "off"), None)
+        if plows:
+            rows = "".join(f"<tr><td>{esc(p['state'])}</td><td>{p['trucks']}</td><td>{p['pieces']}</td>"
+                           f"<td>{esc(ago(p['since']) if p['since'] else 'not yet')}{', with gaps' if p['gaps'] else ''}</td>"
+                           f"<td>{esc(ago(p['okAt']))}</td><td>{esc(p['error'])}</td></tr>" for p in plows.overview())
+            out.append("<section><h2>Plow recorder</h2><table><tr><th>State</th><th>Trucks seen</th><th>Miles of road with a pass"
+                       f"</th><th>Recording since</th><th>Last check</th><th></th></tr>{rows}</table></section>")
 
         items = closures_first(eng.store.recent(), 60)
         irows = []
@@ -307,6 +315,8 @@ topic names are not here; they're in the .env file next to it.</p>
 
     async def feed(self, request: web.Request) -> web.StreamResponse:
         name = request.match_info["name"]
+        if name == "plow-log":
+            return self.plow_log(request)
         if name not in FEEDS:
             raise web.HTTPNotFound()
         log_ = self.engine.feedlog
@@ -322,6 +332,25 @@ topic names are not here; they're in the .env file next to it.</p>
         else:
             out["generated"] = log_.generated.get(name) or out["generated"]
         out.update(log_.since(name, request.query.get("since")))
+        resp = web.json_response(out, headers={"Cache-Control": "no-store"}, dumps=compact)
+        resp.enable_compression()
+        return resp
+
+    def plow_log(self, request: web.Request) -> web.StreamResponse:
+        """Which highways a plow drove, and when: ?near=lat,lon&miles=120, ?after=<unix seconds>."""
+        q, want = request.query, {}
+        try:
+            if q.get("near"):
+                lat, lon = (float(x) for x in q["near"].split(","))
+                want = {"near": (lat, lon), "miles": float(q.get("miles") or 120)}
+            if q.get("after"):
+                want["after"] = float(q["after"])
+            if not all(math.isfinite(x) for v in want.values() for x in (v if isinstance(v, tuple) else (v,))):
+                raise ValueError
+        except ValueError:
+            return web.json_response({"error": "bad request", "reason": "near is lat,lon; miles and after are numbers."}, status=400)
+        src = next((s for s in self.engine.sources if s.kind == "plows"), None)
+        out = src.feed(**want) if src else {"generatedAt": iso(utcnow()), "recordingSince": {}, "gaps": {}, "states": {}, "pieces": []}
         resp = web.json_response(out, headers={"Cache-Control": "no-store"}, dumps=compact)
         resp.enable_compression()
         return resp

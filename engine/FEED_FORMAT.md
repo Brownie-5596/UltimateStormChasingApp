@@ -50,7 +50,7 @@ without `cursor`. Long texts are trimmed with "…".
 4. ntfy keeps messages 12 hours, so the app keeps its own copy.
 
 On ntfy: `local-reports` (a batch a minute at most; urgent ones at once), `engine-pings`, and `engine-status` about
-hourly, without anything about your position. `lightning`, `damage-events` and `initiation-timing` are only on the PC.
+hourly, without anything about your position. `lightning`, `damage-events`, `plow-log` and `initiation-timing` are only on the PC.
 When ntfy's daily allowance runs low (250 messages a day per internet address) the engine sends fewer, bigger
 batches and stops these before pings are affected.
 
@@ -167,7 +167,7 @@ shortened (first 15 sources). If `generated` is old, the engine (or the PC) is o
  "url": "https://…", "lat": 41.2, "lon": -96.3}
 ```
 
-`type`: `local-urgent`, `local-damage`, `trusted-urgent`, `trusted-damage`, `road-closed` (these three off by default), `nws-winter`, `nws-warning`, `first-storm`, `lightning`, `module`, or
+`type`: `local-urgent`, `local-damage`, `trusted-urgent`, `trusted-damage`, `road-closed` (these three off by default), `nws-winter`, `nws-warning`, `nws-graphics`, `first-storm`, `lightning`, `module`, or
 whatever another tool sent. `url`, `lat`, `lon` are optional. Engine-health and test pings aren't in the ntfy copy.
 
 ### `lightning`: GOES lightning mapper flashes near you (HTTP only)
@@ -181,6 +181,32 @@ Only while chasing with a position from the app (source kind `glm`). Flashes fro
 ```
 
 `time` is the start of the 20-second GLM file. Positions are good to a few miles.
+
+### `plow-log`: when a plow last drove each mile of highway (HTTP only)
+
+Not an envelope, and it has no `since` cursor: `GET <address>/plow-log.json`, same app key and gzip as the others.
+`?near=<lat>,<lon>&miles=120` keeps the pieces near there (`miles` is 120 when left out), `?after=<unix seconds>` the
+pieces with a pass newer than that. A filter that isn't a number → `400`.
+
+```json
+{"generatedAt": "2026-12-23T18:30:00Z",
+ "recordingSince": {"IA": "2026-12-23T12:02:00Z"},
+ "gaps": {"IA": [["2026-12-23T14:00:00Z", "2026-12-23T15:10:00Z"]]},
+ "states": {"IA": {"okAt": "2026-12-23T18:28:00Z", "error": null, "trucks": 361},
+            "SD": {"okAt": null, "error": "South Dakota doesn't publish where its plows are", "trucks": 0}},
+ "pieces": [{"s": "IA", "r": "US 20", "l": [[-95.1, 42.47], [-95.08, 42.47]], "p": {"E": 1798048259, "W": 1798040000}}]}
+```
+
+- `pieces`: about a mile each. `s` state, `r` route (`I-29`, `US 20`, `ND 3`), `l` the line as `[lon, lat]`, `p` the unix time
+  of the last pass per direction (`N`, `E`, `S`, `W`: the way the truck went on that piece). A divided highway is one
+  piece with both directions. Passes older than 72 hours are gone. A pass is a plow truck driving by; no state says
+  whether its blade was down.
+- **A road without a piece isn't "not plowed"**, it's "not seen". Say so, above all inside a gap.
+- `gaps`: times over 20 minutes with nothing recorded (PC off, the state's list down) in the last 72 hours. The last one
+  can still be going on (it ends at `generatedAt`). A few passes can fall inside a gap or before `recordingSince`,
+  filled in from what the state still had.
+- `states`: `okAt` the last good answer (`null` = none yet), `error` in plain words or `null`, `trucks` seen in the past
+  hour. South Dakota is always there with its `error`.
 
 ### `initiation-timing`: when the models start storms over a target (HTTP only)
 

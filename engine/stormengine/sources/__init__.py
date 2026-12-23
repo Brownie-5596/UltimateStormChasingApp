@@ -8,7 +8,8 @@ from .base import REGISTRY, SiteWarning, Source, SourceProblem, register
 
 log = logging.getLogger("engine.sources")
 
-SOURCE_MODULES = ["x_web", "facebook_web", "bluesky", "email_imap", "rss", "nws_alerts", "trusted", "glm_lightning", "x_api"]
+SOURCE_MODULES = ["x_web", "facebook_web", "bluesky", "email_imap", "rss", "nws_alerts", "trusted", "glm_lightning", "x_api",
+                  "plows", "nws_graphics"]
 
 
 def load_plugins() -> dict[str, type[Source]]:

@@ -1,0 +1,31 @@
+{
+ "@context": {
+  "@version": "1.1"
+ },
+ "stories": [
+  {
+   "officeId": "OAX",
+   "startTime": "2026-12-22T20:41:00+00:00",
+   "endTime": "2026-12-23T20:41:00+00:00",
+   "updateTime": "2026-12-23T04:11:20+00:00",
+   "title": "Snowfall Totals - Tonight & Wednesday",
+   "description": "On Tuesday night, rain turns to heavy, wet snow & will freeze on roads as temps plunge, creating slick spots on area roads. Expect 4\"+ in far SE Nebraska & SW Iowa with a sharp cut-off in the pink zone, while NE Nebraska stays mostly dry. ",
+   "altText": "National Weather Service Omaha/Valley, NE graphic titled \"Expected Snowfall Amounts\" (December 22, 2026, 2:26 PM CST) stating \"Wednesday morning commute and holiday travel will be difficult.\" What to Know: Rain will briefly fall south of I-80 before transitioning to all snow; snow starts heavy/wet, then freezes to untreated roads as temperatures fall below freezing, causing slick spots; high confidence (80%) for 4+ inches across far southeast Nebraska and southwest Iowa; drier air from the northwest limits amounts in much of northeast and eastern Nebraska; a sharp cut-off is expected in the pink highlighted areas. A Probabilistic Snowfall Range Amounts map (valid Dec 22, 12 PM to Dec 25, 6 AM CST) shows 0-1\" near Omaha/Fremont, 1-2\" near Lincoln, 2-4\" near Beatrice, 3-6\" near Nebraska City, 4-6\" near Pawnee City, 5-9\" near Atlantic, and 6-11\" near Guthrie Center.",
+   "priority": false,
+   "order": 2,
+   "download": "https://api.weather.gov/offices/OAX/weatherstories/download/89778434-855b-4a5c-a48d-87778845dbd6"
+  },
+  {
+   "officeId": "OAX",
+   "startTime": "2026-12-22T20:44:00+00:00",
+   "endTime": "2026-12-23T20:44:00+00:00",
+   "updateTime": "2026-12-22T20:44:43+00:00",
+   "title": "Brisk Wind Chills - Tonight into Thursday",
+   "description": "The coldest weather of the season arrives Wednesday through Thursday morning, with lows in the teens and single digits. Combined with strong winds, expect wind chills near to below zero. ",
+   "altText": "NWS Omaha/Valley graphic titled \"Minimum Wind Chills\"  warning that the coldest weather of the season brings lows into the teens and single digits, with strong northwesterly winds pushing wind chills near to below zero Wednesday through Thursday morning. Advises covering exposed skin and protecting pets with fresh water. Includes a Wind Chill (\u00b0F) Forecast chart for 20 Nebraska and Iowa cities from Tuesday evening through Thursday evening, showing the lowest values early Thursday morning. ",
+   "priority": false,
+   "order": 3,
+   "download": "https://api.weather.gov/offices/OAX/weatherstories/download/f2f95111-b1ac-4042-bdef-f869658b9df3"
+  }
+ ]
+}

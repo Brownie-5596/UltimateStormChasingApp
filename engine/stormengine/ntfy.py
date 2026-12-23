@@ -25,7 +25,7 @@ class Ntfy:
         return {"Authorization": f"Bearer {self.token}"} if self.token else {}
 
     async def publish(self, topic: str, message: str, *, title: str | None = None, priority: int = 3,
-                      tags: list[str] | None = None, click: str | None = None) -> bool:
+                      tags: list[str] | None = None, click: str | None = None, attach: str | None = None) -> bool:
         if not topic:
             self.last_error = "no topic set"
             return False
@@ -36,6 +36,8 @@ class Ntfy:
             body["tags"] = tags
         if click:
             body["click"] = click
+        if attach:
+            body["attach"] = attach     # a picture's address; ntfy shows it with the ping
         try:
             async with self.session.post(self.server + "/", json=body, headers=self._headers(),
                                          timeout=aiohttp.ClientTimeout(total=20)) as r:
