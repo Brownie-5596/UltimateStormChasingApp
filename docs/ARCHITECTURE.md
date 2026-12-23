@@ -274,6 +274,7 @@ and helpers; `App/Map` has the map view, layer menu, cards, driving alerts and t
   `uc.groundblizzard`, `uc.sprite`, `uc.structure`, `uc.lightning`) and work anywhere an SF Symbol name does: in
   `MapImage(systemName:)`, legends and cards. In SwiftUI use `IconImage(name)` / `IconLabel(title, icon:)` (App/Map/
   ChaseIcons.swift) instead of `Image(systemName:)`. Sources: `Packages/MapCore/tools/icons/make_icons.py`.
+  `uc.tornado` shows Apple's built-in `tornado` symbol (spec 24); the name stays so saved marks keep working.
 - **"You"** (spec 20): `MapYou.shared.point` (MapCore) is your live position (GPS or Wi-Fi), else the radio's point;
   `MapYou.shared.distanceText(to:)` gives "4 mi SW of you" for cards. In the app, `AppModel.youPoint`.
 - **Showing something on the Map from another tab:** `MapLayerCenter.shared.show(layer:)` turns a layer on and

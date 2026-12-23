@@ -3,10 +3,18 @@ import UIKit
 
 // The app's own report and mark icons (spec 20), in App/Map/ChaseIcons.xcassets: names start with "uc."
 // ("uc.funnel", "uc.wallcloud.rotating"). Everything else is an SF Symbol. Sources and preview:
-// Packages/MapCore/tools/icons/.
+// Packages/MapCore/tools/icons/. "uc.tornado" is a stable name for Apple's own `tornado` symbol (spec 24), so saved
+// marks and reports keep working.
 
 enum ChaseIcons {
-    static func isCustom(_ name: String) -> Bool { name.hasPrefix("uc.") }
+    /// App icon names that show one of Apple's symbols instead of a drawing of our own.
+    private static let appleSymbols = ["uc.tornado": "tornado"]
+
+    /// The name to draw: Apple's symbol where the app uses one, else the name unchanged.
+    static func resolved(_ name: String) -> String { appleSymbols[name] ?? name }
+
+    /// True for icons drawn for this app (in the asset catalog), false for SF Symbols, "uc.tornado" included.
+    static func isCustom(_ name: String) -> Bool { resolved(name).hasPrefix("uc.") }
 
     /// A tintable UIImage for either kind of icon.
     static func uiImage(_ name: String, pointSize: CGFloat, weight: UIImage.SymbolWeight = .bold) -> UIImage? {
@@ -17,7 +25,7 @@ enum ChaseIcons {
             return renderer.image { _ in img.draw(in: CGRect(x: 0, y: 0, width: side, height: side)) }
                 .withRenderingMode(.alwaysTemplate)
         }
-        return UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: pointSize, weight: weight))
+        return UIImage(systemName: resolved(name), withConfiguration: UIImage.SymbolConfiguration(pointSize: pointSize, weight: weight))
     }
 }
 
@@ -27,7 +35,7 @@ extension Image {
         if ChaseIcons.isCustom(name) {
             self = Image(name).renderingMode(.template)
         } else {
-            self = Image(systemName: name)
+            self = Image(systemName: ChaseIcons.resolved(name))
         }
     }
 }
@@ -62,7 +70,7 @@ struct IconImage: View {
         if ChaseIcons.isCustom(name) {
             Image(icon: name).resizable().scaledToFit().frame(width: side, height: side)
         } else {
-            Image(systemName: name)
+            Image(systemName: ChaseIcons.resolved(name))
         }
     }
 }
