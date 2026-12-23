@@ -12,6 +12,8 @@ a `.bat` file** in this folder, by **double-clicking** it (a file chooser opens)
 | `Geotag Photos.bat` | Puts GPS from the chase track onto Sony a57 photos | XMP sidecars Lightroom reads on import (or GPS inside JPEGs) |
 | `Build Case Kit.bat` | Downloads radar, soundings and storm reports for a chase day | One dated folder for GR2Analyst / SHARPpy / BUFKIT study |
 | `Camera Clock Offset.bat` | Works out how far off a camera's clock is | The number to put in `settings.toml` |
+| [`wrapped\Make Chase Wrapped.bat`](wrapped/README.md) | Turns a chase (or the season) into an Instagram post | Slides, caption, optional vertical video |
+| [`hud\Make HUD Overlay.bat`](hud/README.md) | Speed, place, warnings and weather as a see-through video | An overlay for each clip, to stack in Premiere |
 
 Results go in a new folder **next to the file you dropped** (for example `clip_flashes\`), and that folder opens
 when the tool finishes.
