@@ -1,0 +1,354 @@
+{
+ "seed": "initiation-timing-v1",
+ "replaced": [],
+ "cases": [
+  {
+   "set": "tune",
+   "day": "2023-05-12",
+   "town": "Omaha, NE",
+   "group": "A"
+  },
+  {
+   "set": "tune",
+   "day": "2024-06-14",
+   "town": "North Platte, NE",
+   "group": "A"
+  },
+  {
+   "set": "tune",
+   "day": "2024-06-07",
+   "town": "Norfolk, NE",
+   "group": "A"
+  },
+  {
+   "set": "tune",
+   "day": "2024-07-01",
+   "town": "Norfolk, NE",
+   "group": "A"
+  },
+  {
+   "set": "tune",
+   "day": "2023-07-12",
+   "town": "Omaha, NE",
+   "group": "A"
+  },
+  {
+   "set": "tune",
+   "day": "2023-08-10",
+   "town": "Marshall, MN",
+   "group": "A"
+  },
+  {
+   "set": "tune",
+   "day": "2024-05-25",
+   "town": "Omaha, NE",
+   "group": "A"
+  },
+  {
+   "set": "tune",
+   "day": "2024-06-17",
+   "town": "North Platte, NE",
+   "group": "A"
+  },
+  {
+   "set": "tune",
+   "day": "2024-06-02",
+   "town": "Marshall, MN",
+   "group": "A"
+  },
+  {
+   "set": "tune",
+   "day": "2023-08-25",
+   "town": "Salina, KS",
+   "group": "B"
+  },
+  {
+   "set": "tune",
+   "day": "2023-06-16",
+   "town": "Norfolk, NE",
+   "group": "B"
+  },
+  {
+   "set": "tune",
+   "day": "2024-07-29",
+   "town": "Grand Forks, ND",
+   "group": "B"
+  },
+  {
+   "set": "tune",
+   "day": "2023-07-26",
+   "town": "Huron, SD",
+   "group": "B"
+  },
+  {
+   "set": "tune",
+   "day": "2023-06-24",
+   "town": "Marshall, MN",
+   "group": "B"
+  },
+  {
+   "set": "tune",
+   "day": "2024-05-01",
+   "town": "North Platte, NE",
+   "group": "B"
+  },
+  {
+   "set": "tune",
+   "day": "2024-05-20",
+   "town": "Grand Forks, ND",
+   "group": "C"
+  },
+  {
+   "set": "tune",
+   "day": "2023-05-18",
+   "town": "Huron, SD",
+   "group": "C"
+  },
+  {
+   "set": "tune",
+   "day": "2023-06-13",
+   "town": "Minot, ND",
+   "group": "C"
+  },
+  {
+   "set": "tune",
+   "day": "2024-08-31",
+   "town": "Grand Forks, ND",
+   "group": "C"
+  },
+  {
+   "set": "tune",
+   "day": "2023-05-05",
+   "town": "Salina, KS",
+   "group": "C"
+  },
+  {
+   "set": "test",
+   "day": "2025-06-26",
+   "town": "Mason City, IA",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2026-07-19",
+   "town": "Grand Forks, ND",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2026-06-02",
+   "town": "Minot, ND",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2025-06-15",
+   "town": "North Platte, NE",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2026-05-15",
+   "town": "Mason City, IA",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2025-05-14",
+   "town": "Norfolk, NE",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2026-07-03",
+   "town": "Marshall, MN",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2026-07-30",
+   "town": "Norfolk, NE",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2026-06-21",
+   "town": "Salina, KS",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2025-08-08",
+   "town": "Marshall, MN",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2025-07-07",
+   "town": "North Platte, NE",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2025-06-23",
+   "town": "Salina, KS",
+   "group": "A"
+  },
+  {
+   "set": "test",
+   "day": "2025-07-11",
+   "town": "Omaha, NE",
+   "group": "B"
+  },
+  {
+   "set": "test",
+   "day": "2026-06-16",
+   "town": "Minot, ND",
+   "group": "B"
+  },
+  {
+   "set": "test",
+   "day": "2026-07-09",
+   "town": "Salina, KS",
+   "group": "B"
+  },
+  {
+   "set": "test",
+   "day": "2025-07-20",
+   "town": "Minot, ND",
+   "group": "B"
+  },
+  {
+   "set": "test",
+   "day": "2025-05-21",
+   "town": "Salina, KS",
+   "group": "B"
+  },
+  {
+   "set": "test",
+   "day": "2025-07-27",
+   "town": "Grand Forks, ND",
+   "group": "B"
+  },
+  {
+   "set": "test",
+   "day": "2026-05-24",
+   "town": "Norfolk, NE",
+   "group": "B"
+  },
+  {
+   "set": "test",
+   "day": "2025-08-22",
+   "town": "North Platte, NE",
+   "group": "B"
+  },
+  {
+   "set": "test",
+   "day": "2025-08-05",
+   "town": "Grand Forks, ND",
+   "group": "B"
+  },
+  {
+   "set": "test",
+   "day": "2025-08-02",
+   "town": "Norfolk, NE",
+   "group": "C"
+  },
+  {
+   "set": "test",
+   "day": "2026-05-05",
+   "town": "Marshall, MN",
+   "group": "C"
+  },
+  {
+   "set": "test",
+   "day": "2026-05-28",
+   "town": "Minot, ND",
+   "group": "C"
+  },
+  {
+   "set": "test",
+   "day": "2026-06-10",
+   "town": "North Platte, NE",
+   "group": "C"
+  },
+  {
+   "set": "test",
+   "day": "2026-07-23",
+   "town": "Omaha, NE",
+   "group": "C"
+  },
+  {
+   "set": "test",
+   "day": "2025-05-24",
+   "town": "Huron, SD",
+   "group": "C"
+  },
+  {
+   "set": "test",
+   "day": "2025-08-25",
+   "town": "Mason City, IA",
+   "group": "C"
+  },
+  {
+   "set": "rrfs",
+   "day": "2026-08-20",
+   "town": "Norfolk, NE",
+   "group": "A"
+  },
+  {
+   "set": "rrfs",
+   "day": "2026-08-24",
+   "town": "Grand Forks, ND",
+   "group": "A"
+  },
+  {
+   "set": "rrfs",
+   "day": "2026-08-14",
+   "town": "Omaha, NE",
+   "group": "A"
+  },
+  {
+   "set": "rrfs",
+   "day": "2026-08-17",
+   "town": "Norfolk, NE",
+   "group": "A"
+  },
+  {
+   "set": "rrfs",
+   "day": "2026-09-07",
+   "town": "Marshall, MN",
+   "group": "B"
+  },
+  {
+   "set": "rrfs",
+   "day": "2026-08-29",
+   "town": "Minot, ND",
+   "group": "B"
+  },
+  {
+   "set": "rrfs",
+   "day": "2026-09-14",
+   "town": "Mason City, IA",
+   "group": "B"
+  },
+  {
+   "set": "rrfs",
+   "day": "2026-09-29",
+   "town": "Huron, SD",
+   "group": "C"
+  },
+  {
+   "set": "rrfs",
+   "day": "2026-09-26",
+   "town": "Salina, KS",
+   "group": "C"
+  },
+  {
+   "set": "rrfs",
+   "day": "2026-09-02",
+   "town": "North Platte, NE",
+   "group": "C"
+  }
+ ]
+}
