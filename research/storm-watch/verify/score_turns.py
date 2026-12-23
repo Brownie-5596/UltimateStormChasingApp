@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import math
 import sys
 from collections import Counter
+from dataclasses import asdict, replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -33,7 +33,7 @@ class Case:
         self.memo = {}
 
     def calls(self, s: TurnSettings, sound=False):
-        mo = self.memo.setdefault((s.recent_min, s.before_min), Motions(s))
+        mo = self.memo.setdefault((s.recent_min, s.before_min, s.label_guard_min), Motions(s))
         return detect(self.tk, s, self.start, self.end + 1800, mo, self.right_mover if sound else None)
 
     def right_mover(self, now):
@@ -118,8 +118,15 @@ def _box(case):
     return area(case.c["office"], case.cache)
 
 
-GRID = dict(degrees=[15, 20, 25, 30], hold=[1, 3, 5], recent_min=[10, 12, 16], sure=[1.0, 2.0], peers=[0, 10],
-            methods=[1, 2, 3])
+# Tried one at a time around the best so far, on the tuning days only
+GRID = dict(degrees=[15, 18, 20, 25, 30], hold=[1, 2, 3, 5], recent_min=[10, 12, 16, 20], before_min=[25, 30, 40],
+            sure=[0.5, 1.0, 1.5, 2.0], peers=[0, 5, 10], methods=[1, 2, 3], each=[5, 10, 15], fit_km=[1.5, 2.5, 4.0],
+            label_guard_min=[0, 15, 25], quiet_min=[30])
+
+
+def worth(r):
+    """One number for tuning: catching a turn is worth as much as avoiding a false alarm; small turns cost a little."""
+    return r["caught"] - r["false"] - 0.3 * r["small"]
 
 
 def main():
@@ -136,10 +143,21 @@ def main():
     print("default", total(cs, lambda c: c.calls(TurnSettings())))
     print("default, left", total(cs, lambda c: c.calls(TurnSettings()), -1))
     if a.grid:
-        rows = []
-        for combo in itertools.product(*GRID.values()):
-            s = dict(zip(GRID, combo))
-            rows.append(dict(s, **total(cs, lambda c: c.calls(TurnSettings(**s)))))
+        rows, best, seen = [], TurnSettings(), {}
+
+        def run(q):
+            if q not in seen:
+                seen[q] = total(cs, lambda c: c.calls(q))
+                rows.append(dict(asdict(q), **seen[q], worth=round(worth(seen[q]), 1)))
+            return worth(seen[q])
+
+        for _ in range(3):
+            old = best
+            for name, values in GRID.items():
+                best = max((replace(best, **{name: v}) for v in values), key=lambda q: (run(q), q == best))
+            if best == old:
+                break
+        print("best", best, seen[best])
         a.grid.write_text(json.dumps(rows, indent=0))
         print(len(rows), "settings")
 

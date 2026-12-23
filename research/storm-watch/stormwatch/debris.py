@@ -340,6 +340,8 @@ def reason(d: Spot, st: DebrisSettings, freezing_km) -> str:
     """Why this is probably not debris, or an empty string."""
     if d.shear < st.shear_min or d.vrot < st.vrot_min:
         return "weak rotation"
+    if d.range_km > st.range_max:
+        return "too far from the radar"
     if d.fixed > st.fixed_max:
         return "same spot in earlier scans (wind farm or clutter)"
     if d.ring_low > st.ring_low_max:

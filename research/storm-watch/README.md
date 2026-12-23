@@ -43,6 +43,7 @@ python -m stormwatch --now --hours 1 --office FGF --out out
 |---|---|
 | `storms.geojson` | turns (a line: where the storm came from, the turn, and where it is heading for 30 minutes) and rotation alerts |
 | `debris.geojson` | possible debris: each radar look as a point, and a search area around them |
+| `debris-unconfirmed.geojson` | spots seen only once, or among wind turbines. Mostly wrong in the test: do not give this file to the damage finder |
 | `rotation-track.geojson` | outlines of the strongest low-level rotation over the period |
 | `summary.json` | counts, the messages in plain words, which radars were used, and anything that could not be reached |
 
@@ -52,7 +53,7 @@ it says so there and nothing is filled in.
 ### The debris file, for the damage finder (spec 16)
 `python -m damagefinder ... --debris out/debris.geojson` reads it. Every feature is a point or a polygon with:
 - `time` (UTC, when the radar saw it) and `detected` (when it could first be known)
-- `confidence`: `high`, `medium` or `low`; `radar`; `beamHeightM` (meters above the radar's ground)
+- `confidence`: `high`, `medium` or `low` (low only for the first look at something later confirmed); `radar`; `beamHeightM` (meters above the radar's ground)
 - also `cc`, `ccMin`, `reflectivityDbz`, `rotationPerS`, `rotationalVelocityMps`, and `endTime` on areas
 
 Debris drifts downwind, so the polygon is an **area to search**, not a tornado track.

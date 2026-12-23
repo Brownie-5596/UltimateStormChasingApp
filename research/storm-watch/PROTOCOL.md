@@ -41,6 +41,9 @@ Each source becomes visible to the detectors only after its normal delay:
 - Soundings: 2 hours after launch time. N W S radar cell table (IEM): 2 minutes.
 
 Surveys, storm reports and warnings are used only for scoring.
+Storm reports come from Iowa Environmental Mesonet's ready-made feed. That feed overwrites when a report was sent, and
+some reports are written from the survey afterward. That does not matter here: the detectors never see reports, and
+scoring uses only when the event happened, never when the report was sent.
 
 ## What is scored
 
@@ -86,3 +89,18 @@ Truth: DAT tornado tracks, and tornado reports to excuse false alarms.
    came out "cannot tell". Now the rotation path is used when it is long enough, else the echo core, else the
    ProbSevere outline, and a true turn must still be seen (10° or more, same way) by a second kind of path. The
    20°, 30-minute and pass-mark rules are unchanged.
+
+## Settings, frozen before any scoring day was run
+Picked on the 7 tuning days (`stormwatch/settings.py`). On those days, which flatter any setting:
+- **Turns:** 20°, two sources that each turned at least 10°, the last 12 minutes against the 40 before, held 3 looks.
+  12 of 20 true right turns caught, 15 of 19 judged calls true, none false, found about 15 minutes after the turn.
+  A 2-look hold caught a little more and said it 3 minutes sooner, but only 62% of its calls were true.
+- **Rotation:** ProbTor 60%, or ProbTor 10% with low-level rotation rising by 0.001 per second. Compared with ProbTor
+  alone at 40%. One couplet rule and one turn rule were also fixed (`verify/score_rotation.py`, `CHOSEN`), all of which
+  get scored. "No more false alarms than ProbTor alone" means: against the tightest ProbTor limit that has at least as
+  many false alerts as the rule.
+- **Debris:** CC below 0.70 (the spec's start was 0.80), at least 30 dBZ, 0.8 km², 10 m/s rotation. "Likely" in the pass
+  mark means rated medium or high: seen on at least two scans or tilts, and not among wind turbines. 5 of 6 tornadoes
+  rated EF2 or stronger found, 1 of 7 detections false. All six strong tornadoes came from one day (March 5, 2022).
+- Storm positions come from the middle of each ProbSevere outline, not its MLAT/MLON fields (cut to whole degrees in
+  2026 files).

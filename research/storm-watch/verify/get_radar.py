@@ -51,17 +51,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, required=True)
     ap.add_argument("--wait", action="store_true", help="wait for get_data to finish each day")
+    ap.add_argument("--reverse", action="store_true", help="work from the other end, beside a first run")
     a = ap.parse_args()
     done_file = a.cache / "radar.json"
-    done = json.loads(done_file.read_text()) if done_file.exists() else {}
-    for c in sorted(cases(), key=lambda c: c["split"] != "tune"):
-        if c["id"] in done:
+
+    def done():
+        return json.loads(done_file.read_text()) if done_file.exists() else {}
+
+    for c in sorted(cases(), key=lambda c: c["split"] != "tune", reverse=a.reverse):
+        if c["id"] in done():
             continue
         while a.wait and c["id"] not in (json.loads((a.cache / "present.json").read_text())
                                          if (a.cache / "present.json").exists() else {}):
             time.sleep(20)
-        done[c["id"]] = case_radar(c, a.cache)
-        done_file.write_text(json.dumps(done, indent=1))
+        got = case_radar(c, a.cache)
+        done_file.write_text(json.dumps({**done(), c["id"]: got}, indent=1))
 
 
 if __name__ == "__main__":

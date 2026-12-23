@@ -82,7 +82,7 @@ class Motions:
     """Before and after motion of a track at each of its own times, worked out once."""
 
     def __init__(self, s: TurnSettings):
-        self.s, self.memo = s, {}
+        self.s, self.memo, self.votes = s, {}, {}
 
     def at(self, tr: Track, i: int):
         k = (tr.kind, tr.id, i)
@@ -202,7 +202,9 @@ def detect(tk: Tracks, s: TurnSettings, start: float, end: float, mo: Motions | 
         for o, i in live:
             if o.t[i] - o.t[0] < 600 and o.parent is None and not o.events:
                 continue
-            vs = [v for v in votes_for(o, i, tk, now, mo) if good(v, s)]
+            if (o.id, now) not in mo.votes:
+                mo.votes[o.id, now] = votes_for(o, i, tk, now, mo)
+            vs = [v for v in mo.votes[o.id, now] if good(v, s)]
             for side in (1, -1):
                 agree = [v for v in vs if v.turn * side > 0]
                 key = (o.id, side)

@@ -84,6 +84,23 @@ def summary(cs, rule: Rule):
 ALONE = [3, 5, 8, 10, 15, 20, 25, 30, 40, 50, 60]
 
 
+# One rule of each kind, picked on the tuning days before any scoring day was run
+BASE = Rule(40)
+CHOSEN = {"with rising low-level rotation": Rule(60, 10, "shear", 1.0), "with a tight Level II couplet": Rule(20, 8, "couplet", 25),
+          "with a right turn": Rule(40, 10, "turn")}
+
+
+def verdict(cs, rule):
+    """The pass mark: against ProbTor alone at the tightest limit that has at least as many false alerts."""
+    mine = summary(cs, rule)
+    line = sorted(((x, summary(cs, Rule(x))) for x in ALONE), key=lambda q: q[1]["false"])
+    x, base = next((q for q in line if q[1]["false"] >= mine["false"]), line[-1])
+    more = mine["found"] - base["found"]
+    lead = (mine["lead_min"] or 0) - (base["lead_min"] or 0)
+    return dict(probtor_limit=x, base=base, more_found=more, more_median_lead=round(lead, 1),
+                passed=lead >= 5 or more >= 0.1 * max(base["found"], 1))
+
+
 def variants():
     for x in ALONE:
         yield Rule(x)

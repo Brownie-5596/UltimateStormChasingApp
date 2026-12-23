@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import copy
-import itertools
 import math
 import sys
 from bisect import bisect_right
@@ -131,17 +130,43 @@ def main():
         n, rows, found = score(cs, (0.80, 20.0), base, least)
         print("published start values,", least, summary(n, found, cs))
     if a.grid:
-        res = []
-        for key in cs[0].spots:
-            for sh, vr, ar, ring in itertools.product((0.006, 0.008, 0.010, 0.013), (10, 12, 15, 18), (0.4, 1.0, 2.0),
-                                                      (0.2, 0.35, 0.5)):
-                st = replace(base, cc_max=key[0], dbz_min=key[1], shear_min=sh, vrot_min=vr, area_min_km2=ar, ring_low_max=ring)
-                for least in ("medium", "high"):
-                    n, _, found = score(cs, key, st, least)
-                    res.append((dict(cc=key[0], z=key[1], sh=sh, vr=vr, ar=ar, ring=ring, least=least), summary(n, found, cs)))
-        res.sort(key=lambda r: (-(r[1]["true"] - 2 * r[1]["false"]), ))
-        for r in res[:25]:
-            print(r)
+        tune(cs)
+
+
+GRID = dict(key=[(cc, z) for cc in (0.70, 0.75, 0.80, 0.85) for z in (20.0, 30.0)], shear_min=[0.006, 0.008, 0.010, 0.013],
+            vrot_min=[8, 10, 12, 15, 18], area_min_km2=[0.4, 0.8, 1.5], ring_low_max=[0.2, 0.35, 0.5],
+            rain_min=[0.0, 0.15, 0.25, 0.4], fixed_max=[0.1, 0.2, 0.35], line_max_km2=[15, 40], noise_max=[2, 3, 6],
+            turbines_max=[2], range_max=[60, 80, 100, 120])
+
+
+def worth(cs, q):
+    """For tuning: tornadoes found (EF2 or stronger count double) minus false paths, at medium or better."""
+    q = dict(q)
+    n, _, found = score(cs, q.pop("key"), replace(debris.DebrisSettings(), **q), "medium")
+    got = sum((2 if f[1]["n"] >= 2 else 1) for f in found if f[2] is not None)
+    return got - n["false"], summary(n, found, cs)
+
+
+def tune(cs):
+    """One setting at a time around the best so far."""
+    best, seen = tuple(dict(key=(0.80, 20.0)).items()), {}
+
+    def run(q):
+        if q not in seen:
+            seen[q] = worth(cs, q)
+        return seen[q][0]
+
+    for _ in range(3):
+        old = best
+        for name, values in GRID.items():
+            tries = [tuple(sorted({**dict(best), name: v}.items())) for v in values]
+            top = max(tries, key=run)
+            if run(top) > run(best):
+                best = top
+        if best == old:
+            break
+    for q, r in sorted(seen.items(), key=lambda kv: -kv[1][0])[:20]:
+        print(r[0], dict(q), r[1])
 
 
 if __name__ == "__main__":

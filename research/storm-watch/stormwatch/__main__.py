@@ -116,7 +116,10 @@ def run(start: datetime, end: datetime, box, out: Path, work: Path, here=None, l
                               text=output.rotation_text(lat, lon, a.probtor, trend, a.start, here)))
     info = dict(experimental=True, start=output.z(t0), end=output.z(t1), written=output.z(datetime.now(UTC).timestamp()),
                 radars=used, probSevere=tk.product, problems=problems)
-    output.write(out / "debris.geojson", output.debris_file(paths, info))
+    sure = [p for p in paths if p.confidence != "low"]
+    output.write(out / "debris.geojson", output.debris_file(sure, info))
+    # seen once, or among wind turbines: mostly wrong in the test, so kept apart and never given to the damage finder
+    output.write(out / "debris-unconfirmed.geojson", output.debris_file([p for p in paths if p.confidence == "low"], info))
     output.write(out / "rotation-track.geojson", output.rotation_file(top, info))
     output.write(out / "storms.geojson", output.storms_file(calls, rises, info))
     lines = sorted([(c.time, c.message(here)) for c in calls] + [(r["time"], r["text"]) for r in rises] +
@@ -124,7 +127,7 @@ def run(start: datetime, end: datetime, box, out: Path, work: Path, here=None, l
                      f"{round(p.spots[0].beam_agl_km * 3280.84, -2):.0f} ft above ground. {output.NEVER}")
                     for p in paths if p.confidence != "low"])
     summary = dict(info, storms=sum(1 for o in tk.outline if o.t[-1] >= t1 - 600), stormsFollowed=len(tk.outline),
-                   turns=len(calls), rotationIncreasing=len(rises), debris=len(paths), messages=[m for _, m in lines])
+                   turns=len(calls), rotationIncreasing=len(rises), debris=len(sure), messages=[m for _, m in lines])
     output.write(out / "summary.json", summary)
     return summary
 
