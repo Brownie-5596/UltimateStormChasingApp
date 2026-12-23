@@ -49,7 +49,9 @@ enum MapImageRenderer {
             // The app's own icons ("uc.funnel") or an SF Symbol.
             guard let symbol = ChaseIcons.uiImage(i.systemName, pointSize: ChaseIcons.isCustom(i.systemName) ? pointSize * 1.1 : pointSize)?
                 .withTintColor(UIColor(mapHex: i.color), renderingMode: .alwaysOriginal) else { return }
-            let s = symbol.size
+            // Wide symbols (Apple's tornado) shrink to fit instead of being cut off at the edges.
+            let fit = min(1, side / max(symbol.size.width, symbol.size.height, 1))
+            let s = CGSize(width: symbol.size.width * fit, height: symbol.size.height * fit)
             symbol.draw(in: CGRect(x: (side - s.width) / 2, y: (side - s.height) / 2, width: s.width, height: s.height))
         }
     }

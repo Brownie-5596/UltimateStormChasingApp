@@ -1,0 +1,2 @@
+time,lat,lon,heading_deg,label,note,id,source,accuracy_m,speed_mph,position_delay_s
+2026-01-17T18:05:00Z,46.769027,-97.141223,159.7,ground blizzard,,sample-mark-30,screen,6,34.4,

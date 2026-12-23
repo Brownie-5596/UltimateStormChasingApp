@@ -1,0 +1,8 @@
+time,lat,lon,heading_deg,label,note,id,source,accuracy_m,speed_mph,position_delay_s
+2026-06-09T22:41:12Z,47.150000,-98.860000,,structure,,sample-mark-1,screen,5,0.0,-12
+2026-06-09T23:18:40Z,47.131362,-98.758153,102.4,wall cloud,Rotating slowly,sample-mark-2,screen,6,42.4,
+2026-06-09T23:31:05Z,47.120000,-98.660000,,funnel,,sample-mark-3,screen,5,0.0,-5
+2026-06-09T23:42:18Z,47.120000,-98.660000,,tornado,"On the ground, northwest of me",sample-mark-4,screen,5,0.0,-18
+2026-06-10T00:12:30Z,47.151894,-98.379227,72.1,hail,Golf balls on the hood,sample-mark-5,screen,6,45.5,
+2026-06-10T00:35:00Z,47.190000,-98.200000,,lightning,,sample-mark-6,screen,5,0.0,
+2026-06-10T03:36:00Z,46.836093,-100.628371,266.5,,Back at base,sample-mark-7,screen,6,64.1,

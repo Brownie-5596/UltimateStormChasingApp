@@ -17,4 +17,16 @@ how much the models disagree.
 Runs for a target and day, produces the chart and JSON.
 
 ## Status
-_Not started._
+**Built** (2026-12-23) in `research/initiation-timing/`. `python run.py now --target "Norfolk, NE"` makes the timeline picture,
+the JSON and the Dashboard feed; `watch` repeats it hourly; `day` replays a past day.
+
+Changed from the approach above, following the research:
+- NAM 3 km and HREF were retired on November 3, 2026. It uses HRRR, RRFS, the RRFS members and REFS. NAM was only used in the test.
+- Only the newest four HRRR runs set the time, because RRFS has no past summers to test on.
+- Added the -10 C storm definition and a cap check. Warn-on-Forecast has no public data, so it's a link.
+- The summary says which way the runs moved, not that they're "trending".
+
+Tested on 58 past days (20 tuning, 28 held back, 10 for RRFS). On the 28 held-back days (8 with storms) it beat the usual time of
+day, and tied with just reading the newest HRRR. Numbers and limits are in the folder's README.
+
+Not done: tried on Windows, on an iPad, or on a live chase day; rotation times checked against real storms.

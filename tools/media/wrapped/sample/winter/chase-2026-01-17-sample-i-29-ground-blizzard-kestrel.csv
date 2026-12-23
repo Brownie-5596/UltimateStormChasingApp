@@ -1,0 +1,2 @@
+time,lat,lon,temp_f,dewpoint_f,humidity_pct,wind_mph,wind_avg_mph,gust_mph,wind_from_deg,pressure_inhg,wind_chill_f,heat_index_f,note
+2026-01-17T17:20:00Z,46.890000,-97.210000,-4.0,,,34.0,,47.0,330,,-33,,
