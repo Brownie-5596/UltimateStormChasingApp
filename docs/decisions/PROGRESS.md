@@ -10,7 +10,7 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 1B winter hazards, 511 | feat/08-winter-hazards | DONE: PR #43 merged, published in 0.3.73 (STAGE 1 DONE, restore/storm-ready, issues #51 and #52) | – | – |
 | 1C road files | fix/24-1c-tiles | DONE: PR #46 merged, all 6 states published and checked | – | – |
 | 1D independent review | – | done for Stage 1 | – | – |
-| 2A rest of spec 08 | feat/08b-map-hazards | draft PR #54 (6316be5), Mac build green, independent review running (r54) | fix findings, merge with [skip data]; then build and publish pipeline hazards on GitHub | – |
+| 2A rest of spec 08 | feat/08b-map-hazards | draft PR #54 review: 6 serious (r54/REVIEW.md), being fixed | re-check, Mac build, merge with [skip data]; then build and publish pipeline hazards | – |
 | 2B places | feat/09-map-places | PR #49 re-checked: merge once dead-end claims are fixed (Fort Yates, Wing); fix at 4c26b01, being tested with all states | merge main in, Mac build, merge with [skip data] | review |
 | 2C tools | feat/10-map-tools | PR #47 fixed (51d6675), Mac build 51274191791 queued, re-review running (r47/REVIEW2.md) | merge with [skip data], then Data layers pipeline routing, states all | – |
 | 2D icons | feat/24-icons | DONE: #39 and #48 merged, published in 0.3.80 | – | – |
@@ -21,7 +21,7 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 3D initiation timing | feat/15-initiation-timing | DONE: PR #53 merged; panel fix #57 rides in #56 | – | – |
 | 3E damage finder | feat/16-damage-finder | DONE: PR #58 merged (ties with storm reports) | – | – |
 | 3F storm watch (spec 25) | feat/25-storm-watch | DONE: PR #62 merged (155e8d5); no part passed its marks, nothing live | – | – |
-| 3G trusted sources (spec 26) | feat/26-trusted-sources | PR #61 review: 5 serious (r61/REVIEW.md), being fixed | re-check, Mac build, merge | – |
+| 3G trusted sources (spec 26) | feat/26-trusted-sources | PR #61: 5 serious fixed (b9c3b76); adding rule L-5 (a post never opens a road) | re-check, Mac build, merge | – |
 
 ## Rules for lanes
 One worktree per lane at /home/user/wt-<lane>. Follow CLAUDE.md, MERGING.md, TEST_STEPS.md, spec 24. Push at least
