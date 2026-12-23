@@ -213,7 +213,7 @@ struct RadioPlusSettingsView: View {
         } header: {
             Text("Quiet hours")
         } footer: {
-            Text("During quiet hours, messages below the priority you pick go to the feed (and a notification, if that type sends one) without sound. Tornado warnings are priority 10 by default, so they always speak.")
+            Text("During quiet hours, messages below the priority you pick go to the feed (and a notification, if that type sends one) without sound. New warnings in range (tornado, blizzard, winter storm...) always speak, whatever their priority; their updates, and watches and advisories, follow the priority you pick.")
         }
     }
 

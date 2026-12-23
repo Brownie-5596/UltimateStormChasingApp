@@ -113,6 +113,16 @@ final class RulesAndSettingsTests: XCTestCase {
     }
 }
 
+final class RoadStationTests: XCTestCase {
+    /// Minnesota road stations, December 22, 2026: one reported a 190-knot gust with a 16-knot wind.
+    func testBrokenGustIsIgnored() throws {
+        let obs = try IEMCurrents.parse(Fixture.data("iem_mn_rwis_bad_gust.json"))
+        XCTAssertNil(try XCTUnwrap(obs.first { $0.station == "MN084" }).gustKnots)
+        XCTAssertEqual(try XCTUnwrap(obs.first { $0.station == "MN081" }?.gustKnots), 17.49, accuracy: 0.1)
+        XCTAssertEqual(IEMCurrents.gust(62, wind: 40), 62)
+    }
+}
+
 final class QuietHoursTests: XCTestCase {
     func testOvernightWindow() {
         let q = QuietHours(enabled: true, startMinute: 22 * 60 + 30, endMinute: 6 * 60 + 30, breakthroughPriority: 8)
@@ -142,6 +152,17 @@ final class QuietHoursTests: XCTestCase {
         XCTAssertEqual(q.apply(tor, now: night, calendar: utcCalendar).mode, .toneThenSpeak)
         XCTAssertEqual(q.apply(md, now: night, calendar: utcCalendar).mode, .notifyOnly)
         XCTAssertEqual(q.apply(md, now: date("2026-06-02T12:00:00Z"), calendar: utcCalendar).mode, .speak)
+        // New winter warnings play whatever their priority; their updates and endings, and advisories, don't.
+        func winter(_ c: AnnouncementCategory, _ kind: String, _ title: String) -> AnnounceMode {
+            q.apply(Announcement(date: night, category: c, title: title, spokenText: "x", mode: .speak, priority: 4, kind: kind), now: night,
+                    calendar: utcCalendar).mode
+        }
+        XCTAssertEqual(winter(.warning, "Blizzard Warning", "Blizzard Warning"), .speak)
+        XCTAssertEqual(winter(.warning, "Winter Storm Warning", "Winter Storm Warning"), .speak)
+        XCTAssertEqual(winter(.location, "Blizzard Warning", "Entered Blizzard Warning"), .speak)
+        XCTAssertEqual(winter(.location, "Blizzard Warning", "Left Blizzard Warning"), .notifyOnly)
+        XCTAssertEqual(winter(.update, "Blizzard Warning", "Blizzard Warning"), .notifyOnly)
+        XCTAssertEqual(winter(.warning, "Winter Weather Advisory", "Winter Weather Advisory"), .notifyOnly)
         XCTAssertEqual(QuietHours.summary(held: 3), "Quiet hours are over. 3 messages came in. They're in the feed.")
         XCTAssertNil(QuietHours.summary(held: 0))
         XCTAssertEqual(QuietHours.clockText(22 * 60 + 30), "10:30 PM")
