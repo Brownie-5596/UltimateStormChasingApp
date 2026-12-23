@@ -67,34 +67,47 @@ def at(p: dict, when: float):
 
 
 class Truth:
+    """Judged on the rotation path when it is long enough, else the echo core, else the ProbSevere outline."""
+    RMS = {"rotation": 3.0, "echo core": 3.5, "outline": 4.0}
+    REACH = {"rotation": 15, "echo core": 15, "outline": 20}
+
     def __init__(self, tk: Tracks):
         self.tk = tk
-        self.rot = [p for p in joined(tk.rotation) if p["t"][-1] - p["t"][0] >= 20 * 60]
-        self.other = [("echo core", path_of(t)) for t in tk.echo if t.t[-1] - t.t[0] >= 45 * 60] + \
-                     [("outline", path_of(t)) for t in tk.outline if t.t[-1] - t.t[0] >= 45 * 60]
+        self.paths = [dict(p, kind="rotation") for p in joined(tk.rotation)] + \
+                     [dict(path_of(t), kind="echo core") for t in tk.echo] + \
+                     [dict(path_of(t), kind="outline") for t in tk.outline]
+        self.paths = [p for p in self.paths if p["t"][-1] - p["t"][0] >= 2 * MIN_SPAN]
         self.memo = {}
 
     def turn_at(self, k: int, when: float):
         key = k, round(when / 60)
         if key not in self.memo:
-            self.memo[key] = real_turn(self.rot[k], when)
+            self.memo[key] = real_turn(self.paths[k], when, self.RMS[self.paths[k]["kind"]])
         return self.memo[key]
 
-    def backed(self, k: int, when: float, side: int, least=10):
-        """Do the echo core or the outline agree?"""
-        here = at(self.rot[k], when)
-        for name, p in self.other:
+    def near(self, x, y, when, kind=None, skip=None):
+        """Paths passing close to a place at that time, closest first."""
+        out = []
+        for k, p in enumerate(self.paths):
+            if (kind and p["kind"] != kind) or p["kind"] == skip:
+                continue
             q = at(p, when)
-            if q and math.hypot(q[0] - here[0], q[1] - here[1]) <= (12 if name == "echo core" else 20):
-                r = real_turn(p, when, 4.0)
-                if r and r[0] * side >= least:
-                    return True
-        return False
+            if q:
+                d = math.hypot(q[0] - x, q[1] - y)
+                if d <= self.REACH[p["kind"]]:
+                    out.append((d, k))
+        return [k for _, k in sorted(out)]
+
+    def backed(self, k: int, when: float, side: int, least=10):
+        """Does a different way of following the storm agree?"""
+        x, y = at(self.paths[k], when)
+        return any(r and r[0] * side >= least for j in self.near(x, y, when, skip=self.paths[k]["kind"])
+                   for r in [self.turn_at(j, when)])
 
     def events(self, degrees=20, start=None, end=None):
         """True turns: the sharpest moment of each, at least 30 minutes apart on a storm."""
-        out = []
-        for k, p in enumerate(self.rot):
+        keep = []
+        for k, p in enumerate(self.paths):  # rotation paths come first, so they win over a copy in another kind
             times = np.arange(p["t"][0] + MIN_SPAN, p["t"][-1] - MIN_SPAN + 1, 120)
             rows = [(abs(r[0]), t, r) for t in times for r in [self.turn_at(k, t)] if r and abs(r[0]) >= degrees]
             rows.sort(key=lambda q: -q[0])
@@ -104,47 +117,48 @@ class Truth:
                 if any(abs(t - q) < 1800 for q in taken) or not self.backed(k, t, side):
                     continue
                 taken.append(t)
-                if (start is None or t >= start) and (end is None or t < end):
-                    x, y = at(p, t)
-                    out.append(dict(path=k, time=float(t), turn=r[0], x=x, y=y, before=r[1], after=r[2],
-                                    val=float(np.median(p["val"]))))
-        # the same turn seen by two rotation paths of one storm counts once
-        out.sort(key=lambda e: -e["val"])
-        keep = []
-        for e in out:
-            if not any(abs(e["time"] - q["time"]) < 1500 and math.hypot(e["x"] - q["x"], e["y"] - q["y"]) < 15
-                       and e["turn"] * q["turn"] > 0 for q in keep):
-                keep.append(e)
+                x, y = at(p, t)
+                if (start is not None and t < start) or (end is not None and t >= end):
+                    continue
+                if any(abs(t - q["time"]) < 1800 and q["turn"] * r[0] > 0 and
+                       math.hypot(q["x"] + q["after"].u * (t - q["time"]) / 1000 - x,
+                                  q["y"] + q["after"].v * (t - q["time"]) / 1000 - y) < 20 for q in keep):
+                    continue
+                keep.append(dict(path=k, kind=p["kind"], time=float(t), turn=r[0], x=x, y=y, before=r[1], after=r[2]))
         return sorted(keep, key=lambda e: e["time"])
 
-    def find_path(self, x, y, when, rot_id=None):
-        if rot_id is not None:
-            for k, p in enumerate(self.rot):
-                if rot_id in p["ids"]:
-                    return k
-        best = None
-        for k, p in enumerate(self.rot):
-            q = at(p, when)
-            if q:
-                d = math.hypot(q[0] - x, q[1] - y)
-                if d <= 15 and (best is None or d < best[0]):
-                    best = d, k
-        return best and best[1]
-
     def judge(self, call):
-        """The strongest true turn, on the called side, of any moment this call could be about."""
-        k = self.find_path(call.x, call.y, call.time, call.rotation)
-        if k is None:
-            return None, None
+        """The strongest true turn, on the called side, of any moment this call could be about (30 minutes before it
+        to 10 after). Uses the best kind of path that can be judged at all. None = cannot tell."""
         side = 1 if call.turn > 0 else -1
-        got = [r[0] * side for w in range(-30, 11, 2) for r in [self.turn_at(k, call.time + w * 60)] if r]
-        return (max(got) if got else None), k
+        for kind in ("rotation", "echo core", "outline"):
+            ks = self.near(call.x, call.y, call.time, kind)
+            if kind == "rotation" and call.rotation is not None:
+                ks = [k for k in ks if call.rotation in self.paths[k]["ids"]] or ks
+            if kind == "outline":
+                ks = [k for k in ks if self.paths[k]["ids"] == [call.outline]] or ks
+            for k in ks[:1]:
+                got = []
+                for w in range(-30, 11, 2):
+                    when = call.time + w * 60
+                    r = self.turn_at(k, when)
+                    if r:  # 20 degrees or more seen by one path only counts as a small turn
+                        big = r[0] * side
+                        got.append(big if big < 20 or self.backed(k, when, side) else 19.9)
+                if len(got) >= 5:
+                    return max(got), k
+        return None, None
 
     def later(self, call, minutes=30):
-        """Where this storm was some minutes after the call (rotation path, else outline)."""
-        k = self.find_path(call.x, call.y, call.time, call.rotation)
+        """Where this storm was some minutes after the call: same feature the call was about."""
         when = call.time + minutes * 60
-        if k is not None and at(self.rot[k], when):
-            return at(self.rot[k], when)
-        o = next((t for t in self.tk.outline if t.id == call.outline), None)
-        return at(path_of(o), when) if o else None
+        for kind in ("rotation", "echo core", "outline"):
+            ks = self.near(call.x, call.y, call.time, kind)
+            if kind == "rotation" and call.rotation is not None:
+                ks = [k for k in ks if call.rotation in self.paths[k]["ids"]]
+            for k in ks[:1]:
+                if at(self.paths[k], when):
+                    # measure from the call's own starting point, so different middles do not matter
+                    a, b = at(self.paths[k], call.time), at(self.paths[k], when)
+                    return call.x + b[0] - a[0], call.y + b[1] - a[1]
+        return None

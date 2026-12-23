@@ -81,4 +81,8 @@ Truth: DAT tornado tracks, and tornado reports to excuse false alarms.
   tornadoes with the beam below 2 km are found.
 
 ## Changes after this was written
-None.
+1. **Hindsight path for turns** (changed after seeing the first two tuning days, before any scoring day was run). The
+   plan judged a storm only on its rotation path. Few rotation paths last the full hour needed, so almost every call
+   came out "cannot tell". Now the rotation path is used when it is long enough, else the echo core, else the
+   ProbSevere outline, and a true turn must still be seen (10° or more, same way) by a second kind of path. The
+   20°, 30-minute and pass-mark rules are unchanged.

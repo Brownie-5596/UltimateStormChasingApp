@@ -102,7 +102,7 @@ def test_relabeled_storm_stays_one_storm_and_split_is_two():
     assert len(o.all()) == 1 and o.all()[0].events[0][1] == "new label"
     o = Outlines()
     for k in range(10):
-        o.step(k * 120, k * 120, [obj(1, k * 1.2, 0)] + ([obj(3, k * 1.2, 5 + k, 60, 3)] if k >= 5 else []), FLAT)
+        o.step(k * 120, k * 120, [obj(1, k * 1.2, 0)] + ([obj(3, k * 1.2, k, 60, 3)] if k >= 5 else []), FLAT)
     a, b = sorted(o.all(), key=lambda t: t.id)
     assert len(o.all()) == 2 and b.parent == a.id and a.events[0][1] == "split"
 
