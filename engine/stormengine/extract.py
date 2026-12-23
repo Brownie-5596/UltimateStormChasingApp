@@ -36,7 +36,7 @@ _REOPEN = re.compile(
     r"(?:lifted|removed)\s+(?:the\s+)?no[\s-]travel)\b", re.I)
 # Not open yet: "will not reopen tonight", "expected to reopen by noon", "closed until it reopens". The road is closed.
 _LATER = re.compile(r"\b(?:will|\w+'ll|won'?t|expect(?:s|ed)?|should|could|may|might|hop(?:es?|ing)|plans?|aims?|to\s+be|anticipated|scheduled)\b[^.;!?\n]{0,60}$|"
-                    r"\b(?:until|when|once|not|n'?t|cannot|yet\s+to)\b[^.,;!?\n]{0,40}$|\bto\s+(?:(?:be|fully|partially)\s+)*$", re.I)
+                    r"\b(?:until|when|once|not|n'?t|cannot|yet\s+to)\b[^.,;!?\n]{0,40}$|\bto\s+(?:(?:be|fully|partially)\s+)*$|\bto\s+(?:get|have|bring)\b[^.;!?\n]{0,60}$", re.I)
 _LATER_AFTER = re.compile(r"^\s*(?:[^.,;!?\n]{0,30}\s)?(?:soon|later|tomorrow|(?:by|around)\s+(?:about\s+)?(?:\d|noon|midnight|morning|evening)|"
                           r"(?:on\s+)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d))", re.I)
 # "on track for the reopening of I-64" says nothing about now; "NDDOT is reopening I-29" does.
@@ -71,9 +71,13 @@ DRILL = re.compile(r"\b(?:this\s+is\s+(?:only\s+)?(?:a|an)\s+(?:\w+\s+)?(?:drill
 _JOKE = re.compile(r"\bends?\s+in\s+[\"']?y\b|(?:\boh\s+(?:great|joy|look)\b|\bshocker\b|\bwhat\s+a\s+surprise\b)[^\n]*(?:\blol\b|\blmao\b|\bhaha|\s/s\b)", re.I)
 _NO_TRAVEL = re.compile(r"\b(no\s+(?:unnecessary\s+)?travel(?:\s+(?:is\s+)?advis(?:ed|ory|ories))?|travel\s+(?:is\s+)?(?:not\s+(?:advised|recommended)|prohibited)|"
                         r"no[\s-]travel\s+advisor(?:y|ies))\b", re.I)
-_CLOSED_WORD = r"(?:clos(?:ed|es|ure|ures|ing)|shut\s*down|impassable|not\s+passable|barricaded|gates?\s+(?:are\s+|went\s+|is\s+)?down)"
+_CLOSED_WORD = r"(?:clos(?:ed|es|ure|ures|ing)|shut(?:\s*down)?(?!\s+(?:off|up|out))|impassable|not\s+passable|no[\s-]go|barricaded|gates?\s+(?:are\s+|went\s+|is\s+)?down)"
 _CLOSED = [re.compile(rf"\b{ROAD}\b[^.!?\n]{{0,90}}?\b{_CLOSED_WORD}\b", re.I),
            re.compile(rf"\b{_CLOSED_WORD}\b[^.!?\n]{{0,60}}?\b{ROAD}\b", re.I)]
+# Any word that says "closed", for posts where it isn't clear what it's about. Then the road counts as closed.
+_SHUT = re.compile(r"\b(?:closed|closures?|shut(?:\s*down)?(?!\s+(?:off|up|out))|impassable|not\s+passable|no[\s-]go|barricaded|blocked)\b", re.I)
+_WAS_SHUT = re.compile(r"\b(?:was|were|been|being)\s+(?:\w+\s+)?(?:closed|shut|blocked|barricaded)\b|\bclosures?\s+(?:was|were)\b|"
+                       r"\bclosed\s+(?:on\s+)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|yesterday|earlier|last\s+night)\b", re.I)
 _BLOCKED = [re.compile(rf"\b{ROAD}\b[^.!?\n]{{0,80}}?\b(?:blocked|blocking)\b", re.I),
             re.compile(rf"\bblock(?:ed|ing)\b[^.!?\n]{{0,60}}?\b{ROAD}\b", re.I)]
 _WATER = re.compile(r"\b(?:water|flood(?:ed|ing|waters?)?)\b[^.!?\n]{0,40}?\b(?:over|across|covering|on)\b[^.!?\n]{0,25}?\b"
@@ -267,7 +271,8 @@ def _road(text: str, state: str | None) -> dict[str, Any] | None:
     still = _STILL.search(body) if has_road or about_travel else None
     status, partly, where = None, False, body
     if now:
-        rest = [p for p in _parts(body) if _STILL.search(p) or _IS_CLOSED.search(p) or (_CLOSED_NOW.search(p) and not _REOPEN.search(p))]
+        rest = [p for p in _parts(body) if _STILL.search(p) or _IS_CLOSED.search(p) or not _REOPEN.search(p) and (
+            _CLOSED_NOW.search(p) or _NO_TRAVEL.search(p) or _SHUT.search(_WAS_SHUT.sub(" ", p)))]
         if rest:
             where, partly = " . ".join(rest), True
             status = "noTravel" if about_travel and not re.search(_CLOSED_WORD, where, re.I) else "closed"
@@ -289,6 +294,8 @@ def _road(text: str, state: str | None) -> dict[str, Any] | None:
         status = "blocked"
     elif _WATER.search(body):
         status = "water"
+    if status is None and routes(text, state) and _SHUT.search(_WAS_SHUT.sub(" ", body)):
+        status = "closed"      # "I-29 reopened? Nope. Still shut": the road and the word are in different sentences
     if status is None:
         return None
     if status in ("closed", "blocked") and not (still or later or partly) and _WAS_CLOSED.search(body):
@@ -302,7 +309,7 @@ def _road(text: str, state: str | None) -> dict[str, Any] | None:
     if partly:
         out["partly"] = True
         out["_where"] = where
-    named = routes(where, state) or routes(body, state)
+    named = routes(where, state) or routes(body, state) or routes(text, state)
     if named:
         out["route"], out["routeKey"] = named[0]
         if len(named) > 1:

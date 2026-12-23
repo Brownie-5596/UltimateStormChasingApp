@@ -80,8 +80,8 @@ public struct Official511: Sendable {
         case notCovered(state: String)
         /// 511 for that state couldn't be checked, or isn't current.
         case notChecked(state: String?)
-        /// Open again, and 511 doesn't list it closed either.
-        case clear(state: String)
+        /// 511 lists a closure near there that names no road, so it may be this one.
+        case listedUnnamed(OfficialClosure)
 
         public var text: String {
             switch self {
@@ -92,13 +92,13 @@ public struct Official511: Sendable {
             case .notListedNearby(let s): return "Not in \(s) 511, but the post doesn't say where"
             case .notCovered(let s): return "Not in \(s) 511, which mostly covers state highways"
             case .notChecked(let s): return s.map { "\($0) 511 couldn't be checked" } ?? "511 not checked: no place given"
-            case .clear(let s): return "\(s) 511 doesn't list it closed"
+            case .listedUnnamed(let c): return "\(c.state) 511 lists a closure there without a road name: \(c.title)"
             }
         }
 
         public var closure: OfficialClosure? {
             switch self {
-            case .listed(let c), .stillListed(let c), .listedElsewhere(let c): return c
+            case .listed(let c), .stillListed(let c), .listedElsewhere(let c), .listedUnnamed(let c): return c
             default: return nil
             }
         }
@@ -123,7 +123,7 @@ public struct Official511: Sendable {
         }
     }
 
-    /// nil when the group isn't about a road.
+    /// nil when the group isn't about a road, or when a post says it reopened and 511 doesn't list it.
     public func match(_ c: LocalCluster) -> Match? {
         guard let road = c.road else { return nil }
         let place = c.place
@@ -144,8 +144,16 @@ public struct Official511: Sendable {
             let elsewhere = closures.filter { $0.state == state && !$0.noTravel && Self.sameRoute(key, $0.routeKey) }
             if let p = c.point, let other = elsewhere.min(by: { ($0.miles(to: p) ?? 999) < ($1.miles(to: p) ?? 999) }) { return .listedElsewhere(other) }
         }
+        // A closure without a road's name (South Dakota has them) could be this one: never "not in 511" then.
+        let unnamed = closures.filter { cl in
+            guard cl.state == state, cl.routeKey == nil else { return false }
+            guard let p = c.point, let d = cl.miles(to: p) else { return true }
+            return d <= Self.reach(place?.precision)
+        }
+        if let one = unnamed.first { return .listedUnnamed(one) }
         guard currentStates.contains(state) else { return .notChecked(state: state) }
-        if reopened { return .clear(state: state) }
+        // Next to a post that says it reopened, "not in 511" would read as "it's open".
+        if c.reopenReport != nil { return nil }
         if place?.precision?.isRough == true { return .notListedNearby(state: state) }
         return key == nil || key!.hasPrefix("CR") ? .notCovered(state: state) : .notListed(state: state)
     }

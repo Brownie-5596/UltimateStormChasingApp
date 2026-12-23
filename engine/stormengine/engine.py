@@ -14,7 +14,7 @@ from . import __version__
 from .browser import BrowserManager
 from .config import Config, load_config
 from .dedupe import Deduper
-from .events import EXACT, damage_events, find_event, is_open, sides
+from .events import EXACT, damage_events, find_event, is_open, joinable, sides
 from .extract import plain
 from .extract import read as read_post
 from .geocode import Gazetteer, GeoHint
@@ -317,7 +317,8 @@ class Engine:
                 continue   # a TV station's sports news isn't what the lists are for
             if it.road and it.road["status"] == "reopened":
                 it.urgency = min(it.urgency, 1)
-            dup = find_event(it, recent + new) or self.deduper.find_cluster(it, recent + new)
+            pool = joinable(it, self.store.items.values(), recent + new)
+            dup = find_event(it, pool) or self.deduper.find_cluster(it, pool)
             if dup:
                 it.cluster_id = dup.cluster_id or dup.id
                 summary = {"id": it.id, "source": it.source, "sourceKind": it.source_kind,

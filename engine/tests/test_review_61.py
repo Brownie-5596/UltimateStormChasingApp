@@ -6,7 +6,7 @@ import feedparser
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
-from stormengine.events import best, road_word
+from stormengine.events import best, may_join, road_word
 from stormengine.extract import read
 from stormengine.models import Item
 from stormengine.position import Position
@@ -36,7 +36,7 @@ async def test_a_stranger_cannot_reopen_an_official_closure(eng):  # noqa: F811
     assert road_word([dot, guy, tv]) is dot
     again = x(4, "iowadot", "I-29 has reopened between Sloan and Onawa.", 1)
     await eng.ingest(eng.sources[0], [again])
-    assert road_word([dot, guy, tv, again]) is dot, "not even the DOT's own post clears it: 511 does"
+    assert road_word([dot, guy, tv, again]) is dot, "not even the DOT's own post clears it"
     worse = x(5, "random_guy", "I-29 is closed between Sloan and Onawa, big crash", 0)
     await eng.ingest(eng.sources[0], [worse])
     assert road_word([dot, guy, tv, again, worse]) is dot
@@ -270,3 +270,85 @@ def test_places_and_numbers_stay(text):
 ])
 def test_real_wordings(text, status):
     assert (read(text).road or {}).get("status") == status
+
+
+# ---- second review: two roads are never one item, unclear means closed, names and exact spots go ----
+
+async def test_two_roads_are_never_one_item(eng):  # noqa: F811
+    a = x(1, "iowadot", "I-29 closed at Council Bluffs due to blizzard conditions", 30)
+    b = x(2, "iowadot", "I-80 closed at Council Bluffs due to blizzard conditions", 20)
+    c = x(3, "random_guy", "I-80 reopened at Council Bluffs after blizzard conditions", 5)
+    d = x(4, "random_guy2", "Road closed at Council Bluffs due to blizzard conditions", 4)
+    await eng.ingest(eng.sources[0], [a, b, c, d])
+    assert a.cluster_id not in (b.cluster_id, c.cluster_id, d.cluster_id)
+    assert b.cluster_id == c.cluster_id != d.cluster_id
+
+
+def road_item(i, text, status="closed", key="I29", **road):
+    it = x(i, "a", text)
+    it.road = {"status": status, "routeKey": key, **road}
+    return it
+
+
+def test_which_road_posts_may_join():
+    """The app's testWhichRoadPostsMayJoin has the same list."""
+    a = road_item(1, "I-29 closed")
+    for other, ok in [
+        (road_item(2, "y"), True),
+        (road_item(2, "y", key="I94"), False),
+        (road_item(2, "y", key=None), False),
+        (road_item(2, "y", "reopened", key="I94"), False),
+        (road_item(2, "y", "reopened", key=None), False),
+        (road_item(2, "y", "reopened"), True),
+        (road_item(2, "y", "noTravel"), False),
+        (road_item(2, "y", "blocked"), True),
+        (road_item(2, "y", alsoRoutes=["I-94"]), False),
+        (x(2, "a", "crash at Fargo"), True),
+    ]:
+        assert may_join(a, other) is ok and may_join(other, a) is ok, other.road
+    n = road_item(1, "Main Ave closed. https://a.b/c", key=None)
+    assert may_join(n, road_item(2, "Main Ave: CLOSED", key=None))
+    assert not may_join(n, road_item(2, "13th Ave closed", key=None))
+    assert not may_join(road_item(1, "a", key="US2"), road_item(2, "b", key="HWY2")), "not sure it's the same road: two items"
+    south = {"from": "Fargo", "to": "Hillsboro"}
+    assert may_join(road_item(1, "a", **south), road_item(2, "b", **{"from": "Hillsboro", "to": "fargo"}))
+    assert not may_join(road_item(1, "a", **south), road_item(2, "b", **{"from": "Hillsboro", "to": "Grand Forks"}))
+
+
+@pytest.mark.parametrize("text,status", [
+    ("Crews are working to get US 2 back open west of Devils Lake.", "closed"),
+    ("I-90 reopened from Rapid City to Wall. No travel advised Wall to Mitchell.", "noTravel"),
+    ("I-29 reopened? Nope. Still shut at Grand Forks.", "closed"),
+    ("Eastbound I-80 open. Westbound no go at Gothenburg.", "closed"),
+    ("Drove around the barricades, I-94 open my foot. Closed at Jamestown.", "closed"),
+    ("I-94 reopened at Fargo. Shut at Jamestown.", "closed"),
+])
+def test_unclear_is_closed(text, status):
+    r = read(text, "ND").road
+    assert r and r["status"] == status and r["route"]
+
+
+@pytest.mark.parametrize("text", [
+    "Zorvia Jenkins and her two kids were trapped on Highway 2.", "Trapped: Zorvia Jenkins, near Larimore",
+    "ZORVIA JENKINS was injured in a rollover", "ZORVIA JENKINS WAS INJURED", "Prayers for Zorvia Jenkins who died in the crash",
+    "Mason Jenkins was injured", "Talked to Sarah Jenkins about the storm", "the Jenkins farm lost its roof",
+])
+def test_names_go(text):
+    assert "jenkins" not in scrub(text).lower()
+
+
+@pytest.mark.parametrize("text", [
+    "Lat 47.9123 Lon -97.1234", "Longitude: -97.1234, Latitude: 47.9123", "47.9123N 97.1234W", "47.91N, 97.12W", "47.91 -97.12",
+    "https://maps.google.com/?q=47.91234,-97.12345", "https://www.google.com/maps/@47.9123,-97.1234,15z", "maps.app.goo.gl/x47Ab97",
+    "https://example.com/pin?ll=47.9123%2C-97.1234", "86R5WQ2V+8X",
+])
+def test_exact_spots_go(text):
+    assert "47" not in scrub(text) and "97" not in scrub(text) and "WQ2V" not in scrub(text)
+
+
+@pytest.mark.parametrize("text", [
+    "Grand Forks was hit", "TRAPPED NEAR GLEN ULLIN", "Albert Lea was hit", "TWO PEOPLE WERE TRAPPED ON I-29", "Valley City is stuck under snow",
+    "Closed at Devils Lake, https://kvrr.com/2026/12/23/i-29-closed", "JACKKNIFED TRAILER IS STUCK",
+])
+def test_places_and_links_stay(text):
+    assert scrub(text) == text

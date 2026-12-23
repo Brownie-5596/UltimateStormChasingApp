@@ -93,8 +93,8 @@ public extension LocalMapLayer {
     }
 
     /// The pin's icon: the report type's icon, else urgency, else the source.
-    static func icon(_ c: LocalCluster, off511: Bool = false) -> String {
-        if c.road != nil { return c.isOnlyReopening || off511 ? "exclamationmark.circle" : "nosign" }
+    static func icon(_ c: LocalCluster) -> String {
+        if c.road != nil { return c.isOnlyReopening ? "exclamationmark.circle" : "nosign" }
         if c.damage != nil { return "house" }
         if let cat = c.reports.lazy.compactMap(\.category).first { return MapColors.reportIcon(cat) }
         switch c.urgency.level {
@@ -116,16 +116,14 @@ public extension LocalMapLayer {
     static func imageName(_ icon: String) -> String { "local.reports.icon." + icon }
 
     /// The groups as map features (one point per group with a place), newest and most urgent on top.
-    static func builder(_ clusters: [LocalCluster], roads: Official511? = nil, wasListed: [String: String] = [:],
-                        now: Date = Date()) -> GeoJSONBuilder {
+    static func builder(_ clusters: [LocalCluster], roads: Official511? = nil, now: Date = Date()) -> GeoJSONBuilder {
         var b = GeoJSONBuilder()
         // Old posts going around again aren't happening now, so they aren't on the map.
         for c in clusters where !c.isOld && c.verdict != "false" {
             guard let p = c.point else { continue }
             let r = c.primary
             let match = roads?.match(c)
-            let off511 = c.isOff511(match, wasListed: wasListed[c.id])
-            let icon = icon(c, off511: off511)
+            let icon = icon(c)
             var props: [String: JSONValue] = [
                 "id": .string(c.id), "title": .string(c.place?.label ?? r.source), "text": .string(r.text),
                 "source": .string(r.source), "count": .int(c.reports.count), "urgency": .int(c.urgency.level.rawValue),
@@ -135,7 +133,7 @@ public extension LocalMapLayer {
                 "trust": .string(c.trustLine),
             ]
             if c.isTimeUnknown { props["timeUnknown"] = "yes" }
-            let about = [c.closureLine(off511: off511) ?? (c.isOnlyReopening ? nil : c.damage?.line), c.reopenLine(match, now: now)].compactMap { $0 }.joined(separator: ". ")
+            let about = [c.closureLine ?? (c.isOnlyReopening ? nil : c.damage?.line), c.reopenLine(match, now: now)].compactMap { $0 }.joined(separator: ". ")
             if !about.isEmpty { props["about"] = .string(c.stayClear ? about + ". Stay clear." : about) }
             else if c.stayClear { props["about"] = "Stay clear" }
             if let m = match { props["official"] = .string(m.text) }

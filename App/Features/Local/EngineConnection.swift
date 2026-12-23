@@ -156,7 +156,7 @@ extension Official511 {
     static func now(_ store: HazardStore = .shared, at now: Date = Date()) -> Official511 {
         var out = Official511()
         for (roads, _) in store.shown(now: now) {
-            for r in roads.reports where (r.kind == .closed || r.kind == .noTravel) && r.route != nil && !r.isPlanned(now: now) {
+            for r in roads.reports where (r.kind == .closed || r.kind == .noTravel) && !r.isPlanned(now: now) {
                 out.closures.append(OfficialClosure(
                     id: r.id, state: r.state.rawValue, route: r.route, routeKey: r.routeKey, title: r.title, place: r.place,
                     noTravel: r.kind == .noTravel, updated: r.updated, lines: r.lines.isEmpty ? r.marker.map { [[$0]] } ?? [] : r.lines))

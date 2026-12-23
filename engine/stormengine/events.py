@@ -5,9 +5,8 @@ from __future__ import annotations
 
 import re
 from datetime import timedelta
-from typing import Any
+from typing import Any, Iterable
 
-from .extract import same_route
 from .models import Item
 from .registry import TRUST_ORDER
 from .trust import Trust
@@ -29,15 +28,47 @@ def _ends(road: dict[str, Any]) -> set[str]:
     return out
 
 
+def _words(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", re.sub(r"https?://\S+", " ", text or "").lower()))
+
+
+def may_join(a: Item, b: Item) -> bool:
+    """May these two be shown as one item? Two road posts only when they name the same road, and say nothing that makes
+    them two closures: other roads named as well, another stretch, or "closed" and "no travel advised". Without a
+    road's name, only when they say the same words. The app does the same (LocalCore Trust.swift `mayJoin`)."""
+    ra, rb = a.road, b.road
+    if not ra or not rb:
+        return True
+    if ra.get("routeKey") != rb.get("routeKey"):
+        return False
+    if not ra.get("routeKey"):
+        return _words(a.text) == _words(b.text)
+    ea, eb = _ends(ra), _ends(rb)
+    if len(ea) == 2 and len(eb) == 2 and ea != eb:
+        return False          # "Fargo to Grand Forks" and "Grand Forks to the border" are two closures
+    if is_open(a) or is_open(b):
+        return True
+    return (set(ra.get("alsoRoutes") or []) == set(rb.get("alsoRoutes") or [])
+            and (ra.get("status") == "noTravel") == (rb.get("status") == "noTravel"))
+
+
+def joinable(it: Item, everyone: Iterable[Item], recent: list[Item]) -> list[Item]:
+    """The recent posts whose whole group `it` may join."""
+    if not it.road:
+        return recent
+    no = {o.cluster_id or o.id for o in everyone if o.id != it.id and not may_join(it, o)}
+    return [o for o in recent if (o.cluster_id or o.id) not in no]
+
+
 def same_road(a: Item, b: Item) -> bool:
     ra, rb = a.road, b.road
-    if not ra or not rb or not same_route(ra.get("routeKey"), rb.get("routeKey")):
+    if not ra or not rb or not ra.get("routeKey") or not may_join(a, b):
         return False
     if abs(a.posted_at - b.posted_at) > ROAD_WINDOW:
         return False
     ea, eb = _ends(ra), _ends(rb)
     if len(ea) == 2 and len(eb) == 2:
-        return ea == eb          # "Fargo to Grand Forks" and "Grand Forks to the border" are two closures
+        return ea == eb
     if not a.place or not b.place:
         return False
     if "area" in (a.place.precision, b.place.precision):
@@ -75,7 +106,7 @@ def is_open(it: Item) -> bool:
 
 def road_word(items: list[Item]) -> Item | None:
     """The road post that's shown: the newest closure from the most trusted source. A post that says the road reopened
-    never replaces a closure, whoever wrote it; 511 decides that in the app. Posts with no readable time never replace a
+    never replaces a closure, whoever wrote it. Posts with no readable time never replace a
     dated one. The app does the same (LocalCore Trust.swift `roadReport`)."""
     roads = [i for i in items if i.road and not i.old]
     word: Item | None = None

@@ -278,8 +278,7 @@ struct LocalTrustLines: View {
         VStack(alignment: .leading, spacing: 3) {
             Label(cluster.trustLine, systemImage: cluster.trust.systemImage)
                 .foregroundStyle(cluster.trust == .official ? Color.green : cluster.trust == .known ? Color.blue : Color.secondary)
-            let off511 = cluster.isOff511(road511, wasListed: LocalStore.shared.listed511[cluster.id])
-            if let line = cluster.closureLine(off511: off511) { Label(line, systemImage: off511 ? "questionmark.circle" : "nosign") }
+            if let line = cluster.closureLine { Label(line, systemImage: "nosign") }
             if let line = cluster.reopenLine(road511) { Label(line, systemImage: "exclamationmark.circle").foregroundStyle(.orange) }
             if let m = road511 { Label(m.text, systemImage: "signpost.right") }
             if let d = cluster.damage { Label(d.line, systemImage: "house") }
@@ -351,7 +350,7 @@ struct LocalClusterDetailView: View {
                     }
                     LocalTrustLines(cluster: c, road511: match)
                     LocalAnswerButtons(cluster: c)
-                    if match != nil, let site = Official511.website(c.place?.state) {
+                    if c.road != nil, let site = Official511.website(c.place?.state) {
                         Link(destination: site) { Label("Open the state's road page", systemImage: "signpost.right") }
                     }
                     // Broadcastify's feeds for that county, played in the app like everywhere else.

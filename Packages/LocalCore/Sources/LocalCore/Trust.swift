@@ -100,6 +100,21 @@ public struct LocalRoad: Codable, Hashable, Sendable {
         self.partly = partly
     }
 
+    /// The two ends of the stretch, in plain words to compare.
+    var ends: Set<String> {
+        Set([from, to].compactMap { e -> String? in
+            let kept = Self.words((e ?? "").replacingOccurrences(of: "[^A-Za-z0-9 ]", with: " ", options: .regularExpression))
+                .split(separator: " ").filter { !["highway", "hwy", "exit", "junction"].contains($0) }
+            return kept.isEmpty ? nil : kept.joined(separator: " ")
+        })
+    }
+
+    /// The words of a post, without its links.
+    static func words(_ t: String) -> String {
+        t.replacingOccurrences(of: "https?://\\S+", with: " ", options: .regularExpression).lowercased()
+            .replacingOccurrences(of: "[^a-z0-9]+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
+    }
+
     /// "US 81: Closed, Grafton to Hoople".
     public var line: String {
         var s = "\(route ?? "Road"): \(status.label)"
@@ -201,10 +216,11 @@ public extension LocalCluster {
         return current.filter { !not.contains($0.id) }
     }
 
-    /// The post that says it reopened, unless it was reported closed again after that. The most trusted, then the newest.
+    /// The post that says this road reopened, unless it was reported closed again after that. The most trusted, then the newest.
     var reopenReport: LocalReport? {
         let since = isOnlyReopening ? nil : supporting.filter { $0.road != nil && !$0.isTimeUnknown }.map(\.postedAt).max()
-        return current.filter { Self.isOpen($0) && (since == nil || !$0.isTimeUnknown && $0.postedAt >= since!) }
+        let key = roadReport?.road?.routeKey
+        return current.filter { Self.isOpen($0) && $0.road?.routeKey == key && (since == nil || !$0.isTimeUnknown && $0.postedAt >= since!) }
             .max { ($0.trustLevel, $0.postedAt) < ($1.trustLevel, $1.postedAt) }
     }
 
@@ -220,13 +236,6 @@ public extension LocalCluster {
         default: check = "Check 511"
         }
         return "A post says \(r.road?.route ?? road?.route ?? "the road") reopened (\(who), \(when)). \(check)"
-    }
-
-    /// The state's 511 listed this closure, no longer does, and a post says it reopened. Only then does the closure stop
-    /// being shown as closed; otherwise it stays until it ages out. `wasListed`: the state whose 511 listed it earlier.
-    func isOff511(_ official: Official511.Match?, wasListed: String?) -> Bool {
-        guard let wasListed, !isOnlyReopening, reopenReport != nil, case .notListed(let state)? = official else { return false }
-        return state == wasListed   // Fargo and Moorhead: the other state not listing it means nothing
     }
 
     /// When the news that's shown was last reported. A post that says it reopened doesn't make the closure look newer.
@@ -278,9 +287,8 @@ public extension LocalCluster {
     }
 
     /// The closure in words. nil when there's only a post that says it reopened (`reopenLine`).
-    func closureLine(off511: Bool = false) -> String? {
+    var closureLine: String? {
         guard let road, !isOnlyReopening else { return nil }
-        if off511 { return "\(road.route ?? "Road"): Was \(road.status.label.lowercased()), 511 no longer lists it" }
         return road.line + (roadReport?.isTimeUnknown == true ? " (time unknown)" : "")
     }
 
@@ -334,6 +342,19 @@ public enum LocalTopic: String, Codable, CaseIterable, Hashable, Sendable {
 }
 
 public extension LocalReport {
+    /// May these two be shown as one item? Two road posts only when they name the same road, and say nothing that makes
+    /// them two closures: other roads named as well, another stretch, or "closed" and "no travel advised". Without a road's name, only when they say the
+    /// same words. The engine does the same (events.py `may_join`).
+    func mayJoin(_ o: LocalReport) -> Bool {
+        guard let a = road, let b = o.road else { return true }
+        guard a.routeKey == b.routeKey else { return false }
+        if a.routeKey == nil { return LocalRoad.words(text) == LocalRoad.words(o.text) }
+        let ea = a.ends, eb = b.ends
+        if ea.count == 2, eb.count == 2, ea != eb { return false }
+        if a.status == .reopened || b.status == .reopened { return true }
+        return Set(a.alsoRoutes ?? []) == Set(b.alsoRoutes ?? []) && (a.status == .noTravel) == (b.status == .noTravel)
+    }
+
     /// Reports that can be shown as happening now: not an old post going around again, and with a readable time.
     static func recentOnly(_ reports: [LocalReport]) -> [LocalReport] { reports.filter { !$0.isOld && !$0.isTimeUnknown } }
 }

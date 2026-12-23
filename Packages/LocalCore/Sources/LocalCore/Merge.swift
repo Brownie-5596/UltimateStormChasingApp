@@ -83,7 +83,7 @@ public struct LocalMergeSettings: Codable, Hashable, Sendable {
 }
 
 /// Groups duplicate reports: same place (same county or within 8 km) + within 30 minutes + similar words (≥ 0.5),
-/// or the same link, or the same engine group.
+/// or the same link, or the same engine group. Posts about different roads never (`LocalReport.mayJoin`).
 public struct LocalMerger: Sendable {
     public var settings: LocalMergeSettings
     public var ranker: UrgencyRanker
@@ -140,7 +140,10 @@ public struct LocalMerger: Sendable {
         }
         var groups: [[Prepared]] = []
         for p in prepared {
-            if let i = groups.firstIndex(where: { g in g.contains { same(p, $0) } }) {
+            if let i = groups.firstIndex(where: { g in
+                // Never a second closure into the same group, whatever else matches: it would disappear behind the first.
+                g.allSatisfy { p.report.mayJoin($0.report) } && g.contains { same(p, $0) }
+            }) {
                 groups[i].append(p)
             } else {
                 groups.append([p])

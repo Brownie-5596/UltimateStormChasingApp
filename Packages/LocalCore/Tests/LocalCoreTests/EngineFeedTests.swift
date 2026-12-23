@@ -59,7 +59,7 @@ final class EngineFeedTests: XCTestCase {
         XCTAssertEqual(groups.count, 2)
         let road = try XCTUnwrap(groups.first { $0.road != nil })
         XCTAssertEqual(road.reports.count, 2)
-        XCTAssertEqual(road.closureLine(), "I-29: Blocked", "the station's own second post doesn't clear it")
+        XCTAssertEqual(road.closureLine, "I-29: Blocked", "the station's own second post doesn't clear it")
         XCTAssertTrue(road.reopenReport?.text.contains("reopens") == true)
         XCTAssertEqual(road.independentSources, 1, "one station posting twice is one source")
         XCTAssertEqual(Official511(closures: [i29], currentStates: ["IA"]).match(road), .listed(i29))
@@ -141,7 +141,7 @@ final class EngineFeedTests: XCTestCase {
 
     private func at(_ min: Double) -> Date { Self.t0.addingTimeInterval(min * 60) }
 
-    /// S1: a post never clears a closure and never makes a road open, whoever wrote it. Only 511 takes a closure off.
+    /// S1: a post never clears a closure and never makes a road open, whoever wrote it, and 511 doesn't either.
     func testAPostNeverClearsAClosure() {
         let dot = road("1", "North Dakota DOT", .official, .closed, min: 0)
         let i29 = OfficialClosure(id: "n", state: "ND", route: "I-29", routeKey: "I29", title: "I-29: Closed", lines: [[GeoPoint(lat: 46.88, lon: -96.79)]])
@@ -149,7 +149,7 @@ final class EngineFeedTests: XCTestCase {
         for (source, trust, who) in [("A post on X", LocalTrust.unconfirmed, "A post on X, not confirmed"), ("KVRR", .known, "KVRR"),
                                      ("North Dakota DOT", .official, "North Dakota DOT")] {
             let c = group([dot, road("2", source, trust, .reopened, min: 48)])
-            XCTAssertEqual(c.closureLine(), "I-29: Closed, Fargo to Grand Forks")
+            XCTAssertEqual(c.closureLine, "I-29: Closed, Fargo to Grand Forks")
             XCTAssertEqual(c.primary.id, "1")
             XCTAssertEqual(c.trustLine, "Official")
             XCTAssertEqual(c.shownAt, at(0), "the reopening doesn't make the closure look new")
@@ -157,24 +157,103 @@ final class EngineFeedTests: XCTestCase {
             XCTAssertEqual(c.reopenLine(nil, now: at(60)), "A post says I-29 reopened (\(who), 12 min ago). Check 511")
             XCTAssertEqual(c.reopenLine(listing.match(c), now: at(60)),
                            "A post says I-29 reopened (\(who), 12 min ago). ND 511 still lists it closed")
-            // Off only once 511 listed it and doesn't any more, in the same state, and is current.
-            XCTAssertTrue(c.isOff511(gone.match(c), wasListed: "ND"))
-            XCTAssertFalse(c.isOff511(gone.match(c), wasListed: nil), "511 never had it: that says nothing")
-            XCTAssertFalse(c.isOff511(gone.match(c), wasListed: "MN"))
-            XCTAssertFalse(c.isOff511(listing.match(c), wasListed: "ND"))
-            XCTAssertFalse(c.isOff511(Official511().match(c), wasListed: "ND"), "511 couldn't be checked")
-            XCTAssertEqual(c.closureLine(off511: true), "I-29: Was closed, 511 no longer lists it")
+            // 511 dropping it changes nothing, and "not in 511" isn't said next to a reopening.
+            XCTAssertNil(gone.match(c))
+            XCTAssertTrue(c.reopenLine(gone.match(c), now: at(60))!.hasSuffix("Check 511"))
+            XCTAssertEqual(Official511().match(c), .notChecked(state: "ND"))
         }
-        // 511 dropping it without anyone saying it reopened changes nothing either.
-        XCTAssertFalse(group([dot]).isOff511(gone.match(group([dot])), wasListed: "ND"))
+        XCTAssertEqual(gone.match(group([dot])), .notListed(state: "ND"))
         // Closed again after that: the older reopening isn't mentioned.
         XCTAssertNil(group([dot, road("2", "KVRR", .known, .reopened, min: 10), road("3", "a", .unconfirmed, .closed, min: 20)]).reopenLine(nil))
         // On its own: said, never shown as open.
         let c = group([road("2", "North Dakota DOT", .official, .reopened, min: 48)])
-        XCTAssertNil(c.closureLine())
+        XCTAssertNil(c.closureLine)
         XCTAssertEqual(c.reopenLine(gone.match(c), now: at(60)), "A post says I-29 reopened (North Dakota DOT, 12 min ago). Check 511")
         XCTAssertEqual(LocalMapLayer.icon(c), "exclamationmark.circle")
         XCTAssertFalse(LocalMapLayer.allIcons.contains("road.lanes"))
+    }
+
+    private func post(_ id: String, _ text: String, _ key: String?, _ status: LocalRoad.Status = .closed, trust: LocalTrust = .official, min: Double) -> LocalReport {
+        var r = LocalReport(id: id, source: "s" + id, sourceKind: .x, postedAt: at(min), text: text,
+                            place: LocalPlace(name: "Fargo, ND", countyFIPS: "38017", state: "ND", lat: 46.88, lon: -96.79, precision: .town))
+        r.trust = trust
+        r.road = LocalRoad(status: status, route: key, routeKey: key)
+        return r
+    }
+
+    /// Second review, S1: the words are nearly the same, the roads aren't.
+    func testTwoRoadsAreNeverOneItem() {
+        let a = post("1", "I-29 closed at Fargo due to blizzard conditions", "I29", min: 0)
+        let b = post("2", "I-94 closed at Fargo due to blizzard conditions", "I94", min: 10)
+        let open94 = post("3", "I-94 reopened at Fargo after blizzard conditions", "I94", .reopened, trust: .unconfirmed, min: 25)
+        let unnamed = post("4", "Road closed at Fargo due to blizzard conditions", nil, min: 26)
+        let crash = LocalReport(id: "0", source: "s0", sourceKind: .x, postedAt: at(-1), text: "Fargo blizzard conditions", place: a.place)
+        for i29 in [Official511(currentStates: ["ND"]), Official511(closures: [OfficialClosure(id: "o", state: "ND", route: "I-29", routeKey: "I29", title: "I-29: Closed",
+                                                                                           lines: [[GeoPoint(lat: 46.9, lon: -96.8)]])], currentStates: ["ND"])] {
+            for list in [[a, b, open94, unnamed], [crash, a, b, open94, unnamed]] {
+                let out = LocalMerger().merge(list)
+                XCTAssertEqual(Set(out.compactMap(\.closureLine)), ["I29: Closed", "I94: Closed", "Road: Closed"])
+                let c29 = out.first { $0.road?.routeKey == "I29" }!
+                XCTAssertNil(c29.reopenLine(i29.match(c29)))
+            }
+            let two = LocalMerger().merge([a, open94])
+            XCTAssertEqual(two.count, 2)
+            XCTAssertEqual(two.compactMap(\.closureLine), ["I29: Closed"])
+        }
+        // The same link or the same engine group doesn't join them either.
+        var c = a, d = b
+        c.clusterId = "g"; d.clusterId = "g"; c.url = "https://a.b/live"; d.url = c.url
+        XCTAssertEqual(LocalMerger().merge([c, d]).count, 2)
+        // Even a group that somehow holds both only takes the reopening of its own road.
+        XCTAssertNil(LocalCluster(id: "1", reports: [a, open94], urgency: UrgencyResult(level: .low, matched: [])).reopenLine(nil))
+    }
+
+    /// The engine's test_which_road_posts_may_join has the same list.
+    func testWhichRoadPostsMayJoin() {
+        func r(_ text: String, _ s: LocalRoad.Status = .closed, _ key: String? = "I29", also: [String]? = nil, from: String? = nil, to: String? = nil) -> LocalReport {
+            var p = post("1", text, key, s, min: 0)
+            p.road = LocalRoad(status: s, route: key, routeKey: key, alsoRoutes: also, from: from, to: to)
+            return p
+        }
+        let a = r("I-29 closed")
+        for (o, ok) in [(r("y"), true), (r("y", .closed, "I94"), false), (r("y", .closed, nil), false), (r("y", .reopened, "I94"), false),
+                        (r("y", .reopened, nil), false), (r("y", .reopened), true), (r("y", .noTravel), false), (r("y", .blocked), true),
+                        (r("y", also: ["I-94"]), false),
+                        (LocalReport(id: "n", source: "s", sourceKind: .x, postedAt: at(0), text: "crash at Fargo"), true)] {
+            XCTAssertEqual(a.mayJoin(o), ok, "\(String(describing: o.road))")
+            XCTAssertEqual(o.mayJoin(a), ok)
+        }
+        XCTAssertTrue(r("Main Ave closed. https://a.b/c", .closed, nil).mayJoin(r("Main Ave: CLOSED", .closed, nil)))
+        XCTAssertFalse(r("Main Ave closed", .closed, nil).mayJoin(r("13th Ave closed", .closed, nil)))
+        XCTAssertFalse(r("a", .closed, "US2").mayJoin(r("b", .closed, "HWY2")), "not sure it's the same road: two items")
+        let south = r("a", from: "Fargo", to: "Hillsboro")
+        XCTAssertTrue(south.mayJoin(r("b", from: "Hillsboro", to: "fargo")))
+        XCTAssertFalse(south.mayJoin(r("b", from: "Hillsboro", to: "Grand Forks")))
+    }
+
+    /// Second review, M1: 511 lists a closure there without a road's name. That isn't "not in 511".
+    func testAnUnnamed511ClosureIsNotMissing() {
+        let near = OfficialClosure(id: "o", state: "ND", title: "Road closed", lines: [[GeoPoint(lat: 46.9, lon: -96.8)]])
+        let far = OfficialClosure(id: "f", state: "ND", title: "Road closed", lines: [[GeoPoint(lat: 48.9, lon: -103)]])
+        let nowhere = OfficialClosure(id: "n", state: "ND", title: "Road closed")
+        let c = group([post("1", "I-29 closed at Fargo", "I29", min: 0)])
+        XCTAssertEqual(Official511(closures: [near], currentStates: ["ND"]).match(c), .listedUnnamed(near))
+        XCTAssertEqual(Official511(closures: [nowhere], currentStates: ["ND"]).match(c), .listedUnnamed(nowhere))
+        XCTAssertEqual(Official511(closures: [far], currentStates: ["ND"]).match(c), .notListed(state: "ND"))
+        XCTAssertEqual(c.closureLine, "I29: Closed")
+    }
+
+    /// Second review, M2: closed again, but that post has no readable time.
+    func testAnUndatedClosureStillCounts() {
+        var again = post("3", "I-29 closed again at Fargo due to blizzard conditions", "I29", min: 28)
+        again.timeUnknown = true
+        let open = post("2", "I-29 reopened at Fargo after blizzard conditions", "I29", .reopened, min: 20)
+        for list in [[open, again], [post("1", "I-29 closed at Fargo due to blizzard conditions", "I29", min: 0), open, again]] {
+            let out = LocalMerger().merge(list)
+            XCTAssertEqual(out.count, 1)
+            XCTAssertTrue(out[0].closureLine!.hasPrefix("I29: Closed"))
+            XCTAssertEqual(LocalMapLayer.icon(out[0]), "nosign")
+        }
     }
 
     /// A post across the state line doesn't change which 511 the closure is compared with.
@@ -229,7 +308,7 @@ final class EngineFeedTests: XCTestCase {
         r.urgency = 3
         let c = group([r])
         XCTAssertTrue(c.isTimeUnknown)
-        XCTAssertEqual(c.closureLine(), "I-94: Closed (time unknown)")
+        XCTAssertEqual(c.closureLine, "I-94: Closed (time unknown)")
         let policy = LocalSpeechPolicy(settings: LocalSpeechSettings(enabled: true, minUrgency: .low, maxMiles: 0))
         XCTAssertFalse(policy.shouldSpeak(c, alreadySpoken: [], you: nil, now: r.postedAt))
         XCTAssertTrue(policy.spokenText(c, you: nil).contains("time unknown"))
@@ -253,7 +332,7 @@ final class EngineFeedTests: XCTestCase {
     func testPartlyReopened() {
         var r = road("1", "North Dakota DOT", .official, .closed, min: 0)
         r.road = LocalRoad(status: .closed, route: "I-80", routeKey: "I80", from: "Grand Island", to: "North Platte", partly: true)
-        XCTAssertEqual(group([r]).closureLine(), "I-80: Closed (a post says part of it reopened), Grand Island to North Platte")
+        XCTAssertEqual(group([r]).closureLine, "I-80: Closed (a post says part of it reopened), Grand Island to North Platte")
     }
 
     /// M1: the same road closed further along isn't "not in 511".

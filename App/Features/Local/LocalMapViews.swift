@@ -46,9 +46,7 @@ final class LocalMapFeeder {
     }
 
     func push() {
-        let roads = Official511.now(), store = LocalStore.shared
-        store.note511(roads)
-        MapLayerCenter.shared.setGeoJSON(LocalMapLayer.builder(visible, roads: roads, wasListed: store.listed511), source: LocalReportsLayer.source)
+        MapLayerCenter.shared.setGeoJSON(LocalMapLayer.builder(visible, roads: Official511.now()), source: LocalReportsLayer.source)
     }
 
     /// Feed › Local › Map: switches to the Map tab, turns the layer on and zooms to the reports (or to one report).
