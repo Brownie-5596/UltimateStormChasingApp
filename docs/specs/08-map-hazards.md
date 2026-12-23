@@ -49,7 +49,7 @@ All layers show for ND and NE at least, with legends, tap cards and the driving 
 - In: mud risk (radar rain, soil, surface, frozen or thawing ground, your "Muddy here" marks); fords and possible
   low-water crossings, river gauges, streams forecast to flood, current estimated flood water, your "Water over the road"
   marks; hydroplaning from radar; deer stretches from land cover; an alert for each, with off / banner / voice.
-- Data files: `hazards-<st>.pmtiles` and `hazards-<st>-ahead.json` (`data/pipelines/hazards/pipeline.py`), about 2 MB a
+- Data files: `hazards-<st>.pmtiles` and `hazards-<st>-ahead.json` (`data/pipelines/hazards/pipeline.py`), about 4 to 5 MB a
   state. Until the release `layers-hazards` is published, crossings and deer don't show and mud doesn't know the soil.
 - Mud alerts also need the Roads download (which roads are unpaved).
 - Left out: FEMA flood zones, which way is upstream, water over roads that have a bridge, animals other than deer.

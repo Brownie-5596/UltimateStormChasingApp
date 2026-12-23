@@ -174,7 +174,7 @@ final class HazardsCenter: ObservableObject {
         }
         if water {
             run("gauges", every: saving && !driving ? 1800 : 900) { ground.gauges = .init(try FloodFeeds.gauges(try await http.fetch(FloodFeeds.gaugesURL(around: you)).data), at: Date()) }
-            run("rising", every: 1800) { ground.rising = .init(try FloodFeeds.rising(try await http.fetch(FloodFeeds.risingURL(around: you)).data), at: Date()) }
+            run("rising", every: saving && !driving ? 1800 : 900) { ground.rising = .init(try await FloodFeeds.loadRising(around: you, http: http), at: Date()) }
         }
         // About 45 KB each time.
         if isOn(HazardsInfo.hydro), driving || mapOpen {

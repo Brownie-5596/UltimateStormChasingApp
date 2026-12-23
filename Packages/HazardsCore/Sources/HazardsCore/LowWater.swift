@@ -66,10 +66,26 @@ public enum FloodFeeds {
         }
     }
 
-    public static func risingURL(around p: GeoPoint) -> URL {
+    static func risingURL(around p: GeoPoint, miles: Double) -> URL {
         GridFeed.url("https://maps.water.noaa.gov/server/rest/services/nwm/srf_18hr_rapid_onset_flooding/MapServer/0", "/query", [
-            ("where", "1=1"), ("geometry", box(p, miles: 80)), ("geometryType", "esriGeometryEnvelope"), ("inSR", "4326"),
+            ("where", "1=1"), ("geometry", box(p, miles: miles)), ("geometryType", "esriGeometryEnvelope"), ("inSR", "4326"),
             ("outFields", "feature_id,name,reference_time,flood_start_time,flood_end_time"), ("maxAllowableOffset", "0.0005"), ("outSR", "4326"), ("f", "geojson")])
+    }
+
+    /// The server sends 2,000 streams at most, which a wet day can fill, so a full answer is asked again for a smaller
+    /// area. Still full: an error, because the missing ones could be the ones near you.
+    public static func loadRising(around p: GeoPoint, http: HazardFetching) async throws -> [RisingStream] {
+        for miles in [45.0, 20, 10] {
+            let data = try await http.fetch(risingURL(around: p, miles: miles)).data
+            if !isCut(data) { return try rising(data) }
+        }
+        throw HazardFeedError.notTheFeed("The stream flood forecast")
+    }
+
+    static func isCut(_ data: Data) -> Bool {
+        guard let o = try? J.object(data, "") else { return false }
+        let flag = o["exceededTransferLimit"] ?? (o["properties"] as? [String: Any])?["exceededTransferLimit"]
+        return (flag as? NSNumber)?.boolValue ?? false || ((o["features"] as? [Any])?.count ?? 0) >= 2000
     }
 
     /// Usually empty, which is a normal answer here.

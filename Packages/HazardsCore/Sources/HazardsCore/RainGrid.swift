@@ -117,16 +117,17 @@ public enum GridFeed {
 
     static let rainList = url(rain, "/query", [("where", "name LIKE 'conus_QPE_%'"), ("outFields", "objectid,name,idp_validendtime"), ("returnGeometry", "false"), ("f", "json")])
 
-    /// Which picture has which period. They get new numbers every hour. Only the newest full set with one end time.
+    /// Which picture has which period. They get new numbers every hour, and are replaced one at a time over 20 minutes or
+    /// so: until then some end an hour earlier. The oldest end time counts for all.
     static func rainPictures(_ data: Data) throws -> (validAt: Date, ids: [Int: Int]) {
-        var sets: [Date: [Int: Int]] = [:]
+        var newest: [Int: (end: Date, id: Int)] = [:]
         for f in try J.features(data, "The rainfall list") {
             guard let a = f["attributes"] as? [String: Any], let name = J.text(a["name"]), let id = J.num(a["objectid"]), let end = J.millis(a["idp_validendtime"]),
-                  name.hasPrefix("conus_QPE_"), let h = Int(name.dropFirst(10).prefix(2)) else { continue }
-            sets[end, default: [:]][h] = Int(id)
+                  name.hasPrefix("conus_QPE_"), let h = Int(name.dropFirst(10).prefix(2)), RainGrid.hours.contains(h) else { continue }
+            if newest[h].map({ $0.end < end }) ?? true { newest[h] = (end, Int(id)) }
         }
-        guard let best = sets.filter({ s in RainGrid.hours.allSatisfy { s.value[$0] != nil } }).max(by: { $0.key < $1.key }) else { throw HazardFeedError.empty("The rainfall list") }
-        return (best.key, best.value)
+        guard newest.count == RainGrid.hours.count, let oldest = newest.values.map(\.end).min() else { throw HazardFeedError.empty("The rainfall list") }
+        return (oldest, newest.mapValues(\.id))
     }
 
     /// Little-endian 32-bit numbers, then one bit per cell saying whether there's data. The service's description says
@@ -149,7 +150,8 @@ public enum GridFeed {
         let list = try rainPictures(try await http.fetch(rainList).data)
         var out: [Int: [Float?]] = [:]
         for h in RainGrid.hours { out[h] = try rainInches(try await http.fetch(image(rain, list.ids[h]!, box)).data, count: box.cols * box.rows) }
-        guard out.values.contains(where: { $0.contains { $0 != nil } }) else { throw HazardFeedError.empty("The rainfall map") }
+        // One without any data was probably replaced between the list and the download.
+        guard out.values.allSatisfy({ $0.contains { $0 != nil } }) else { throw HazardFeedError.empty("The rainfall map") }
         return RainGrid(box: box, validAt: list.validAt, inches: out)
     }
 

@@ -66,6 +66,12 @@ final class GroundTests: XCTestCase {
         XCTAssertThrowsError(try GridFeed.rainInches(Data(count: 10), count: 1600))
         let list = try GridFeed.rainPictures(fixture("rain-list.json"))
         XCTAssertTrue(RainGrid.hours.allSatisfy { list.ids[$0] != nil })
+        // Seen at 04:24 UTC: they're replaced one at a time.
+        func f(_ h: String, _ id: Int, _ t: Int) -> String { #"{"attributes":{"objectid":\#(id),"name":"conus_QPE_\#(h)H","idp_validendtime":\#(t)}}"# }
+        let mixed = try GridFeed.rainPictures(Data(#"{"features":[\#([f("01", 1, 1797998400000), f("24", 2, 1797998400000), f("48", 3, 1797998400000), f("72", 4, 1797994800000), f("72", 5, 1797991200000)].joined(separator: ","))]}"#.utf8))
+        XCTAssertEqual(mixed.validAt, Date(timeIntervalSince1970: 1_797_994_800), "the oldest one counts")
+        XCTAssertEqual(mixed.ids[72], 4)
+        XCTAssertThrowsError(try GridFeed.rainPictures(Data(#"{"features":[\#(f("01", 1, 1797998400000))]}"#.utf8)))
     }
 
     func testRadarColors() throws {
@@ -88,6 +94,8 @@ final class GroundTests: XCTestCase {
         let r = try FloodFeeds.rising(fixture("rising.json"))
         XCTAssertEqual(r.first?.line.count, 3)
         XCTAssertEqual(try FloodFeeds.rising(Data(#"{"features":[]}"#.utf8)), [])
+        XCTAssertTrue(FloodFeeds.isCut(Data(#"{"properties":{"exceededTransferLimit":true},"features":[]}"#.utf8)))
+        XCTAssertFalse(FloodFeeds.isCut(Data(#"{"features":[]}"#.utf8)))
     }
 
     func groundJSON(surface: Double, below: Double, rain: Double, snow: Double, depth: [Double] = [0, 0], air: Double = 50, at: Date) -> Data {
@@ -348,7 +356,7 @@ final class GroundTests: XCTestCase {
         let radar = try await GridFeed.loadRadar(GridBox(around: p, lonDegrees: 2.4, latDegrees: 1.8, step: 0.02), http: http)
         XCTAssertTrue(radar.isFresh(now), "\(radar.at)")
         print("live radar cells 40 dBZ and up:", radar.dbz.filter { $0 >= 40 }.count, "gauges", try FloodFeeds.gauges(try await http.fetch(FloodFeeds.gaugesURL(around: here)).data).count,
-              "rising", try FloodFeeds.rising(try await http.fetch(FloodFeeds.risingURL(around: GeoPoint(lat: 31.4, lon: -87.3))).data).count)
+              "rising", try await FloodFeeds.loadRising(around: GeoPoint(lat: 31.4, lon: -87.3), http: http).count)
         // Shared cloud addresses are often over Open-Meteo's free limit, so this part only reports.
         do { print("live ground:", try GroundFeed.parse(try await http.fetch(GroundFeed.url(around: here)).data, now: now).map(\.state)) } catch { print("live ground failed:", error.localizedDescription) }
     }
