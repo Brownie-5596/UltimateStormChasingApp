@@ -70,6 +70,11 @@ def test_merge_matches_same_brand_nearby_and_adds_the_rest():
     assert out[0].extra["chain"].ref == "a" and "chain" not in out[1].extra
 
 
+def test_unnamed_shape_next_to_a_named_station_is_the_same_place():
+    osm = [gas("n1", -100.0, 48.0, brand="Cenex"), gas("n2", -100.0008, 48.0), gas("n3", -100.0, 48.1), gas("n4", -100.0008, 48.1)]
+    assert [p.id for p in stations.merge(osm, [])] == ["n1", "n3", "n4"]         # two unnamed ones: can't tell, both stay
+
+
 def test_store_that_doesnt_say_it_sells_fuel_isnt_added():
     c = chain("x", -101, 48, brand="Yesway")
     c.sells_fuel = False

@@ -88,7 +88,7 @@ struct PlacesSettingsView: View {
             } header: {
                 Text("Files")
             } footer: {
-                Text("Download on Wi-Fi: Map tab › the arrow button (map downloads) › Places. Gas and buildings © OpenStreetMap contributors and All the Places; ground height USGS; tree heights © Meta and World Resources Institute (CC BY 4.0).")
+                Text("Download on Wi-Fi: Map tab › Offline maps (the down-arrow button) › Places. Gas and buildings © OpenStreetMap contributors and All the Places; ground height USGS; tree heights © Meta and World Resources Institute (CC BY 4.0).")
             }
         }
         .navigationTitle("Gas, hail cover & viewpoints")

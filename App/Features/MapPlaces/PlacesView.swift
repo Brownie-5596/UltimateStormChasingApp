@@ -47,7 +47,7 @@ struct PlacesView: View {
 
     private var dataText: String {
         guard !center.versions.isEmpty else {
-            return center.loaded ? "No places files on this iPad yet. Get them on Wi-Fi: Map tab › the arrow button (map downloads) › Places." : "Reading the places files…"
+            return center.loaded ? "No places files on this iPad yet. Get them on Wi-Fi: Map tab › Offline maps (the down-arrow button) › Places." : "Reading the places files…"
         }
         return "On this iPad: " + center.versions.sorted { $0.key < $1.key }.map { "\($0.key) (data from \($0.value))" }.joined(separator: ", ")
             + ". Other states show nothing."

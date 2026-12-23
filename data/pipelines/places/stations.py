@@ -16,6 +16,7 @@ log = logging.getLogger("pipeline")
 
 MATCH_M = 75          # same brand
 NEAR_M = 40           # any brand (rebranded, or OSM has no brand)
+UNNAMED_M = 90        # an unnamed station this close to a named one is the same place
 
 # Chains whose pumps take cards nearly everywhere (a rule of thumb, shown as "likely", never as a fact).
 CARD_BRANDS = ("casey", "kwik trip", "kwik star", "cenex", "sinclair", "maverik", "love's", "loves", "pilot", "flying j",
@@ -91,6 +92,13 @@ def merge(osm: list[Place], chains: list[Chain]) -> list[Place]:
             p = Place(poi.GAS, f"atp-{c.spider}-{c.ref}", c.lon, c.lat, {}, 0, "Gas station", {"chain": c})
             out.append(p)
             added += 1
+    # A station with no name, brand or operator right next to a named one is that station's second mapped shape (truck
+    # pumps, the shop), not another station.
+    named = lambda p: "chain" in p.extra or any(p.tags.get(k) for k in ("name", "brand", "operator"))  # noqa: E731
+    near = Near([p for p in out if named(p)], lambda p: (p.lon, p.lat))
+    before = len(out)
+    out = [p for p in out if named(p) or not near.within(p.lon, p.lat, UNNAMED_M)]
+    log.info("Left out %d unnamed shapes next to a named station", before - len(out))
     log.info("Gas stations: %d (%d from OSM, %d matched to a chain list, %d only on a chain list)", len(out), len(osm),
              matched, added)
     return out
