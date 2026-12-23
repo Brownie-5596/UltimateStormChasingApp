@@ -2,7 +2,7 @@
  "format": "ultimate-chase-feed",
  "version": 1,
  "feed": "ground-blizzard",
- "generated": "2026-12-23T01:58:53Z",
+ "generated": "2026-12-23T02:24:42Z",
  "items": [
   {
    "id": "blsn-2026122300-1",
@@ -11,6 +11,7 @@
    "cycle": "2026-12-23T00:00:00Z",
    "start": "2026-12-23T08:00:00Z",
    "end": "2026-12-24T12:00:00Z",
+   "stillGoingAtEnd": true,
    "peak": "2026-12-24T01:00:00Z",
    "peakChance": 1.0,
    "near": "Ames, IA",
@@ -18,45 +19,45 @@
     {
      "road": "US Hwy 169",
      "state": "IA",
-     "miles": 197,
+     "miles": 175,
      "risk": 4,
-     "worstNear": "Des Moines, IA",
-     "peak": "2026-12-23T11:00:00Z",
+     "worstNear": "Fort Dodge, IA",
+     "peak": "2026-12-23T12:00:00Z",
+     "chance": 1.0
+    },
+    {
+     "road": "US Hwy 69",
+     "state": "IA",
+     "miles": 150,
+     "risk": 4,
+     "worstNear": "Ames, IA",
+     "peak": "2026-12-23T12:00:00Z",
      "chance": 1.0
     },
     {
      "road": "US Hwy 65",
      "state": "IA",
-     "miles": 164,
+     "miles": 146,
+     "risk": 4,
+     "worstNear": "Ames, IA",
+     "peak": "2026-12-23T12:00:00Z",
+     "chance": 1.0
+    },
+    {
+     "road": "I- 35",
+     "state": "IA",
+     "miles": 135,
      "risk": 4,
      "worstNear": "Iowa Falls, IA",
      "peak": "2026-12-23T13:00:00Z",
      "chance": 1.0
     },
     {
-     "road": "US Hwy 69",
+     "road": "State Hwy 14",
      "state": "IA",
-     "miles": 164,
+     "miles": 132,
      "risk": 4,
-     "worstNear": "Des Moines, IA",
-     "peak": "2026-12-23T12:00:00Z",
-     "chance": 1.0
-    },
-    {
-     "road": "State Hwy 30",
-     "state": "MN",
-     "miles": 156,
-     "risk": 4,
-     "worstNear": "Austin, MN",
-     "peak": "2026-12-23T21:00:00Z",
-     "chance": 1.0
-    },
-    {
-     "road": "I- 35",
-     "state": "IA",
-     "miles": 149,
-     "risk": 4,
-     "worstNear": "Iowa Falls, IA",
+     "worstNear": "Marshalltown, IA",
      "peak": "2026-12-23T13:00:00Z",
      "chance": 1.0
     }

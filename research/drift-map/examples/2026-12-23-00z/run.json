@@ -1,7 +1,7 @@
 {
  "label": "Experimental model output, not an official forecast",
  "cycle": "2026-12-23T00:00:00Z",
- "made": "2026-12-23T01:58:53Z",
+ "made": "2026-12-23T02:24:42Z",
  "start": "2026-12-23T06:00:00Z",
  "end": "2026-12-24T12:00:00Z",
  "box": [
@@ -12,28 +12,28 @@
  ],
  "history_hours": 48,
  "history_hours_missing": 0,
- "tree_tiles": "0 of 0",
+ "tree_tiles": "81 of 81",
  "miles_by_worst_risk": {
-  "Little or none": 7796,
-  "Low": 2776,
-  "Moderate": 2607,
-  "High": 5356,
-  "Very high": 2005
+  "Little or none": 8609,
+  "Low": 2771,
+  "Moderate": 2942,
+  "High": 4527,
+  "Very high": 1691
  },
  "miles_by_whiteout_risk": {
-  "Little or none": 7900,
-  "Low": 3628,
-  "Moderate": 2639,
-  "High": 4386,
-  "Very high": 1987
+  "Little or none": 8719,
+  "Low": 3462,
+  "Moderate": 2780,
+  "High": 3895,
+  "Very high": 1684
  },
  "miles_by_drifting_risk": {
-  "Little or none": 10414,
-  "Low": 1307,
-  "Moderate": 3946,
-  "High": 4851,
-  "Very high": 22
+  "Little or none": 11227,
+  "Low": 1754,
+  "Moderate": 4137,
+  "High": 3414,
+  "Very high": 8
  },
- "miles_drift_prone_for_this_wind": 17557,
+ "miles_drift_prone_for_this_wind": 16428,
  "miles_total": 20539
 }
