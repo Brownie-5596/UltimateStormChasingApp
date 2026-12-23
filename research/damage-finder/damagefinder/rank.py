@@ -30,7 +30,7 @@ KTS = 1.94384
 @dataclass
 class Field:
     """Per cell over the whole window: rotation along the track, chance of a tornado, and when."""
-    rot: mrms.Grid          # averaged rotation, 0.001/s
+    rot: mrms.Grid          # rotation averaged along the track, above its surroundings, 0.001/s
     prob: np.ndarray        # ProbTor percent at that time
     raw: np.ndarray         # strongest single value near it
     when: np.ndarray        # index into times
@@ -68,6 +68,15 @@ class Result:
 def _max3(v: np.ndarray, n: int = 1) -> np.ndarray:
     p = np.pad(v, n, mode="edge")
     return np.max([p[i:i + v.shape[0], j:j + v.shape[1]] for i in range(2 * n + 1) for j in range(2 * n + 1)], axis=0)
+
+
+def surroundings(v: np.ndarray, rows: int, cols: int) -> np.ndarray:
+    """Mean over a box rows/cols to each side (less at the edges)."""
+    c = np.pad(np.cumsum(np.cumsum(v, 0, dtype=np.float64), 1), ((1, 0), (1, 0)))
+    r, k = np.arange(v.shape[0])[:, None], np.arange(v.shape[1])[None, :]
+    r0, r1 = np.maximum(r - rows, 0), np.minimum(r + rows + 1, v.shape[0])
+    k0, k1 = np.maximum(k - cols, 0), np.minimum(k + cols + 1, v.shape[1])
+    return ((c[r1, k1] - c[r0, k1] - c[r1, k0] + c[r0, k0]) / ((r1 - r0) * (k1 - k0))).astype(np.float32)
 
 
 def along_track(v: np.ndarray, ue: np.ndarray, un: np.ndarray, lat: float, step: float, km: float, mask: np.ndarray) -> np.ndarray:
@@ -125,7 +134,10 @@ def rotation_field(start, end, box, cache, cfg: Settings, storm_list, log) -> tu
             near[:] = True
             ue[:], un[:] = math.sqrt(.5), math.sqrt(.5)
         mask = near & (fat >= cfg.rot_min) & ((ue != 0) | (un != 0))
-        a = along_track(fat, ue, un, g.lat0 - v.shape[0] / 2 * g.step, g.step, cfg.along_km, mask)
+        midlat = g.lat0 - v.shape[0] / 2 * g.step
+        nb = int(cfg.background_km / (g.step * ar.KM_PER_DEG))
+        a = along_track(fat, ue, un, midlat, g.step, cfg.along_km, mask)
+        a = np.where(mask, np.maximum(a - surroundings(fat, nb, int(nb / math.cos(math.radians(midlat)))), 0), 0)
         # Compare half hours by rotation and tornado chance together, so a noisy moment can't hide a real one.
         strength = a * (1 + prob / 100)
         m = strength > f.rot.values * (1 + f.prob / 100)
@@ -183,7 +195,10 @@ def score(sp: Spot, f: Field | None, reps, debris, posts, cfg: Settings, vel: di
         if a >= cfg.rot_min:
             p["rotation"] = cfg.pts_rotation * ramp(a, cfg.rot_min, cfg.rot_full)
             fact["rotation_per_s"] = round(a / 1000, 4)
-            w.append(f"rotation track, {a / 1000:.3f} per second averaged along {2 * cfg.along_km:.0f} km")
+            w.append(f"rotation track, {a / 1000:.3f} per second above its surroundings, averaged along "
+                     f"{2 * cfg.along_km:.0f} km")
+        if f.east[rc] or f.south[rc]:
+            fact["storm_heading"] = round(math.degrees(math.atan2(f.east[rc], -f.south[rc])) % 360)
         if pt:
             p["tornado chance"] = cfg.pts_probtor * ramp(pt, 0, cfg.probtor_full)
             fact["probtor_pct"] = round(pt)
@@ -196,6 +211,9 @@ def score(sp: Spot, f: Field | None, reps, debris, posts, cfg: Settings, vel: di
             if (x := ramp(vel["vrot"], cfg.vrot_min, cfg.vrot_full)) > 0:
                 p["radar rotation"] = cfg.pts_vrot * x
                 w.append(f"{vel['radar']} saw {vel['vrot'] * KTS:.0f} kt of rotation, {vel['beam_km'] * 3281:.0f} ft up")
+            elif "rotation" in p and vel["scans"] >= 3:
+                p["rotation"] *= cfg.unconfirmed
+                w.append(f"{vel['radar']} did not see clear rotation there")
             if (x := ramp(vel["top"] * MPH, 58, 90)) > 0:
                 p["radar wind"] = cfg.pts_top_wind * x
                 w.append(f"radar wind up to {vel['top'] * MPH:.0f} mph, {vel['beam_km'] * 3281:.0f} ft up")
@@ -232,18 +250,22 @@ def score(sp: Spot, f: Field | None, reps, debris, posts, cfg: Settings, vel: di
         w.append(f"damage post, {e.trust}" + (f", {e.sources} independent sources" if e.sources > 1 else ""))
         fact["links"] = e.links
     sp.parts, sp.why, sp.facts, sp.score = p, w, fact, sum(p.values())
-    tor = p.get("tornado reports", 0) + p.get("debris", 0) + p.get("rotation", 0) + p.get("radar rotation", 0) + p.get("tornado chance", 0)
-    sp.kind = "tornado" if p.get("tornado reports") or p.get("debris") or tor >= 30 else "wind" if any(
-        k in p for k in ("wind reports", "radar wind")) else "rotation"
+    spin = p.get("rotation", 0) + p.get("radar rotation", 0)
+    if p.get("tornado reports") or p.get("debris") or (fact.get("probtor_pct", 0) >= cfg.label_probtor and spin >= 15):
+        sp.kind = "tornado"
+    else:
+        sp.kind = "wind" if any(k in p for k in ("wind reports", "radar wind")) else "rotation"
     sp.group = "strong" if sp.score >= cfg.strong else "fair" if sp.score >= cfg.fair else "long shot"
 
 
-def to_roads(spots: list[Spot], roads: Roads | None, cfg: Settings, want: int, taken=None) -> tuple[list[Spot], list[Spot]]:
-    """Best first: move to the nearest public road, keep spacing, and set aside places with no road close by."""
-    kept, off = list(taken or []), []
-    for sp in spots:
-        if len(kept) >= want:
-            break
+def to_roads(spots: list[Spot], roads: Roads | None, cfg: Settings, want: int, spread: bool = False) -> tuple[list[Spot], list[Spot]]:
+    """Best first: move to the nearest public road, keep spacing, and set aside places with no road close by.
+    spread = give other storms a turn: a place near ones already listed counts less for each of them."""
+    kept, off, left = [], [], list(spots)
+    weight = {id(sp): 1.0 for sp in left}
+    while left and len(kept) < want:
+        i = max(range(len(left)), key=lambda j: left[j].score * weight[id(left[j])]) if spread else 0
+        sp = left.pop(i)
         if any(ar.km(k.lat, k.lon, sp.lat, sp.lon) < cfg.spacing_km for k in kept):
             continue
         if roads is not None:
@@ -255,6 +277,11 @@ def to_roads(spots: list[Spot], roads: Roads | None, cfg: Settings, want: int, t
                 continue
             sp.road = rd
         kept.append(sp)
+        if spread:
+            for o in left:
+                if ar.km(o.lat, o.lon, sp.lat, sp.lon) < cfg.same_storm_km and (
+                        o.time is None or sp.time is None or _mins(o.time, sp.time) < 60):
+                    weight[id(o)] *= cfg.same_storm_keep
     return kept, off
 
 
@@ -295,7 +322,8 @@ def find(area, start: datetime, end: datetime, cache: Path | None, *, as_of: dat
         try:
             reps, skipped = reports.load(start, end, as_of, box, cache, log)
             notes.append(f"{len(reps)} storm reports used. {skipped['survey']} written by or quoting a survey were left "
-                         f"out, and {skipped['too_late']} came after the cutoff time.")
+                         f"out, and {skipped['too_late']} came after the cutoff time."
+                         + (f" {skipped['unread']} could not be read." if skipped["unread"] else ""))
         except net.SourceDown as e:
             notes.append(f"Storm reports could not be read ({e}).")
     debris, n1 = inputs.load_debris(debris_file, as_of)
@@ -315,6 +343,8 @@ def find(area, start: datetime, end: datetime, cache: Path | None, *, as_of: dat
     for c in cand:
         score(c, f, reps, debris, posts, cfg)
     cand.sort(key=lambda c: -c.score)
+    if f is not None and (f.when >= 0).any():
+        notes.append(f"Newest rotation file used: {f.times[-1] if f.times[-1] not in missing else max(t for t in f.times if t not in missing):%Y-%m-%d %H:%M} UTC.")
     if use_radar and cand:
         radar, bad = Radar(cache, log), 0
         for c in cand[:cfg.vel_checks]:
@@ -332,7 +362,7 @@ def find(area, start: datetime, end: datetime, cache: Path | None, *, as_of: dat
         log(f"radar: {radar.bytes / 1e6:.0f} MB read")
         cand.sort(key=lambda c: -c.score)
     roads = Roads(cache, log)
-    spots, off = to_roads([c for c in cand if c.score > 0], roads, cfg, top)
+    spots, off = to_roads([c for c in cand if c.score >= cfg.min_points], roads, cfg, top, spread=True)
     if roads.failed:
         notes.append(f"Road files for {len(roads.failed)} counties could not be read, so spots there may be missing.")
     if off:

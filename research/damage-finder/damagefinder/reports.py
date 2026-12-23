@@ -36,17 +36,19 @@ class Report:
 
 KINDS = {"TORNADO": "tornado", "LANDSPOUT": "tornado", "FUNNEL CLOUD": "funnel", "TSTM WND DMG": "wind damage",
          "TSTM WND GST": "gust", "HAIL": "hail"}
-FIRST = re.compile(r"^(\d{3,4}) ([AP]M) {2,}(\S.*?) {2,}(.*?) +(\d+\.\d+)N +(\d+\.\d+)W\s*$")
-SECOND = re.compile(r"^(\d\d/\d\d/\d{4}) +(?:([EMU])(\d+(?:\.\d+)?) (INCH|MPH|KTS?|KNOTS))?")
+FIRST = re.compile(r"^(\d{3,4}) ([AP]M) {4,6}(.{16}) (.*?) *(\d+\.\d+)N +(\d+\.\d+)W\s*$", re.I)  # fixed columns
+SECOND = re.compile(r"^(\d\d/\d\d/\d{4}) +(?:([EMU])(\d+(?:\.\d+)?) (INCH|MPH|KTS?|KNOTS))?", re.I)
+PLACE = re.compile(r"\d\.\d+N +\d+\.\d+W[ \t]*$", re.M)  # the end of any report's first line
 
 
 def parse(text: str, start: datetime, end: datetime, as_of: datetime, year_hint: datetime) -> tuple[list[Report], dict]:
     """Every report in the bulletins with its time in [start, end], sent by as_of. Newest wording wins."""
-    found = []
+    found, seen = [], 0  # offices write these in capitals or in mixed case
     for part in re.split(r"\n(?=[A-Z]{4}\d\d K[A-Z]{3} \d{6})", "\n" + text.replace("\r", "").replace("\x01", "").replace("\x03", "")):
         h = re.match(r"\n?[A-Z]{4}\d\d K[A-Z]{3} (\d\d)(\d\d)(\d\d)", part)
-        z = re.search(r"^\d{3,4} [AP]M ([A-Z]{3}) [A-Z]{3} [A-Z]{3} +\d{1,2} \d{4}", part, re.M)
-        if not h or not z or z[1] not in ZONES:
+        z = re.search(r"^\d{3,4} [AP]M ([A-Z]{3}) [A-Z]{3} [A-Z]{3} +\d{1,2} \d{4}", part, re.M | re.I)
+        seen += len(PLACE.findall(part))
+        if not h or not z or z[1].upper() not in ZONES:
             continue
         # The heading has only day, hour and minute: take the matching day closest to the asked-for window.
         sent = min((d.replace(hour=int(h[2]), minute=int(h[3]), second=0, microsecond=0)
@@ -62,16 +64,16 @@ def parse(text: str, start: datetime, end: datetime, as_of: datetime, year_hint:
                 continue
             hhmm = int(m[1])
             t = datetime.strptime(m2[1], "%m/%d/%Y").replace(tzinfo=timezone.utc) + timedelta(
-                hours=hhmm // 100 % 12 + (12 if m[2] == "PM" else 0) + ZONES[z[1]], minutes=hhmm % 100)
+                hours=hhmm // 100 % 12 + (12 if m[2] == "PM" else 0) + ZONES[z[1].upper()], minutes=hhmm % 100)
             source, j, remark = lines[i + 1][53:].strip(), i + 2, []
             while j < len(lines) and not FIRST.match(lines[j]) and lines[j].strip() not in ("&&", "$$"):
                 remark.append(lines[j].strip())
                 j += 1
             found.append((sent, t, m, m2, source, " ".join(x for x in remark if x)))
             i = j
-    out, skipped = [], dict(survey=0, too_late=0)
+    out, skipped = [], dict(survey=0, too_late=0, unread=seen - len(found))
     for sent, t, m, m2, source, text_ in sorted(found, key=lambda x: x[0], reverse=True):
-        kind = KINDS.get(m[3].strip())
+        kind = KINDS.get(m[3].strip().upper())
         if not kind or not start <= t <= end:
             continue
         if sent > as_of:
@@ -82,7 +84,7 @@ def parse(text: str, start: datetime, end: datetime, as_of: datetime, year_hint:
             continue
         size = float(m2[3] or 0)
         if kind == "gust":
-            size *= KT if (m2[4] or "").startswith("K") else 1
+            size *= KT if (m2[4] or "").upper().startswith("K") else 1
             if size < 58:
                 continue
         elif kind != "hail":
@@ -99,7 +101,7 @@ def load(start: datetime, end: datetime, as_of: datetime, box, cache: Path | Non
     """Reports in the box, sent from start to as_of (never later, so a later survey can't reach the ranking)."""
     w, s, e, n = box
     old = datetime.now(timezone.utc) - as_of > timedelta(days=2)
-    got, skipped = [], dict(survey=0, too_late=0)
+    got, skipped = [], dict(survey=0, too_late=0, unread=0)
     offices = offices_in(box, cache)
     for o in offices:
         c = cache / "lsr" / f"{o}-{start:%Y%m%d%H%M}-{as_of:%Y%m%d%H%M}.txt" if cache and old else None
@@ -110,5 +112,5 @@ def load(start: datetime, end: datetime, as_of: datetime, box, cache: Path | Non
         for k in b:
             skipped[k] += b[k]
     log(f"storm reports: {len(got)} used from {len(offices)} offices, {skipped['survey']} dropped as survey results, "
-        f"{skipped['too_late']} sent too late")
+        f"{skipped['too_late']} sent too late, {skipped['unread']} not understood")
     return got, skipped

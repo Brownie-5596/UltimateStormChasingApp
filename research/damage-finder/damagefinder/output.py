@@ -4,12 +4,23 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 
 CAUTION = ("Ranked guesses from radar and reports, not a survey. Real damage can be missing from this list. Ask before "
            "going onto private land, and stay clear of emergency crews and downed power lines.")
 COLORS = {"strong": "#c1121f", "fair": "#e07a00", "long shot": "#6b7280"}
+
+
+CENTRAL = ZoneInfo("America/Chicago")
+
+
+def clock(t: datetime | None) -> str:
+    if t is None:
+        return "time unknown"
+    c = t.astimezone(CENTRAL)
+    return f"{c.hour % 12 or 12}:{c:%M %p} Central, {c:%b} {c.day} ({t.astimezone(timezone.utc):%H:%M} UTC)"
 
 
 def _z(t: datetime | None) -> str | None:
@@ -47,15 +58,19 @@ def write_geojson(path: Path, res, start, end, title="", hail=()):
     path.write_text(json.dumps(geojson(res, start, end, title, hail), indent=1), encoding="utf-8")
 
 
-def text(res, start, end) -> str:
-    out = [f"Places to check for damage, storms from {start:%b %d %H:%M} to {end:%b %d %H:%M} UTC", CAUTION, ""]
+def text(res, start, end, hail=()) -> str:
+    out = [f"Places to check for damage, storms from {clock(start)} to {clock(end)}", CAUTION, ""]
     for i, s in enumerate(res.spots, 1):
         rd = s.road or dict(name="", lat=s.lat, lon=s.lon)
         out.append(f"{i:2d}. {s.group.upper()} ({s.kind}), {rd['lat']:.4f}, {rd['lon']:.4f}, {rd['name'] or 'unnamed road'}, "
-                   f"about {s.time:%H:%M} UTC")
+                   f"about {clock(s.time)}")
         out += [f"      - {w}" for w in s.why]
     if not res.spots:
         out.append("Nothing stood out in this area and time.")
+    if hail:
+        out += ["", "Biggest hail by radar (an estimate that often runs too big):"]
+        out += [f"{h['rank']:2d}. {h['radarHailInches']:.2f} in, {h['lat']:.4f}, {h['lon']:.4f}, {h['road'] or 'unnamed road'}, about "
+                + clock(datetime.fromisoformat(h["time"].replace("Z", "+00:00"))) for h in hail]
     return "\n".join(out + [""] + [f"Note: {n}" for n in res.notes]) + "\n"
 
 
@@ -72,9 +87,9 @@ def draw_map(path: Path, res, area, title="", survey=None):
         g = res.field.rot
         ny, nx = g.values.shape
         ext = (g.lon0 - g.step / 2, g.lon0 + (nx - .5) * g.step, g.lat0 - (ny - .5) * g.step, g.lat0 + g.step / 2)
-        im = ax.imshow(np.ma.masked_less(g.values, 5), extent=ext, cmap="Greys", vmin=3, vmax=25, interpolation="nearest")
+        im = ax.imshow(np.ma.masked_less(g.values, 3), extent=ext, cmap="Greys", vmin=1, vmax=16, interpolation="nearest")
         cb = fig.colorbar(im, ax=ax, shrink=.6, pad=.01)
-        cb.set_label("Low-level rotation along the storm track (0.001 per second)")
+        cb.set_label("Low-level rotation along the storm track, above its surroundings (0.001 per second)")
     for p in getattr(area, "geoms", [area]):
         ax.plot(*p.exterior.xy, color="#374151", lw=.8)
     keys = []
