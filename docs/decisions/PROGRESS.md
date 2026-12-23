@@ -10,7 +10,7 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 1B winter hazards, 511 | feat/08-winter-hazards | DONE: PR #43 merged, published in 0.3.73 (STAGE 1 DONE, restore/storm-ready, issues #51 and #52) | – | – |
 | 1C road files | fix/24-1c-tiles | DONE: PR #46 merged, all 6 states published and checked | – | – |
 | 1D independent review | – | done for Stage 1 | – | – |
-| 2A rest of spec 08 | feat/08b-map-hazards | PR #54: build green at d884174, one serious left (silent fords) being fixed | after #55 merges: merge main, Mac build, merge with [skip data]; **Iowa file: Data layers pipeline hazards, states IA, publish on** | #55 |
+| 2A rest of spec 08 | feat/08b-map-hazards | PR #54 final (28cad8f), reviewer says safe; Iowa hazards file run 51307358218 succeeded | after #55 merges: merge main, Mac build, merge with [skip data] | #55 |
 | 2B places | feat/09-map-places | DONE: PR #49 merged, main green, published in 0.3.99; files for six states | – | – |
 | 2C tools | feat/10-map-tools | PR #47 final (c7ea93a), included in #55 for one Mac build | merges with #55; then Data layers pipeline routing, states all, publish | – |
 | 2D icons | feat/24-icons | DONE: #39 and #48 merged, published in 0.3.80 | – | – |
