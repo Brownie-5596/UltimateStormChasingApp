@@ -21,7 +21,7 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 3D initiation timing | feat/15-initiation-timing | DONE: PR #53 merged; panel fix #57 rides in #56 | – | – |
 | 3E damage finder | feat/16-damage-finder | DONE: PR #58 merged (ties with storm reports) | – | – |
 | 3F storm watch (spec 25) | feat/25-storm-watch | DONE: PR #62 merged (155e8d5); no part passed its marks, nothing live | – | – |
-| 3G trusted sources (spec 26) | feat/26-trusted-sources | PR #61: 5 serious fixed (b9c3b76); adding rule L-5 (a post never opens a road) | re-check, Mac build, merge | – |
+| 3G trusted sources (spec 26) | feat/26-trusted-sources | PR #61 fixed with rule L-5 (1d4c09c), Mac build started, re-check running (r61/REVIEW2.md) | merge | – |
 
 ## Rules for lanes
 One worktree per lane at /home/user/wt-<lane>. Follow CLAUDE.md, MERGING.md, TEST_STEPS.md, spec 24. Push at least
