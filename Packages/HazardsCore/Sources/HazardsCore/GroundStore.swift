@@ -177,7 +177,7 @@ public final class GroundStore: @unchecked Sendable {
         if layers.contains(HazardsInfo.mud) || layers.contains(HazardsInfo.water) {
             if rain.map({ !$0.isCurrent(now) || $0.at(you, hours: 24) == nil }) ?? true { missing.append("rain totals") }
         }
-        if layers.contains(HazardsInfo.mud), groundInfo(you, now: now).state == .unknown { missing.append("ground temperature") }
+        if layers.contains(HazardsInfo.mud), groundInfo(you, now: now).state == .unknown, rain.map({ !$0.isCurrent(now) }) ?? true || couldBeWet(you, now: now) { missing.append("ground temperature") }
         if layers.contains(HazardsInfo.water), !gaugesCover(you, margin: 25, now: now) || !risingCovers(you, margin: 5, now: now) { missing.append("flood data") }
         if layers.contains(HazardsInfo.hydro) {
             if let r = radar, r.isFresh(now), r.box.index(you) != nil {
@@ -186,14 +186,43 @@ public final class GroundStore: @unchecked Sendable {
         }
         var out: [String] = []
         if !missing.isEmpty { out.append("Couldn't check \(Self.list(missing)): mud, flooding or hydroplaning may be missing here.") }
-        if let t = missingStatesText(you, layers: layers, now: now) { out.append(t) }
+        // Files you haven't downloaded only matter once there could be mud or flooding. The settings page always lists them.
+        if layers.contains(HazardsInfo.mud) || layers.contains(HazardsInfo.water), couldBeWet(you, now: now),
+           let t = missingFilesText(you, layers: layers.subtracting([HazardsInfo.deer]), now: now) { out.append(t) }
         return out.isEmpty ? nil : out.joined(separator: " ")
     }
 
     static func list(_ a: [String]) -> String { a.count < 2 ? a.first ?? "" : a.dropLast().joined(separator: ", ") + " and " + a.last! }
 
-    /// The states around you (within about 25 miles) without a download. Nothing on the map would show that.
-    func missingStatesText(_ you: GeoPoint, layers: Set<String>, now: Date) -> String? {
+    /// Enough rain for mud or a flooded ford in the last three days somewhere within 75 miles in the state you're in, or
+    /// within 25 miles in any state; or a flooding gauge or a stream forecast to flood within 25 miles. Snow doesn't count,
+    /// and in the cold neither does what may be snow.
+    public func couldBeWet(_ you: GeoPoint, now: Date) -> Bool {
+        let near = CountyDirectory.within(miles: 75, of: you), mine = near.first?.county.state
+        let spots = [(you, 25.0)] + near.filter { $0.county.state == mine }.map { ($0.county.point, 15) }
+        if let r = rain, r.isUsable(now) {
+            for (p, miles) in spots {
+                let g = groundInfo(p, now: now)
+                let cold = g.airF.map { $0 <= 35 } ?? GroundInfo.cold(now)
+                let share = g.rainShare ?? (cold ? 0 : 1)
+                func most(_ hours: Int) -> Double { (r.box.cells(near: p, miles: miles).compactMap { r.cell($0, hours: hours) }.max() ?? 0) * share }
+                if most(24) >= 0.5 || most(72) >= 1 { return true }
+            }
+        }
+        if let g = gauges, now.timeIntervalSince(g.at) < 3 * 3600,
+           g.value.contains(where: { $0.isFresh(now) && $0.stage != .action && Geo.distanceMiles($0.point, you) <= 25 && !iceMayFool($0, now: now) }) { return true }
+        if let s = rising, now.timeIntervalSince(s.at) < 3 * 3600,
+           s.value.contains(where: { ($0.ends ?? .distantFuture) >= now && LineTools.distance(from: you, to: [$0.line]) <= 25 }) { return true }
+        return false
+    }
+
+    private func iceMayFool(_ g: RiverGauge, now: Date) -> Bool {
+        let i = groundInfo(g.point, now: now)
+        return GroundInfo.cold(now) && (i.state != .soft || (i.airF ?? 99) <= 32)
+    }
+
+    /// The states around you (within about 25 miles) without a download. For the settings page, whatever the weather.
+    public func missingFilesText(_ you: GeoPoint, layers: Set<String>, now: Date) -> String? {
         let what = [(HazardsInfo.water, "low-water crossings"), (HazardsInfo.mud, "soil for mud"), (HazardsInfo.deer, "deer stretches")].filter { layers.contains($0.0) }.map(\.1)
         guard !what.isEmpty else { return nil }
         let have = Set(files.map(\.state))

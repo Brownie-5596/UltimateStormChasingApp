@@ -75,6 +75,10 @@ public final class GroundFile: @unchecked Sendable {
     private var crossingGrid: [Int: [Int32]] = [:]
     private var deerGrid: [Int: [Int32]] = [:]
 
+    /// States whose map data has few of the small streams, so most possible crossings are missing (December 23 2026: about
+    /// 10,000 to 16,000 streams each, North Dakota 44,000).
+    static let fewStreams: Set<String> = ["NE", "KS", "SD"]
+
     public static func isFile(_ name: String) -> Bool { name.hasPrefix("hazards-") && name.hasSuffix("-ahead.json") }
 
     static let cell = 0.05

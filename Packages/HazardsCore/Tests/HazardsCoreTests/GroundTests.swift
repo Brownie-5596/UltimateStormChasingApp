@@ -442,6 +442,48 @@ final class GroundTests: XCTestCase {
         XCTAssertTrue(water.contains("\"likely\""))
     }
 
+    /// The banner also carries closures and ice, so files you never downloaded only show up there when it's wet.
+    func testMissingFilesOnlyInTheBannerWhenItMatters() throws {
+        let both: Set<String> = [HazardsInfo.mud, HazardsInfo.water, HazardsInfo.deer], iowa = GeoPoint(lat: 41.9, lon: -95.0)
+        func banner(_ r: RainGrid, _ now: Date, air: Double, gauges: [RiverGauge] = [], rising: [RisingStream] = [], share: Double? = nil) throws -> String? {
+            let g = try store(obs: [RoadOb(id: "a", name: "Denison", point: iowa, time: now, airF: air)])
+            g.rain = r
+            g.setGauges(gauges, at: now, area: .init(iowa, miles: 120))
+            g.setRising(rising, at: now, area: .init(iowa, miles: 45))
+            if let share { g.ground = [GroundPoint(point: iowa, time: now, surfaceF: 40, belowF: 40, snowDepthInches: 0, melted: 0, rainShare: share)] }
+            XCTAssertTrue(g.missingFilesText(iowa, layers: both, now: now)?.contains("deer stretches aren't downloaded for Iowa") ?? false, "the settings page always says it")
+            return g.problemText(you: iowa, layers: both, now: now)
+        }
+        func r(_ v: Float, _ now: Date) -> RainGrid { rain(0, v, v, v, at: now, around: iowa) }
+        XCTAssertNil(try banner(r(0.1, june), june, air: 70), "dry")
+        XCTAssertEqual(try banner(r(0.8, june), june, air: 70), "Low-water crossings and soil for mud aren't downloaded for Iowa. Mud alerts also need the Roads download for where you are.")
+        // Tonight: melted snow, no ground model.
+        XCTAssertNil(try banner(r(0.8, december), december, air: 20))
+        XCTAssertFalse(try banner(r(0.8, december), december, air: 33)?.contains("Iowa") ?? false)
+        XCTAssertNil(try banner(r(0.8, december), december, air: 40, share: 0), "known to be snow")
+        XCTAssertNotNil(try banner(r(0.8, december), december, air: 40, share: 1))
+        // One wet corner 50 miles away in Iowa counts, one across the border doesn't.
+        for (lon, wet) in [(-94.2, true), (-96.4, false)] {
+            var one = r(0, june)
+            one.inches[24]![one.box.index(GeoPoint(lat: 41.9, lon: lon))!] = 2
+            XCTAssertEqual(try banner(one, june, air: 70) != nil, wet, "\(lon)")
+        }
+        // Flooding without rain here.
+        func gauge(_ now: Date) -> [RiverGauge] { [RiverGauge(id: "g", river: "Boyer River", place: "", point: GeoPoint(lat: 42, lon: -95.1), stage: .minor, time: now, observed: "")] }
+        XCTAssertNotNil(try banner(r(0, june), june, air: 70, gauges: gauge(june)))
+        XCTAssertNil(try banner(r(0, december), december, air: 10, gauges: gauge(december)), "ice at the gauge")
+        XCTAssertNotNil(try banner(r(0, june), june, air: 70, rising: [RisingStream(id: "s", name: "Creek", line: [iowa, GeoPoint(lat: 41.95, lon: -95)], starts: june, ends: nil)]))
+    }
+
+    /// The services answer from a little northwest of the cell, so the app asks a little southeast.
+    func testTheShiftedBoxes() {
+        let b = GridBox(around: here, lonDegrees: 3, latDegrees: 2.4, step: 0.03)
+        func box(_ u: URL) -> [Double] { URLComponents(url: u, resolvingAgainstBaseURL: false)!.queryItems!.first { $0.name == "bbox" }!.value!.split(separator: ",").map { Double($0)! } }
+        for (base, east, south) in [(GridFeed.rain, 0.01, 0.0075), (GridFeed.radar, 0, 0.005)] {
+            for (a, e) in zip(box(GridFeed.image(base, 1, b)), [b.west + east, b.south - south, b.east + east, b.north - south]) { XCTAssertEqual(a, e, accuracy: 0.0001) }
+        }
+    }
+
     func testLayersAndCards() throws {
         let g = try store(roads: gravel())
         g.rain = rain(1, 2.5, 2.5, 2.5, at: june)
@@ -484,7 +526,7 @@ final class GroundTests: XCTestCase {
             let o = try J.object(try await http.fetch(u).data, "samples")
             guard list.validAt == r.validAt, let v = J.num((o["samples"] as? [[String: Any]])?.first?["value"]) else { continue }
             print("live rain at", c, "service", v / 25.4, "ours", r.at(q, hours: 72) as Any)
-            XCTAssertEqual(try XCTUnwrap(r.at(q, hours: 72)), v / 25.4, accuracy: 0.6)
+            XCTAssertEqual(try XCTUnwrap(r.at(q, hours: 72)), v / 25.4, accuracy: 0.3)
             checked += 1
         }
         XCTAssertGreaterThan(checked, 0)

@@ -117,8 +117,13 @@ struct HazardsSettingsView: View {
             } else {
                 Label("Downloaded: \(files.map(\.state).joined(separator: ", "))", systemImage: "checkmark.circle.fill").foregroundStyle(.secondary)
             }
-            if RoadsAheadStore.shared.surfaceStates.isEmpty {
+            // With files and a position, the line below says it for where you are.
+            if files.isEmpty || center.position == nil, RoadsAheadStore.shared.surfaceStates.isEmpty {
                 Label("Mud alerts also need the Roads download, which says which roads are unpaved.", systemImage: "arrow.down.circle").foregroundStyle(.orange)
+            }
+            if !files.isEmpty, let you = center.position?.point,
+               let t = center.ground.missingFilesText(you, layers: [HazardsInfo.mud, HazardsInfo.water, HazardsInfo.deer], now: Date()) {
+                Label(t, systemImage: "arrow.down.circle").foregroundStyle(.orange)
             }
             ForEach(center.fileProblems.sorted { $0.key < $1.key }, id: \.key) { Text("\($0.key): \($0.value)").font(.caption).foregroundStyle(.orange) }
             NavigationLink { HazardMarksView(new: nil) } label: { Label("My mud and water marks", systemImage: "mappin.and.ellipse") }

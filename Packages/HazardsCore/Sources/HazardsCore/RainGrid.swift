@@ -128,8 +128,17 @@ public enum GridFeed {
         return c.url!
     }
 
+    /// The services answer from the coarse copies of their pictures, not from the middle of the cell asked for: rain came
+    /// from about a mile to the northwest, radar from a third of a mile to the north. Asking this much farther (degrees)
+    /// evens it out (checked against NOAA's original files, docs/decisions/2A.md 2A-13).
+    static let rainShift = (east: 0.01, south: 0.0075), radarShift = (east: 0.0, south: 0.005)
+
     static func image(_ base: String, _ id: Int, _ box: GridBox) -> URL {
-        url(base, "/exportImage", [("bbox", box.bbox), ("bboxSR", "4326"), ("imageSR", "4326"), ("size", "\(box.cols),\(box.rows)"), ("format", "bsq"),
+        var ask = box
+        let shift = base == rain ? rainShift : radarShift
+        ask.west += shift.east
+        ask.north -= shift.south
+        return url(base, "/exportImage", [("bbox", ask.bbox), ("bboxSR", "4326"), ("imageSR", "4326"), ("size", "\(box.cols),\(box.rows)"), ("format", "bsq"),
                                    ("interpolation", "RSP_NearestNeighbor"), ("mosaicRule", "{\"mosaicMethod\":\"esriMosaicLockRaster\",\"lockRasterIds\":[\(id)]}"), ("f", "image")])
     }
 

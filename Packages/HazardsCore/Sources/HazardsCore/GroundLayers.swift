@@ -94,7 +94,7 @@ public final class WaterLayer: MapLayerModule {
          MapLegendItem("Crossing could be under water (estimate)", color: Self.color(.possible), swatch: .icon, systemName: "water.waves"),
          MapLegendItem("Ford or low-water crossing on the map (zoom in)", color: "#0A84FF", swatch: .icon, systemName: "water.waves"),
          MapLegendItem("Possible crossing: a stream with no bridge listed, often a culvert (zoom in)", color: "#64D2FF", swatch: .dot),
-         MapLegendItem("Possible crossings in Nebraska are far from complete: its map data has few of the small streams", color: "#64D2FF", swatch: .dot),
+         MapLegendItem("Possible crossings in Nebraska, Kansas and South Dakota are far from complete: their map data has few of the small streams", color: "#64D2FF", swatch: .dot),
          MapLegendItem("Stream forecast to flood within 18 hours", color: "#FF2D55", swatch: .line),
          MapLegendItem("Estimated water on land now (National Water Model, zoom in)", color: "#0A84FF", swatch: .fill)]
             + RiverGauge.Stage.allCases.map { MapLegendItem("River gauge: \($0.label.lowercased())", color: $0.color, swatch: .dot) }
@@ -166,7 +166,7 @@ public final class WaterLayer: MapLayerModule {
         rows += call.reasons.enumerated().map { .init($0.offset == 0 ? "Why" : "", $0.element) }
         return MapDetailCard(id: "\(info.id).\(c.key)", title: c.ford ? "Ford or low-water crossing" : "Possible low-water crossing", subtitle: "\(call.title). An estimate, not a report",
                              systemImage: "water.waves", color: call.level == .none ? "#0A84FF" : Self.color(call.level), rows: rows,
-                             text: (c.ford ? "" : "No bridge is listed here, but it may be a culvert. ") + (!c.ford && store.files.contains { $0.state == "NE" && $0.crossings(near: c.point, miles: 0.01).contains { $0.key == c.key } } ? "Nebraska's list of possible crossings is far from complete. " : "") + (call.unsure ? "Something needed for this is missing or old, so don't take it as clear." : "Nobody has checked it. Look before you drive in."),
+                             text: (c.ford ? "" : "No bridge is listed here, but it may be a culvert. ") + (c.ford ? "" : store.files.first { GroundFile.fewStreams.contains($0.state) && $0.crossings(near: c.point, miles: 0.01).contains { $0.key == c.key } }.map { "The list of possible crossings for \(StateNames.spoken($0.state)) is far from complete. " } ?? "") + (call.unsure ? "Something needed for this is missing or old, so don't take it as clear." : "Nobody has checked it. Look before you drive in."),
                              actions: [MarkRoute.add(.flooded, c.point)], layerID: info.id)
     }
 

@@ -450,13 +450,13 @@ final class HazardsCenter: ObservableObject {
     func mapBanner(now: Date) -> String? {
         let roads = isOn(HazardsInfo.closures) ? store.problemText(states: wantedStates, now: now) : nil
         let place = (isOn(HazardsInfo.ice) || isOn(HazardsInfo.whiteout)) && winter.anyIceOrWhiteout(now: now) ? HazardPosition.problemText(position, now: now) : nil
-        // Both lines about the position would say the same.
+        // Closures and winter first. Both lines about the position would say the same.
         let parts = [roads, place, groundProblem(now: now, position: place == nil)].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
     func groundProblem(now: Date, position includePosition: Bool = true) -> String? {
-        let on = Set([HazardsInfo.mud, HazardsInfo.water, HazardsInfo.hydro, HazardsInfo.deer].filter(isOn))
+        let on = Set([HazardsInfo.mud, HazardsInfo.water, HazardsInfo.hydro].filter(isOn))
         guard !on.isEmpty else { return nil }
         return ground.problemText(you: position?.point, layers: on, now: now) ?? (includePosition ? position?.groundText(now: now) : nil)
     }
