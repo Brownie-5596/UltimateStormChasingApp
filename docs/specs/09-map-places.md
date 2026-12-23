@@ -47,6 +47,11 @@ Decisions changed or added (details in `docs/decisions/2B.md`):
 - **Tank range starts unset**, so nothing is assumed about the truck.
 - Driven roads and cell signal are added on the iPad; they are never in the published files.
 
+- **Last gas counts a station down any road ahead**, not only the road you're on, so it stays quiet when you could turn
+  off for gas. `DriveCheckTests` drives 60 real routes on the published files and fails on any false "no gas" warning
+  (set `PLACES_FILES`; use `-c release -Xswiftc -enable-testing`, or it takes over 10 minutes).
+- Airport, propane, natural-gas, truck-only and on-base pumps, and border, tent and bleacher roofs, are left out.
+
 Not done, or thin:
 - Clearances are almost never in the free map data (one place in NE, none in ND), so most cover says "Unknown".
 - Opening hours are known for about a third of the stations; the rest say so.
