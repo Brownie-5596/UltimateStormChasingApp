@@ -1,0 +1,480 @@
+{
+ "type": "FeatureCollection",
+ "title": "2024-06-04-ICT",
+ "experimental": true,
+ "caution": "Ranked guesses from radar and reports, not a survey. Real damage can be missing from this list. Ask before going onto private land, and stay clear of emergency crews and downed power lines.",
+ "windowStart": "2024-06-04T12:00:00Z",
+ "windowEnd": "2024-06-05T12:00:00Z",
+ "generated": "2026-12-23T05:00:49Z",
+ "notes": [
+  "29 storm reports used. 0 written by or quoting a survey were left out, and 0 came after the cutoff time.",
+  "No debris file, so debris signatures were not checked. That says nothing about any spot.",
+  "No damage posts file from the engine, so local posts were not checked.",
+  "Newest rotation file used: 2024-06-05 12:00 UTC."
+ ],
+ "sources": "NOAA MRMS and ProbSevere, NEXRAD Level II, N W S storm reports via Iowa Environmental Mesonet, U.S. Census TIGER roads",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.37801,
+     37.67749
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 1,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 50.6,
+    "time": "2024-06-05T00:43:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.005 per second above its surroundings, averaged along 8 km",
+     "KICT saw 47 kt of rotation, 200 ft up",
+     "2 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 3.9,
+     "tornado chance": 1.0,
+     "radar rotation": 23.6,
+     "wind reports": 22.1
+    },
+    "road": "S Custer St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.04,
+    "radarPeak": [
+     -97.3775,
+     37.6775
+    ],
+    "rotation_per_s": 0.0051,
+    "storm_heading": 75,
+    "probtor_pct": 2,
+    "radar": "KICT",
+    "beam_height_km": 0.1,
+    "vrot_kt": 47,
+    "radar_wind_mph": 54,
+    "wind_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.26309,
+     37.51211
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 2,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 48.5,
+    "time": "2024-06-05T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "KICT saw 58 kt of rotation, 774 ft up",
+     "radar wind up to 59 mph, 774 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 8.0,
+     "radar rotation": 25.0,
+     "radar wind": 0.2,
+     "wind reports": 15.4
+    },
+    "road": "State Hwy 15",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.07,
+    "radarPeak": [
+     -97.2625,
+     37.5125
+    ],
+    "rotation_per_s": 0.0063,
+    "storm_heading": 102,
+    "radar": "KICT",
+    "beam_height_km": 0.2,
+    "vrot_kt": 58,
+    "radar_wind_mph": 59,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.03751,
+     38.36259
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 3,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 38.2,
+    "time": "2024-06-04T22:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.009 per second above its surroundings, averaged along 8 km",
+     "KICT saw 29 kt of rotation, 4049 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 15.9,
+     "tornado chance": 0.5,
+     "radar rotation": 8.3,
+     "wind reports": 13.4
+    },
+    "road": "200th St",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.01,
+    "radarPeak": [
+     -97.0375,
+     38.3625
+    ],
+    "rotation_per_s": 0.0086,
+    "storm_heading": 74,
+    "probtor_pct": 1,
+    "radar": "KICT",
+    "beam_height_km": 1.2,
+    "vrot_kt": 29,
+    "radar_wind_mph": 43,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.18245,
+     38.13626
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 4,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 35.8,
+    "time": "2024-06-05T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "KTWX saw 30 kt of rotation, 4693 ft up",
+     "radar wind up to 63 mph, 4693 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 8.9,
+     "tornado chance": 0.5,
+     "radar rotation": 8.9,
+     "radar wind": 1.7,
+     "wind reports": 15.8
+    },
+    "road": "Co Rd 2",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.42,
+    "radarPeak": [
+     -96.1825,
+     38.1325
+    ],
+    "rotation_per_s": 0.0065,
+    "storm_heading": 95,
+    "probtor_pct": 1,
+    "radar": "KTWX",
+    "beam_height_km": 1.4,
+    "vrot_kt": 30,
+    "radar_wind_mph": 63,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.77188,
+     38.32543
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 5,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 28.9,
+    "time": "2024-06-04T21:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "KICT saw 21 kt of rotation, 3495 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 12.1,
+     "tornado chance": 0.5,
+     "radar rotation": 1.5,
+     "wind reports": 14.8
+    },
+    "road": "Flint Ln",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.33,
+    "radarPeak": [
+     -97.7725,
+     38.3225
+    ],
+    "rotation_per_s": 0.0075,
+    "storm_heading": 81,
+    "probtor_pct": 1,
+    "radar": "KICT",
+    "beam_height_km": 1.1,
+    "vrot_kt": 21,
+    "radar_wind_mph": 45,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.29747,
+     37.56065
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 6,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 32.0,
+    "time": "2024-06-05T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.005 per second above its surroundings, averaged along 8 km",
+     "KICT saw 33 kt of rotation, 511 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 3.2,
+     "tornado chance": 0.5,
+     "radar rotation": 11.4,
+     "wind reports": 16.9
+    },
+    "road": "S 31st St E",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.56,
+    "radarPeak": [
+     -97.2925,
+     37.5575
+    ],
+    "rotation_per_s": 0.0049,
+    "storm_heading": 102,
+    "probtor_pct": 1,
+    "radar": "KICT",
+    "beam_height_km": 0.2,
+    "vrot_kt": 33,
+    "radar_wind_mph": 55,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.14499,
+     38.40578
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 1,
+    "road": "Ave I",
+    "kmFromRadarPeak": 0.09,
+    "radarHailInches": 2.56,
+    "time": "2024-06-04T20:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.74503,
+     38.33323
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 2,
+    "road": "Frontier Rd",
+    "kmFromRadarPeak": 0.2,
+    "radarHailInches": 2.5,
+    "time": "2024-06-04T22:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.23868,
+     38.54498
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 3,
+    "road": "14th Rd",
+    "kmFromRadarPeak": 0.32,
+    "radarHailInches": 2.37,
+    "time": "2024-06-04T20:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.58355,
+     38.96161
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 4,
+    "road": "",
+    "kmFromRadarPeak": 0.4,
+    "radarHailInches": 2.37,
+    "time": "2024-06-04T18:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.3695,
+     38.54502
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 5,
+    "road": "7th Rd",
+    "kmFromRadarPeak": 0.48,
+    "radarHailInches": 2.37,
+    "time": "2024-06-04T19:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.85499,
+     38.63766
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 6,
+    "road": "NW 190 Rd",
+    "kmFromRadarPeak": 0.3,
+    "radarHailInches": 2.28,
+    "time": "2024-06-04T18:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.80216,
+     38.1477
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 7,
+    "road": "",
+    "kmFromRadarPeak": 0.85,
+    "radarHailInches": 2.19,
+    "time": "2024-06-04T23:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.94047,
+     38.38324
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 8,
+    "road": "",
+    "kmFromRadarPeak": 0.44,
+    "radarHailInches": 2.04,
+    "time": "2024-06-04T21:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.19499,
+     38.24745
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 9,
+    "road": "120th St",
+    "kmFromRadarPeak": 0.27,
+    "radarHailInches": 1.9,
+    "time": "2024-06-04T22:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.37449,
+     38.95754
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 10,
+    "road": "",
+    "kmFromRadarPeak": 1.17,
+    "radarHailInches": 1.87,
+    "time": "2024-06-04T19:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  }
+ ]
+}
