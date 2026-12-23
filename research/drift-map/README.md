@@ -7,7 +7,7 @@ decide whether a road is safe: the state 511 sites and the NWS do.
 Python 3.11+ on Windows or Linux:
 ```
 pip install -r requirements.txt
-python run.py --states IA NE MN SD KS --box -97.6 40.0 -91.6 44.2 --start 2026-12-23T06 --end 2026-12-24T12
+python run.py --states IA NE MN SD KS --box -97.6 40.0 -91.6 44.2 --start 2026-12-23T12 --end 2026-12-24T12
 python -m pytest            # tests, no internet needed
 python verify_cases.py      # replays three past blizzards (about 1 GB of downloads)
 ```

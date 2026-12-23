@@ -1,5 +1,5 @@
 """Makes the drift map. Example:
-    python run.py --states IA NE MN SD KS --box -97.6 40.0 -91.6 44.2 --start 2026-12-23T06 --end 2026-12-24T12
+    python run.py --states IA NE MN SD KS --box -97.6 40.0 -91.6 44.2 --start 2026-12-23T12 --end 2026-12-24T12
 Times are UTC. Without --cycle it uses the newest complete HRRR run."""
 from __future__ import annotations
 
