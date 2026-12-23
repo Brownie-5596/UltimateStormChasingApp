@@ -83,6 +83,28 @@ final class NWSAlertsLayerTests: XCTestCase {
         XCTAssertNotNil(MapAlertCoverage.states(box: nil, wholeUS: true, extraArea: false))
     }
 
+    func testEveryWinterTypeHasItsOwnColorAndLayer() {
+        let warnings = ["Blizzard Warning", "Winter Storm Warning", "Ice Storm Warning", "Snow Squall Warning", "Extreme Cold Warning",
+                        "Wind Chill Warning", "High Wind Warning", "Lake Effect Snow Warning", "Dust Storm Warning"]
+        let advisories = ["Winter Weather Advisory", "Cold Weather Advisory", "Wind Chill Advisory", "Wind Advisory", "Freezing Fog Advisory",
+                          "Freezing Rain Advisory", "Lake Effect Snow Advisory"]
+        for e in warnings { XCTAssertEqual(NWSAlertCategory.of(event: e), .warning, e) }
+        for e in advisories { XCTAssertEqual(NWSAlertCategory.of(event: e), .advisory, e) }
+        for e in warnings + advisories + ["Winter Storm Watch", "Extreme Cold Watch", "Wind Chill Watch", "Special Weather Statement"] {
+            XCTAssertNotNil(NWSHazardColors.table[e], e)
+        }
+        XCTAssertGreaterThan(NWSAlertsLayer.priority("Blizzard Warning"), NWSAlertsLayer.priority("Winter Storm Warning"))
+    }
+
+    func testTodayIsJudgedInTheSameTimeZoneAsTheTimes() {
+        var a = WeatherAlert(id: "t", event: "Blizzard Warning")
+        a.ends = ISO8601DateFormatter().date(from: "2026-12-24T12:00:00Z")   // 6 AM CST Thursday
+        let central = TimeZone(identifier: "America/Chicago")!
+        // 7 PM CST Wednesday is already Thursday in UTC.
+        let now = ISO8601DateFormatter().date(from: "2026-12-24T01:00:00Z")!
+        XCTAssertEqual(NWSAlertTimes.text(a, now: now, timeZone: central), "Until 6:00 AM Thu")
+    }
+
     func testTimes() {
         var a = WeatherAlert(id: "t", event: "Blizzard Warning")
         let now = Date(timeIntervalSince1970: 1_800_000_000)

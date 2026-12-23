@@ -16,6 +16,12 @@ public struct GeoBox: Codable, Hashable, Sendable {
                       north: center.lat + latSpan / 2, east: center.lon + lonSpan / 2)
     }
 
+    /// The middle of the wall's half-degree square: pictures are kept per square, so they must all be centered on the
+    /// same spot, or the "you are here" dot lands in the wrong place once you've moved.
+    public static func gridCenter(_ p: GeoPoint) -> GeoPoint {
+        GeoPoint(lat: (p.lat * 2).rounded() / 2, lon: (p.lon * 2).rounded() / 2)
+    }
+
     /// Where a point falls in the box as fractions (0,0 = top-left), for drawing "you are here".
     public func fraction(of p: GeoPoint) -> (x: Double, y: Double) {
         ((p.lon - west) / (east - west), (north - p.lat) / (north - south))
@@ -108,11 +114,35 @@ public enum PanelLayout {
         return max(1, min(4, Int(width / tile)))
     }
 
-    /// Auto mode: Night after dusk, Winter from November to March, Planning before 1 PM, else On the road.
+    /// Auto mode: Winter from November to March (day and night: the night panels are for thunderstorms), Night after
+    /// dusk the rest of the year, Planning before 1 PM, else On the road.
     public static func autoMode(sunAltitude: Double, month: Int, localHour: Int) -> DashboardMode {
-        if sunAltitude < -6 { return .night }
         if month >= 11 || month <= 3 { return .winter }
+        if sunAltitude < -6 { return .night }
         return localHour < 13 ? .planning : .road
+    }
+}
+
+/// When a Winter Storm Severity Index map was issued and what it covers.
+public struct WSSITimes: Codable, Hashable, Sendable {
+    public var issued: Date
+    public var start: Date?
+    public var end: Date?
+
+    /// How the picture on screen goes with the times: they're separate downloads.
+    public enum PictureMatch: Equatable, Sendable {
+        case matches
+        /// The picture is from before the latest issue (or before the times were checked): never label it with them.
+        case pictureOlder
+        /// The picture is newer than the times, so its issue time isn't known.
+        case timesOlder
+    }
+
+    /// Both download together; more than 5 minutes apart they may belong to different issues.
+    public static func match(pictureAt: Date, timesAt: Date, issued: Date?, slack: TimeInterval = 5 * 60) -> PictureMatch {
+        if let issued, pictureAt < issued { return .pictureOlder }
+        let gap = pictureAt.timeIntervalSince(timesAt)
+        return gap < -slack ? .pictureOlder : (gap > slack ? .timesOlder : .matches)
     }
 }
 
@@ -214,9 +244,35 @@ public enum PanelSources {
     /// Layer ids: 1–4 overall impact day 1, 2, 3, days 1–3; 24–27 blowing snow day 1, 2, 3, days 1–3.
     public static let wssiLayers: [(id: Int, title: String)] = [
         (1, "Overall, day 1"), (2, "Overall, day 2"), (3, "Overall, day 3"), (4, "Overall, days 1–3"),
-        (24, "Blowing snow, day 1"), (25, "Blowing snow, day 2"), (27, "Blowing snow, days 1–3"),
+        (24, "Blowing snow, day 1"), (25, "Blowing snow, day 2"), (26, "Blowing snow, day 3"), (27, "Blowing snow, days 1–3"),
         (6, "Snow amount, day 1"), (16, "Ice, day 1"),
     ]
+
+    /// When the index was issued and the hours it covers (a small question to the same server).
+    public static func wssiTimesURL(layer: Int) -> URL {
+        var c = URLComponents(string: "https://mapservices.weather.noaa.gov/vector/rest/services/outlooks/wpc_wssi/MapServer/\(layer)/query")!
+        c.queryItems = [
+            URLQueryItem(name: "where", value: "1=1"), URLQueryItem(name: "outFields", value: "issue_time,start_time,end_time"),
+            URLQueryItem(name: "returnDistinctValues", value: "true"), URLQueryItem(name: "returnGeometry", value: "false"),
+            URLQueryItem(name: "f", value: "json"),
+        ]
+        return c.url!
+    }
+
+    /// `{"features":[{"attributes":{"issue_time":"00Z 2026/12/23",…}}]}`. nil when nothing is outlooked.
+    public static func parseWSSITimes(_ data: Data) throws -> WSSITimes? {
+        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let features = root["features"] as? [[String: Any]] else { throw DashboardParseError.format("winter severity times") }
+        func date(_ a: [String: Any], _ key: String) -> Date? {
+            (a[key] as? String).flatMap { DashboardDates.utc($0, format: "HH'Z' yyyy/MM/dd") }
+        }
+        let all = features.compactMap { $0["attributes"] as? [String: Any] }.compactMap { a in
+            date(a, "issue_time").map { WSSITimes(issued: $0, start: date(a, "start_time"), end: date(a, "end_time")) }
+        }
+        // Areas without a readable date must not read as "no winter impacts".
+        if all.isEmpty, !features.isEmpty { throw DashboardParseError.format("winter severity times") }
+        return all.max { $0.issued < $1.issued }
+    }
 
     /// The index's colored areas only (transparent), drawn over a RealEarth map of the same box.
     public static func wssiOverlay(layer: Int, box: GeoBox, width: Int, height: Int) -> URL {

@@ -110,8 +110,14 @@ struct RadioView: View {
                     Text(model.monitoring ? "Monitoring" : "Off")
                         .font(.title2.bold())
                     Text("Profile: \(model.profile.name)").font(.subheadline)
-                    if let t = model.lastAlertPoll {
-                        Text("Alerts checked \(t.ago)").font(.caption).foregroundStyle(.secondary)
+                    // The last time alerts really arrived, not the last try.
+                    if let t = model.sourceStatus["NWS alerts"]?.lastSuccess {
+                        Text(model.alertProblem == nil ? "Alerts checked \(t.ago)" : "Last N W S alerts: \(t.ago)")
+                            .font(.caption).foregroundStyle(model.alertProblem == nil ? Color.secondary : Color.orange)
+                    }
+                    if model.monitoring, let p = model.alertProblem {
+                        Text(p.text + (model.alertSource == .backup ? " Backup: storm warnings only, no new winter alerts." : ""))
+                            .font(.caption).foregroundStyle(.orange)
                     }
                 }
                 Spacer()

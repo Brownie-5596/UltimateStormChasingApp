@@ -282,7 +282,7 @@ final class RadioPlusCenter: ObservableObject {
         }
         surfaceObs = obs
         sourceStatus["Ground blizzard"] = "\(obs.filter { Geo.distanceMiles(you, $0.point) <= miles }.count) stations within \(Int(miles)) mi"
-            + (failed > 0 ? " · \(failed) networks didn't answer" : "") + " · just now"
+            + (failed > 0 ? " · \(failed) networks didn't answer" : "") + " · checked \(now.formatted(date: .omitted, time: .shortened))"
         var out: [Announcement] = []
         if let ann = snow.update(obs: obs, you: you, heading: dirHeading, now: now, announcer: a, options: s.blowingSnow, compass: compass) {
             out.append(ann)
@@ -290,7 +290,11 @@ final class RadioPlusCenter: ObservableObject {
         if s.blowingSnow.useWSSI {
             var best: WSSI.Result?
             var ahead = false
-            if let d = try? await fetcher.get(WSSI.pointURL(you), headers: Self.headers), let r = try? WSSI.parse(d) { best = r }
+            var answered = false
+            if let d = try? await fetcher.get(WSSI.pointURL(you), headers: Self.headers), let r = try? WSSI.parse(d) {
+                best = r
+                answered = true
+            }
             if let h = heading {
                 let p = Geo.destination(from: you, bearingDegrees: h, miles: 25)
                 if let d = try? await fetcher.get(WSSI.pointURL(p), headers: Self.headers), let r = try? WSSI.parse(d),
@@ -299,8 +303,11 @@ final class RadioPlusCenter: ObservableObject {
                     ahead = true
                 }
             }
-            sourceStatus["WSSI"] = "Blowing snow impact: \((best?.impact ?? WSSIImpact.none).label)"
-            if let ann = snow.update(wssi: best, ahead: ahead, now: now, announcer: a, options: s.blowingSnow) { out.append(ann) }
+            // No answer isn't "no impact".
+            let checked = now.formatted(date: .omitted, time: .shortened)
+            sourceStatus["WSSI"] = answered || best != nil ? "Blowing snow impact: \((best?.impact ?? WSSIImpact.none).label) · checked \(checked)"
+                : "Didn't answer at \(checked)"
+            if answered || best != nil, let ann = snow.update(wssi: best, ahead: ahead, now: now, announcer: a, options: s.blowingSnow) { out.append(ann) }
         }
         model.deliverFromModule(out)
     }

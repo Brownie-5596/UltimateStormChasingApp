@@ -180,36 +180,46 @@ public struct DrivingAlert: Identifiable, Hashable, Sendable {
     }
 }
 
-/// Keeps driving alerts from repeating: each thing is announced once per `repeatAfter`, and at most one spoken
-/// alert every `spacing` seconds.
+/// Keeps driving alerts from repeating: each thing is shown once and spoken once per `repeatAfter`, with at most one
+/// spoken every `spacing` seconds (safety alerts, priority 3, don't wait for that). Whatever has to wait (another alert goes first, or a warning is being read) stays
+/// waiting for as long as it's still ahead of you, instead of being lost.
 public struct DrivingAlertGate: Sendable {
     public var repeatAfter: TimeInterval
     public var spacing: TimeInterval
+    /// A banner stays at least this long before another of the same or lower priority replaces it.
+    public var hold: TimeInterval
     public private(set) var lastShown: [String: Date] = [:]
+    public private(set) var lastSaid: [String: Date] = [:]
     public private(set) var lastSpoken: Date?
+    private var banner: (priority: Int, at: Date)?
 
-    public init(repeatAfter: TimeInterval = 15 * 60, spacing: TimeInterval = 15) {
+    public init(repeatAfter: TimeInterval = 15 * 60, spacing: TimeInterval = 15, hold: TimeInterval = 6) {
         self.repeatAfter = repeatAfter
         self.spacing = spacing
+        self.hold = hold
     }
 
-    /// The alerts that are new now, most important and nearest first. Marks them shown.
-    public mutating func admit(_ alerts: [DrivingAlert], now: Date) -> [DrivingAlert] {
+    /// What to show and what to say now, given everything ahead: the most important and nearest first. `mayTalk` is
+    /// false while the radio is reading anything, while snoozed, or when spoken driving alerts are off.
+    public mutating func next(_ alerts: [DrivingAlert], now: Date, mayTalk: Bool) -> (show: DrivingAlert?, say: DrivingAlert?) {
         lastShown = lastShown.filter { now.timeIntervalSince($0.value) < repeatAfter }
-        var seen = Set<String>()
-        let fresh = alerts.filter { a in
-            guard lastShown[a.id] == nil, !seen.contains(a.id) else { return false }
-            seen.insert(a.id)
-            return true
-        }.sorted { ($0.priority, -$0.miles) > ($1.priority, -$1.miles) }
-        for a in fresh { lastShown[a.id] = now }
-        return fresh
-    }
-
-    /// May something be spoken now? (Marks it spoken when true.)
-    public mutating func maySpeak(now: Date) -> Bool {
-        if let last = lastSpoken, now.timeIntervalSince(last) < spacing { return false }
-        lastSpoken = now
-        return true
+        lastSaid = lastSaid.filter { now.timeIntervalSince($0.value) < repeatAfter }
+        let sorted = alerts.sorted { ($0.priority, -$0.miles) > ($1.priority, -$1.miles) }
+        var show = sorted.first { lastShown[$0.id] == nil }
+        if let s = show, let b = banner, now.timeIntervalSince(b.at) < hold, s.priority <= b.priority { show = nil }
+        if let s = show {
+            lastShown[s.id] = now
+            banner = (s.priority, now)
+        }
+        var say: DrivingAlert?
+        if mayTalk {
+            let quiet = lastSpoken.map { now.timeIntervalSince($0) >= spacing } ?? true
+            say = sorted.first { $0.speak && lastSaid[$0.id] == nil && (quiet || $0.priority >= 3) }
+            if let a = say {
+                lastSaid[a.id] = now
+                lastSpoken = now
+            }
+        }
+        return (show, say)
     }
 }

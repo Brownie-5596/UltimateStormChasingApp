@@ -80,6 +80,8 @@ struct LayeredImageView: View {
     private var held: Bool { layers.contains { store.heldByDataSaver($0) } }
     private var loading: Bool { layers.contains { store.loading.contains($0.id) } }
     private var error: String? { layers.compactMap { store.errors[$0.id] }.first }
+    /// A layer that carries the weather isn't there, so the picture alone would look like "nothing going on".
+    private var missingData: Bool { layers.contains { $0.isData && store.images[$0.id] == nil } }
     private var loaded: [UIImage] { layers.compactMap { store.images[$0.id]?.value } }
 
     var body: some View {
@@ -90,7 +92,7 @@ struct LayeredImageView: View {
                     ZStack {
                         ForEach(Array(layers.enumerated()), id: \.offset) { _, layer in
                             if let img = store.images[layer.id]?.value {
-                                Image(uiImage: img).resizable().scaledToFit()
+                                Image(uiImage: img).resizable().scaledToFit().opacity(layer.opacity)
                             }
                         }
                         if let m = marker {
@@ -106,7 +108,12 @@ struct LayeredImageView: View {
                 Spacer()
                 HStack {
                     if loading { ProgressView().tint(.white) }
-                    if let error, loaded.isEmpty {
+                    if missingData, !loaded.isEmpty, !loading {
+                        Label("Weather layer not loaded" + (error.map { ": \($0)" } ?? "") + ". This is only the background map.",
+                              systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption.weight(.semibold)).foregroundStyle(.black)
+                            .padding(6).background(RoundedRectangle(cornerRadius: 6).fill(Color.orange))
+                    } else if let error, loaded.isEmpty {
                         Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.white)
                     }
                     Spacer()

@@ -258,9 +258,12 @@ struct BigTextBoard: View {
 
     private func readouts(now: Date) -> [GlanceReadout] {
         let near = store.nearestObs(count: 1).first
-        let kin = store.bestKinematics?.summary
+        // These boxes have no room for an age, so without a recent copy they're left out.
+        let oldRadar = store.radarProfile != nil && now.timeIntervalSince(store.vwp?.value.time ?? now) > 3600
+        let oldStorms = now.timeIntervalSince(store.storms?.fetchedAt ?? now) > 20 * 60
+        let kin = oldRadar ? store.currentModelSounding?.windProfile.summary : store.bestKinematics?.summary
         let sb = store.currentModelSounding.flatMap { ParcelMath.indices($0).parcel(.surface)?.cape }
-        let cells = store.storms?.value.cells ?? []
+        let cells = oldStorms ? [] : store.storms?.value.cells ?? []
         let top = store.region.flatMap { ProbSevere.nearby(cells, to: $0.point, within: 60).first }
         let sunset = store.region.flatMap { SunTimes.nextSunset(after: now, at: $0.point, timeZone: store.timeZone) }
         let wait = LightningSafety.remaining(since: store.lastStrike, minutes: store.settings.lightningMinutes, now: now)
