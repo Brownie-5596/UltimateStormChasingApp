@@ -37,3 +37,12 @@
 - **How sure:** medium.
 - **What I did:** sent the file and said so in the storm test issue.
 - **To change it:** the branch can be built again at any time.
+
+## L-5: What a post about a reopened road may do
+- **Question:** The PC program still misreads some posts as "reopened" (4 of 27 real posts it hadn't seen). Should a trusted agency's post be able to show a road as open?
+- **Options:** (a) yes, with better wording rules; (b) show it as "a post says", and keep the closure until the state 511 feed drops it or it ages out.
+- **What I picked, and why:** (b). A road wrongly shown as open can strand you; a road shown closed a little too long only costs a look at 511.
+- **Assumptions:** you can check 511 when a post says a road reopened.
+- **How sure:** high.
+- **What I did:** asked for it in PR #61. A reopening on its own is never spoken or sent to your phone.
+- **To change it:** ask a session to let official posts clear a closure.
