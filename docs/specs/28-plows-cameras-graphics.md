@@ -38,3 +38,6 @@ No state publishes it, so it's worked out from plow positions. A missed pass is 
 ## Status
 App side built. Package tests pass, and the plow feeds were read live from all five states. Nothing has been tried on
 an iPad yet.
+
+The PC recorder and graphics pings are merged (#70). Checked live during the storm: 27 of 27 passes checked by hand had
+the right road and direction. No graphics ping has gone out for real yet.
