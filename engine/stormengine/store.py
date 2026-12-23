@@ -109,7 +109,7 @@ class Store:
 
     def save(self) -> None:
         try:
-            write_json_atomic(self.items_path, [i.to_feed() for i in self.recent()])
+            write_json_atomic(self.items_path, [i.to_store() for i in self.recent()])
             write_json_atomic(self.state_path, self.state)
         except OSError as e:
             log.warning("Couldn't save engine state: %s", e)

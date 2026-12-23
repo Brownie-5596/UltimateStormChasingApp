@@ -7,6 +7,8 @@
   test-ping    send a test ping to the phone
   ping         send a ping (for other tools): --title "…" [--message "…"] [--type first-storm] [--priority 4]
   phone-setup  print what to type into the ntfy app and the iPad app
+  check-sources  test every link in the source lists (slowly) and say which are dead, renamed or long silent
+  x-list       print the confirmed X accounts to add to your X List
   stop         stop a running engine
 """
 from __future__ import annotations
@@ -211,19 +213,22 @@ iPhone (pings):
      Server: {'leave the default' if server == 'https://ntfy.sh' else server}
   3. Allow notifications, and allow "Time Sensitive" notifications in Settings > Notifications > ntfy.
 
-iPad app (Settings > Chasing > Background engine), once the app supports it:
-  Feed topic:     {cfg.secret('NTFY_FEED_TOPIC') or '(not set)'}
-  Position topic: {cfg.secret('NTFY_POSITION_TOPIC') or '(not set)'}
-  ntfy server:    {server}
+iPad app (Settings > Chasing > Background engine):
+  Address:      https://<this PC's Tailscale name>/feeds   (README, "Read the feed over Tailscale")
+  App key:      {cfg.secret('ENGINE_APP_KEY') or '(not set: run setup)'}
+  Backup topic: {cfg.secret('NTFY_FEED_TOPIC') or '(not set)'}
+  ntfy server:  {server}
 
-Keep these names private: anyone who knows one can read it.
+Keep these private: with the key someone could read your engine's feed, with a topic name your reports.
 """)
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="stormengine", description="Storm chase background engine")
     p.add_argument("command", nargs="?", default="run",
-                   choices=["run", "login", "init", "check", "test-ping", "ping", "phone-setup", "stop", "version"])
+                   choices=["run", "login", "init", "check", "test-ping", "ping", "phone-setup", "check-sources", "x-list", "stop",
+                            "version"])
+    p.add_argument("--state", action="append", default=[], help="check-sources / x-list: only this state")
     p.add_argument("--no-page", action="store_true", help="don't open the status page in a browser")
     p.add_argument("--title", default="")
     p.add_argument("--message", default="")
@@ -240,6 +245,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "stop":
         return stop_engine()
+    if args.command == "check-sources":
+        from .check_sources import run as check_lists
+        return asyncio.run(check_lists([s.upper() for s in args.state]))
+    if args.command == "x-list":
+        from .registry import SourceRegistry
+        for e in SourceRegistry.load().x_handles([s.upper() for s in args.state]):
+            print(f"@{(e.key or '').split(':', 1)[-1]:<20} {e.name}, {e.state}")
+        return 0
     if args.command == "phone-setup":
         phone_setup()
         return 0

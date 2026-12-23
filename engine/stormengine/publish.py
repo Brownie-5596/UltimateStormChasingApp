@@ -12,7 +12,7 @@ import logging
 import shutil
 import time as _time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .ntfy import Ntfy
 from .pings import NtfyBudget
@@ -79,9 +79,12 @@ class Publisher:
         self.last_status_ntfy = 0.0
         self.sent_messages = 0
         self.skipped_for_budget = 0
+        self.on_write: Callable[[str, list[dict[str, Any]]], None] | None = None   # the engine's "what's new" log
 
     # ---- files ----
     def write_feed(self, feed: str, items: list[dict[str, Any]]) -> None:
+        if self.on_write:
+            self.on_write(feed, items)
         if not self.cfg.get("file", True):
             return
         path = self.dir / f"{feed}.json"

@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from typing import Any, Iterator
 
 from ..models import Item
-from ..util import clean_text, parse_iso, utcnow
+from ..util import clean_text, iso, parse_iso, utcnow
 from .base import SiteWarning, Source, SourceProblem, register
 
 log = logging.getLogger("engine.x")
@@ -49,10 +49,12 @@ DOM_SCRIPT = """
 
 
 def _walk(obj: Any) -> Iterator[dict[str, Any]]:
+    """Every object, except the posts inside a repost or a quote (those are read together with it)."""
     if isinstance(obj, dict):
         yield obj
-        for v in obj.values():
-            yield from _walk(v)
+        for k, v in obj.items():
+            if k not in ("retweeted_status_result", "quoted_status_result"):
+                yield from _walk(v)
     elif isinstance(obj, list):
         for v in obj:
             yield from _walk(v)
@@ -70,6 +72,9 @@ def _tweet_from(node: dict[str, Any]) -> dict[str, Any] | None:
     if isinstance(rt, dict):  # a repost: use the original post
         inner = _tweet_from(rt)
         if inner:
+            by = ((node.get("core") or {}).get("user_results") or {}).get("result") or {}
+            inner["reposted_by"] = (by.get("core") or {}).get("name") or (by.get("legacy") or {}).get("name") or \
+                (by.get("core") or {}).get("screen_name") or (by.get("legacy") or {}).get("screen_name") or "a repost"
             return inner
     note = (((node.get("note_tweet") or {}).get("note_tweet_results") or {}).get("result") or {}).get("text")
     text = note or legacy.get("full_text") or ""
@@ -91,8 +96,21 @@ def _tweet_from(node: dict[str, Any]) -> dict[str, Any] | None:
         posted = datetime.strptime(legacy.get("created_at", ""), "%a %b %d %H:%M:%S %z %Y").astimezone(timezone.utc)
     except ValueError:
         posted = None
+    quoted = node.get("quoted_status_result")
+    q = _tweet_from(quoted["result"]) if isinstance(quoted, dict) and isinstance(quoted.get("result"), dict) else None
     return {"id": str(node["rest_id"]), "text": text, "handle": handle, "name": name, "posted": posted,
-            "photo": "photo" in types, "video": bool(types & {"video", "animated_gif"})}
+            "photo": "photo" in types, "video": bool(types & {"video", "animated_gif"}),
+            "media": [m for m in (media_made(x) for x in media if isinstance(x, dict)) if m],
+            "quotes": {"handle": q["handle"], "id": q["id"], "posted": q["posted"]} if q else None}
+
+
+def media_made(m: dict[str, Any]) -> dict[str, str] | None:
+    """X's photo and video numbers hold the moment they were uploaded, so a reused old photo shows its real age."""
+    mid = str(m.get("id_str") or "")
+    if not mid.isdigit() or len(mid) < 17:
+        return None
+    made = datetime.fromtimestamp(((int(mid) >> 22) + 1288834974657) / 1000, tz=timezone.utc)
+    return {"id": f"x:{mid}", "made": iso(made) or ""}
 
 
 def parse_timeline(payloads: list[Any]) -> list[dict[str, Any]]:
@@ -102,13 +120,13 @@ def parse_timeline(payloads: list[Any]) -> list[dict[str, Any]]:
         for node in _walk(p):
             if node.get("__typename") in ("Tweet", "TweetWithVisibilityResults"):
                 t = _tweet_from(node)
-                if t and t["id"] not in seen:
+                if t and (t["id"] not in seen or seen[t["id"]].get("reposted_by") and not t.get("reposted_by")):
                     seen[t["id"]] = t
     return sorted(seen.values(), key=lambda t: t["posted"] or utcnow(), reverse=True)
 
 
 def parse_dom(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    out = []
+    out: list[dict[str, Any]] = []
     for r in rows or []:
         href = r.get("href") or ""
         m = re.search(r"/([A-Za-z0-9_]{1,30})/status/(\d+)", href)
@@ -118,8 +136,13 @@ def parse_dom(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         name = user_lines[0] if user_lines else m.group(1)
         out.append({"id": m.group(2), "text": r.get("text") or "", "handle": m.group(1), "name": name,
                     "posted": parse_iso(r.get("datetime")), "photo": bool(r.get("photos")),
-                    "video": bool(r.get("video"))})
+                    "video": bool(r.get("video")), "reposted_by": _reposter(r.get("social"))})
     return out
+
+
+def _reposter(social: str | None) -> str | None:
+    m = re.match(r"(.+?)\s+(?:reposted|retweeted)\b", (social or "").strip(), re.IGNORECASE)
+    return m.group(1).strip() if m else None
 
 
 def check_page(url: str, body_text: str, statuses: list[int], posts_found: int = 0) -> None:
@@ -208,9 +231,17 @@ class XWebSource(Source):
         for p in posts:
             if not p["text"].strip() and not (p["photo"] or p["video"]):
                 continue
+            q = p.get("quotes")
+            listed = self.engine.trust.registry.find(f"x:{p['handle'].lower()}") if p["handle"] else None
+            hide = bool(p.get("reposted_by")) and not listed   # a repost of someone who may be a private person
             items.append(Item(
-                id=f"x:{p['id']}", source=p["name"] or p["handle"], source_kind="x", source_id=self.id,
+                id=f"x:{p['id']}", source="A post on X" if hide else p["name"] or p["handle"], source_kind="x", source_id=self.id,
                 text=clean_text(p["text"]), posted_at=p["posted"] or now, fetched_at=now,
-                url=f"https://x.com/{p['handle'] or 'i'}/status/{p['id']}", author=f"@{p['handle']}" if p["handle"] else None,
+                url=f"https://x.com/{'i' if hide else p['handle'] or 'i'}/status/{p['id']}",
+                author=f"@{p['handle']}" if p["handle"] and not hide else None,
+                reposted_by=p.get("reposted_by"), media=p.get("media") or [],
+                source_key=f"x:post-{p['id']}" if hide else None,
+                origin={"key": f"x:{q['handle'].lower()}", "url": f"https://x.com/i/status/{q['id']}",
+                        "postedAt": iso(q["posted"])} if q else None,
                 has_photo=p["photo"], has_video=p["video"], time_approximate=p["posted"] is None))
         return items

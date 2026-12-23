@@ -1,0 +1,272 @@
+"""Reads a post for what matters on a chase: roads (closed, blocked, no travel, water, power lines, reopened),
+storm damage, rescues and power outages. Plain word rules, no guessing: a post that says none of it gets nothing.
+
+`read(text)` → Findings. "County offices closed", planned construction and "no damage reported" don't count.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
+# ---- roads -------------------------------------------------------------------------------------------------
+
+STATE_WORDS = {"nd": "ND", "sd": "SD", "ne": "NE", "neb": "NE", "nebr": "NE", "nebraska": "NE", "north dakota": "ND",
+               "south dakota": "SD", "mn": "MN", "minnesota": "MN", "ia": "IA", "iowa": "IA", "ks": "KS", "kansas": "KS",
+               "k": "KS", "n": "NE"}
+_NUM = r"(\d{1,3}[A-Z]?)\b(?!\s*(?:st|nd|rd|th|mph|miles?|inch|am|pm|%|:\d)\b)"
+ROUTES = [
+    ("I", re.compile(r"\b(?:I|Interstate)[\s\-]*" + _NUM, re.I)),
+    ("US", re.compile(r"\bU\.?\s?S\.?[\s\-]*(?:Highway|Hwy\.?|Route|Rte\.?)?[\s\-]*" + _NUM, re.I)),
+    ("CR", re.compile(r"\b(?:County\s+(?:Road|Rd\.?|Highway|Hwy\.?)|Co\.?\s+(?:Rd\.?|Road|Hwy\.?)|CR|CSAH)[\s\-]*#?" + _NUM, re.I)),
+    ("ST", re.compile(r"\b(North Dakota|South Dakota|Nebraska|Minnesota|Iowa|Kansas|Nebr?\.?|State)\s+(?:Highway|Hwy\.?|Route)[\s\-]*"
+                      + _NUM, re.I)),
+    ("SC", re.compile(r"\b(ND|SD|NE|MN|IA|KS)[\s\-]+(?:Highway\s+|Hwy\.?\s+)?" + _NUM)),
+    ("SC", re.compile(r"\b(N|K)-" + _NUM)),
+    ("HWY", re.compile(r"\b(?:Highway|Hwy\.?|Route|Rte\.?)[\s\-]*" + _NUM, re.I)),
+]
+
+ROAD = (r"(?:(?:inter)?state\s+\d+|interstates?|i-?\s?\d+|u\.?s\.?[\s\-]*\d+|highways?|hwys?\.?|roads?|roadways?|streets?|avenues?|"
+        r"bridges?|underpass|overpass|viaduct|exits?|ramps?|lanes?|intersection|county road|cr\s?\d+|"
+        r"(?:nd|sd|ne|mn|ia|ks|n|k)-\d+|eastbound|westbound|northbound|southbound)")
+_REOPEN = re.compile(
+    r"\b(re-?open(?:ed|s|ing)?|(?:now|back|fully)\s+open|open\s+(?:again|to\s+(?:all\s+)?traffic)|all\s+lanes\s+(?:are\s+)?open|"
+    r"clos(?:ure|ures)\s+(?:has|have)\s+(?:been\s+)?(?:lifted|ended)|clos(?:ure|ures)\s+lifted|"
+    r"no[\s-]travel\s+advis(?:ed|ory|ories)[^.!\n]{0,60}\b(?:lifted|removed|cancell?ed|expired|ended)|"
+    r"(?:lifted|removed)\s+(?:the\s+)?no[\s-]travel)\b", re.I)
+_NOT_REOPEN = re.compile(r"\b(?:until|before|when|once|not|will|expected to|hopes? to|to be)\b[^.!\n]{0,40}$", re.I)
+_NO_TRAVEL = re.compile(r"\b(no\s+(?:unnecessary\s+)?travel(?:\s+(?:is\s+)?advis(?:ed|ory|ories))?|travel\s+(?:is\s+)?(?:not\s+(?:advised|recommended)|prohibited)|"
+                        r"no[\s-]travel\s+advisor(?:y|ies))\b", re.I)
+_CLOSED_WORD = r"(?:clos(?:ed|es|ure|ures|ing)|shut\s*down|impassable|barricaded)"
+_CLOSED = [re.compile(rf"\b{ROAD}\b[^.!?\n]{{0,90}}?\b{_CLOSED_WORD}\b", re.I),
+           re.compile(rf"\b{_CLOSED_WORD}\b[^.!?\n]{{0,60}}?\b{ROAD}\b", re.I)]
+_BLOCKED = [re.compile(rf"\b{ROAD}\b[^.!?\n]{{0,80}}?\b(?:blocked|blocking)\b", re.I),
+            re.compile(rf"\bblock(?:ed|ing)\b[^.!?\n]{{0,60}}?\b{ROAD}\b", re.I)]
+_WATER = re.compile(r"\b(?:water|flood(?:ed|ing|waters?)?)\b[^.!?\n]{0,40}?\b(?:over|across|covering|on)\b[^.!?\n]{0,25}?\b"
+                    + ROAD + r"\b|\b" + ROAD + r"\b[^.!?\n]{0,30}?\b(?:flooded|under\s+water|washed\s+out)\b", re.I)
+_LINES_ROAD = re.compile(r"\b(?:power\s*)?(?:lines?|wires?|poles?)\b[^.!?\n]{0,45}?\b(?:across|over|on|in|blocking)\b"
+                         r"[^.!?\n]{0,25}?\b" + ROAD + r"\b", re.I)
+_LINES_POWER = re.compile(r"\b(?:power|utility|electric(?:al)?|live|downed)\s*(?:lines?|wires?|poles?)\b|\b(?:lines?|wires?|poles?)\s+down\b", re.I)
+_PLANNED = re.compile(r"\b(construction|road\s*work|roadwork|resurfac|pav(?:e|ing)|chip\s*seal|maintenance|mainten|utility\s+work|"
+                      r"parade|repairs?\s+(?:begin|start|will)|bridge\s+replacement|project|detour\s+begins|marathon|"
+                      r"will\s+(?:be\s+)?clos(?:e|ed)|clos(?:es?|ures?|ing)\s+(?:starts?|begins?)|construction|crews\s+work|to\s+close\s+(?:on\s+)?(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b", re.I)
+# Only part of the road: lanes, a ramp or an exit.
+_PARTLY = re.compile(r"\b(?:lanes?|ramps?|exits?|shoulders?)\b[^.!?\n]{0,40}?\bclos|\bclos(?:ed|es|ing|ure|ures)\b[^.!?\n]{0,30}?\b(?:lanes?|ramps?|exits?|"
+                     r"shoulders?)\b|\bpart(?:ly|ially)\s+(?:closed|blocked)", re.I)
+# Told afterwards: the road isn't closed any more.
+_WAS_CLOSED = re.compile(r"\b(?:was|were|had\s+been)\s+closed\b[^.!?\n]{0,140}\bfor\s+(?:\w+\s+){0,3}(?:hours?|minutes?)|"
+                         r"\b(?:was|were)\s+(?:briefly\s+)?closed\b[^.!?\n]{0,60}\bfor\s+(?:nearly|about|almost)|\bbrief(?:ly)?\b[^.!?\n]{0,40}\bclos|"
+                         r"\bdespite\b[^.!?\n]{0,40}\bclosed\b|\bcited\s+for\b|\bclosed\s+(?:a\s+portion|part)\s+of\b|\bmonths?\s+ago\b", re.I)
+_NOT_ROADS = re.compile(r"\b(?:offices?|schools?|courthouse|library|libraries|landfill|building|business(?:es)?|stores?|"
+                        r"clinic|city\s+hall|classes|daycare|gym|lobby|banks?|restaurants?|church(?:es)?)\b[^.!?\n]{0,40}?\bclos",
+                        re.I)
+_NEGATED = re.compile(r"\b(?:no|not|isn'?t|aren'?t|without)\s+(?:\w+\s+){0,2}$", re.I)
+_BETWEEN = [re.compile(r"\bbetween\s+(.{2,40}?)\s+and\s+(.{2,40}?)(?=[.,;:!?\n(]|\s+(?:is|are|has|have|was|due|because|will|until|after|as|in\s+both)\b|$)", re.I),
+            re.compile(r"\bfrom\s+(.{2,40}?)\s+(?:to|through)\s+(.{2,40}?)(?=[.,;:!?\n(]|\s+(?:is|are|has|have|was|due|because|will|until|after|as|in\s+both)\b|$)", re.I)]
+
+# ---- damage ------------------------------------------------------------------------------------------------
+
+_WX = re.compile(r"\b(storms?|tornado(?:es)?|twister|winds?|gusts?|hail|derecho|microburst|straight[- ]line|thunderstorms?|blizzard|"
+                 r"ice\s+storm|severe\s+weather|funnel|snow\s+load|mph)\b", re.I)
+_HIT = (r"(?:damag(?:e|ed|es|ing)|destroy(?:ed|s)?|demolish(?:ed)?|flatten(?:ed)?|leveled|collapsed?|ripped|torn|blown|"
+        r"toppled|crushed|shattered|twisted|down(?:ed)?|gone|missing|snapped|uprooted|peeled|lost|broken|hit)")
+_BUILD = (r"(?:homes?|houses?|barns?|sheds?|outbuildings?|buildings?|garages?|grain\s+bins?|bins?|silos?|roofs?|shingles|siding|"
+          r"windows?|farmsteads?|farm|trailers?|mobile\s+homes?|machine\s+shed|church|school|hangars?|irrigation\s+pivots?|pivots?|"
+          r"center\s+pivots?|elevator)")
+
+
+def _pair(a: str, b: str, gap: int = 60) -> re.Pattern[str]:
+    return re.compile(rf"\b{a}\b[^.!?\n]{{0,{gap}}}?\b{b}\b|\b{b}\b[^.!?\n]{{0,{gap}}}?\b{a}\b", re.I)
+
+
+# (kind, pattern, needs a weather word in the post to count)
+DAMAGE = [
+    ("buildings", _pair(_BUILD, _HIT), True),
+    ("trees", re.compile(r"\btree\s+damage\b|\b(?:trees?|limbs?|branches)\b[^.!?\n]{0,30}?\b(?:down(?:ed)?|uprooted|snapped|toppled|fell|fallen|blown)\b|"
+                         r"\b(?:down(?:ed)?|uprooted|snapped|toppled|fallen)\s+(?:\w+\s+){0,2}(?:trees?|limbs?|branches)\b", re.I), False),
+    ("lines", re.compile(r"\bdamag(?:e|es|ed)\s+(?:\w+\s+)?(?:power\s+|utility\s+)(?:lines?|poles?)\b|\b(?:power\s*|utility\s*|electric(?:al)?\s*)(?:lines?|poles?|wires?)\b[^.!?\n]{0,40}?\b(?:down(?:ed)?|snapped|"
+                         r"broken|fallen|across|toppled|arcing)\b|\b(?:down(?:ed)?|snapped|broken|fallen)\s+(?:\w+\s+){0,2}"
+                         r"(?:power\s*|utility\s*)?(?:lines?|poles?|wires?)\b|\b(?:lines?|wires?|poles?)\s+down\b", re.I), False),
+    ("crops", _pair(r"(?:crops?|corn|soybeans?|beans|wheat|beets?|fields?)", r"(?:damag\w*|destroy\w*|flatten\w*|shredded|stripped|wiped\s+out|totaled)"), False),
+    ("vehicles", re.compile(r"\b(?:semis?|semi[- ]trucks?|campers?|rvs?|trucks?|trains?|rail\s*cars?|vehicles?|cars?)\b[^.!?\n]{0,30}?\b"
+                            r"(?:blown\s+(?:over|off)|flipped\s+by|tipped\s+by|overturned\s+by|windshields?|tossed)\b|"
+                            r"\b(?:broken|shattered|smashed)\s+(?:\w+\s+)?windshields?\b", re.I), False),
+    ("injuries", re.compile(r"\b(?:injur(?:ed|ies|y)|fatalit(?:y|ies)|killed|hospitalized)\b", re.I), True),
+]
+_STORM_DID = re.compile(r"\b(?:storms?|tornado(?:es)?|winds?|severe\s+weather|hail|derecho|microburst)\b[^.!?\n]{0,40}?\b(?:caus(?:es?|ed|ing)|leav(?:es?|ing)|"
+                        r"left|did|brought)\b[^.!?\n]{0,30}?\bdamage\b|\b(?:storms?|tornado(?:es)?|winds?|hail)\s+(?:heavily\s+)?damag(?:es|ed)\b", re.I)
+# Stories told later (relief, rebuilding, visits, how-to): true, but not new damage to go and look at.
+_FOLLOW_UP = re.compile(
+    r"\blast\s+(?:week|month|year|summer|spring|fall|winter|mon|tues|wednes|thurs|fri|satur|sun)|\b(?:weeks|months|years)\s+(?:ago|after|later)\b|"
+    r"\bsince\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\b|\bearl(?:y|ier)\s+(?:last|this)\s+month\b|"
+    r"\b(?:grants?|donat\w+|fundrais\w+|relief|volunteers?|insurance|fema|disaster\s+declaration|recovery|rebuil\w+|renovat\w+|documentary|special|"
+    r"anniversary|credits?|survivors?|how\s+to\s+report|tours?|visit(?:s|ed)|governor|senators?|relocat\w+|cancel\w*|grateful|helped\s+rescue|"
+    r"lived\s+here|clean(?:ed|ing)?[\s-]?up|warns?\s+of)\b", re.I)
+_NO_DAMAGE = re.compile(r"\bno\s+(?:\w+\s+){0,3}(?:damage|injuries)\b|\bwithout\s+(?:any\s+)?(?:damage|injur)", re.I)
+_NOT_STORM = re.compile(r"\b(?:structure\s+fire|house\s+fire|garage\s+fire|grass\s+fire|crash|collision|rollover|hit[- ]and[- ]run|"
+                        r"vandal|criminal|burglary|theft|suspect|arrest|dui|gunshots?|shooting|stolen)\b", re.I)
+_FORECAST = re.compile(r"\b(?:(?:storm|wind)?\s*damage|hail|winds?|gusts?|tornado(?:es)?)\b[^.!?\n]{0,25}\b(?:possible|likely|expected|can|could|may|threat|"
+                       r"potential)\b|\b(?:expect|threats?|capable\s+of|possibility\s+of|risk\s+of)\b", re.I)
+SURVEY_PLANNED = re.compile(r"\b(?:survey\s+(?:team|crew)s?|storm\s+survey|damage\s+survey|survey(?:ing)?\s+(?:the\s+)?(?:storm\s+)?damage)\b", re.I)
+SURVEY_RESULT = re.compile(r"\bEF[- ]?[0-5U]\b|\brated\s+(?:an?\s+)?EF|\bpreliminary\s+(?:rating|damage\s+survey)|survey\s+(?:results?|found|"
+                           r"confirm(?:s|ed))|damage\s+survey\s+(?:information|results?|summary)|estimated\s+peak\s+winds?", re.I)
+
+# ---- rescues, outages --------------------------------------------------------------------------------------
+
+_RESCUE = re.compile(r"\b(?:water\s+rescue|rescue\s+(?:crews?|teams?|operation|underway|in\s+progress)|search\s+and\s+rescue|swift\s*water|"
+                     r"(?:people|person|persons?|motorists?|drivers?|occupants?|residents?|travelers?|family|families|someone|victims?|one|two|"
+                     r"three|four|several|multiple)\s+(?:\w+\s+){0,2}(?:trapped|stranded|pinned)|trapped\s+(?:in|inside|under)|"
+                     r"stranded\s+(?:motorists?|drivers?|vehicles?|travelers?|travellers?)|extricat\w+)\b", re.I)
+_RESCUE_OVER = re.compile(r"\b(?:rescued\s+safely|has\s+been\s+(?:rescued|located)|have\s+been\s+(?:rescued|located)|were\s+rescued|was\s+rescued|"
+                          r"search\s+(?:has\s+)?(?:ended|concluded)|all\s+(?:accounted\s+for|safe))\b", re.I)
+_OUTAGE = re.compile(r"\b(?:power|electric(?:al|ity)?)\s+(?:is\s+)?(?:outages?|out\b|off\b)|\boutages?\b|\b(?:customers?|homes?|people|residents)\s+"
+                     r"(?:are\s+|is\s+)?without\s+(?:power|electricity)|\bwithout\s+power\b|\blost\s+power\b", re.I)
+_OUTAGE_OVER = re.compile(r"\b(?:power\s+(?:has\s+been\s+|is\s+(?:now\s+)?(?:back|fully\s+)?\s*|was\s+)?restored|power\s+is\s+back|"
+                          r"outage\s+(?:is\s+)?(?:over|resolved)|all\s+customers\s+(?:have\s+been\s+)?restored)\b", re.I)
+_OUTAGE_NOT = re.compile(r"\b(?:planned|scheduled)\s+(?:power\s+)?outage|\b(?:phone|internet|911|website|water)\s+outage", re.I)
+_STAY_CLEAR = re.compile(r"\b(?:avoid\s+the\s+area|stay\s+(?:out|away|clear)|keep\s+(?:out|away|clear)|area\s+is\s+closed|evacuat\w+|"
+                         r"seek\s+(?:an\s+)?alternate\s+route|gas\s+leak|perimeter)\b", re.I)
+
+
+@dataclass
+class Findings:
+    topics: list[str] = field(default_factory=list)          # road, damage, rescue, outage
+    road: dict[str, Any] | None = None                        # status, route, routeKey, from, to
+    damage: dict[str, Any] | None = None                      # kinds, survey
+    stay_clear: bool = False
+
+
+def routes(text: str, state: str | None = None) -> list[tuple[str, str]]:
+    """Every highway named, in order: [("US 2", "US2"), ("I-29", "I29")]."""
+    found: list[tuple[int, int, str, str]] = []
+    for kind, pat in ROUTES:
+        for m in pat.finditer(text or ""):
+            if any(m.start() < e and s < m.end() for s, e, _, _ in found):
+                continue
+            num = m.group(m.lastindex or 1).upper()
+            if kind == "I":
+                name, key = f"I-{num}", f"I{num}"
+            elif kind == "US":
+                name, key = f"US {num}", f"US{num}"
+            elif kind == "CR":
+                name, key = f"County Road {num}", f"CR{num}"
+            elif kind in ("ST", "SC"):
+                word = m.group(1).lower().rstrip(".")
+                st = STATE_WORDS.get(word) or (state or "")
+                name, key = (f"{st} {num}", f"{st}{num}") if st else (f"Highway {num}", f"HWY{num}")
+            else:
+                name, key = f"Highway {num}", f"HWY{num}"
+            found.append((m.start(), m.end(), name, key))
+    out: list[tuple[str, str]] = []
+    for _, _, name, key in sorted(found):
+        if key not in [k for _, k in out]:
+            out.append((name, key))
+    return out
+
+
+def same_route(a: str | None, b: str | None) -> bool:
+    """"HWY2" (the post only said "Highway 2") matches US2 or ND2; county roads only match county roads."""
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    na, nb = re.sub(r"^[A-Z]+", "", a), re.sub(r"^[A-Z]+", "", b)
+    if na != nb:
+        return False
+    return "HWY" in (a[:3], b[:3]) and not a.startswith("CR") and not b.startswith("CR")
+
+
+def _clean_end(t: str) -> str:
+    t = re.sub(r"\s+", " ", t).strip(" .,-")
+    return re.sub(r"^(?:the\s+|just\s+)?(?:junction\s+(?:of|with)\s+)?", "", t, flags=re.I)[:40]
+
+
+def _any(pats: list[re.Pattern[str]], text: str) -> re.Match[str] | None:
+    return next((m for p in pats for m in [p.search(text)] if m), None)
+
+
+def _road(text: str, state: str | None) -> dict[str, Any] | None:
+    body = _NOT_ROADS.sub(" ", text)
+    status = None
+    reopen = next((m for m in _REOPEN.finditer(body) if not _NOT_REOPEN.search(body[:m.start()])), None)
+    has_road = bool(re.search(rf"\b{ROAD}\b", body, re.I))
+    if reopen and (has_road or "travel" in reopen.group(0).lower()):
+        status = "reopened"
+    elif _NO_TRAVEL.search(body):
+        status = "noTravel"
+        if m := _any(_CLOSED, body):
+            status = "closed" if not _NEGATED.search(body[:m.start()]) and routes(body, state) else status
+    elif (m := _any(_CLOSED, body)) and not re.search(r"\b(?:not|isn'?t|aren'?t|no longer)\s+(?:\w+\s+)?clos", m.group(0), re.I):
+        status = "closed"
+    elif _LINES_ROAD.search(body) and _LINES_POWER.search(body):
+        status = "lines"
+    elif _any(_BLOCKED, body):
+        status = "blocked"
+    elif _WATER.search(body):
+        status = "water"
+    if status is None:
+        return None
+    if status in ("closed", "blocked") and _WAS_CLOSED.search(body):
+        return None
+    if status == "closed" and _PARTLY.search(body) and not re.search(r"\b(?:both|all)\s+(?:\w+\s+)?(?:lanes|directions)\b", body, re.I):
+        status = "blocked"
+    if status in ("closed", "blocked") and _PLANNED.search(body) and not _WX.search(body):
+        return None  # roadwork, parades: not a storm hazard (511 lists them)
+    out: dict[str, Any] = {"status": status}
+    named = routes(body, state)
+    if named:
+        out["route"], out["routeKey"] = named[0]
+        if len(named) > 1:
+            out["alsoRoutes"] = [n for n, _ in named[1:4]]
+    for pat in _BETWEEN:
+        if m := pat.search(body):
+            out["from"], out["to"] = _clean_end(m.group(1)), _clean_end(m.group(2))
+            break
+    return out
+
+
+def _damage(text: str) -> dict[str, Any] | None:
+    result = bool(SURVEY_RESULT.search(text))
+    planned = bool(SURVEY_PLANNED.search(text)) and not result
+    wx = bool(_WX.search(text))
+    if not (result or planned):
+        if _NOT_STORM.search(text) and not re.search(r"\b(?:tornado|storm\s+damage|wind\s+damage|hail)\b", text, re.I):
+            return None
+    body = _NO_DAMAGE.sub(" ", text)
+    forecast = bool(_FORECAST.search(body)) and not re.search(r"\b(?:report(?:s|ed)?|confirmed|we\s+have|crews|damaged|destroyed)\b", body, re.I)
+    kinds = [k for k, pat, needs_wx in DAMAGE if pat.search(body) and (wx or not needs_wx)] if not forecast else []
+    if kinds == ["injuries"] and not re.search(r"\b(?:tornado|storm|wind|hail)\b", body, re.I):
+        kinds = []
+    if not kinds and not forecast and (re.search(r"\b(?:storm|wind|tornado|hail)\s+damage\b", body, re.I) or _STORM_DID.search(body)):
+        kinds = ["other"]
+    if not (result or planned) and _FOLLOW_UP.search(body):
+        return None
+    if not kinds and not (result or planned):
+        return None
+    out: dict[str, Any] = {"kinds": kinds}
+    if result or planned:
+        out["survey"] = "result" if result else "planned"
+    return out
+
+
+def read(text: str, state: str | None = None) -> Findings:
+    text = re.sub(r"https?://\S+", " ", text or "")
+    text = re.sub(r"\b(St|Ft|Mt|Hwy|Rd|Ave|Co|Jct|No|approx|Dr|Sgt|Lt)\.(?=\s)", r"\1", text)   # so a sentence isn't cut there
+    f = Findings()
+    f.road = _road(text, state)
+    f.damage = _damage(text)
+    if f.road:
+        f.topics.append("road")
+    if f.damage:
+        f.topics.append("damage")
+    rescue_over = bool(_RESCUE_OVER.search(text))
+    if _RESCUE.search(text):
+        f.topics.append("rescue")
+    if _OUTAGE.search(text) and not _OUTAGE_NOT.search(text):
+        f.topics.append("outage")
+        if _OUTAGE_OVER.search(text):
+            f.topics.remove("outage")
+    if f.road and f.road["status"] == "reopened":
+        return f
+    f.stay_clear = ("rescue" in f.topics and not rescue_over) or bool(f.topics and _STAY_CLEAR.search(text))
+    return f

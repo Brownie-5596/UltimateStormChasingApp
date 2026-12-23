@@ -1,0 +1,103 @@
+"""Groups posts about the same closed road or the same damaged place into one event, and builds the damage file that
+spec 16's damage finder reads (research/damage-finder: feed "damage-events").
+"""
+from __future__ import annotations
+
+import re
+from datetime import timedelta
+from typing import Any
+
+from .extract import same_route
+from .models import Item
+from .registry import TRUST_ORDER
+from .trust import Trust
+from .util import iso, miles_between, trim
+
+ROAD_WINDOW = timedelta(hours=12)
+ROAD_MILES = 15
+DAMAGE_WINDOW = timedelta(hours=6)
+DAMAGE_MILES = 3
+EXACT = ("offset", "town")
+
+
+def _ends(road: dict[str, Any]) -> set[str]:
+    out = set()
+    for k in ("from", "to"):
+        name = re.sub(r"\b(?:highway|hwy|exit|junction)\b|[^a-z0-9 ]", " ", str(road.get(k) or "").lower())
+        if name.strip():
+            out.add(" ".join(name.split()))
+    return out
+
+
+def same_road(a: Item, b: Item) -> bool:
+    ra, rb = a.road, b.road
+    if not ra or not rb or not same_route(ra.get("routeKey"), rb.get("routeKey")):
+        return False
+    if abs(a.posted_at - b.posted_at) > ROAD_WINDOW:
+        return False
+    ea, eb = _ends(ra), _ends(rb)
+    if len(ea) == 2 and len(eb) == 2:
+        return ea == eb          # "Fargo to Grand Forks" and "Grand Forks to the border" are two closures
+    if not a.place or not b.place:
+        return False
+    if "area" in (a.place.precision, b.place.precision):
+        return False             # that's only the source's own area: can't tell which stretch
+    if "county" in (a.place.precision, b.place.precision):
+        return bool(a.place.county_fips) and a.place.county_fips == b.place.county_fips
+    return miles_between(a.place.lat, a.place.lon, b.place.lat, b.place.lon) <= ROAD_MILES
+
+
+def same_damage(a: Item, b: Item) -> bool:
+    if not a.damage or not b.damage or not a.place or not b.place:
+        return False
+    if a.place.precision not in EXACT or b.place.precision not in EXACT:
+        return False
+    if abs(a.posted_at - b.posted_at) > DAMAGE_WINDOW:
+        return False
+    return miles_between(a.place.lat, a.place.lon, b.place.lat, b.place.lon) <= DAMAGE_MILES
+
+
+def find_event(it: Item, recent: list[Item]) -> Item | None:
+    """An earlier post about the same closure or the same damaged place."""
+    if it.old:
+        return None
+    for test in (same_road, same_damage):
+        near = [o for o in recent if o.id != it.id and not o.old and test(it, o)]
+        if near:
+            return min(near, key=lambda o: abs(o.posted_at - it.posted_at))
+    return None
+
+
+def best(items: list[Item]) -> Item:
+    """The post to show first: the most trusted source, then the most exact place, then the newest."""
+    return max(items, key=lambda i: (TRUST_ORDER.get((i.origin or {}).get("trust") or i.trust, 0),
+                                     bool(i.place and i.place.precision in EXACT), i.posted_at))
+
+
+def damage_events(items: list[Item]) -> list[dict[str, Any]]:
+    """One entry per damaged place. Old posts, posts you marked false and posts without a town are left out."""
+    groups: dict[str, list[Item]] = {}
+    for it in items:
+        # A county's middle point says nothing about where the damage is, so those stay out of this file.
+        if it.damage and not it.old and it.verdict != "false" and it.place and it.place.precision in EXACT:
+            groups.setdefault(it.cluster_id or it.id, []).append(it)
+    out = []
+    for cid, group in groups.items():
+        lead = best(group)
+        first = min(group, key=lambda i: i.posted_at)
+        kinds = sorted({k for i in group for k in i.damage.get("kinds", [])})  # type: ignore[union-attr]
+        surveys = {i.damage.get("survey") for i in group}                       # type: ignore[union-attr]
+        place = lead.place
+        assert place is not None
+        ev: dict[str, Any] = {
+            "id": f"damage:{cid}", "clusterId": cid, "time": iso(first.posted_at),
+            "postedAt": iso(max(i.posted_at for i in group)), "text": trim(lead.text, 500), "source": lead.source,
+            "trust": (lead.origin or {}).get("trust") or lead.trust or "unconfirmed",
+            "independentSources": Trust.count_independent(group), "posts": len(group), "kinds": kinds,
+            "links": [u for u in dict.fromkeys(i.url for i in sorted(group, key=lambda i: i.posted_at)) if u][:10],
+            "isSurvey": "result" in surveys, "surveyPlanned": "planned" in surveys and "result" not in surveys,
+            "place": {"name": place.name, "lat": round(place.lat, 3), "lon": round(place.lon, 3),
+                      "precision": place.precision},
+        }
+        out.append(ev)
+    return sorted(out, key=lambda e: str(e["postedAt"]), reverse=True)

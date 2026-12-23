@@ -13,13 +13,14 @@ import aiohttp
 import feedparser
 
 from ..models import Item
+from ..registry import account_key
 from ..util import clean_text, short_hash, strip_html, trim, utcnow
 from .base import Source, SourceProblem, register
 
 log = logging.getLogger("engine.rss")
 
 
-def entries_to_items(parsed, source_id: str, source_name: str) -> list[Item]:
+def entries_to_items(parsed, source_id: str, source_name: str, source_key: str | None = None) -> list[Item]:
     now = utcnow()
     feed_title = (parsed.get("feed") or {}).get("title") or source_name
     items: list[Item] = []
@@ -39,7 +40,7 @@ def entries_to_items(parsed, source_id: str, source_name: str) -> list[Item]:
         items.append(Item(id=f"rss:{short_hash(source_id, key)}", source=source_name or feed_title,
                           source_kind="rss", source_id=source_id, text=text, posted_at=min(posted, now),
                           fetched_at=now, url=e.get("link"), has_photo="image" in media, has_video="video" in media,
-                          time_approximate=stamp is None))
+                          time_approximate=stamp is None, source_key=source_key))
     return items
 
 
@@ -72,6 +73,6 @@ class RSSSource(Source):
         parsed = feedparser.parse(data)
         if parsed.get("bozo") and not parsed.get("entries"):
             raise RuntimeError(f"not a readable feed ({parsed.get('bozo_exception')})")
-        items = entries_to_items(parsed, self.id, self.cfg.get("name") or "")
+        items = entries_to_items(parsed, self.id, self.cfg.get("name") or "", account_key(self.url))
         self.note = f"{len(items)} entries"
         return items

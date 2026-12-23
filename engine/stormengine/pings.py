@@ -16,8 +16,8 @@ from .util import iso, parse_iso, short_hash, trim, utcnow
 
 log = logging.getLogger("engine.pings")
 
-KNOWN_TYPES = ("local-urgent", "local-damage", "nws-winter", "nws-warning", "first-storm", "lightning", "module",
-               "engine-health", "test")
+KNOWN_TYPES = ("local-urgent", "local-damage", "trusted-urgent", "trusted-damage", "road-closed", "nws-winter",
+               "nws-warning", "first-storm", "lightning", "module", "engine-health", "test")
 
 
 class NtfyBudget:

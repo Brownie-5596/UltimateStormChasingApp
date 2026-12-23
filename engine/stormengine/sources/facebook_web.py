@@ -14,6 +14,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from ..models import Item
+from ..registry import account_key
 from ..util import clean_text, iso, parse_iso, short_hash, utcnow
 from .base import SiteWarning, Source, SourceProblem, register, resolve_area
 
@@ -137,12 +138,25 @@ class FacebookSource(Source):
             area = resolve_area(p.get("area"), self.engine, self.config_warnings) if p.get("area") else self.area
             name = str(p.get("name") or urlparse(url).path.strip("/").split("/")[0] or url)
             self.pages.append({"url": url, "name": name, "area": area})
-        if not self.pages:
+        self.use_lists = bool(self.cfg.get("trusted_pages", False))
+        if not self.pages and not self.use_lists:
             raise SourceProblem("Add one or more 'pages' (Facebook Page addresses).")
         self.page_min = float(self.cfg.get("page_min_minutes", 25))
         self.daily_limit = int(self.cfg.get("daily_limit", 150))
 
+    def _listed(self) -> list[dict[str, Any]]:
+        """Confirmed Facebook pages near you, ahead of you or under a warning, from the source lists."""
+        if not self.use_lists:
+            return []
+        from .trusted import entry_area
+        have = {account_key(p["url"]) for p in self.pages}
+        out = [{"url": e.url, "name": e.name, "area": entry_area(e, self.engine.gazetteer), "listed": True}
+               for e, _ in self.engine.listed_sources() if e.platform == "facebook" and e.key not in have]
+        return out[: int(self.engine.cfg.get("trusted_sources", "max_facebook_pages", default=12))]
+
     def is_active(self) -> tuple[bool, str]:
+        if self._listed():
+            return True, ""
         if any(self.area_active(p["area"])[0] for p in self.pages):
             return True, ""
         return self.area_active(self.area) if not self.pages else (False, "waiting: not chasing near these "
@@ -152,8 +166,8 @@ class FacebookSource(Source):
         store = self.engine.store
         now = utcnow()
         best = None
-        for p in self.pages:
-            if not self.area_active(p["area"])[0]:
+        for p in self.pages + self._listed():
+            if not p.get("listed") and not self.area_active(p["area"])[0]:
                 continue
             last = parse_iso(store.bookmark(f"fb-visit:{p['url']}"))
             if last and now - last < timedelta(minutes=self.page_min):
@@ -192,7 +206,8 @@ class FacebookSource(Source):
             item = Item(id=f"facebook:{p['id']}", source=page_cfg["name"], source_kind="facebook",
                         source_id=self.id, text=p["text"], posted_at=p["posted"] or now, fetched_at=now,
                         url=p["url"], has_photo=p["photo"], has_video=p["video"],
-                        time_approximate=True)
+                        time_approximate=True, source_key=account_key(page_cfg["url"]),
+                        from_list=bool(page_cfg.get("listed")))
             item.place = self.engine.locate(item.text, hint, self)
             items.append(item)
         return items

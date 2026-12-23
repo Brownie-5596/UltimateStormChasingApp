@@ -36,6 +36,17 @@ DEFAULTS: dict[str, Any] = {
         "position_max_age_minutes": 30,
         # Watch a source with an area only when you're within this many miles of it.
         "watch_radius_miles": 150,
+        # Also read positions from the ntfy topic. Off: the app sends them straight to this PC instead.
+        "position_via_ntfy": False,
+    },
+    # The confirmed source lists in engine/sources (sheriffs, emergency management, DOTs…).
+    "trusted_sources": {
+        "states": ["ND", "SD", "NE", "MN", "IA", "KS"],
+        "near_miles": 45,                  # watch listed sources this close to you, in any direction…
+        "ahead_miles": 100,                # …and this far ahead, the way you're heading
+        "storm_day": True,                 # watch official ones the evening before a storm day (SPC Slight+, winter alerts)
+        "home_radius_miles": 150,          # storm days count within this distance of your home places or you
+        "max_facebook_pages": 12,          # at most this many listed Facebook pages are watched at once
     },
     "web": {"host": "127.0.0.1", "port": 8765, "open_browser": True},
     "tray": True,
@@ -60,6 +71,10 @@ DEFAULTS: dict[str, Any] = {
         "types": {
             "local-urgent": {"on": True, "near_miles": 30},
             "local-damage": {"on": False, "near_miles": 15},
+            # Reports found through the source lists: all off until you turn them on.
+            "trusted-urgent": {"on": False, "near_miles": 30},
+            "trusted-damage": {"on": False, "near_miles": 30},
+            "road-closed": {"on": False, "near_miles": 30},
             "nws-winter": {"on": True},
             "nws-warning": {"on": False},
             "first-storm": {"on": True},
@@ -117,6 +132,7 @@ ENV_DEFAULTS: dict[str, str] = {
     "EMAIL_PASSWORD": "",
     "X_BEARER_TOKEN": "",
     "ENGINE_API_TOKEN": "",
+    "ENGINE_APP_KEY": "",
     "ENGINE_WEB_PASSWORD": "",
 }
 
@@ -297,6 +313,12 @@ def random_topic(prefix: str) -> str:
     return f"{prefix}-{secrets.token_urlsafe(18).replace('_', 'x').replace('-', 'y')}"
 
 
+def app_key() -> str:
+    """The app's key: 20 letters and digits in groups of 4 (about 98 bits), without look-alikes, so it can be typed."""
+    alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
+    return "-".join("".join(secrets.choice(alphabet) for _ in range(4)) for _ in range(5))
+
+
 def init_files(engine_dir: Path = ENGINE_DIR) -> list[str]:
     """Creates config.yaml and .env from the examples if missing, and fills empty ntfy topics with random names."""
     done: list[str] = []
@@ -311,10 +333,10 @@ def init_files(engine_dir: Path = ENGINE_DIR) -> list[str]:
     text = env.read_text(encoding="utf-8")
     values = parse_env(text)
     for key, prefix in (("NTFY_PING_TOPIC", "chase-pings"), ("NTFY_FEED_TOPIC", "chase-feed"),
-                        ("NTFY_POSITION_TOPIC", "chase-pos"), ("ENGINE_API_TOKEN", "key")):
+                        ("NTFY_POSITION_TOPIC", "chase-pos"), ("ENGINE_API_TOKEN", "key"), ("ENGINE_APP_KEY", "")):
         if values.get(key):
             continue
-        value = random_topic(prefix)
+        value = random_topic(prefix) if prefix else app_key()
         if re.search(rf"(?m)^\s*{key}\s*=.*$", text):
             text = re.sub(rf"(?m)^\s*{key}\s*=.*$", f"{key}={value}", text)
         else:
