@@ -428,7 +428,7 @@ struct SourceStatusView: View {
                 } header: {
                     Text("Alerts source")
                 } footer: {
-                    Text("When the N W S alert server isn't answering, warnings come from the Iowa Environmental Mesonet's copy until it's back. Watches and advisories already known stay; new ones wait for the N W S.")
+                    Text("When the N W S alert server isn't answering, tornado, severe thunderstorm, flash flood and snow squall warnings come from the Iowa Environmental Mesonet's copy until it's back. The copy doesn't have blizzard, winter storm, ice storm, wind or cold warnings, watches or advisories: the ones already known stay until their end time, and new ones wait for the N W S.")
                 }
             }
             if model.sourceStatus.isEmpty { Text("Start monitoring to see source status.").foregroundStyle(.secondary) }

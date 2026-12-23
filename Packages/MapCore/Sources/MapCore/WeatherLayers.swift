@@ -166,22 +166,24 @@ public struct ReportsLayer: MapLayerModule {
         ]
     }
 
-    public static func geoJSON(_ reports: [StormReport]) -> GeoJSONBuilder {
+    /// Reports from the last 3 hours (with the radio off nothing else takes old ones away).
+    public static func geoJSON(_ reports: [StormReport], now: Date = Date()) -> GeoJSONBuilder {
         var b = GeoJSONBuilder()
-        for r in reports.prefix(200) {
+        for r in reports.lazy.filter({ now.timeIntervalSince($0.eventTime) <= 3 * 3600 }).prefix(200) {
             b.point(r.point, id: r.id, properties: [
-                "id": .string(r.id), "label": .string(r.category.label), "color": .string(MapColors.report(r.category)),
+                "id": .string(r.id), "label": .string(r.shortTitle), "color": .string(MapColors.report(r.category)),
                 "icon": .string(imageName(r.category)), "sort": .int(r.category == .tornado ? 10 : (r.category == .hail ? 5 : 1)),
             ])
         }
         return b
     }
 
-    public static func card(for r: StormReport) -> MapDetailCard {
-        var rows: [MapDetailCard.Row] = [.init("When", WarningsLayer.clock(r.eventTime))]
-        if let m = r.magnitude {
-            let value = m == m.rounded() ? String(Int(m)) : String(format: "%.2f", m)
-            rows.append(.init("Size", [value, r.unit ?? ""].joined(separator: " ").trimmingCharacters(in: .whitespaces)
+    public static func card(for r: StormReport, now: Date = Date()) -> MapDetailCard {
+        let minutes = Int(now.timeIntervalSince(r.eventTime) / 60)
+        let age = minutes < 1 ? "" : minutes < 90 ? " (\(minutes) min ago)" : " (\(Int((Double(minutes) / 60).rounded())) hr ago)"
+        var rows: [MapDetailCard.Row] = [.init("When", WarningsLayer.clock(r.eventTime) + age)]
+        if let amount = r.amountText {
+            rows.append(.init("Size", amount
                 + (r.measured == true ? " (measured)" : r.measured == false ? " (estimated)" : "")))
         }
         let place = [r.place, r.county.map { "\($0) County" }, r.state].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
@@ -189,7 +191,7 @@ public struct ReportsLayer: MapLayerModule {
         if let who = r.reporter, !who.isEmpty { rows.append(.init("Reported by", who)) }
         rows.append(.init("Source", r.source.label))
         let spoken = "\(r.typeText) \(place.isEmpty ? "" : "near \(place)"). \(r.remark ?? "")"
-        return MapDetailCard(id: "report:\(r.id)", title: r.category.label, subtitle: place.isEmpty ? nil : place,
+        return MapDetailCard(id: "report:\(r.id)", title: r.shortTitle, subtitle: place.isEmpty ? nil : place,
                              systemImage: MapColors.reportIcon(r.category), color: MapColors.report(r.category), rows: rows,
                              text: r.remark, actions: [.init("Read it to me", systemImage: "speaker.wave.2", .speak(spoken)),
                                                        .init("Directions", systemImage: "car", .directions(r.point))],

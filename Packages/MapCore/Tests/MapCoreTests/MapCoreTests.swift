@@ -409,12 +409,35 @@ final class AheadOfMeTests: XCTestCase {
         let t = Date(timeIntervalSince1970: 0)
         let a = DrivingAlert(id: "a", title: "A", spoken: "A", miles: 1, systemImage: "x", priority: 1)
         let b = DrivingAlert(id: "b", title: "B", spoken: "B", miles: 2, systemImage: "x", priority: 5)
-        XCTAssertEqual(gate.admit([a, b, a], now: t).map(\.id), ["b", "a"], "most important first, no duplicates")
-        XCTAssertEqual(gate.admit([a, b], now: t + 60).map(\.id), [])
-        XCTAssertEqual(gate.admit([a], now: t + 700).map(\.id), ["a"], "repeats after the quiet period")
-        XCTAssertTrue(gate.maySpeak(now: t))
-        XCTAssertFalse(gate.maySpeak(now: t + 5))
-        XCTAssertTrue(gate.maySpeak(now: t + 20))
+        var n = gate.next([a, b, a], now: t, mayTalk: true)
+        XCTAssertEqual(n.show?.id, "b", "most important first")
+        XCTAssertEqual(n.say?.id, "b")
+        n = gate.next([a, b], now: t + 1, mayTalk: true)
+        XCTAssertNil(n.show, "the first banner stays up a moment")
+        XCTAssertNil(n.say, "not right after another one")
+        n = gate.next([a, b], now: t + 16, mayTalk: true)
+        XCTAssertEqual(n.show?.id, "a", "the second one waited, it wasn't lost")
+        XCTAssertEqual(n.say?.id, "a")
+        n = gate.next([a, b], now: t + 60, mayTalk: true)
+        XCTAssertNil(n.show)
+        XCTAssertNil(n.say)
+        XCTAssertEqual(gate.next([a], now: t + 700, mayTalk: true).say?.id, "a", "repeats after the quiet period")
+    }
+
+    func testGateWaitsForWarnings() {
+        var gate = DrivingAlertGate()
+        let t = Date(timeIntervalSince1970: 0)
+        let closed = DrivingAlert(id: "c", title: "Road closed", spoken: "Road closed", miles: 1, systemImage: "x", priority: 3)
+        let quiet = DrivingAlert(id: "q", title: "Q", spoken: "Q", miles: 0.1, systemImage: "x", priority: 3, speak: false)
+        let n = gate.next([closed], now: t, mayTalk: false)
+        XCTAssertEqual(n.show?.id, "c")
+        XCTAssertNil(n.say, "never over a warning")
+        XCTAssertEqual(gate.next([closed, quiet], now: t + 5, mayTalk: true).say?.id, "c", "said once the warning is done")
+        XCTAssertNil(gate.next([quiet], now: t + 60, mayTalk: true).say)
+        let sign = DrivingAlert(id: "s", title: "S", spoken: "S", miles: 0.2, systemImage: "x", priority: 2)
+        let second = DrivingAlert(id: "c2", title: "C", spoken: "C", miles: 1, systemImage: "x", priority: 3)
+        XCTAssertNil(gate.next([sign], now: t + 8, mayTalk: true).say)
+        XCTAssertEqual(gate.next([sign, second], now: t + 9, mayTalk: true).say?.id, "c2", "a safety alert doesn't wait for the spacing")
     }
 }
 
@@ -662,6 +685,15 @@ final class WeatherLayerTests: XCTestCase {
         XCTAssertEqual(f["properties"]?["icon"]?.stringValue, "map-report-hail")
         let card = ReportsLayer.card(for: r)
         XCTAssertTrue(card.actions.contains { if case .directions = $0.kind { return true } else { return false } })
+        // Winter reports say what they are, how much and how long ago.
+        let ice = StormReport(id: "r2", source: .nwsLSR, category: .snow, typeText: "freezing rain", magnitude: 0.25, unit: "inch",
+                              point: GeoPoint(lat: 46.9, lon: -96.8), eventTime: now.addingTimeInterval(-40 * 60))
+        XCTAssertEqual(ReportsLayer.geoJSON([ice]).value["features"]?.arrayValue?.first?["properties"]?["label"]?.stringValue, "Freezing rain, 0.25 in")
+        XCTAssertEqual(ReportsLayer.geoJSON([ice], now: now.addingTimeInterval(4 * 3600)).value["features"]?.arrayValue?.count, 0)
+        let iceCard = ReportsLayer.card(for: ice, now: now)
+        XCTAssertEqual(iceCard.title, "Freezing rain, 0.25 in")
+        XCTAssertTrue(iceCard.rows[0].value.hasSuffix("(40 min ago)"), iceCard.rows[0].value)
+        XCTAssertTrue(iceCard.rows.contains { $0.value == "0.25 in" })
 
         let mdJSON = """
         {"id":"md1","number":1234,"issued":\(now.timeIntervalSinceReferenceDate - 3600),"areasAffected":"eastern ND","concerning":"Severe potential",
