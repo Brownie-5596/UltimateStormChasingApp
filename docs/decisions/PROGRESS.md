@@ -10,7 +10,7 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 1B winter hazards, 511 | feat/08-winter-hazards | DONE: PR #43 merged, published in 0.3.73 (STAGE 1 DONE, restore/storm-ready, issues #51 and #52) | – | – |
 | 1C road files | fix/24-1c-tiles | DONE: PR #46 merged, all 6 states published and checked | – | – |
 | 1D independent review | – | done for Stage 1 | – | – |
-| 2A rest of spec 08 | feat/08b-map-hazards | draft PR #54 review: 6 serious (r54/REVIEW.md), being fixed | re-check, Mac build, merge with [skip data]; then build and publish pipeline hazards | – |
+| 2A rest of spec 08 | feat/08b-map-hazards | PR #54: 6 serious fixed (45be89f); quieting the missing-file banner, rain offset, building hazard files for six states on GitHub | re-check, Mac build, merge with [skip data] | – |
 | 2B places | feat/09-map-places | PR #49 re-checked: merge once dead-end claims are fixed (Fort Yates, Wing); fix at 4c26b01, being tested with all states | merge main in, Mac build, merge with [skip data] | review |
 | 2C tools | feat/10-map-tools | PR #47 fixed (51d6675), Mac build 51274191791 queued, re-review running (r47/REVIEW2.md) | merge with [skip data], then Data layers pipeline routing, states all | – |
 | 2D icons | feat/24-icons | DONE: #39 and #48 merged, published in 0.3.80 | – | – |
