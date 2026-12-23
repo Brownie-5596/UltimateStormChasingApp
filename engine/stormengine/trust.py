@@ -48,6 +48,15 @@ def newest_date(text: str) -> date | None:
     return max(found) if found else None
 
 
+def default_trust(it: Item, cfg: dict[str, Any] | None) -> str | None:
+    """Sources from older settings files that carry Weather Service text, so they needn't be labelled by hand."""
+    if "weather.im/iembot-rss/" in str((cfg or {}).get("url") or ""):
+        return "official"
+    if it.source_kind == "bluesky" and (it.author or "").lower().endswith(".nws-bot.us"):
+        return "known"        # unofficial bots that repeat it
+    return None
+
+
 class Trust:
     def __init__(self, registry: SourceRegistry, store: Store):
         self.registry = registry
@@ -71,7 +80,7 @@ class Trust:
             it.source_type = entry.type
             it.origin_key = entry.agency
         else:
-            it.trust = given if given in TRUST_ORDER else it.trust or "unconfirmed"
+            it.trust = given if given in TRUST_ORDER else default_trust(it, cfg) or it.trust or "unconfirmed"
             it.origin_key = it.source_key or f"source:{it.source_id}:{it.source}".lower()
         if not it.origin:
             m = _VIA.search(it.text or "")

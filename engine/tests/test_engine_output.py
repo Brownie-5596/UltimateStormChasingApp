@@ -16,6 +16,7 @@ from aiohttp.test_utils import TestClient, TestServer
 from conftest import FIXTURES, FakeNtfy, make_config
 from stormengine.engine import Engine
 from stormengine.position import Position
+from stormengine.registry import SourceRegistry
 from stormengine.sources.bluesky import post_to_item
 from stormengine.util import parse_iso
 from stormengine.web import WebApp
@@ -69,6 +70,7 @@ async def test_engine_output_files(tmp_path, clock):
     eng.ntfy = eng.pinger.ntfy = eng.publisher.ntfy = fake
     eng.feedlog.epoch = "abc123"
     ktiv, news = eng.sources
+    eng.trust.registry = SourceRegistry()       # so edits to the source lists don't change these files
     client = TestClient(TestServer(WebApp(eng).app))
     await client.start_server()
     app = {"X-Forwarded-For": "100.1.2.3", "Authorization": f"Bearer {KEY}"}

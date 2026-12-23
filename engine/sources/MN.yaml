@@ -1,0 +1,61 @@
+# Minnesota (statewide and the Grand Forks and Fargo side only): trusted sources for the engine (spec 26).
+# Every link was seen on the page in `confirmed` on the day in `checked`. Agencies, businesses, media and public
+# scanner accounts only, never private people. To add one: copy an entry, change it, set status: verified once you've
+# seen the link on the agency's own site (or status: unverified, which is kept here but never used).
+# Then run "Check Sources.bat".
+state: MN
+
+sources:
+  - {name: Minnesota DOT, type: roads, platform: facebook, url: 'https://www.facebook.com/mndot', status: verified, confirmed: 'https://www.dot.state.mn.us/', checked: '2026-12-23'}
+  - {name: Minnesota DOT, type: roads, platform: x, url: 'https://x.com/mndot', status: verified, confirmed: 'https://www.dot.state.mn.us/', checked: '2026-12-23'}
+  - {name: Minnesota State Patrol, type: patrol, platform: facebook, url: 'https://www.facebook.com/MnStatePatrol', status: verified, confirmed: 'https://dps.mn.gov/divisions/msp', checked: '2026-12-23'}
+  - {name: Minnesota State Patrol, type: patrol, platform: x, url: 'https://x.com/MnDPS_MSP', status: verified, confirmed: 'https://dps.mn.gov/divisions/msp', checked: '2026-12-23'}
+  - name: Marshall County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/MarshallcountysheriffMN
+    counties: [Marshall]
+    status: verified
+    confirmed: https://www.marshallcountymn.gov/
+    checked: '2026-12-23'
+  - name: Norman County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/Norman-County-Sheriffs-Office-166188770908013
+    counties: [Norman]
+    status: verified
+    confirmed: https://www.normanmn.gov/departments/sheriff_s_office.php
+    checked: '2026-12-23'
+  - name: Clay County, MN
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/ClayCountyMN
+    counties: [Clay]
+    status: verified
+    confirmed: https://claycountymn.gov/
+    checked: '2026-12-23'
+  - name: Clay County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/profile.php?id=100064702119595
+    counties: [Clay]
+    status: verified
+    confirmed: https://claycountymn.gov/165/Sheriffs-Office
+    checked: '2026-12-23'
+  - name: City of Crookston
+    type: city
+    platform: x
+    url: https://x.com/CityofCrookston
+    counties: [Polk]
+    status: verified
+    confirmed: https://www.cityofcrookstonmn.gov/
+    checked: '2026-12-23'
+  - name: City of East Grand Forks
+    type: city
+    platform: rss
+    url: https://www.eastgrandforks.gov/RSSFeed.aspx?ModID=1&CID=All-newsflash.xml
+    counties: [Polk]
+    status: verified
+    confirmed: https://www.egf.mn/
+    checked: '2026-12-23'
+    note: 'Newest entry when checked: 2026-12-22. Mostly library and city events.'

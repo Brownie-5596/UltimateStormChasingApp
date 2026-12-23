@@ -251,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "x-list":
         from .registry import SourceRegistry
         for e in SourceRegistry.load().x_handles([s.upper() for s in args.state]):
-            print(f"@{(e.key or '').split(':', 1)[-1]:<20} {e.name}, {e.state}")
+            print(f"@{(e.key or '').split(':', 1)[-1]:<20} {e.name}" + ("" if e.name.endswith(f", {e.state}") else f", {e.state}"))
         return 0
     if args.command == "phone-setup":
         phone_setup()
