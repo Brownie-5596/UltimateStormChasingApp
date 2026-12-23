@@ -278,7 +278,8 @@ struct EscapeInterceptContent: View {
             ForEach(list) { o in
                 RouteCard(title: "\(Compass.name(for: o.bearing).capitalized): \(RouteWords.minutes(o.route.seconds)), \(RouteWords.miles(o.route.miles))",
                           subtitle: o.side.title, route: o.route,
-                          notes: ["Closest to the middle of any storm this app has: \(RouteWords.miles(o.closestMiles))."]) { show(o.route) }
+                          notes: ["Closest to the middle of any storm this app has: \(RouteWords.miles(o.closestMiles))."
+                                  + (o.edgeMiles.map { " Closest to the edge of one on radar: \(RouteWords.miles($0))." } ?? "")]) { show(o.route) }
             }
         case .noWayOut:
             Text(EscapeCheck.shelter).font(.title2.bold()).foregroundStyle(.red).frame(maxWidth: .infinity, alignment: .leading)

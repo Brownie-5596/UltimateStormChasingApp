@@ -141,6 +141,7 @@ public struct ToolRoutesLayer: MapLayerModule {
                     }
                 }
             }
+            if let edge = storm.outline(at: now) { b.shape(GeoShape(ring: edge), properties: ["kind": "threat"]) }
             if storm.motion == .moving, let a = storm.positions(at: now).first, let z = storm.positions(at: now.addingTimeInterval(3600)).first {
                 b.line([a, z], properties: ["kind": "path"])
             }
@@ -164,7 +165,7 @@ public struct ToolRoutesLayer: MapLayerModule {
         var best: (storm: TrackedStorm, miles: Double)?
         for s in store.storms where s.age(now: now) <= TrackedStorm.uselessAfter {
             let miles = s.positions(at: now).map { Geo.distanceMiles($0, point) }.min() ?? .infinity
-            guard miles <= 4 || s.polygon.map({ Geo.contains($0, point) }) ?? false else { continue }
+            guard miles <= 4 || s.outline(at: now).map({ Geo.contains(GeoShape(ring: $0), point) }) ?? false || s.polygon.map({ Geo.contains($0, point) }) ?? false else { continue }
             if miles < best?.miles ?? .infinity { best = (s, miles) }
         }
         guard let s = best?.storm else { return nil }
@@ -189,7 +190,7 @@ public struct ToolRoutesLayer: MapLayerModule {
                               legs: [], miles: line.miles.last ?? 0, seconds: (line.miles.last ?? 0) / ahead.speedMPH * 3600, milesBySurface: [:],
                               cautions: [], notChecked: [], edges: [])
             var worst: (w: StormSide.Warning, storm: TrackedStorm)?
-            for storm in store.storms where storm.age(now: ahead.time) <= Self.freshStorm && storm.positions(at: ahead.time).contains(where: { Geo.distanceMiles($0, ahead.position) < 40 }) {
+            for storm in store.storms where storm.age(now: ahead.time) <= Self.freshStorm && storm.positions(at: ahead.time).contains(where: { Geo.distanceMiles($0, ahead.position) < 60 }) {
                 if case .warnings(let w) = StormSide.check(drive, storm: storm, now: ahead.time), let first = w.first,
                    first.zone > worst?.w.zone ?? .front || worst == nil { worst = (first, storm) }
             }

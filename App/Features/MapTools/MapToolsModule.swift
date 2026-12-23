@@ -144,9 +144,13 @@ final class MapToolsCenter: ObservableObject {
         let warnings: [TrackedStorm] = alerts.compactMap { TrackedStorm(alert: $0) }.sorted { $0.time > $1.time }
         for w in warnings where !list.contains(where: { $0.id == w.id }) { list.append(w) }
         if let s = DashboardStore.shared.storms {
-            list += RadarCell.cells(from: s.value, fetchedAt: s.fetchedAt).filter { $0.probSevere >= 20 || $0.probTor >= 5 }.map { c in
-                TrackedStorm(id: "radar-\(c.id)", title: "Radar storm, \(Int(c.probSevere.rounded()))% severe, \(Int(c.probTor.rounded()))% tornado",
-                             source: .radar, points: [c.center], time: c.time, towardDegrees: c.heading, speedMPH: c.speedMPH, tornado: c.probTor >= 20)
+            for cell in s.value.cells {
+                let c = RadarCell(cell, time: s.value.valid ?? s.fetchedAt)
+                guard c.probSevere >= 20 || c.probTor >= 5 else { continue }
+                let title = "Radar storm, \(Int(c.probSevere.rounded()))% severe, \(Int(c.probTor.rounded()))% tornado"
+                // Placed by its outline: the middle in NOAA's file is rounded, and can be far off.
+                if let t = TrackedStorm.radar(id: "radar-\(c.id)", title: title, outline: cell.outline, time: c.time, towardDegrees: c.heading,
+                                              speedMPH: c.speedMPH, tornado: c.probTor >= 20) { list.append(t) }
             }
         }
         if let typed { list.append(typed) }

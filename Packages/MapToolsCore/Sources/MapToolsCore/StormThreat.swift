@@ -21,11 +21,14 @@ public struct TrackedStorm: Identifiable, Hashable, Sendable {
     public var speedMPH: Double?
     /// The warned area.
     public var polygon: GeoShape?
+    /// The storm itself as radar outlined it at `time`: it can reach many miles from the middle. Nil when there's none.
+    public var outline: [GeoPoint]?
     public var expires: Date?
     public var tornado: Bool
 
     public init(id: String, title: String, source: Source, points: [GeoPoint], time: Date, towardDegrees: Double?, speedMPH: Double?,
-                polygon: GeoShape? = nil, expires: Date? = nil, tornado: Bool = false) {
+                polygon: GeoShape? = nil, expires: Date? = nil, tornado: Bool = false, outline: [GeoPoint]? = nil) {
+        self.outline = outline.flatMap { $0.count >= 3 ? $0 : nil }
         self.id = id
         self.title = title
         self.source = source
@@ -36,6 +39,15 @@ public struct TrackedStorm: Identifiable, Hashable, Sendable {
         self.polygon = polygon
         self.expires = expires
         self.tornado = tornado
+    }
+
+    /// A radar storm from its outline. Its middle is the outline's: NOAA's file gives a middle too, but cut to whole
+    /// degrees, up to 55 miles off.
+    public static func radar(id: String, title: String, outline: [GeoPoint], time: Date, towardDegrees: Double?, speedMPH: Double?,
+                             tornado: Bool) -> TrackedStorm? {
+        guard outline.count >= 3, let c = Geo.centroid(GeoShape(ring: outline)) else { return nil }
+        return TrackedStorm(id: id, title: title, source: .radar, points: [c], time: time, towardDegrees: towardDegrees, speedMPH: speedMPH,
+                            tornado: tornado, outline: outline)
     }
 
     /// From a warning. Without a motion line the storm sits in the middle of the warned area with unknown motion.
@@ -84,6 +96,14 @@ public struct TrackedStorm: Identifiable, Hashable, Sendable {
                                       : Geo.destination(from: $0, bearingDegrees: d, miles: miles) }
     }
 
+    /// Its outline moved along to `date`.
+    public func outline(at date: Date) -> [GeoPoint]? {
+        guard let outline else { return nil }
+        guard motion == .moving, let d = towardDegrees, let v = speedMPH else { return outline }
+        let miles = v * date.timeIntervalSince(time) / 3600
+        return outline.map { Geo.destination(from: $0, bearingDegrees: Geo.normalizeDegrees(miles < 0 ? d + 180 : d), miles: abs(miles)) }
+    }
+
     /// "moving northeast at 35 mph, as of 6 min ago"
     public func motionText(now: Date) -> String {
         let asOf = "as of \(RouteWords.ago(age(now: now)))"
@@ -110,7 +130,8 @@ public struct TrackedStorm: Identifiable, Hashable, Sendable {
 }
 
 /// The dangerous area moving through time, in flat miles around `origin`. Time is seconds after `depart`. It's a circle
-/// around the storm's marked point plus its hook side (back right). The escape check and the storm side check both use
+/// around the storm's marked point plus its hook side (back right), and the storm's outline with some room around it when
+/// radar gives one. The escape check and the storm side check both use
 /// this one, so they can't disagree about where the danger is.
 public struct StormThreat: Sendable {
     /// The storm's own dangerous size (miles from its marked point).
@@ -119,6 +140,8 @@ public struct StormThreat: Sendable {
     public static let middleMiles = 3.0
     /// How far the hook side reaches, back and to the right.
     public static let hookMiles = 7.0
+    /// Room around the storm's outline: hail and wind reach past it.
+    public static let edgeMiles = 2.0
 
     public let storm: TrackedStorm
     public let origin: GeoPoint
@@ -132,6 +155,10 @@ public struct StormThreat: Sendable {
     /// The way it moves (length 1), when that's known: without it nobody can say where its hook is.
     private let ux: Double, uy: Double
     private let hook: Bool
+    /// The outline at t = 0, and how far it reaches from the marked point.
+    private let ring: [(x: Double, y: Double)], ringReach: Double
+    /// Room kept around it (miles).
+    private let room: Double
     /// What the age of the data adds to every distance (miles).
     let doubt: Double
 
@@ -161,6 +188,10 @@ public struct StormThreat: Sendable {
         growth = perHour / 3600
         // Time already gone since the storm was marked adds the same doubt.
         doubt = growth * storm.age(now: depart)
+        // In its core you're inside the outline itself.
+        room = coreMiles < Self.coreMiles ? 0 : Self.edgeMiles
+        ring = (storm.outline(at: depart) ?? []).map { (($0.lon - o.lon) * kx, ($0.lat - o.lat) * ky) }
+        ringReach = ring.map { hypot($0.x, $0.y) }.max() ?? 0
         r0 = coreMiles + doubt
     }
 
@@ -170,14 +201,42 @@ public struct StormThreat: Sendable {
 
     /// Miles from the edge of the dangerous area at time t (negative = inside).
     func clearance(_ x: Double, _ y: Double, _ t: Double) -> Double {
-        let px = x - vx * t, py = y - vy * t, circle = distance(px, py) - radius(t)
-        guard hook, let d = hookDistance(px, py) else { return circle }
-        return min(circle, d - Self.hookMiles - doubt - growth * max(0, t))
+        let px = x - vx * t, py = y - vy * t, more = doubt + growth * max(0, t)
+        var out = distance(px, py) - radius(t), around = room
+        if hook, let d = hookDistance(px, py) {
+            out = min(out, d - Self.hookMiles - more)
+            around = Self.edgeMiles
+        }
+        // The outline only when it can matter: it has many corners.
+        if !ring.isEmpty, hypot(px, py) - ringReach - around - more < out { out = min(out, edge(px, py) - around - more) }
+        return out
     }
+
+    /// Miles to the storm's outline, negative inside it.
+    private func edge(_ px: Double, _ py: Double) -> Double {
+        guard var a = ring.last else { return .infinity }
+        var best = Double.infinity, isIn = false
+        for b in ring {
+            let dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy
+            let f = l2 == 0 ? 0 : max(0, min(1, ((px - a.x) * dx + (py - a.y) * dy) / l2))
+            best = min(best, hypot(px - a.x - f * dx, py - a.y - f * dy))
+            if (b.y > py) != (a.y > py), px < (a.x - b.x) * (py - b.y) / (a.y - b.y) + b.x { isIn.toggle() }
+            a = b
+        }
+        return isIn ? -best : best
+    }
+
+    /// Miles from the storm's outline at time t (negative inside), or nil without one.
+    func fromEdge(_ x: Double, _ y: Double, _ t: Double) -> Double? { ring.isEmpty ? nil : edge(x - vx * t, y - vy * t) }
+
+    /// How far the outline reaches to the right of the storm's path.
+    var rightReach: Double { ring.map { $0.x * uy - $0.y * ux }.max() ?? 0 }
 
     /// Never more than `clearance`, now or a little to any side of the place: for skipping roads that are far away.
     func least(_ x: Double, _ y: Double, _ t: Double) -> Double {
-        distance(x - vx * t, y - vy * t) - max(radius(t), hook ? Self.hookMiles + doubt + growth * max(0, t) : 0)
+        let px = x - vx * t, py = y - vy * t, more = doubt + growth * max(0, t)
+        let near = distance(px, py) - max(radius(t), hook ? Self.hookMiles + more : 0)
+        return ring.isEmpty ? near : min(near, hypot(px, py) - ringReach - Self.edgeMiles - more)
     }
 
     /// Miles from the storm's middle (its marked point or line) at time t.
@@ -201,7 +260,7 @@ public struct StormThreat: Sendable {
     /// Is a place in the hook side at time t?
     func inHook(_ x: Double, _ y: Double, _ t: Double, more: Double = 0) -> Bool {
         guard ux != 0 || uy != 0, let d = hookDistance(x - vx * t, y - vy * t) else { return false }
-        return d <= Self.hookMiles + more
+        return d <= Self.hookMiles + more || (fromEdge(x, y, t).map { $0 <= Self.edgeMiles + more } ?? false)
     }
 
     public func clearanceMiles(_ p: GeoPoint, at date: Date) -> Double {

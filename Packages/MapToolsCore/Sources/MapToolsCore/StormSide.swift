@@ -47,6 +47,7 @@ public enum StormSide {
         let q = threat.xy(p), t = date.timeIntervalSince(threat.depart)
         if threat.inHook(q.x, q.y, t, more: more) { return .hook }
         if threat.middle(q.x, q.y, t) <= StormThreat.coreMiles + more { return .core }
+        if let e = threat.fromEdge(q.x, q.y, t), e <= StormThreat.edgeMiles + more { return .core }
         // Ahead of it, in its path, with under 10 minutes to spare.
         let speed = hypot(threat.vx, threat.vy)
         if r.along > 0, abs(r.right) <= StormThreat.middleMiles + more, r.along / speed < 600 { return .front }

@@ -83,17 +83,19 @@ public struct InterceptPlan: Sendable {
         let near = StormThreat(storm: storm, depart: now, coreMiles: StormThreat.middleMiles, hook: false)
         let reach = router.reach(from: origin, depart: now, heading: heading, maxSeconds: horizon, avoiding: near, margin: 300)
         let net = router.network
+        // A wide storm: stand outside its outline, not under it.
+        let stand = max(options.offsetMiles, near.rightReach + StormThreat.edgeMiles)
 
         // Every reachable junction near the line `offset` miles right of the path, with enough time to spare.
         struct Spot { var node: Int; var along: Double; var right: Double; var wait: Double; var score: Double }
         var bySlice: [Int: Spot] = [:]
         for n32 in reach.nodes {
             let n = Int(n32), p = net.point(node: n)
-            guard let r = threat.relative(p, at: now), r.along > 0, abs(r.right - options.offsetMiles) <= 2 else { continue }
+            guard let r = threat.relative(p, at: now), r.along > 0, abs(r.right - stand) <= 2 else { continue }
             let there = r.along / mph * 3600, t = Double(reach.seconds[n]), wait = there - t
             guard there <= horizon, wait >= options.marginMinutes * 60 else { continue }
             // One candidate for each 10 minutes of the storm's track: closest to the offset, on a good road, with ways out.
-            var score = abs(r.right - options.offsetMiles)
+            var score = abs(r.right - stand)
             var paved = false, ways = 0
             for e in net.edges(at: n) where router.conditions.blocked(net, Int(e)) == nil {
                 ways += 1

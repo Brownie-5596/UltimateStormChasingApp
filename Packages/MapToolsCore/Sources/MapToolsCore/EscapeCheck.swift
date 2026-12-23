@@ -28,6 +28,8 @@ public struct EscapeCheck: Sendable {
         public var clearMiles: Double
         /// The closest the drive comes to the middle of any storm this app has.
         public var closestMiles: Double
+        /// The closest it comes to the outline of a radar storm. Nil when no storm has one.
+        public var edgeMiles: Double?
         public var id: String { route.id }
     }
 
@@ -157,7 +159,7 @@ public struct EscapeCheck: Sendable {
         for t in all {
             let core = StormThreat(storm: t.storm, depart: t.depart, coreMiles: StormThreat.middleMiles)
             let q = core.xy(you), d = core.middle(q.x, q.y, 0)
-            guard d > core.radius(0) else { return nil }
+            guard d > core.radius(0), core.fromEdge(q.x, q.y, 0).map({ $0 > core.doubt }) ?? true else { return nil }
             if core.clearance(q.x, q.y, 0) > 0 { out.append(.init(threat: core, margin: coreMargin)) } else {
                 out.append(.init(threat: StormThreat(storm: t.storm, depart: t.depart, coreMiles: StormThreat.middleMiles, hook: false), margin: coreMargin, outFrom: d))
             }
@@ -241,7 +243,7 @@ public struct EscapeCheck: Sendable {
             // Mostly the same roads as a better one isn't another choice.
             if used.contains(where: { Double($0.intersection(edges).count) > 0.6 * Double(edges.count) }) { continue }
             used.append(edges)
-            out.append(Option(route: route, side: e.side, bearing: e.bearing, clearMiles: e.clear, closestMiles: pass.miles))
+            out.append(Option(route: route, side: e.side, bearing: e.bearing, clearMiles: e.clear, closestMiles: pass.miles, edgeMiles: pass.edge))
             if out.count == 3 { break }
         }
         return out
@@ -255,8 +257,8 @@ public struct EscapeCheck: Sendable {
     }
 
     /// The closest a drive comes to any storm's middle, and when. Nil when it touches a core or hook side after all.
-    private static func passes(_ route: Route, cores: [Router.Keep]) -> (miles: Double, at: Double)? {
-        var best = (miles: Double.infinity, at: 0.0), t = 0.0
+    private static func passes(_ route: Route, cores: [Router.Keep]) -> (miles: Double, at: Double, edge: Double?)? {
+        var best = (miles: Double.infinity, at: 0.0, edge: Double?.none), t = 0.0
         // Riding along the timed points once, instead of looking each time up.
         var i = 1
         while true {
@@ -267,7 +269,8 @@ public struct EscapeCheck: Sendable {
             for k in cores {
                 let q = k.threat.xy(p), d = k.threat.middle(q.x, q.y, t)
                 if d < StormThreat.middleMiles || k.threat.clearance(q.x, q.y, t) < 0 { return nil }
-                if d < best.miles { best = (d, t) }
+                if d < best.miles { best.miles = d; best.at = t }
+                if let e = k.threat.fromEdge(q.x, q.y, t) { best.edge = min(best.edge ?? .infinity, e) }
             }
             if t >= route.seconds { return best }
             t = min(route.seconds, t + 5)

@@ -311,7 +311,7 @@ public struct Router: Sendable {
         let miles = network.miles(edge: edge)
         // Far away: nothing on this road can be reached by the storm in that time.
         let speed = hypot(s.vx, s.vy) + s.growth
-        if s.least(a.x, a.y, t0) - (k.outFrom == nil ? 0 : StormThreat.hookMiles) > miles + speed * (t1 - t0 + k.margin) { return false }
+        if s.least(a.x, a.y, t0) - (k.outFrom == nil ? 0 : StormThreat.hookMiles + StormThreat.edgeMiles) > miles + speed * (t1 - t0 + k.margin) { return false }
         let chord = hypot(b.x - a.x, b.y - a.y)
         if miles > 0.3, miles > chord * 1.02 {
             var line = network.line(edge: edge)

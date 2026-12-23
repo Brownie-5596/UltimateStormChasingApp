@@ -16,6 +16,8 @@ final class SafetyCheckTests: XCTestCase {
         var middle = 0
         /// Touches the hook side of any storm without having started there.
         var hook = 0
+        /// Inside the outline of any radar storm, moved forward in time.
+        var inOutline = 0
         /// Over 8 miles from another storm at the start, then within 5 miles of its middle.
         var otherStorm = 0
         /// Ends in another storm's tornado warning.
@@ -34,7 +36,7 @@ final class SafetyCheckTests: XCTestCase {
             for o in c.options {
                 options += 1
                 let r = o.route
-                var least = [Double](repeating: .infinity, count: storms.count), inHook = false
+                var least = [Double](repeating: .infinity, count: storms.count), inHook = false, inside = false
                 let start = storms.map { SafetyCheckTests.miles($0, you, now) }, threats = storms.map { StormThreat(storm: $0, depart: now) }
                 let hookAtStart = zip(storms, threats).map { StormSide.zone(r.points[0].point, at: now, threat: $1, more: $1.doubt) == .hook }
                 var i = 1
@@ -46,12 +48,14 @@ final class SafetyCheckTests: XCTestCase {
                     let at = now.addingTimeInterval(t)
                     for (k, s) in storms.enumerated() {
                         least[k] = min(least[k], SafetyCheckTests.miles(s, p, at))
+                        if least[k] < 45, let o = s.outline(at: at), Geo.contains(GeoShape(ring: o), p) { inside = true }
                         if !hookAtStart[k], StormSide.zone(p, at: at, threat: threats[k], more: threats[k].doubt) == .hook { inHook = true }
                     }
                 }
                 let low = least.min() ?? .infinity
                 closest = min(closest, low)
                 if low < 3 { middle += 1; bad.append("\(label): \(o.side) comes \(low) mi from a middle") }
+                if inside { inOutline += 1; bad.append("\(label): \(o.side) goes into a storm's outline") }
                 if inHook { hook += 1; bad.append("\(label): \(o.side) goes into a hook side, starting at \(you.lat),\(you.lon)") }
                 for k in storms.indices.dropFirst() where start[k] > 8 && least[k] < 5 { otherStorm += 1; bad.append("\(label): \(o.side) \(least[k]) mi from another storm") }
                 for s in storms.dropFirst() where s.tornado {
@@ -67,7 +71,7 @@ final class SafetyCheckTests: XCTestCase {
         }
 
         var words: String {
-            "runs \(runs), no clear way out \(none), ways out \(options): under 3 mi from any middle \(middle), into a hook side \(hook), "
+            "runs \(runs), no clear way out \(none), ways out \(options): under 3 mi from any middle \(middle), into a storm's outline \(inOutline), into a hook side \(hook), "
                 + "within 5 mi of another storm \(otherStorm), ending in another tornado warning \(endsWarned), danger not said \(unsaid), going nowhere \(nowhere), "
                 + "closest \(String(format: "%.2f", closest)) mi, broken \(broken.sorted())"
         }
@@ -77,6 +81,7 @@ final class SafetyCheckTests: XCTestCase {
             print("SAFETY \(words)")
             for b in bad.prefix(6) { print("SAFETY   \(b)") }
             XCTAssertEqual(middle, 0, file: file, line: line)
+            XCTAssertEqual(inOutline, 0, file: file, line: line)
             XCTAssertEqual(hook, 0, file: file, line: line)
             XCTAssertEqual(otherStorm, 0, file: file, line: line)
             XCTAssertEqual(endsWarned, 0, file: file, line: line)
@@ -149,6 +154,25 @@ final class SafetyCheckTests: XCTestCase {
     }
 
     // MARK: Always: on a made-up grid
+
+    /// Real outlines moved onto the grid, one after the other, coming at you or past you.
+    func testGridRealOutlines() throws {
+        let router = Grid(size: 45).router()
+        var t = Tally(), g = Seeded(s: seeds[0])
+        for (_, storms) in try Fixtures.outlines("storm-outlines-spring-2026.json") {
+            for s in storms.prefix(8) {
+                guard let toward = s.towardDegrees else { continue }
+                let you = Grid.p(0, 0), c = s.points[0]
+                let place = Geo.destination(from: you, bearingDegrees: Geo.normalizeDegrees(toward + 180 + Double.random(in: -40...40, using: &g)), miles: Double.random(in: 8...30, using: &g))
+                // The same shape, in miles, somewhere else.
+                let ring = s.outline!.map { Geo.destination(from: place, bearingDegrees: Geo.bearing(from: c, to: $0), miles: Geo.distanceMiles(c, $0)) }
+                let here = TrackedStorm.radar(id: s.id, title: s.title, outline: ring, time: Grid.now, towardDegrees: toward, speedMPH: s.speedMPH, tornado: false)!
+                let e = EscapeCheck.run(from: you, storm: here, others: .init(storms: [], warnings: Grid.now, radar: Grid.now), router: router, now: Grid.now)
+                t.add(e, you: you, storms: [here], router: router, now: Grid.now, label: "grid outline \(s.id)")
+            }
+        }
+        t.check(answers: 0.3)
+    }
 
     func testGridRandom() {
         // A grid with a tenth of its roads missing and a river with few bridges.
@@ -276,6 +300,46 @@ final class SafetyCheckTests: XCTestCase {
         }
         XCTAssertGreaterThan(several, 10)
         t.check(answers: 0.3)
+    }
+
+    /// The same evening with the radar storms too, as NOAA outlined them, and you in front of or around each one.
+    func testApril26Outlines() throws {
+        let router = Router(network: try load(["IA", "NE"]), now: Date(timeIntervalSince1970: 1_714_161_600))
+        let all = try Fixtures.warnings().filter { $0.event == "Tornado Warning" }
+        var t = Tally(), g = Seeded(s: seeds[0]), k = 0
+        for (now, radar) in try Fixtures.outlines("storm-outlines-2024-04-26.json") {
+            var warned: [TrackedStorm] = []
+            for a in all.sorted(by: { ($0.sent ?? .distantPast) > ($1.sent ?? .distantPast) }) where (a.sent ?? .distantFuture) <= now && (a.endTime ?? .distantPast) > now {
+                if let s = TrackedStorm(alert: a), s.age(now: now) < 2700, !warned.contains(where: { $0.id == s.id }) { warned.append(s) }
+            }
+            for s in radar + warned {
+                k += 1
+                let far = Double.random(in: 8...30, using: &g), side = k % 2 == 0 ? Double.random(in: -25...25, using: &g) : Double.random(in: 0...360, using: &g)
+                let you = Geo.destination(from: s.positions(at: now)[0], bearingDegrees: Geo.normalizeDegrees((s.towardDegrees ?? 45) + side), miles: far)
+                guard router.network.covers(you), router.network.snap(you, meters: 1500) != nil else { continue }
+                let c = EscapeCheck.run(from: you, storm: s, others: .init(storms: radar + warned, warnings: now, radar: now), router: router, now: now)
+                t.add(c, you: you, storms: [s] + (radar + warned).filter { $0.id != s.id }, router: router, now: now, label: "Outlines \(now) \(s.id) \(you.lat),\(you.lon)")
+            }
+        }
+        XCTAssertGreaterThan(t.runs, 150)
+        t.check(answers: 0.2)
+    }
+
+    /// The busiest evenings of 2026, days nobody tuned on.
+    func testSpring2026Outlines() throws {
+        let days = try Fixtures.outlines("storm-outlines-spring-2026.json")
+        for (states, seed) in [(["IA", "NE"], seeds[0]), (["MN", "ND"], seeds[0]), (["KS", "NE"], seeds[0]), (["NE", "SD"], seeds[0])] {
+            let router = Router(network: try load(states), now: Self.spring)
+            var t = Tally(), g = Seeded(s: seed)
+            for (now, radar) in days { for s in radar { for _ in 0..<3 {
+                let you = Geo.destination(from: s.positions(at: now)[0], bearingDegrees: Double.random(in: 0...360, using: &g), miles: Double.random(in: 5...35, using: &g))
+                guard router.network.covers(you), router.network.snap(you, meters: 1500) != nil else { continue }
+                let c = EscapeCheck.run(from: you, storm: s, others: .init(storms: radar, warnings: now, radar: now), router: router, now: now)
+                t.add(c, you: you, storms: [s] + radar.filter { $0.id != s.id }, router: router, now: now, label: "2026 \(now) \(s.id) \(you.lat),\(you.lon)")
+            } } }
+            print("SAFETY 2026 outlines \(states)")
+            t.check(answers: 0.15)
+        }
     }
 
     // MARK: Closures, sides and copies on real roads
