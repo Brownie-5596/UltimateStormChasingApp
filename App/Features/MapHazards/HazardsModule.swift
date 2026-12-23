@@ -1,6 +1,7 @@
 import SwiftUI
 import Combine
 import CoreLocation
+import UIKit
 import ChaseKit
 import StormRadioCore
 import MapCore
@@ -96,7 +97,20 @@ final class HazardsCenter: ObservableObject {
             .store(in: &cancellables)
         AppModel.shared.location.$location
             .compactMap { $0 }
-            .sink { [weak self] loc in if loc.speed >= 2.5 { self?.lastMoving = Date() } }
+            // One step later, so `position` below already reads this fix.
+            .receive(on: RunLoop.main)
+            .sink { [weak self] loc in
+                guard let self else { return }
+                // iOS often hands out a saved position first: that isn't driving now.
+                if loc.speed >= 2.5, loc.timestamp > self.lastMoving { self.lastMoving = min(loc.timestamp, Date()) }
+                // Out of an old position: look at the right states and bridges right away.
+                let was = self.winter.position
+                if let p = self.position, p.isCurrent(Date()), !(was?.isCurrent(Date()) ?? false) || Geo.distanceMiles(p.point, was?.point ?? p.point) > 5 {
+                    self.winter.position = p
+                    self.checkRoads()
+                    self.checkWinter()
+                }
+            }
             .store(in: &cancellables)
         // Opening the Map checks right away if it's due.
         AppModel.shared.$selectedTab
@@ -155,7 +169,7 @@ final class HazardsCenter: ObservableObject {
 
     /// Only for the layers that are on, and only while you drive, look at the map or have monitoring on.
     private func checkGround(saving: Bool, mapOpen: Bool) {
-        guard let you = AppModel.shared.youPoint else { return }
+        guard let you = position?.point else { return }
         let ground = self.ground, http = self.http
         let mud = isOn(HazardsInfo.mud), water = isOn(HazardsInfo.water)
         if mud || water {
@@ -185,13 +199,31 @@ final class HazardsCenter: ObservableObject {
 
     // MARK: Which states, how often
 
-    /// The states within about two hours' drive, or all six.
+    /// The iPad's last measured position with its age, else the radio's listening point (which may be far from you).
+    var position: HazardPosition? {
+        let model = AppModel.shared
+        if let l = model.location.location, l.horizontalAccuracy >= 0 {
+            return HazardPosition(point: GeoPoint(lat: l.coordinate.latitude, lon: l.coordinate.longitude), measured: l.timestamp, accuracyMiles: l.horizontalAccuracy / 1609.34)
+        }
+        return model.currentReferencePoint.map { HazardPosition(point: $0, measured: nil) }
+    }
+
+    private var askedForPosition = Date.distantPast
+
+    /// Parked, iOS stops reporting: with the app on screen, ask again when the position gets old.
+    func refreshPosition(force: Bool = false) {
+        guard UIApplication.shared.applicationState == .active, force || !(position?.isCurrent(Date()) ?? false),
+              force || Date().timeIntervalSince(askedForPosition) > 110 else { return }
+        askedForPosition = Date()
+        AppModel.shared.location.requestOnce()
+    }
+
+    /// The states within about two hours' drive of anywhere you can be by now, or all six.
     var wantedStates: [HazardState] {
         let s = store.settings
         let all: [HazardState]
         if s.allStates { all = HazardState.allCases }
-        else if let you = AppModel.shared.youPoint { all = HazardState.near(you, miles: 120) }
-        else { all = HazardState.allCases }
+        else { all = HazardPosition.states(position, now: Date()) }
         return all.filter { !s.statesOff.contains($0) }
     }
 
@@ -200,6 +232,7 @@ final class HazardsCenter: ObservableObject {
     func checkRoads(force: Bool = false) {
         guard loaded else { return }
         let model = AppModel.shared, now = Date()
+        if model.selectedTab == .map { refreshPosition() }
         let every = HazardPolling.interval(driving: driving, mapOpen: model.selectedTab == .map, monitoring: model.monitoring, saving: model.savingData)
         if force || every != nil {
             for state in wantedStates where !checking.contains(state) {
@@ -363,7 +396,8 @@ final class HazardsCenter: ObservableObject {
     private func push() {
         pushTask?.cancel()
         let store = self.store, winter = self.winter, ground = self.ground
-        let you = AppModel.shared.youPoint
+        let you = position
+        winter.position = you
         pushTask = Task.detached(priority: .utility) {
             let now = Date()
             let shown = store.shown(now: now)
@@ -377,21 +411,26 @@ final class HazardsCenter: ObservableObject {
                         (DriftingLayer.source, winter.driftGeoJSON(shown: shown, now: now)),
                         (CamerasLayer.source, winter.cameraGeoJSON()),
                         (MudLayer.source, ground.mudGeoJSON(now: now)),
-                        (WaterLayer.source, ground.waterGeoJSON(you: you, now: now)),
+                        (WaterLayer.source, ground.waterGeoJSON(you: you?.point, now: now)),
                         (HydroLayer.source, ground.hydroGeoJSON(now: now))]
             guard !Task.isCancelled else { return }
             await MainActor.run { for (source, d) in data { MapLayerCenter.shared.setGeoJSON(data: d, source: source) } }
         }
     }
 
-    /// The banner on the map: a state near you couldn't be checked while the closures layer is on, or the rain, flood or
-    /// radar data for the ground layers is missing.
+    /// The banner on the map: a state near you couldn't be checked (closures layer), your position is old while there's
+    /// ice or a whiteout around, or the rain, flood or radar data for the ground layers is missing or for another place.
     func mapBanner(now: Date) -> String? {
-        if isOn(HazardsInfo.closures), let t = store.problemText(states: wantedStates, now: now) { return t }
-        return groundProblem(now: now)
+        let roads = isOn(HazardsInfo.closures) ? store.problemText(states: wantedStates, now: now) : nil
+        let place = (isOn(HazardsInfo.ice) || isOn(HazardsInfo.whiteout)) && winter.anyIceOrWhiteout(now: now) ? HazardPosition.problemText(position, now: now) : nil
+        // Both lines about the position would say the same.
+        let parts = [roads, place, groundProblem(now: now, position: place == nil)].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
-    func groundProblem(now: Date) -> String? {
-        ground.problemText(you: AppModel.shared.youPoint, layers: Set([HazardsInfo.mud, HazardsInfo.water, HazardsInfo.hydro].filter(isOn)), now: now)
+    func groundProblem(now: Date, position includePosition: Bool = true) -> String? {
+        let on = Set([HazardsInfo.mud, HazardsInfo.water, HazardsInfo.hydro].filter(isOn))
+        guard !on.isEmpty else { return nil }
+        return ground.problemText(you: position?.point, layers: on, now: now) ?? (includePosition ? position?.groundText(now: now) : nil)
     }
 }

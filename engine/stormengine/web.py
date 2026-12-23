@@ -24,7 +24,7 @@ from .position import Position
 from .util import parse_iso, utcnow
 
 log = logging.getLogger("engine.web")
-FEEDS = ("local-reports", "engine-status", "engine-pings", "lightning")
+FEEDS = ("local-reports", "engine-status", "engine-pings", "lightning", "initiation-timing")
 
 STYLE = """
 body{font-family:system-ui,Segoe UI,sans-serif;margin:0;background:#101418;color:#e8eef2;font-size:17px}
@@ -272,6 +272,8 @@ topic names are not here; they're in the .env file next to it.</p>
         path = self.engine.publisher.dir / f"{name}.json"
         if self.engine._dirty or not path.exists():
             self.engine.write_feeds()
+        if not path.exists():   # initiation-timing is written by research/initiation-timing, not by the engine
+            raise web.HTTPNotFound()
         return web.FileResponse(path, headers={"Cache-Control": "no-cache", "Content-Type": "application/json"})
 
     async def api_status(self, request: web.Request) -> web.Response:
