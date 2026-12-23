@@ -72,9 +72,9 @@ def load_weather(cycle: datetime, hours: int, history: int, win: hrrr.Window, ca
         before = np.maximum(total, before)
         pack.step(snow, f["t2"], f["snod"], rain(f))
         spd, frm = hrrr.earth_wind(f["u"], f["v"], lon)
+        crust_break = blsn.prob_crust_break(spd)
         falling = blsn.prob_with_falling_snow(f["t2"], spd, snow, pack.loose_in)
         loose = blsn.prob_ground_blizzard(f["t2"], spd, np.maximum(pack.age_h, 1.0), pack.loose_in)
-        crust_break = blsn.prob_crust_break(spd)
         crust = blsn.prob_ground_blizzard(f["t2"], spd, 72.0, pack.crusted_in) * crust_break
         ground = np.maximum(loose, crust)
         density = np.where(f["snod"] > 0.005, f["swe"] / np.maximum(f["snod"], 0.005), 100.0)

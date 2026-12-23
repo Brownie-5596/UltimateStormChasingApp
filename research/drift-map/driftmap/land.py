@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import requests
+from scipy.spatial import cKDTree
 
 log = logging.getLogger("driftmap")
 AGENT = {"User-Agent": "drift-map-research"}
@@ -77,6 +78,12 @@ def nlcd(grid: Grid, work: Path, tile=4000) -> np.ndarray:
     out = work / f"nlcd2021_{grid.key}.npy"
     if out.exists():
         return np.load(out, mmap_mode="r")
+    for f in work.glob("nlcd2021_*.npy"):   # a bigger area already downloaded will do
+        x0, y0, size = f.stem.removeprefix("nlcd2021_").split("_")
+        w, h = map(int, size.split("x"))
+        c, r = round((grid.x0 - int(x0)) / CELL), round((int(y0) - grid.y0) / CELL)
+        if c >= 0 and r >= 0 and c + grid.width <= w and r + grid.height <= h:
+            return np.load(f, mmap_mode="r")[r:r + grid.height, c:c + grid.width]
     a = np.zeros((grid.height, grid.width), "u1")
     for r in range(0, grid.height, tile):
         for c in range(0, grid.width, tile):
@@ -191,6 +198,7 @@ class Roads:
     lat: np.ndarray
     bearing: np.ndarray    # true bearing along the road, 0-180
     length: np.ndarray
+    miles: np.ndarray      # miles of road, with the two sides of a divided highway counted once
     convergence: np.ndarray
     lines: list            # [(lon, lat), ...] per piece
 
@@ -231,5 +239,12 @@ def segment(lines, box, step=500.0) -> Roads:
     pick = np.flatnonzero(keep)
     shapes = [list(zip(*(np.round(c, 5).tolist() for c in back.transform(rows[i][8], rows[i][9])))) for i in pick]
     f = lambda j: np.array([r[j] for r in rows])[keep]
+    # The other side of a divided highway shows up as a second piece with the same name within half a piece.
+    names, length = f(0), f(7)
+    share = np.ones(len(names))
+    for nm in np.unique(names[names != ""]):
+        i = np.flatnonzero(names == nm)
+        xy = np.column_stack([x[keep][i], y[keep][i]])
+        share[i] = 1 / np.maximum(cKDTree(xy).query_ball_point(xy, step * .51, return_length=True), 1)
     return Roads(f(0), f(1), f(2), x[keep], y[keep], lon[keep], lat[keep], ((grid_bearing + conv) % 180)[keep],
-                 f(7), conv[keep], shapes)
+                 length, length * share / 1609.344, conv[keep], shapes)
