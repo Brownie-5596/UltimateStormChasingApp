@@ -10,18 +10,18 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 1B winter hazards, 511 | feat/08-winter-hazards | DONE: PR #43 merged, published in 0.3.73 (STAGE 1 DONE, restore/storm-ready, issues #51 and #52) | – | – |
 | 1C road files | fix/24-1c-tiles | DONE: PR #46 merged, all 6 states published and checked | – | – |
 | 1D independent review | – | done for Stage 1 | – | – |
-| 2A rest of spec 08 | feat/08b-map-hazards | paused for an urgent fix on fix/24-stop-position (Places to stop can use an old position in 0.3.73) | merge that fix first, then 2A | – |
-| 2B places | feat/09-map-places | PR #49: review found 6 serious (false "no gas ahead"); being fixed | re-check by a reviewer, Mac build, merge with [skip data] | – |
+| 2A rest of spec 08 | feat/08b-map-hazards | draft PR #54; first Mac build failed, compile errors being fixed | Mac build after #56 merges, review | – |
+| 2B places | feat/09-map-places | PR #49 fixed (2e58008), Mac build green; reviewer re-checking; SD, MN, IA, KS files being built | merge main in, Mac build, merge with [skip data] | review |
 | 2C tools | feat/10-map-tools | PR #47: compiles on a Mac; review found 6 serious (ways out through the storm). Being fixed | re-check with simulations, merge with [skip data], then Data layers pipeline `routing`, states all, publish on | – |
 | 2D icons | feat/24-icons | DONE: #39 and #48 merged (ab6f423) | main build must pass, comment | – |
-| 2E core check (spec 27) | feat/27-core-check | draft PR #55, Mac build green (9faf0df) | independent review, take in the fixed #47, merge after it | #47 |
+| 2E core check (spec 27) | feat/27-core-check | draft PR #55: review found 8 serious; first fixing wrong storm positions on main (fix/24-storm-center) | that fix first, then #55 | #47 |
 | 3A drift map | feat/17-drift-map | DONE: PR #45 merged | refresh with 06Z run at 2:15 AM (scheduled) in a new PR | – |
 | 3B wrapped + HUD | feat/13-wrapped-hud | DONE: PR #50 merged | – | – |
-| 3C initiation detector | feat/14-initiation-detector | running | PR | – |
-| 3D initiation timing | feat/15-initiation-timing | DONE: PR #53 merged; follow-up fix/24-timing-panel running | PR, Mac build | – |
-| 3E damage finder | feat/16-damage-finder | running | PR | – |
+| 3C initiation detector | feat/14-initiation-detector | DONE: PR #59 merged (weak results) | – | – |
+| 3D initiation timing | feat/15-initiation-timing | DONE: PR #53 merged; panel fix #57 rides in #56 | – | – |
+| 3E damage finder | feat/16-damage-finder | DONE: PR #58 merged (ties with storm reports) | – | – |
 | 3F storm watch (spec 25) | feat/25-storm-watch | running | PR | – |
-| 3G trusted sources (spec 26) | feat/26-trusted-sources | running | PR | – |
+| 3G trusted sources (spec 26) | feat/26-trusted-sources | running | Mac build after #56 merges, PR | – |
 
 ## Rules for lanes
 One worktree per lane at /home/user/wt-<lane>. Follow CLAUDE.md, MERGING.md, TEST_STEPS.md, spec 24. Push at least
@@ -45,3 +45,4 @@ shared two-slot queue so lanes don't overload the machine.
 - 3G waits for a free slot: the machine is full (load 13 on 4 cores).
 - A push that only merges docs or data doesn't start a Mac build; start it by hand (build-ios.yml dispatch).
 - 10:40 PM: release page moves past 0.3.73; the exact file was sent to the owner in chat. This session can't create releases.
+- 11:40 PM: SAFETY FIX WAITING FOR A MAC: PR #56 (fix/24-stop-position 4dde331, holds #57 too). Merge, check main, tell the owner. Next Mac slot after it: fix/24-storm-center.
