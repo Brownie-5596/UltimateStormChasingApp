@@ -10,7 +10,9 @@ from dataclasses import asdict, dataclass, field
 
 import numpy as np
 from scipy import ndimage
+from scipy.spatial import cKDTree
 
+from .geo import Flat
 from .level2 import GATE_KM, GATES, RAYS, Pair, beam_height_km
 
 
@@ -177,10 +179,59 @@ class Clutter:
         self.hits[k] += low
 
 
-def find(p: Pair, st: DebrisSettings, clutter: Clutter | None = None, freezing_km: float | None = None):
-    """All low-CC clusters at couplets, with a reason in .reject when something other than debris explains one."""
+@dataclass
+class Couplet:
+    """The strongest cyclonic shear of one storm-scale rotation in one sweep."""
+    time: float
+    ready: float
+    site: str
+    elev: float
+    lat: float
+    lon: float
+    range_km: float
+    beam_agl_km: float
+    shear: float
+    vrot: float
+
+
+def couplets(p: Pair, v, shear, shear_min=0.004, apart_km=8.0) -> list[Couplet]:
+    """Rotation couplets inside real echo (35 dBZ or more within about 3 km), strongest first, none closer than apart_km."""
+    r = p.range_km
+    s = np.where(np.isfinite(shear) & (r >= 10) & (r <= 120), shear, 0)
+    s = ndimage.uniform_filter1d(s, 3, axis=1)
+    cand = np.argwhere(s >= shear_min)
+    if not len(cand):
+        return []
+    cand = cand[np.argsort(-s[cand[:, 0], cand[:, 1]])]
+    flat, out = Flat(p.lat, p.lon), []
+    x, y = p.ground(cand[:, 0], cand[:, 1])
+    free = np.ones(len(cand), bool)
+    while free.any() and len(out) < 40:
+        k = int(np.argmax(free))
+        ray, gate = cand[k]
+        free &= np.hypot(x - x[k], y - y[k]) > apart_km
+        rr, gg, near = _disk(ray, gate, 3.0)
+        z = p.dbz[np.ix_(rr, gg)][near]
+        if not np.isfinite(z).any() or np.nanpercentile(np.where(np.isfinite(z), z, -30), 90) < 35:
+            continue
+        sh, vr = couplet(v, shear, ray, gate)
+        lon, lat = flat.lonlat(x[k], y[k])
+        rng = float(r[gate])
+        out.append(Couplet(p.time, p.ready, p.site, round(p.elev, 2), float(lat), float(lon), rng,
+                           float(beam_height_km(rng, p.elev)), sh, vr))
+    return out
+
+
+def rotation_field(p: Pair):
+    """Unfolded velocity and azimuthal shear."""
     v = unfold(p)
-    shear = azimuthal_shear(v, p.range_km)
+    return v, azimuthal_shear(v, p.range_km)
+
+
+def find(p: Pair, st: DebrisSettings, clutter: Clutter | None = None, freezing_km: float | None = None,
+         field2=None) -> list[Spot]:
+    """All low-CC clusters at couplets, with a reason in .reject when something other than debris explains one."""
+    v, shear = field2 or rotation_field(p)
     low = (p.cc < st.cc_max) & (p.dbz >= st.dbz_min)
     share = clutter.share(p) if clutter else np.zeros(low.shape)
     if clutter:
@@ -190,11 +241,10 @@ def find(p: Pair, st: DebrisSettings, clutter: Clutter | None = None, freezing_k
     strong = np.nan_to_num(shear) >= st.shear_min
     strong[:, ~usable] = False
     if not (strong.any() and low.any()):
-        return [], shear, v
+        return []
     lab, n = ndimage.label(np.concatenate([low, low[:8]]), structure=np.ones((3, 3)))  # wrap past north
     out, taken = [], np.zeros(low.shape, bool)
     cell = r * math.radians(0.5) * GATE_KM
-    from .geo import Flat
     flat = Flat(p.lat, p.lon)
     for i, sl in enumerate(ndimage.find_objects(lab), 1):
         rows, cols = np.nonzero(lab[sl] == i)
@@ -231,7 +281,7 @@ def find(p: Pair, st: DebrisSettings, clutter: Clutter | None = None, freezing_k
                  s, vr, ring_low, float(share[rn % RAYS, cn].mean()), along / max(across, 0.3))
         d.reject = reason(d, st, freezing_km)
         out.append(d)
-    return out, shear, v
+    return out
 
 
 def _near(strong, rows, cols, km):
@@ -254,7 +304,6 @@ def _near(strong, rows, cols, km):
     a, b = np.radians(rows / 2), np.radians(sr / 2)
     x, y = (cols + .5) * GATE_KM * np.sin(a), (cols + .5) * GATE_KM * np.cos(a)
     u, w = (sc + .5) * GATE_KM * np.sin(b), (sc + .5) * GATE_KM * np.cos(b)
-    from scipy.spatial import cKDTree
     d, _ = cKDTree(np.column_stack([u, w])).query(np.column_stack([x, y]))
     return d <= km
 
@@ -302,7 +351,6 @@ def follow(spots: list[Spot], motion, st: DebrisSettings, gap_s=720) -> list[Deb
     motion(lat, lon, time) gives the storm motion in km/s. low = one look only; medium = seen again on another scan
     or tilt; high = seen again and a strong couplet with very low CC.
     """
-    from .geo import Flat
     paths: list[DebrisPath] = []
     for s in sorted((q for q in spots if not q.reject), key=lambda q: (q.ready, q.time)):
         best = None

@@ -34,15 +34,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, required=True)
     ap.add_argument("--only")
+    ap.add_argument("--reverse", action="store_true", help="work from the other end, beside a first run")
     a = ap.parse_args()
     share_file = a.cache / "present.json"
-    share = json.loads(share_file.read_text()) if share_file.exists() else {}
-    for c in sorted(cases(), key=lambda c: c["split"] != "tune"):
-        if (a.only and c["id"] != a.only) or c["id"] in share:
+
+    def share():
+        return json.loads(share_file.read_text()) if share_file.exists() else {}
+
+    for c in sorted(cases(), key=lambda c: c["split"] != "tune", reverse=a.reverse):
+        if (a.only and c["id"] != a.only) or c["id"] in share():
             continue
-        share[c["id"]] = mrms.fetch(iso(c["start"]) - BEFORE, iso(c["end"]) + AFTER, area(c["office"], a.cache),
-                                    a.cache / "mrms" / c["id"], log=lambda s: print(s, flush=True))
-        share_file.write_text(json.dumps(share, indent=1))
+        got = mrms.fetch(iso(c["start"]) - BEFORE, iso(c["end"]) + AFTER, area(c["office"], a.cache),
+                         a.cache / "mrms" / c["id"], log=lambda s: print(s, flush=True))
+        share_file.write_text(json.dumps({**share(), c["id"]: got}, indent=1))
 
 
 if __name__ == "__main__":
