@@ -14,7 +14,7 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 2B places | feat/09-map-places | PR #49 re-checked: merge once dead-end claims are fixed (Fort Yates, Wing); fix at 4c26b01, being tested with all states | merge main in, Mac build, merge with [skip data] | review |
 | 2C tools | feat/10-map-tools | PR #47 fixed (51d6675), Mac build 51274191791 queued, re-review running (r47/REVIEW2.md) | merge with [skip data], then Data layers pipeline routing, states all | – |
 | 2D icons | feat/24-icons | DONE: #39 and #48 merged, published in 0.3.80 | – | – |
-| 2E core check (spec 27) | feat/27-core-check | draft PR #55: engine fixes done, app side and replays in progress | re-review, build | #47 |
+| 2E core check (spec 27) | feat/27-core-check | draft PR #55 fixed (4ddeaf6, holds #47), Mac build 51281984227 queued, re-review running (r55/REVIEW2.md) | merge after #47 | #47 |
 | 3A drift map | fix/17-drift-map-06z | DONE: PR #45 and #63 (06Z refresh) merged, picture sent | – | – |
 | 3B wrapped + HUD | feat/13-wrapped-hud | DONE: PR #50 merged | – | – |
 | 3C initiation detector | feat/14-initiation-detector | DONE: PR #59 merged (weak results) | – | – |
