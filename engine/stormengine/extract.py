@@ -36,7 +36,7 @@ _REOPEN = re.compile(
     r"(?:lifted|removed)\s+(?:the\s+)?no[\s-]travel)\b", re.I)
 # Not open yet: "will not reopen tonight", "expected to reopen by noon", "closed until it reopens". The road is closed.
 _LATER = re.compile(r"\b(?:will|\w+'ll|won'?t|expect(?:s|ed)?|should|could|may|might|hop(?:es?|ing)|plans?|aims?|to\s+be|anticipated|scheduled)\b[^.;!?\n]{0,60}$|"
-                    r"\b(?:until|when|once|not|n'?t|cannot|yet\s+to)\b[^.,;!?\n]{0,40}$", re.I)
+                    r"\b(?:until|when|once|not|n'?t|cannot|yet\s+to)\b[^.,;!?\n]{0,40}$|\bto\s+(?:(?:be|fully|partially)\s+)*$", re.I)
 _LATER_AFTER = re.compile(r"^\s*(?:[^.,;!?\n]{0,30}\s)?(?:soon|later|tomorrow|(?:by|around)\s+(?:about\s+)?(?:\d|noon|midnight|morning|evening))", re.I)
 _BEFORE = re.compile(r"\bbefore\b[^.,;!?\n]{0,40}$", re.I)
 _UNSURE = re.compile(r"\b(?:think|heard|hear|guess(?:ing)?|probably|maybe|perhaps|apparently|supposedly|hopefully|wish|rumou?r|looks\s+like|"
@@ -50,6 +50,7 @@ _STILL = re.compile(r"\b(?:remain(?:s|ed|ing)?|stay(?:s|ed|ing)?|still|continues
 _CLOSED_NOW = re.compile(r"\b(?:is|are|now|currently|both|lanes)\s+(?:\w+\s+){0,2}?(?:closed|blocked|impassable|shut\s+down)\b|"
                          r"(?<!was )(?<!were )(?<!been )(?<!being )\bclosed\s+(?:from|between|at|near|north|south|east|west|in|through)\s+(?!\d)|"
                          r"\bno[\s-]travel\s+advis\w+\b[^.!?\n]{0,40}\b(?:for|in|across)\b", re.I)
+_IS_CLOSED = re.compile(r"\b(?:is|are)\s+(?:now\s+|currently\s+)?(?:closed|impassable|shut\s+down)\b", re.I)
 _PART_OPEN = re.compile(r"\bpart(?:ly|ially)\s+(?:re-?)?open|\b(?:one|1|single)\s+lane\b|\b(?:local|emergency)\s+traffic\b|\balternating\b", re.I)
 # Not a closure at all: a denial, an "if", a "could be", an old memory, a question, a drill, a joke.
 _FALSE = r"(?:false|not\s+(?:true|accurate|correct)|isn'?t\s+true|(?:a\s+)?false\s+alarm|untrue|incorrect|inaccurate|fake|a\s+hoax)"
@@ -261,7 +262,7 @@ def _road(text: str, state: str | None) -> dict[str, Any] | None:
     still = _STILL.search(body) if has_road or about_travel else None
     status, partly, where = None, False, body
     if now:
-        rest = [p for p in _parts(body) if _STILL.search(p) or (_CLOSED_NOW.search(p) and not _REOPEN.search(p))]
+        rest = [p for p in _parts(body) if _STILL.search(p) or _IS_CLOSED.search(p) or (_CLOSED_NOW.search(p) and not _REOPEN.search(p))]
         if rest:
             where, partly = " . ".join(rest), True
             status = "noTravel" if about_travel and not re.search(_CLOSED_WORD, where, re.I) else "closed"
