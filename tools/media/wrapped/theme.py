@@ -48,10 +48,10 @@ def readable(color: tuple[int, int, int], floor: int = 120) -> tuple[int, int, i
 
 
 def ink_on(color: tuple[int, int, int]) -> tuple[int, int, int]:
-    """Black or white, whichever reads better on ``color``."""
+    """White or black text for a colored bar: white wherever it reads well (at least 3.9 to 1, for big bold text)."""
     lin = [((c / 255 + 0.055) / 1.055) ** 2.4 if c > 10 else c / 255 / 12.92 for c in color]
     lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-    return (0, 0, 0) if (lum + 0.05) / 0.05 > 1.05 / (lum + 0.05) else (255, 255, 255)
+    return (255, 255, 255) if 1.05 / (lum + 0.05) >= 3.9 else (0, 0, 0)
 
 
 @lru_cache(maxsize=128)
