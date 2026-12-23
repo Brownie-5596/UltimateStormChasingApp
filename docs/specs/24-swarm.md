@@ -112,6 +112,7 @@ These don't touch the app, so they can run and merge at any time once Stage 1 ha
 | 3C | Spec 14: storm initiation detector | `feat/14-initiation-detector` |
 | 3D | Spec 15: initiation timing | `feat/15-initiation-timing` |
 | 3E | Spec 16: damage finder | `feat/16-damage-finder` |
+| 3F | Spec 25: storm watch (turning storms, rotation trend, debris signatures). Added after the swarm started; feeds spec 16. | `feat/25-storm-watch` |
 
 If a data source can't be reached from the session, do that download in GitHub Actions. If that fails too, finish the
 code and tests, and say plainly that the real-data run hasn't happened. Never invent results.
