@@ -1,5 +1,6 @@
 import XCTest
 import StormRadioCore
+import ChaseKit
 @testable import ChaseLogCore
 
 /// Spec 20 item 6: nearest station from `/points` → `observationStations`, with a METAR backup.
