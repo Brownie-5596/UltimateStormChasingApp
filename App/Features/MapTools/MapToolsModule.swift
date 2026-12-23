@@ -115,11 +115,15 @@ final class MapToolsCenter: ObservableObject {
         }
         list = list.filter { $0.age(now: now) <= TrackedStorm.uselessAfter }
         if let you {
-            func miles(_ s: TrackedStorm) -> Double { s.positions(at: now).map { Geo.distanceMiles($0, you) }.min() ?? .infinity }
-            list = list.map { ($0, miles($0)) }.filter { $0.1 <= 200 }.sorted { a, b in
+            var near: [(storm: TrackedStorm, order: Double)] = []
+            for s in list {
+                let miles: Double = s.positions(at: now).map { Geo.distanceMiles($0, you) }.min() ?? .infinity
+                guard miles <= 200 else { continue }
                 // Warnings first within the same few miles: people wrote them.
-                (a.1 - (a.0.source == .radar ? 0 : 10)) < (b.1 - (b.0.source == .radar ? 0 : 10))
-            }.prefix(30).map(\.0)
+                near.append((storm: s, order: s.source == .radar ? miles : miles - 10))
+            }
+            near.sort { $0.order < $1.order }
+            list = near.prefix(30).map { $0.storm }
         }
         if let typed { list.insert(typed, at: 0) }
         storms = list
@@ -182,7 +186,9 @@ final class MapToolsCenter: ObservableObject {
                 g.cancelAll()
                 return first
             }
-            out = out.merged(with: h ?? RoadHazards(checks: Dictionary(uniqueKeysWithValues: RoadHazards.Kind.allCases.map { ($0, .notChecked(why: "it took too long")) })))
+            var slow = RoadHazards()
+            for k in RoadHazards.Kind.allCases { slow.checks[k] = .notChecked(why: "it took too long") }
+            out = out.merged(with: h ?? slow)
         }
         return out
     }
@@ -225,9 +231,11 @@ final class MapToolsCenter: ObservableObject {
         guard s.mpg > 0 else { return nil }
         let miles = await Task.detached(priority: .userInitiated) { () -> Double in
             let p = track.points(from: since, to: Date())
-            return zip(p, p.dropFirst()).reduce(0) {
-                $0 + Geo.distanceMiles(GeoPoint(lat: $1.0.lat, lon: $1.0.lon), GeoPoint(lat: $1.1.lat, lon: $1.1.lon))
+            var sum = 0.0
+            for (a, b) in zip(p, p.dropFirst()) {
+                sum += Geo.distanceMiles(GeoPoint(lat: a.lat, lon: a.lon), GeoPoint(lat: b.lat, lon: b.lon))
             }
+            return sum
         }.value
         return max(0, s.tankGallons - miles / s.mpg)
     }
@@ -262,7 +270,7 @@ final class MapToolsCenter: ObservableObject {
         let layerOn = services.chase.module(MapSettings.self).isVisible(MapToolsInfo.layer(MapToolsInfo.traffic), profile: model.settings.activeProfileID)
         // Roads for "ahead" warnings only when there's a storm around.
         if near { await loadRoads(near: you) }
-        guard near && store.settings.busyRoadAlerts || layerOn else { return updateCars() }
+        guard (near && store.settings.busyRoadAlerts) || layerOn else { return updateCars() }
         await model.refreshChaserPositions()
         updateCars()
     }
