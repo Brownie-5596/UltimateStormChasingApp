@@ -17,7 +17,7 @@ from .util import iso, parse_iso, short_hash, trim, utcnow
 log = logging.getLogger("engine.pings")
 
 KNOWN_TYPES = ("local-urgent", "local-damage", "trusted-urgent", "trusted-damage", "road-closed", "nws-winter",
-               "nws-warning", "first-storm", "lightning", "module", "engine-health", "test")
+               "nws-warning", "nws-graphics", "first-storm", "lightning", "module", "engine-health", "test")
 
 
 class NtfyBudget:
@@ -82,7 +82,7 @@ class Pinger:
     async def send(self, kind: str, title: str, message: str, *, priority: int = 3, click: str | None = None,
                    tags: list[str] | None = None, key: str | None = None, cooldown_minutes: float = 0,
                    lat: float | None = None, lon: float | None = None, force: bool = False,
-                   closure: bool = False) -> PingResult:
+                   closure: bool = False, attach: str | None = None) -> PingResult:
         if kind not in KNOWN_TYPES:
             kind_settings = self.type_settings("module")
         else:
@@ -114,7 +114,7 @@ class Pinger:
         if not self.budget.can_send(for_ping=True):
             return PingResult(False, "ntfy's daily message allowance is used up")
         ok = await self.ntfy.publish(self.topic, trim(message, 3000), title=trim(title, 200), priority=priority,
-                                     tags=tags, click=click)
+                                     tags=tags, click=click, attach=attach)
         if not ok:
             return PingResult(False, self.ntfy.last_error or "ntfy didn't accept it")
         self.budget.used()
