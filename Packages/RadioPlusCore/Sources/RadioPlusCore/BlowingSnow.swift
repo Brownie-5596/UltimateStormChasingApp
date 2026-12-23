@@ -64,8 +64,15 @@ public enum IEMCurrents {
             if let a = r["wxcodes"] as? [String] { codes = a }
             return SurfaceOb(station: st, name: (r["name"] as? String) ?? st, state: (r["state"] as? String) ?? "",
                              point: GeoPoint(lat: lat, lon: lon), time: t, visibilityMiles: num(r["vsby"]), windKnots: num(r["sknt"]),
-                             gustKnots: num(r["gust"]), tempF: num(r["tmpf"]), wxcodes: codes)
+                             gustKnots: gust(num(r["gust"]), wind: num(r["sknt"])), tempF: num(r["tmpf"]), wxcodes: codes)
         }
+    }
+
+    /// Drops impossible gusts: road stations sometimes report a broken sensor's value (190 knots with a 16-knot wind).
+    static func gust(_ g: Double?, wind: Double?) -> Double? {
+        guard let g, g >= 0, g <= 100 else { return nil }
+        if let w = wind, g > 50, g > w * 3 + 20 { return nil }
+        return g
     }
 
     static func num(_ v: Any?) -> Double? {
