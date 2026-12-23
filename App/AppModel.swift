@@ -4,6 +4,7 @@ import CoreLocation
 import Combine
 import StormRadioCore
 import ChaseKit
+import MapCore
 
 /// App-wide state: settings, the monitor loop, the feed and the speech queue.
 @MainActor
@@ -95,7 +96,10 @@ final class AppModel: ObservableObject {
         chaserMonitor = ChaserMonitor(settings: s.general.chasers)
         feed = Storage.loadFeed()
         applyLocalSettings()
-        Task { [monitor] in await monitor.setZoneCache(Storage.loadZones()) }
+        Task { [monitor] in
+            await monitor.setBundledOutlines { NWSOutlines.shared.shape(ugc: $0) }
+            await monitor.setZoneCache(Storage.loadZones())
+        }
         location.onUpdate = { [weak self] loc in self?.locationChanged(loc) }
         NotificationService.shared.onOpen = { [weak self] id in
             self?.openAnnouncementID = id
@@ -244,7 +248,8 @@ final class AppModel: ObservableObject {
             // After a server error, try again sooner (5 s, then 15 s), then at the normal interval.
             let problem = await monitor.alertProblem
             alertFailures = problem == nil ? 0 : alertFailures + 1
-            alertRetryAt = AlertRetry.delay(after: problem, failuresInARow: alertFailures).map { Date().addingTimeInterval($0) }
+            let retryProblem = await monitor.alertRetryProblem
+            alertRetryAt = AlertRetry.delay(after: retryProblem, failuresInARow: alertFailures).map { Date().addingTimeInterval($0) }
             alertProblem = problem
             alertSource = await monitor.alertSource
             // Silence shouldn't be mistaken for "all clear": say so when alerts stop arriving.
