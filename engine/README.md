@@ -6,6 +6,10 @@ A helper that runs on your Windows PC while you chase. It watches what the iPad 
   management), Bluesky accounts, county alert emails (CodeRED, Everbridge, Alert Iowa…), and RSS feeds (NWS storm
   reports). It works out **where** each post is about ("3 mi SW of Larimore, ND"), ranks how **urgent** it is
   (trapped / injuries / power lines down at the top), and spots when several sources report the **same thing**;
+- **follows trusted sources by itself**: a list of sheriffs, emergency managers, road departments, power companies and
+  local media, each confirmed from the agency's own site, for the counties near you, ahead of you or under a warning;
+- **labels what it finds**: Official, Known or Unconfirmed, who said it first, whether others back it up, and whether
+  the post or photo is old. It also picks out **road closures** and **damage** and groups posts about the same place;
 - **pings your iPhone** through the free **ntfy** app: urgent reports near you, blizzard and ground-blizzard alerts,
   close lightning, "first storm going up" from the storm detector, and problems with the engine itself;
 - **publishes a feed** the iPad app reads (format: [FEED_FORMAT.md](FEED_FORMAT.md)), and a status page on the PC.
@@ -49,7 +53,7 @@ Double-click **`setup.bat`** in the `engine` folder. It:
 
 - makes a private Python environment (`.venv`) and installs what the engine needs;
 - makes your own `config.yaml` (settings) and `.env` (private: passwords and topic names), and picks long random
-  names for your private ntfy topics;
+  names for your private ntfy topics and an **app key** for the iPad;
 - checks the connections and shows what to type into the ntfy app (next step).
 
 It's safe to run again any time (for example after you download a newer version).
@@ -71,10 +75,12 @@ Keep the topic names private: anyone who knows one can read it.
 **X** (the separate watcher account):
 
 1. On x.com, log in with the watcher account. Open **Lists › Create a new List** (call it anything, make it private).
-2. Add every account you want watched (Omaha Scanner, county sheriffs, local TV, storm spotters…).
+2. Double-click **`X Accounts For My List.bat`**: it shows every confirmed X account from the source lists. Add those
+   to the List, plus any others you want. (The engine reads your List; it can't read these accounts one by one.)
 3. Open the List and copy its address from the address bar (like `https://x.com/i/lists/1234567890`).
 
-**Facebook** (the gaming account): find each Page you want watched (county sheriffs, emergency management) and
+**Facebook** (the gaming account): the confirmed Pages in the source lists are watched by themselves when you're near
+them (`trusted_pages: true` in Step 6), so you only need to add extra ones. For those, find each Page you want watched (county sheriffs, emergency management) and
 copy its address (like `https://www.facebook.com/DouglasCountySheriff`).
 
 ### Step 6: tell the engine what to watch
@@ -86,6 +92,7 @@ Double-click **`Start Engine.bat`**. A window opens (leave it open) and your bro
 2. Under `kind: facebook`, put each Page under `pages:` (a name, its address, and where it reports from, like
    `area: {near: "Omaha, NE"}` or `area: {counties: ["Grand Forks, ND"]}`), and change `enabled: false` to
    `enabled: true`.
+   Keep `trusted_pages: true` there to also watch the source lists' Pages near you.
 3. Under `kind: bluesky`, add accounts you like (handles like `someone.bsky.social`).
 4. Under `home:`, check your bases (`places: ["Grand Forks, ND", "Omaha, NE"]`, town names only).
 5. Click **Save and reload**. If something's wrong it tells you the line and keeps your text.
@@ -139,7 +146,7 @@ plugged in, put my device to sleep after: **Never**".
 ## Every day
 
 - **Chasing mode** decides when X and Facebook are read. It turns on by itself when the iPad app sends its position
-  (once the app supports it), when a warning covers a watched area, or when you press **Turn chasing mode on** on the
+  (while a chase is open on the Chase tab), when a warning covers a watched area, or when you press **Turn chasing mode on** on the
   status page (or the tray icon). You can also type a town into **I'm near…** to tell it where you are.
   Bluesky, email, RSS and NWS alerts are read all the time (they're free and safe).
 - **What the pings mean** (ntfy priority):
@@ -166,30 +173,91 @@ plugged in, put my device to sleep after: **Never**".
 - Don't use the watcher accounts for anything else at the same time from another browser, and keep the browser on
   this PC (logging in from a server or VPN looks suspicious to both sites).
 
+## Trusted sources
+
+The lists are in the `sources` folder, one file per state, readable in Notepad. Each entry has a name, a link, what it
+covers, the page that proves it's real, and the date that was checked. North Dakota and Nebraska are done county by
+county; Iowa, Minnesota, South Dakota and Kansas have the statewide ones and the neighbors of your two bases. Under
+`no_source_found` each file names the counties where nothing could be confirmed, and why.
+
+- **Which are followed:** those within 45 miles of you, up to 100 miles ahead the way you're driving, or under a
+  warning near you or home. The evening before a storm day (SPC slight risk or higher, or a winter storm watch or
+  warning) the official ones near home are followed too, slowly.
+- **How:** RSS feeds and Bluesky directly, X through your List, Facebook Pages through the engine's browser, all at the
+  slow pace described above. Nothing is read around a block or a login page.
+- **If you already had a `config.yaml`:** add these lines under `sources:`, and `trusted_pages: true` under
+  `kind: facebook`:
+  ```
+    - kind: trusted
+      name: Trusted sources
+  ```
+- **Add one:** copy an entry, change it, and set `status: verified` once you've seen the link on the agency's own site.
+  Please don't add private people's accounts.
+- **Check them:** double-click **`Check Sources.bat`** every few months. It opens each link's proof page slowly (one
+  every 15 seconds per site, so allow half an hour or more) and lists the dead, renamed and long-silent ones.
+- **Pings about what the lists find** are off. To get them, turn on `trusted-urgent`, `trusted-damage` or
+  `road-closed` in Settings under `pings:`.
+
+What the labels mean: **Official** is the agency itself. **Known** is an established scanner account or news outlet.
+**Unconfirmed** is everyone else. "Not confirmed" means nobody else has said it yet, not that it's wrong.
+
 ## Reading the feed on the iPad
 
-The app reads the engine's feed in one of two ways (details in [FEED_FORMAT.md](FEED_FORMAT.md)):
+### A. Through Tailscale (the main way)
 
-**A. Through Tailscale (works with the app today).** Free; puts the iPad and the PC on a private network.
+Tailscale is a free app that joins your PC and iPad into a private network of your own. Nothing is opened to the
+internet: only devices signed in to your Tailscale account can reach the PC.
 
-1. Install **Tailscale** on the PC (`winget install -e --id tailscale.tailscale`) and on the iPad (App Store), and
-   log in to both with the same account.
-2. In the Tailscale admin page (login.tailscale.com › **DNS**), make sure **MagicDNS** is on and click **Enable
-   HTTPS**.
-3. On the PC, open a Command Prompt and type:
+1. On the PC, open a Command Prompt and type this, then press Enter:
+   ```
+   winget install -e --id tailscale.tailscale
+   ```
+2. Click the Tailscale icon by the clock › **Log in**, and sign in (a Google or Apple account works).
+3. On the iPad, install **Tailscale** from the App Store, open it, sign in with **the same account**, and allow the VPN
+   when iOS asks. Do the same on the iPhone if you want the feed there.
+4. On any browser, go to login.tailscale.com › **DNS**. Make sure **MagicDNS** is on, and click **Enable HTTPS** at the
+   bottom. (The PC's Tailscale name then appears in a public list of web certificates. If your PC is named after you,
+   rename it first under **Machines** › the three dots › **Edit machine name**.)
+5. On the PC, in the Command Prompt, type:
    ```
    tailscale serve --bg 8765
    ```
-   It prints an address like `https://your-pc.tail1234.ts.net`.
-4. In the iPad app: **Settings › Chasing › Background engine**, enter that address followed by `/feeds`
-   (like `https://your-pc.tail1234.ts.net/feeds`).
+   It prints an address like `https://your-pc.tail1234.ts.net`. It keeps working after a restart.
+6. Open the engine's status page on the PC and scroll to **Phone and iPad setup**. It shows the **app key** and the
+   **backup topic**.
+7. In the iPad app: tap **Radio** (tab bar) › the gear (top left) › **Background engine** (under Chasing). Type the
+   address in **Feed address**, the key in **App key**, and the topic in **Backup topic**. Tap **Check the connection**.
+   You should see "PC connected" and how many seconds ago.
 
-Only the feed files open without a password over Tailscale. To open the status page from the iPad too, set
-`ENGINE_WEB_PASSWORD=` in `.env` (any user name works).
+**Never type `tailscale funnel`.** That one puts the page on the open internet. `tailscale serve` doesn't.
 
-**B. Through ntfy (no Tailscale needed).** The engine already posts new reports to your private **feed topic**
-(`chase-feed-…`, shown by `Phone Setup Info.bat`). The app needs a small addition to read it (see FEED_FORMAT.md,
-"For the app"); until then use A. The app's position goes to your **position topic** the same way.
+### How it's protected
+
+- The engine only listens on the PC itself (`127.0.0.1`), so other devices on the same Wi-Fi can't reach it. Tailscale
+  is the only way in from outside, and only for devices signed in to your account.
+- On top of that, the feed, your position and the true / false buttons need the **app key**. Without it the answer is
+  "The app key is missing or wrong". The key is in `.env` on the PC and in the iPad's keychain, never in the address,
+  in GitHub or in a settings export.
+- The status page doesn't open over Tailscale unless you set `ENGINE_WEB_PASSWORD=` in `.env`.
+- If you lose the iPad: remove it under **Machines** at login.tailscale.com, then delete what's after
+  `ENGINE_APP_KEY=` in `.env`, run `setup.bat` again for a new key, restart the engine, and do step 7 on your other
+  devices.
+- Your position is sent only while a chase is open, rounded to about half a mile, only to your PC. The engine
+  keeps it in memory and doesn't save it.
+
+### B. The backup: ntfy
+
+When the PC doesn't answer, the app reads your private **backup topic** on ntfy instead (new reports only, no
+lightning, up to 12 hours back). Anyone who knows the topic name can read those reports, so treat it like a password.
+Leave **Backup topic** empty in the app to not use it. To stop the PC from posting there, set `ntfy_feed: false` under
+`publish:`. Your position never goes there, though a ping
+can say how far a report is from you.
+
+### Data use
+
+The app asks only for what's new. A simulated 8-hour chase with 240 reports, checking every 2 minutes, used 1.1 MB.
+Close lightning, if it's on, comes on top of that and wasn't part of the test. Photos aren't in the feed; they load
+only when you open a post.
 
 ---
 
@@ -206,6 +274,8 @@ Only the feed files open without a password over Tailscale. To open the status p
 | Email **problem**: refused the login | Use an **app password**, not the normal Gmail password (Step 8). |
 | A post is placed in the wrong town | Give the source an `area:` (like `{near: "Omaha, NE"}`): names are then matched near there first. |
 | Too many pings | Raise priorities you care about, set quiet hours, or turn types off in Settings › `pings:`. |
+| The app says **PC not reachable** | Is the PC on and awake? Is Tailscale on (VPN symbol at the top of the iPad)? Does the engine's icon by the clock look green? |
+| The app says the **app key** is missing or wrong | Type it again from the status page, **Phone and iPad setup**. |
 | "ntfy messages left today" is low | ntfy.sh allows 250 messages a day per internet address. Feed messages pause before pings are affected; it resets daily. |
 | Something else | The log is in `engine\data\logs\engine.log`. |
 
@@ -239,6 +309,10 @@ engine/
     browser.py            the shared, slow, logged-in Chrome (Playwright, persistent profile in .profile/)
     geocode.py            offline place finder (Census towns and counties in stormengine/data/)
     urgency.py, dedupe.py ranking and duplicate merging (same rules as spec 04)
+    registry.py, sources/trusted.py  the confirmed lists in sources/*.yaml, and the source that follows them
+    trust.py, extract.py, events.py  labels, reposts, old posts, track record; roads and damage; one event per place
+    privacy.py            takes phone numbers, house numbers and names out before anything is published
+    feedlog.py            "only what's new" for the app
     publish.py, ntfy.py   feed files + ntfy feed topic, with the ntfy daily budget
     pings.py              ping types, quiet hours, limits
     position.py           the app's position (memory only)

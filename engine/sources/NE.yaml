@@ -28,16 +28,15 @@ no_source_found:
   Fillmore: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Furnas: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Gage: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
-  Garden: The county's site didn't open.
+  Garden: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Garfield: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
-  Grant: The county's site didn't open.
+  Grant: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Harlan: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Hayes: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Holt: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Kearney: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Keya Paha: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Lancaster: The county's own site refuses automated visits, so nothing could be confirmed. Add its pages by hand.
-  Lincoln: The county's site didn't open.
   Logan: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Loup: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   McPherson: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
@@ -53,7 +52,6 @@ no_source_found:
   Rock: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Saunders: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Scotts Bluff: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
-  Seward: The county's site didn't open.
   Sheridan: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Sherman: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
   Sioux: The county's own site opened, but the pages checked link no sheriff, emergency or county account.
@@ -376,6 +374,38 @@ sources:
     status: verified
     confirmed: https://hookercountyne.gov/sheriff-office/
     checked: '2026-12-23'
+  - name: Lincoln County, NE
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/LincolnCountyNebraska15
+    counties: [Lincoln]
+    status: verified
+    confirmed: https://lincolncountyne.gov/
+    checked: '2026-12-23'
+  - name: Lincoln County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/Lincoln-County-Sheriffs-Office-555909501106787
+    counties: [Lincoln]
+    status: verified
+    confirmed: https://lincolncountysheriff.us/
+    checked: '2026-12-23'
+  - name: Lincoln County Emergency Management
+    type: emergency
+    platform: facebook
+    url: https://www.facebook.com/LCEMNP
+    counties: [Lincoln]
+    status: verified
+    confirmed: https://lincolncountyne.gov/emergency-management/
+    checked: '2026-12-23'
+  - name: Lincoln County Emergency Management
+    type: emergency
+    platform: x
+    url: https://x.com/lincoemgt
+    counties: [Lincoln]
+    status: verified
+    confirmed: https://lincolncountyne.gov/emergency-management/
+    checked: '2026-12-23'
   - name: Howard County Sheriff
     type: sheriff
     platform: facebook
@@ -399,6 +429,14 @@ sources:
     counties: [Keith]
     status: verified
     confirmed: https://www.keithcountyne.gov/residents/sheriff.php
+    checked: '2026-12-23'
+  - name: Seward County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/people/Seward-County-Sheriff-Nebraska/100067052839129/
+    counties: [Seward]
+    status: verified
+    confirmed: https://sewardcountyne.gov/sheriff/
     checked: '2026-12-23'
   - name: Knox County, NE
     type: county

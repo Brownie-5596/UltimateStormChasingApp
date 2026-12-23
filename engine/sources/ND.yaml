@@ -320,7 +320,7 @@ sources:
     url: https://www.facebook.com/burleighco
     counties: [Burleigh]
     status: verified
-    confirmed: https://www.des.nd.gov/countytribal-contacts/southwest-region
+    confirmed: https://www.burleigh.gov/
     checked: '2026-12-23'
   - name: Burleigh County, ND
     type: county
@@ -369,6 +369,22 @@ sources:
     counties: [Hettinger]
     status: verified
     confirmed: https://www.hettingercountynd.com/nav/new_page/emergency_management/index.php
+    checked: '2026-12-23'
+  - name: McLean County, ND
+    type: county
+    platform: facebook
+    url: https://www.facebook.com/McLeanCountyND
+    counties: [McLean]
+    status: verified
+    confirmed: https://www.mcleancountynd.gov/
+    checked: '2026-12-23'
+  - name: McLean County Sheriff
+    type: sheriff
+    platform: facebook
+    url: https://www.facebook.com/mcleancountysheriffnd
+    counties: [McLean]
+    status: verified
+    confirmed: https://www.mcleancountynd.gov/departments/sheriffs-office/
     checked: '2026-12-23'
   - name: Mercer County, ND
     type: county
@@ -531,6 +547,22 @@ sources:
     counties: [Cass]
     status: verified
     confirmed: https://fargond.gov/
+    checked: '2026-12-23'
+  - name: Fargo Police
+    type: police
+    platform: facebook
+    url: https://www.facebook.com/fargopolicedepartment
+    counties: [Cass]
+    status: verified
+    confirmed: https://fargond.gov/city-government/departments/police
+    checked: '2026-12-23'
+  - name: Fargo Police
+    type: police
+    platform: x
+    url: https://x.com/FargoPolice
+    counties: [Cass]
+    status: verified
+    confirmed: https://fargond.gov/city-government/departments/police
     checked: '2026-12-23'
   - name: City of West Fargo
     type: city
