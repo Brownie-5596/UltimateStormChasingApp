@@ -47,8 +47,8 @@ class Day:
             if r["kind"] == "tornado" and w <= r["lon"] <= ea and so <= r["lat"] <= no:
                 x, y = self.flat.xy(r["lon"], r["lat"])
                 self.reports.append(dict(r, x=float(x), y=float(y), t=r["time"].timestamp()))
-        self.polys = [p for p in truth.polygons(a, b, sel)
-                      if any(w <= q[0] <= ea and so <= q[1] <= no for r in p["rings"] for q in r)]
+        self.polys = truth.tornado_versions([p for p in truth.polygons(a, b, sel)
+                                             if any(w <= q[0] <= ea and so <= q[1] <= no for r in p["rings"] for q in r)], sel)
 
     def scored(self):
         """Tornadoes that started inside the test hours."""
@@ -59,10 +59,17 @@ class Day:
 
         observed: the first version tagged OBSERVED or later that covers any part of the track while it was down."""
         best = None
+        until = {}
         for p in self.polys:
-            if p["kind"] != "TO" or (observed and p["tornadotag"] != "OBSERVED"):
+            k = p["wfo"], p["etn"]
+            until[k] = max(until.get(k, 0), p["end"].timestamp())
+        for p in self.polys:
+            if observed and p["tornadotag"] != "OBSERVED":
                 continue
             lo, hi = p["begin"].timestamp(), p["end"].timestamp()
+            if not observed:
+                # updates trim the area behind the storm and survey times are rough, so any version may cover the point
+                hi = until[p["wfo"], p["etn"]]
             if lo > t["t1"] or hi < t["t0"]:
                 continue
             pts = t["path"] if observed else t["path"][:1]

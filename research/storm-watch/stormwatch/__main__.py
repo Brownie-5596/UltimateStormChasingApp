@@ -113,6 +113,7 @@ def run(start: datetime, end: datetime, box, out: Path, work: Path, here=None, l
             lon, lat = map(float, flat.lonlat(a.x, a.y))
             trend = rotation.arrow(a.series, a.index)
             rises.append(dict(time=a.start, lat=lat, lon=lon, probtor=a.probtor, trend=trend,
+                              shear=float(a.series.shear[a.index]), rise=float(a.series.rise[a.index]),
                               text=output.rotation_text(lat, lon, a.probtor, trend, a.start, here)))
     info = dict(experimental=True, start=output.z(t0), end=output.z(t1), written=output.z(datetime.now(UTC).timestamp()),
                 radars=used, probSevere=tk.product, problems=problems)

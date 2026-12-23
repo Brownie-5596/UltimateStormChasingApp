@@ -104,3 +104,10 @@ Picked on the 7 tuning days (`stormwatch/settings.py`). On those days, which fla
   rated EF2 or stronger found, 1 of 7 detections false. All six strong tornadoes came from one day (March 5, 2022).
 - Storm positions come from the middle of each ProbSevere outline, not its MLAT/MLON fields (cut to whole degrees in
   2026 files).
+
+## Mistake found and fixed after scoring
+The feed used for N W S warning outlines gives only the first version of each warning and ends it at the first update.
+The first run of the scores therefore counted most warned tornadoes as unwarned (15 of 47). Warnings are now read from
+the original bulletins, every update included, and a tornado counts as warned if a warning in force when it started had
+covered its start point in any version. Only the N W S comparison numbers changed. No detector, setting, hit or false
+alarm did.

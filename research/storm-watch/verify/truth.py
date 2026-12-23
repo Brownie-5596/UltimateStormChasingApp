@@ -77,6 +77,43 @@ def polygons(start: datetime, end: datetime, cache: Path, wfo: str | None = None
     return out
 
 
+VTEC = re.compile(r"/O\.([A-Z]{3})\.K?([A-Z]{3,4})\.(TO|SV)\.W\.(\d{4})\.(\d{6}T\d{4}Z)-(\d{6}T\d{4}Z)/")
+LATLON = re.compile(r"LAT\.\.\.LON((?:\s+\d{4,5})+)")
+
+
+def version(text: str, etn: int, kind: str) -> dict | None:
+    """What one bulletin says is still in force for this warning: polygon, end time and tornado tag. None if nothing."""
+    for part in text.split("$$"):
+        v = next((m for m in VTEC.finditer(part) if m[3] == kind and int(m[4]) == etn and m[1] not in ("CAN", "EXP", "UPG")), None)
+        q = LATLON.search(part)
+        if not v or not q:
+            continue
+        n = [int(x) for x in q[1].split()]
+        ring = [[-n[i + 1] / 100, n[i] / 100] for i in range(0, len(n) - 1, 2)]
+        tag = re.search(r"^TORNADO\.\.\.([A-Z ]+?)\s*$", part, re.M)
+        return dict(rings=[ring + ring[:1]], end=datetime.strptime(v[6], "%y%m%dT%H%MZ").replace(tzinfo=timezone.utc),
+                    tornadotag=tag[1] if tag else None)
+    return None
+
+
+def tornado_versions(polys: list[dict], cache: Path) -> list[dict]:
+    """Every version of these tornado warnings, from the original bulletins.
+
+    The polygon feed only gives the first version of each warning and ends it at the first update."""
+    out = []
+    for wfo, etn, year in sorted({(p["wfo"], p["etn"], p["year"]) for p in polys if p["kind"] == "TO"}):
+        d = net.get_json(IEM + "/json/vtec_event.py", {"wfo": wfo, "year": year, "phenomena": "TO", "significance": "W",
+                                                       "etn": f"{etn:04d}"}, cache / f"ev-{year}-{wfo}-TO-{etn}.json")
+        texts = sorted((x for x in [d.get("report")] + (d.get("svs") or []) if x and x.get("valid")), key=lambda x: iso(x["valid"]))
+        for i, x in enumerate(texts):
+            v = version(x["text"], etn, "TO")
+            if v:
+                begin = iso(x["valid"])
+                end = min(v["end"], iso(texts[i + 1]["valid"])) if i + 1 < len(texts) else v["end"]
+                out.append(dict(v, kind="TO", wfo=wfo, etn=etn, year=year, issue=iso(texts[0]["valid"]), begin=begin, end=end))
+    return out
+
+
 MOT = re.compile(r"TIME\.\.\.MOT\.\.\.LOC\s+(\d{4})Z\s+(\d{1,3})DEG\s+(\d{1,3})KT\s+((?:\d{4,5}\s+)+)")
 
 

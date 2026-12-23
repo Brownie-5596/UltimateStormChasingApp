@@ -73,3 +73,15 @@ def test_objects_from_both_probsevere_versions():
     for d in (old, new):
         _, o = mrms.objects(json.dumps(d).encode(), (-98, 40, -94, 44))
         assert o[0]["probtor"] == 44 and o[0]["v"] == 5 and abs(o[0]["lat"] - 42.1) < 1e-6
+
+
+def test_warning_update_text_keeps_the_part_still_in_force():
+    from verify.truth import version
+    text = ("NEC109-262044-\n/O.CAN.KOAX.TO.W.0020.000000T0000Z-240426T2115Z/\nLAT...LON 4106 9680 4144 9672 4143 9670\n$$\n"
+            "NEC155-262115-\n/O.CON.KOAX.TO.W.0020.000000T0000Z-240426T2115Z/\nLAT...LON 4106 9680 4144 9672 4143 9670\n"
+            "      4136 10042\nTIME...MOT...LOC 2034Z 198DEG 35KT 4108 9673\n\nTORNADO...OBSERVED\nMAX HAIL SIZE...1.75 IN\n$$\n")
+    v = version(text, 20, "TO")
+    assert v["tornadotag"] == "OBSERVED" and v["rings"][0][3] == [-100.42, 41.36]
+    assert v["end"].hour == 21 and v["end"].minute == 15
+    assert version(text.replace(".CON.", ".CAN."), 20, "TO") is None
+    assert version(text, 21, "TO") is None

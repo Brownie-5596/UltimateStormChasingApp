@@ -120,6 +120,11 @@ def rotation_file(grid_max, info, levels=(5, 8, 12)) -> dict:
     return _collection(feats, title="Strongest low-level rotation (M R M S)", **info)
 
 
+def _per_s(v):
+    """M R M S rotation in 0.001 per second to per second; None when unknown."""
+    return None if v is None or not math.isfinite(v) else round(v / 1000, 4)
+
+
 def storms_file(turns, rises, info) -> dict:
     feats = []
     for c in turns:
@@ -137,7 +142,9 @@ def storms_file(turns, rises, info) -> dict:
                               text=c.message()))
     for r in rises:
         feats.append(_feature({"type": "Point", "coordinates": [round(r["lon"], 4), round(r["lat"], 4)]}, kind="rotation",
-                              time=z(r["time"]), probTor=r["probtor"], trend=r["trend"], text=r["text"]))
+                              time=z(r["time"]), probTor=r["probtor"], trend=r["trend"],
+                              lowLevelRotationPerS=_per_s(r.get("shear")), lowLevelRotationChangePerS=_per_s(r.get("rise")),
+                              text=r["text"]))
     return _collection(feats, title="Turning storms and rotation", warning=EXPERIMENTAL, **info)
 
 

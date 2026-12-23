@@ -194,30 +194,30 @@ def rotation_part(cache, out):
             ax.plot(s["false"], s["mean_lead_all"], mk, color=col, ms=9, markeredgecolor="white", label=k)
         ax.set_title(f"{g} days ({line[0][1]['tornadoes']} surveyed tornadoes)")
         ax.set_xlabel("False alerts")
-        ax.set_ylim(bottom=0)
         by_v = {}
         for v in ("ProbSevere", "ProbSevere 3.0"):
             sub = [c for c in cs if c.tk.product == v]
             if sub:
                 by_v[v] = sr.summary(sub, picks["ProbTor alone"])
         res[g]["by_version"] = by_v
+    axs[0].set_ylim(0, 1.08 * max(q["mean_lead_all"] for g in groups for q in res[g]["sweep"].values()))
     axs[0].set_ylabel("Average lead over all tornadoes, minutes\n(0 when missed)")
     axs[1].legend(loc="lower right", fontsize=9)
     save(fig, "rotation-tradeoff.png")
 
     cs = groups["Scoring"]
-    found, alerts, _ = sr.score(cs, RISE)
+    found, alerts, _ = sr.score(cs, sr.BASE)
     found.sort(key=lambda f: (f["case"], f["t"]["t0"]))
-    fig, ax = plt.subplots(figsize=(9, 1.3 + .24 * len(found)))
+    fig, ax = plt.subplots(figsize=(9, 1.3 + .27 * len(found)))
     for i, f in enumerate(found):
         y = len(found) - 1 - i
         a, w = f["lead"], f["warn"]
         if a is not None and w is not None:
-            ax.plot([-a, -max(w, -30)], [y, y], color=BASE, lw=2, zorder=1)
+            ax.plot([-a, -max(min(w, 60), -30)], [y + .16, y - .16], color=BASE, lw=2, zorder=1)
         if a is not None:
-            ax.plot(-a, y, "o", color=BLUE, ms=7, markeredgecolor="white")
+            ax.plot(-a, y + .16, "o", color=BLUE, ms=7, markeredgecolor="white")
         if w is not None:
-            ax.plot(-max(min(w, 60), -30), y, "s", color=ORANGE, ms=7, markeredgecolor="white")
+            ax.plot(-max(min(w, 60), -30), y - .16, "s", color=ORANGE, ms=7, markeredgecolor="white")
     ax.axvline(0, color=INK, lw=1)
     ax.set_yticks(range(len(found)))
     ax.set_yticklabels([f"{f['case'][:10]} {f['case'][11:]} {hhmm(f['t']['t0'])} {f['t']['ef']}" for f in found][::-1], fontsize=8)
@@ -226,8 +226,8 @@ def rotation_part(cache, out):
     ax.set_xlabel("Minutes from the start of the tornado (left = before). 60 means 60 or more.")
     ax.set_title("Each surveyed tornado on the scoring days: our alert and the N W S warning")
     ax.legend([plt.Line2D([], [], marker="o", ls="", color=BLUE, ms=7), plt.Line2D([], [], marker="s", ls="", color=ORANGE, ms=7)],
-              ["Rotation increasing (ours)", "N W S tornado warning"], loc="upper center", ncol=2,
-              bbox_to_anchor=(0.4, -0.06 - 1.2 / (len(found) + 4)))
+              ["ProbTor alert at 40%", "N W S tornado warning"], loc="upper center", ncol=2,
+              bbox_to_anchor=(0.4, -0.05))
     save(fig, "rotation-leads.png")
     res["false_by_day"] = dict(Counter(c.c["id"] for c, _, ok in alerts if not ok))
     res["alerts_by_day"] = dict(Counter(c.c["id"] for c, _, ok in alerts))
@@ -241,7 +241,7 @@ def rotation_part(cache, out):
 
 def panel(cache, items, name, title):
     """Reflectivity, velocity and CC around each spot, from the saved sweeps."""
-    fig, axs = plt.subplots(len(items), 3, figsize=(10.5, 3.5 * len(items)), squeeze=False)
+    fig, axs = plt.subplots(len(items), 3, figsize=(11.5, 3.6 * len(items)), squeeze=False)
     for row, (cid, s, label) in zip(axs, items):
         p = radars.unpack(cache / "radar" / cid / f"{s.site}-{int(s.time)}-{s.elev:.1f}.npz")
         v = debris.unfold(p)
@@ -261,7 +261,7 @@ def panel(cache, items, name, title):
             ax.set(xlim=(-12, 12), ylim=(-12, 12), aspect="equal")
             ax.grid(False)
             fig.colorbar(m, ax=ax, shrink=.8, label=lab)
-        row[0].set_title(f"{label}\n{cid} {hhmm(s.time)} UTC, {s.site}, beam {s.beam_agl_km:.1f} km up", fontsize=9)
+        row[0].set_title(f"{label}, {cid}\n{hhmm(s.time)} UTC, {s.site}, beam {s.beam_agl_km:.1f} km up", fontsize=9)
         row[0].set_ylabel("km")
     fig.suptitle(title, x=0.01, ha="left", fontweight="bold")
     save(fig, name, (0, 0, 1, 0.98))
@@ -303,8 +303,9 @@ def debris_part(cache, out):
             h = sd.beam_at(t, case)[0]
             y = t["n"] + rng.uniform(-.22, .22)
             ax.plot(h, y, "o" if s else "o", color=BLUE if s else "white", markeredgecolor="white" if s else ORANGE,
-                    markeredgewidth=1 if s else 1.8, ms=8)
+                    markeredgewidth=1 if s else 1.8, ms=8, zorder=4 if s else 3)
         ax.axvline(2, color=BASE, lw=1.2)
+        ax.text(2.04, -1.35, "2 km", color=SOFT, fontsize=9)
         ax.set_title(f"{g} days")
         ax.set_xlabel("Lowest beam height at the tornado, km above the radar's ground")
         ax.set_yticks(range(-1, 6), ["EFU", "EF0", "EF1", "EF2", "EF3", "EF4", "EF5"])
