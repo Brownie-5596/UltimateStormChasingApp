@@ -130,4 +130,9 @@ code and tests, and say plainly that the real-data run hasn't happened. Never in
 works out what's done, and continues from there. Don't start over.
 
 ## Status
-Not started.
+**Done (December 23, 2026).** Every lane is merged; nothing has been tried on an iPad yet.
+- Stage 1, the storm-ready build, was published first as 0.3.73 (branch `restore/storm-ready`), then with safety
+  fixes as **0.3.90** (branch `restore/storm-ready-0.3.90`).
+- Stages 2 and 3 followed the same night. What each lane did is in its spec's Status and its decision log.
+- Every choice is in `docs/decisions/README.md` and the issue "Decisions to review".
+- The whole-app check is in spec 99's Status.

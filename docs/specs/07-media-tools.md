@@ -29,4 +29,4 @@ Each tool runs on Windows from a double-click or one command, with a README show
 small sample clips.
 
 ## Status
-_Not started._
+**Built** in `tools/media/` (wave 0). How to use each tool is in `tools/media/README.md`.

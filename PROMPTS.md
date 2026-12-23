@@ -3,7 +3,7 @@
 Each prompt below starts one Claude Code session (or one thread in a Claude Code Project). Copy the text in the box.
 The details live in `docs/specs/`, so the prompts stay short.
 
-## Where things stand (updated December 15)
+## Where things stand (updated December 23)
 
 | Prompt | What | Model, effort | Status |
 |---|---|---|---|
@@ -15,13 +15,14 @@ The details live in `docs/specs/`, so the prompts stay short.
 | Integration | Wave 2 checklist and restore point | Opus, high | ✅ Done: restore point `restore/wave-2-good`, issue "Wave 2 is ready to test" |
 | V | Nebraska road surfaces from NDOT county maps | Opus, high | ✅ Done: stopped after the proof (the maps are pictures, not lines) |
 | W | State and county borders | Opus, medium | ✅ Done |
-| **SWARM** | One prompt: storm-ready build, then L–S all together | Opus, high | ⏳ Next |
-| L–N | Wave 3: map hazards; places, viewpoints, chaseability; map tools | Opus, high | Covered by SWARM |
-| O | Chase Wrapped + HUD overlay | Opus, medium | Covered by SWARM |
-| P–S | PC and cloud projects: initiation detector and timing, damage finder, drift map | P, R, S: Opus, high. Q: Opus, medium | Covered by SWARM |
-| X | Storm watch: turning storms, rotation trend, debris signatures | Opus, high | Covered by SWARM (lane 3F) |
-| Y | Trusted sources, damage watch, PC-to-iPad link (spec 26) | Opus, high | Covered by SWARM (lane 3G) |
-| Z | Core check: hail, echo tops, rotation, ways out (spec 27) | Opus, high | Covered by SWARM (lane 2E) |
+| **SWARM** | One prompt: storm-ready build, then L–S and X–Z all together | Opus, high | ✅ Done (December 23): storm version 0.3.90, restore point `restore/wave-3-good`, issues "Wave 3 is ready to test" and "Decisions to review" |
+| L–N | Wave 3: map hazards; places, viewpoints, chaseability; map tools | Opus, high | ✅ Done by SWARM (#43, #54; #49; #47) |
+| O | Chase Wrapped + HUD overlay | Opus, medium | ✅ Done by SWARM; not tried in Premiere or with a real chase |
+| P–S | PC and cloud projects: initiation detector and timing, damage finder, drift map | P, R, S: Opus, high. Q: Opus, medium | ✅ Done by SWARM as research. The detector isn't reliable enough to depend on |
+| X | Storm watch: turning storms, rotation trend, debris signatures | Opus, high | ✅ Done by SWARM as research. No part passed its test, so it's not in the app |
+| Y | Trusted sources, damage watch, PC-to-iPad link (spec 26) | Opus, high | ✅ Done by SWARM (#61); not tried with your logins or Tailscale |
+| Z | Core check: hail, echo tops, rotation, ways out (spec 27) | Opus, high | ✅ Done by SWARM (#55) |
+| Next | Try it on the iPad with the issue "Wave 3 is ready to test", then fix what you find | | ⏳ You |
 
 New prompts are added here and in the sections below as soon as their spec is written.
 
