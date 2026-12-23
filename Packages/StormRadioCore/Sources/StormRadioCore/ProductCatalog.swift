@@ -47,9 +47,9 @@ public enum ProductCatalog {
         Entry(event: "Blizzard Warning", group: groups[3], rule: ProductRule(mode: .speak, maxDistanceMiles: 0, priority: 5)),
         Entry(event: "Winter Storm Warning", group: groups[3], rule: ProductRule(mode: .speak, maxDistanceMiles: 0, priority: 4)),
         Entry(event: "Ice Storm Warning", group: groups[3], rule: ProductRule(mode: .speak, maxDistanceMiles: 0, priority: 4)),
-        Entry(event: "Winter Storm Watch", group: groups[3], rule: ProductRule(enabled: false, mode: .notifyOnly, maxDistanceMiles: 0, priority: 2)),
+        Entry(event: "Winter Storm Watch", group: groups[3], rule: ProductRule(mode: .speak, maxDistanceMiles: 0, priority: 3)),
         Entry(event: "Winter Weather Advisory", group: groups[3], rule: ProductRule(enabled: false, mode: .notifyOnly, maxDistanceMiles: 0, priority: 2)),
-        Entry(event: "Extreme Cold Warning", group: groups[3], rule: ProductRule(enabled: false, mode: .notifyOnly, maxDistanceMiles: 0, priority: 2)),
+        Entry(event: "Extreme Cold Warning", group: groups[3], rule: ProductRule(mode: .speak, maxDistanceMiles: 0, priority: 4)),
         // Wind / fire / other
         Entry(event: "High Wind Warning", group: groups[4], rule: ProductRule(mode: .speak, maxDistanceMiles: 0, priority: 4)),
         Entry(event: "Wind Advisory", group: groups[4], rule: ProductRule(enabled: false, mode: .notifyOnly, maxDistanceMiles: 0, priority: 2)),
@@ -64,6 +64,10 @@ public enum ProductCatalog {
     public static var defaultRules: [String: ProductRule] {
         Dictionary(uniqueKeysWithValues: entries.map { ($0.event, $0.rule) })
     }
+
+    /// Spoken by default since settings version 2. Before that they were off.
+    static let spokenSinceVersion2 = ["Winter Storm Watch", "Extreme Cold Warning"]
+    static let offBeforeVersion2 = ProductRule(enabled: false, mode: .notifyOnly, maxDistanceMiles: 0, priority: 2)
 
     public static func group(for event: String) -> String? {
         entries.first(where: { $0.event == event })?.group

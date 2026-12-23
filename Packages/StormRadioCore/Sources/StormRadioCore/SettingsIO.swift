@@ -93,6 +93,8 @@ public enum SettingsIO {
         do {
             let mergedData = try JSONSerialization.data(withJSONObject: defaultsObj)
             var settings = try JSONDecoder().decode(AppSettings.self, from: mergedData)
+            // A file that doesn't say its version is from before version 2.
+            if ((obj["schemaVersion"] as? NSNumber)?.intValue ?? 1) < 2 { settings.speakNewWinterAlerts() }
             settings.schemaVersion = AppSettings.currentSchemaVersion
             settings.normalize()
             return settings

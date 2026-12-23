@@ -289,3 +289,62 @@ final class WinterAlertsTests: XCTestCase {
         XCTAssertTrue(text.contains("New blizzard, winter storm and other county-wide alerts won't come in until it's back."), text)
     }
 }
+
+/// Extreme Cold Warnings and Winter Storm Watches are spoken by default since settings version 2.
+final class SpokenColdAndWatchTests: XCTestCase {
+    private let events = ["Winter Storm Watch", "Extreme Cold Warning"]
+
+    /// Settings as an older version saved them.
+    private func old(_ change: (inout AppSettings) -> Void = { _ in }, version: Int? = 1) throws -> Data {
+        var s = AppSettings.defaults
+        for i in s.profiles.indices { for e in events { s.profiles[i].alertRules[e] = ProductCatalog.offBeforeVersion2 } }
+        change(&s)
+        var o = try XCTUnwrap(try JSONSerialization.jsonObject(with: try SettingsIO.encode(s)) as? [String: Any])
+        o["schemaVersion"] = version
+        return try JSONSerialization.data(withJSONObject: o)
+    }
+
+    private func rule(_ s: AppSettings, _ profile: String, _ event: String) -> ProductRule? {
+        s.profiles.first { $0.id == profile }?.alertRules[event]
+    }
+
+    func testNewSettingsSpeakThem() {
+        for e in events {
+            XCTAssertEqual(rule(.defaults, "chase", e)?.enabled, true)
+            XCTAssertEqual(rule(.defaults, "home", e)?.mode, .speak)
+            XCTAssertEqual(rule(.defaults, "quiet", e)?.mode, .tone)
+            XCTAssertEqual(rule(.defaults, "overnight", e)?.enabled, false)
+        }
+    }
+
+    func testSavedSettingsGetThem() throws {
+        for version in [1, nil] {
+            let s = try SettingsIO.decode(try old(version: version))
+            for e in events {
+                XCTAssertEqual(rule(s, "chase", e), ProductCatalog.defaultRules[e])
+                XCTAssertEqual(rule(s, "home", e)?.mode, .speak)
+                XCTAssertEqual(rule(s, "quiet", e)?.mode, .tone)
+                XCTAssertEqual(rule(s, "overnight", e)?.enabled, false)
+            }
+            var rest = s, want = AppSettings.defaults
+            for i in rest.profiles.indices {
+                for e in events { rest.profiles[i].alertRules[e] = nil; want.profiles[i].alertRules[e] = nil }
+            }
+            XCTAssertEqual(rest, want, "nothing else changes")
+        }
+    }
+
+    func testYourOwnChoiceStays() throws {
+        let mine = ProductRule(enabled: false, mode: .tone, maxDistanceMiles: 10, priority: 2)
+        let s = try SettingsIO.decode(try old { $0.profiles[0].alertRules["Winter Storm Watch"] = mine })
+        XCTAssertEqual(rule(s, "chase", "Winter Storm Watch"), mine)
+        XCTAssertEqual(rule(s, "chase", "Extreme Cold Warning")?.enabled, true)
+    }
+
+    func testTurningThemOffLaterSticks() throws {
+        var s = try SettingsIO.decode(try old())
+        for e in events { s.profiles[0].alertRules[e] = ProductCatalog.offBeforeVersion2 }
+        let back = try SettingsIO.decode(try SettingsIO.encode(s))
+        XCTAssertEqual(back, s)
+    }
+}
