@@ -85,4 +85,7 @@ The main comparison is our forecast against number 2 on the `test` set.
 4. If a bug is found after that, fix it, run again, and say so below with both results.
 
 ## Changes after this was committed
-None yet.
+1. **Two gaps in the rules filled in** (before any field was opened). A model storm must still be there at the next hourly
+   output, like the radar rule; at a run's last hour that can't be checked, so it counts. When a run has 15-minute output,
+   the start is narrowed down to 15 minutes; otherwise the middle of the hour before the first hourly hit is used.
+2. **Replacements made** (from the 14:30 to 15:00Z radar and the HRRR file lists only): see `replaced` in `cases.json`.
