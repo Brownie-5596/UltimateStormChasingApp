@@ -24,7 +24,7 @@ MIN_ROOF_M2 = 300
 # rarely says it any other way.
 NOT_FOR_CARS = re.compile(
     r"aviation|avgas|\b100 ?ll\b|\bjet ?a\b|airport authority|air ?strip|landing strip|air ?field|\baero\b"
-    r"|\btrucks? (fuel|diesel) only|\btrucks? only|\bdiesel( only)?$"
+    r"|\btrucks? (fuel|diesel) only|\btrucks? only|\bdiesel( only| pumps?)?$|\(trucks?\)|\btrucking\b"
     r"|^(lp|propane)( gas)?( (refill|exchange|tanks?|sales|only|station|depot))*$|\bcng\b|\blng\b|natural gas"
     r"|\bmarinas?\b|\bprivate\b|\bafb\b|\baafes\b|\busaf\b|air force|\barmy\b|shoppette|national guard", re.I)
 CAR_FUEL = re.compile(r"fuel:(octane_\d+|e\d+|gasoline|diesel|ethanol.*)$")

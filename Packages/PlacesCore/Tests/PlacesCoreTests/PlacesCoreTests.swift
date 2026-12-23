@@ -304,6 +304,10 @@ final class LastGasTests: XCTestCase {
         var s = gas("m", hours: "24/7")
         s.n = "ARCO SPIRIT LAKE MARINA"
         XCTAssertFalse(LastGas.usable(s, mark: nil, miles: 1, speedMPH: 60, now: at("2026-12-23 12:00")))
+        for (n, ok) in [("Shell (Trucks)", false), ("Sinclair - Diesel Pumps", false), ("Hasty Truck Stop", true), ("Truck Town Travel Plaza", true)] {
+            s.n = n
+            XCTAssertEqual(LastGas.usable(s, mark: nil, miles: 1, speedMPH: 60, now: at("2026-12-23 12:00")), ok, n)
+        }
     }
 
     func testHolidayIsSaid() {
@@ -612,6 +616,7 @@ final class PlacesLayerTests: XCTestCase {
             XCTAssertTrue(OpeningHours(h)!.always, h)
             XCTAssertEqual(OpeningHours(h)!.state(at: at("2026-12-25 23:30"), timeZone: central), .open(closesIn: nil), h)
         }
+        XCTAssertEqual(OpeningHours("24/7 closed")!.state(at: at("2026-12-23 12:00"), timeZone: central), .closed(opensIn: nil))
         XCTAssertTrue(OpeningHours("Mo-Fr 08:00-17:00")!.state(at: at("2026-12-25 12:00"), timeZone: central).isOpen)
     }
 

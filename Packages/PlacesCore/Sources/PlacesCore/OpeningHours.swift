@@ -36,6 +36,11 @@ public struct OpeningHours: Hashable, Sendable {
                 any = true
                 continue
             }
+            if ["24/7 closed", "24/7 off"].contains(rule.lowercased()) {
+                days = [[(Int, Int)]](repeating: [], count: 7)
+                any = true
+                continue
+            }
             guard let (which, times, onHolidays) = Self.rule(rule) else { return nil }
             if onHolidays { ph = times }
             // Holiday-only rules say nothing about a normal week.

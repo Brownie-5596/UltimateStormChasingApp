@@ -17,7 +17,8 @@ public enum LastGas {
     /// hours count, and the warning says they're unknown.
     public static func usable(_ s: PlaceItem, mark: StationMark?, miles: Double, speedMPH: Double, now: Date) -> Bool {
         if mark?.tags.contains(.closed) == true { return false }
-        if s.title.range(of: #"\bmarina\b"#, options: [.regularExpression, .caseInsensitive]) != nil { return false }   // pumps for boats
+        // Pumps for boats and trucks, named as such, that are still in the files.
+        if s.title.range(of: #"\bmarina\b|\(trucks?\)|\bdiesel pumps?$|\btrucking\b|\(private\)"#, options: [.regularExpression, .caseInsensitive]) != nil { return false }
         let arrive = now.addingTimeInterval(miles / max(30, speedMPH) * 3600)
         return s.openState(at: arrive)?.isOpen ?? true
     }
