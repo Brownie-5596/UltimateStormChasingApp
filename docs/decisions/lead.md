@@ -44,5 +44,5 @@
 - **What I picked, and why:** (b). A road wrongly shown as open can strand you; a road shown closed a little too long only costs a look at 511.
 - **Assumptions:** you can check 511 when a post says a road reopened.
 - **How sure:** high.
-- **What I did:** asked for it in PR #61. A reopening on its own is never spoken or sent to your phone.
+- **What I did:** asked for it in PR #61. A reopening on its own is never spoken or sent to your phone. The first version could mix up two roads, so it's simpler now: 511 dropping a closure doesn't clear a post's closure either. It stays until it ages out.
 - **To change it:** ask a session to let official posts clear a closure.

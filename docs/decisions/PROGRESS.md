@@ -14,14 +14,14 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 2B places | feat/09-map-places | PR #49 re-checked: merge once dead-end claims are fixed (Fort Yates, Wing); fix at 4c26b01, being tested with all states | merge main in, Mac build, merge with [skip data] | review |
 | 2C tools | feat/10-map-tools | PR #47 fixed (51d6675), Mac build 51274191791 queued, re-review running (r47/REVIEW2.md) | merge with [skip data], then Data layers pipeline routing, states all | – |
 | 2D icons | feat/24-icons | DONE: #39 and #48 merged, published in 0.3.80 | – | – |
-| 2E core check (spec 27) | feat/27-core-check | PR #55 re-reviewed: safe, Mac build green at 4ddeaf6; fixing a rare warning delay and minors | after #47: merge main in, Mac build, merge | #47 |
+| 2E core check (spec 27) | feat/27-core-check | PR #55 safe; warning delay and minors fixed (64fcfa3); small Stop fix coming | after #47: merge main in, Mac build, merge | #47 |
 | 3A drift map | fix/17-drift-map-06z | DONE: PR #45 and #63 (06Z refresh) merged, picture sent | – | – |
 | 3B wrapped + HUD | feat/13-wrapped-hud | DONE: PR #50 merged | – | – |
 | 3C initiation detector | feat/14-initiation-detector | DONE: PR #59 merged (weak results) | – | – |
 | 3D initiation timing | feat/15-initiation-timing | DONE: PR #53 merged; panel fix #57 rides in #56 | – | – |
 | 3E damage finder | feat/16-damage-finder | DONE: PR #58 merged (ties with storm reports) | – | – |
 | 3F storm watch (spec 25) | feat/25-storm-watch | DONE: PR #62 merged (155e8d5); no part passed its marks, nothing live | – | – |
-| 3G trusted sources (spec 26) | feat/26-trusted-sources | PR #61 fixed with rule L-5 (1d4c09c), Mac build started, re-check running (r61/REVIEW2.md) | merge | – |
+| 3G trusted sources (spec 26) | feat/26-trusted-sources | PR #61 round 2: 1 serious (roads mixed up), being simplified: a closure only ages out | short re-check, Mac build, merge | – |
 
 ## Rules for lanes
 One worktree per lane at /home/user/wt-<lane>. Follow CLAUDE.md, MERGING.md, TEST_STEPS.md, spec 24. Push at least
