@@ -100,6 +100,7 @@ Start these while Stage 1 runs, but don't merge them until Stage 1 is done.
 | 2A | Rest of spec 08: mud, flood spots and low-water crossings, hydroplaning, deer zones, their driving alerts. Starts after 1B is merged (same folders). | `feat/08b-map-hazards` |
 | 2B | Spec 09: places, viewpoints, chaseability | `feat/09-map-places` |
 | 2C | Spec 10: escape check, intercept, storm side, chaser traffic, cell signal, offline routing. Build against spec 08's interface until 2A is merged. | `feat/10-map-tools` |
+| 2E | Spec 27: core check. Starts after 2C's routing interface exists. | `feat/27-core-check` |
 | 2D | Icons: use Apple's built-in `tornado` symbol for tornado. Redraw funnel (just a thin wiggly funnel), shelf cloud and structure as original designs; the owner disliked the current ones. Put a preview image in the pull request. | `feat/24-icons` |
 
 ## Stage 3: PC and cloud projects
@@ -112,6 +113,8 @@ These don't touch the app, so they can run and merge at any time once Stage 1 ha
 | 3C | Spec 14: storm initiation detector | `feat/14-initiation-detector` |
 | 3D | Spec 15: initiation timing | `feat/15-initiation-timing` |
 | 3E | Spec 16: damage finder | `feat/16-damage-finder` |
+| 3F | Spec 25: storm watch (turning storms, rotation trend, debris signatures). Added after the swarm started; feeds spec 16. | `feat/25-storm-watch` |
+| 3G | Spec 26: trusted sources, damage watch, and the PC-to-iPad link. Touches the app's Feed › Local, so its app part merges like a Stage 2 lane. ND and NE sources first. | `feat/26-trusted-sources` |
 
 If a data source can't be reached from the session, do that download in GitHub Actions. If that fails too, finish the
 code and tests, and say plainly that the real-data run hasn't happened. Never invent results.

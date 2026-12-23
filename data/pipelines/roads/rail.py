@@ -51,6 +51,9 @@ def crossings(ctx: BuildContext) -> list[dict]:
             continue
         if not (lat and lon):
             continue
+        if not st.near(lon, lat):
+            log.warning("Rail crossing %s left out: its position (%s, %s) isn't in %s", row.get("crossingid"), lat, lon, st.name)
+            continue
         thru = _int(row.get("totaldaylightthrutrains")) + _int(row.get("totalnighttimethrutrains"))
         switching = _int(row.get("totalswitchingtrains"))
         warn = warning_level(row)

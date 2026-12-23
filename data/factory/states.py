@@ -21,6 +21,11 @@ class State:
     def upper_name(self) -> str:
         return self.name.upper()
 
+    def near(self, lon: float, lat: float, margin: float = 0.25) -> bool:
+        """Inside the state's box, give or take `margin` degrees. Catches typos in federal inventories' coordinates."""
+        w, s, e, n = self.bbox
+        return w - margin <= lon <= e + margin and s - margin <= lat <= n + margin
+
     @property
     def geofabrik_url(self) -> str:
         return f"https://download.geofabrik.de/north-america/us/{self.geofabrik}-latest.osm.pbf"
