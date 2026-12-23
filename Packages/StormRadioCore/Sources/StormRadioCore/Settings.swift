@@ -921,7 +921,7 @@ public struct GeneralSettings: Codable, Hashable, Sendable {
 }
 
 public struct AppSettings: Codable, Hashable, Sendable {
-    public static let currentSchemaVersion = 1
+    public static let currentSchemaVersion = 2
 
     public var schemaVersion: Int
     public var activeProfileID: String
@@ -946,6 +946,21 @@ public struct AppSettings: Codable, Hashable, Sendable {
     public static var defaults: AppSettings {
         let profiles = [Profile.chase, Profile.home, Profile.quiet, Profile.overnight]
         return AppSettings(activeProfileID: profiles[0].id, profiles: profiles)
+    }
+
+    /// Settings saved before version 2 hold the old "off" for two winter alerts that are now spoken. Turns them on where
+    /// they were never changed, the way that profile announces Winter Storm Warnings. Profiles that keep winter storm
+    /// warnings off (Overnight) keep these off too.
+    mutating func speakNewWinterAlerts() {
+        for i in profiles.indices {
+            guard let storm = profiles[i].alertRules["Winter Storm Warning"], storm.enabled else { continue }
+            for e in ProductCatalog.spokenSinceVersion2 where profiles[i].alertRules[e] == ProductCatalog.offBeforeVersion2 {
+                guard var r = ProductCatalog.defaultRules[e] else { continue }
+                r.mode = storm.mode
+                r.tone = storm.tone
+                profiles[i].alertRules[e] = r
+            }
+        }
     }
 
     public mutating func normalize() {
