@@ -1,0 +1,11 @@
+# Drift map (spec 17). Python 3.11+. Every package installs as a ready-made wheel on Windows and Linux.
+numpy>=1.26
+eccodes>=2.38
+scipy>=1.11
+rasterio>=1.4
+pyproj>=3.6
+shapely>=2.0
+pyshp>=2.3
+requests>=2.31
+matplotlib>=3.8
+pytest>=8
