@@ -84,10 +84,12 @@ struct ChaseMapScreen: View {
         }
         .onAppear {
             MapAlertsCenter.shared.mapAppeared()
+            MapReportsCenter.shared.mapAppeared()
             model.location.want("map")
         }
         .onDisappear {
             MapAlertsCenter.shared.mapDisappeared()
+            MapReportsCenter.shared.mapDisappeared()
             model.location.unwant("map")
         }
         .sheet(item: Binding(get: { map.chaserSheet.map(MapRoute.init) }, set: { map.chaserSheet = $0?.route })) { ref in

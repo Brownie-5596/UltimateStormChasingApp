@@ -13,6 +13,8 @@ one track or one scan. Follow each storm several ways and compare:
 - **ProbSevere objects** (every 2 minutes): polygon center and `MOTION_EAST/SOUTH`.
 - **The rotation itself:** the center of the strongest low-level and mid-level MRMS azimuthal shear in the storm. In a
   supercell this matters more than the middle of the rain.
+- **The radar's own storm attributes** (IEM `nexrad_attr.geojson`, the same data as its GRLevelX `l3attr.txt` placefile):
+  TVS, mesocyclone, hail chances, size and motion for each cell. Also worth a "Radar storm cells" map layer in the app.
 - **The reflectivity core:** weighted center of the strongest echo, and IEM `nexrad_attr` cells as a cross-check.
 
 For each storm, smooth the positions, fit motion over the last 10–15 minutes and over the 30–40 minutes before that,

@@ -80,7 +80,7 @@ final class MapBuiltInFeeder {
         let model = AppModel.shared
         let center = MapLayerCenter.shared
         center.setGeoJSON(MDLayer.geoJSON(model.mds), source: MDLayer.source)
-        center.setGeoJSON(ReportsLayer.geoJSON(model.reports), source: ReportsLayer.source)
+        MapReportsCenter.shared.push()
     }
 
     func refreshNearby() {
