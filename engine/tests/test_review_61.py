@@ -249,7 +249,7 @@ def test_places_and_numbers_stay(text):
     ("The interstate is closed both ways, with eastbound targeted to reopen before Monday rush hour.", "closed"),
     ("Troopers say it'll be well after midnight before I-80 opens up again west of Ogallala.", "closed"),
     ("I-90 Rapid City to Wall: OPEN. Wall to Murdo: CLOSED.", "closed"),
-    ("Highway 1 ramps reopen Dec. 23 as the closure shifts", "closed"),
+    ("Highway 1 ramps reopen Dec. 23 as the closure shifts", "blocked"),
     ("Both directions of I-80 reopened. Westbound traffic is detoured while the westbound tunnel is closed.", "closed"),
     ("Crews still on track for Monday morning rush hour reopening of Interstate 64", None),
     ("Burger King is hosting the grand reopening of its location just off Cornhusker Highway", None),

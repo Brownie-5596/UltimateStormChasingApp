@@ -15,21 +15,27 @@ public struct LocalCluster: Identifiable, Hashable, Sendable {
         self.urgency = urgency
     }
 
-    /// The report to show: the newest word on a road; otherwise an official one if any, else the one with the most to
+    /// The report to show: the post whose road status counts (`roadReport`); otherwise an official one if any, else the one with the most to
     /// say. Old posts only when there's nothing else.
     public var primary: LocalReport {
         let now = reports.filter { !$0.isOld }
         let list = now.isEmpty ? reports : now
-        if let road = list.filter({ $0.road != nil }).max(by: { $0.postedAt < $1.postedAt }) { return road }
-        return list.first(where: { $0.sourceKind.isOfficial || $0.trust == .official })
+        if let road = roadReport { return road }
+        return list.filter({ $0.trustLevel == .official }).min(by: { !$0.isTimeUnknown && $1.isTimeUnknown })
+            ?? list.filter({ $0.trustLevel == .known }).max(by: { $0.text.count < $1.text.count })
             ?? list.max(by: { $0.text.count < $1.text.count })
             ?? reports[0]
     }
 
     /// First time anyone reported it.
-    public var firstAt: Date { reports.map(\.postedAt).min() ?? Date.distantPast }
+    public var firstAt: Date { dated.map(\.postedAt).min() ?? Date.distantPast }
     /// Last time anyone reported it.
-    public var lastAt: Date { reports.map(\.postedAt).max() ?? Date.distantPast }
+    public var lastAt: Date { dated.map(\.postedAt).max() ?? Date.distantPast }
+    /// Posts with a readable time (all of them when none has one: then it's when they were found).
+    private var dated: [LocalReport] {
+        let known = reports.filter { !$0.isTimeUnknown }
+        return known.isEmpty ? reports : known
+    }
 
     /// Source names, in the order they reported.
     public var sources: [String] {
@@ -188,8 +194,9 @@ public enum LocalRanking {
     public static func feedOrder(_ a: LocalCluster, _ b: LocalCluster, now: Date) -> Bool {
         // Old posts going around again never sit on top.
         if a.isOld != b.isOld { return b.isOld }
-        let ra = now.timeIntervalSince(a.lastAt) <= urgencyWindow ? a.urgency.level.rawValue : 0
-        let rb = now.timeIntervalSince(b.lastAt) <= urgencyWindow ? b.urgency.level.rawValue : 0
+        // No readable time: it could be from any day, so it never counts as urgent now.
+        let ra = !a.isTimeUnknown && now.timeIntervalSince(a.lastAt) <= urgencyWindow ? a.urgency.level.rawValue : 0
+        let rb = !b.isTimeUnknown && now.timeIntervalSince(b.lastAt) <= urgencyWindow ? b.urgency.level.rawValue : 0
         if ra != rb { return ra > rb }
         return a.lastAt > b.lastAt
     }

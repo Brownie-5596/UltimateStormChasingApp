@@ -66,7 +66,8 @@ public struct LocalReportsLayer: MapLayerModule {
         if let t = f.string("trust"), !t.isEmpty { rows.append(.init("Trust", t)) }
         if let a = f.string("about"), !a.isEmpty { rows.append(.init("About", a)) }
         if let o = f.string("official"), !o.isEmpty { rows.append(.init("511", o)) }
-        if let t = f.string("lastAt").flatMap(ISO8601.parse) { rows.append(.init("When", LocalMapLayer.ago(t))) }
+        if f.string("timeUnknown") != nil { rows.append(.init("When", "Time unknown")) }
+        else if let t = f.string("lastAt").flatMap(ISO8601.parse) { rows.append(.init("When", LocalMapLayer.ago(t))) }
         if let p = f.location, let d = MapYou.shared.distanceText(to: p) { rows.append(.init("From you", d)) }
         if let place = f.string("place"), !place.isEmpty { rows.append(.init("Place", place)) }
         var actions: [MapDetailCard.Action] = [.init("Open", systemImage: "doc.text", .route("\(Self.routePrefix):\(id)"))]
@@ -93,7 +94,7 @@ public extension LocalMapLayer {
 
     /// The pin's icon: the report type's icon, else urgency, else the source.
     static func icon(_ c: LocalCluster) -> String {
-        if let road = c.road { return road.status == .reopened ? "road.lanes" : "nosign" }
+        if let road = c.road { return road.status != .reopened ? "nosign" : c.trust == .unconfirmed ? "exclamationmark.circle" : "road.lanes" }
         if c.damage != nil { return "house" }
         if let cat = c.reports.lazy.compactMap(\.category).first { return MapColors.reportIcon(cat) }
         switch c.urgency.level {
@@ -130,7 +131,8 @@ public extension LocalMapLayer {
                 "sort": .int(c.urgency.level.rawValue),
                 "trust": .string(c.trustLine),
             ]
-            let about = c.road?.line ?? c.damage?.line ?? ""
+            if c.isTimeUnknown { props["timeUnknown"] = "yes" }
+            let about = [c.roadLine ?? c.damage?.line, c.roadConflict].compactMap { $0 }.joined(separator: ". ")
             if !about.isEmpty { props["about"] = .string(c.stayClear ? about + ". Stay clear." : about) }
             else if c.stayClear { props["about"] = "Stay clear" }
             if let m = roads?.match(c) { props["official"] = .string(m.text) }

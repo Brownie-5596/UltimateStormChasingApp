@@ -15,6 +15,8 @@ final class EngineConnection: ObservableObject {
     @Published private(set) var lastAnswer: Date?
     /// When the backup topic last answered while the PC didn't.
     @Published private(set) var lastBackup: Date?
+    /// When the PC last wrote something to the backup topic (its own time).
+    @Published private(set) var lastWord: Date?
     /// Why the last try failed (nil = it worked, or nothing was tried yet).
     @Published private(set) var problem: String?
     /// When your rounded position was last sent (memory only).
@@ -46,7 +48,7 @@ final class EngineConnection: ObservableObject {
             lastAnswer = now
             problem = nil
         } else {
-            if r.backup { lastBackup = now }
+            if r.backup { lastBackup = now; lastWord = r.lastWord }
             problem = r.error ?? "No answer."
         }
     }
@@ -64,7 +66,8 @@ final class EngineConnection: ObservableObject {
 
     static func age(_ d: Date, now: Date) -> String {
         let s = max(0, Int(now.timeIntervalSince(d)))
-        return s < 90 ? "\(s) s ago" : s < 5400 ? "\(s / 60) min ago" : d.formatted(date: .omitted, time: .shortened)
+        return s < 90 ? "\(s) s ago" : s < 5400 ? "\(s / 60) min ago"
+            : d.formatted(date: s < 12 * 3600 ? .omitted : .abbreviated, time: .shortened)
     }
 
     func line(now: Date) -> String {
@@ -72,7 +75,8 @@ final class EngineConnection: ObservableObject {
         case .notSetUp: return "PC not set up"
         case .waiting: return "PC not checked yet"
         case .connected: return "PC connected, \(Self.age(lastAnswer ?? now, now: now))"
-        case .backup: return "PC not reachable. Backup channel, \(Self.age(lastBackup ?? now, now: now))"
+        case .backup:
+            return "PC not reachable. Backup channel: " + (lastWord.map { "last message from the PC \(Self.age($0, now: now))" } ?? "nothing from the PC yet")
         case .unreachable: return lastAnswer.map { "PC not reachable since \(Self.age($0, now: now))" } ?? "PC not reachable"
         }
     }
@@ -94,16 +98,16 @@ final class EngineConnection: ObservableObject {
 
     // MARK: True / false
 
-    /// Your answer for every report in the group. Tapping the same answer again takes it back.
+    /// Your answer for every report in the group that says what's shown. Tapping the same answer again takes it back.
     func vote(_ cluster: LocalCluster, _ answer: EngineLink.Verdict) {
-        let same = cluster.reports.allSatisfy { votes[$0.id] == answer.rawValue }
-        for r in cluster.reports {
+        let same = cluster.supporting.allSatisfy { votes[$0.id] == answer.rawValue }
+        for r in cluster.supporting {
             votes[r.id] = same ? nil : answer.rawValue
             // Only reports that came from the engine carry a label; it keeps the track records.
             if r.trust != nil { unsent[r.id] = same ? "" : answer.rawValue }
         }
         save()
-        LocalStore.shared.applyVotes(cluster.reports.map(\.id))
+        LocalStore.shared.applyVotes(cluster.supporting.map(\.id))
         Task { await sendVotes() }
     }
 

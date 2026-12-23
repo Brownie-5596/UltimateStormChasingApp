@@ -222,7 +222,7 @@ struct LocalClusterRow: View {
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                     Spacer(minLength: 4)
-                    Text(cluster.lastAt.ago).font(.caption).foregroundStyle(.secondary)
+                    Text(cluster.isTimeUnknown ? "time unknown" : cluster.lastAt.ago).font(.caption).foregroundStyle(.secondary)
                 }
                 Text(r.text)
                     .font(glance ? .title3 : .body)
@@ -278,7 +278,10 @@ struct LocalTrustLines: View {
         VStack(alignment: .leading, spacing: 3) {
             Label(cluster.trustLine, systemImage: cluster.trust.systemImage)
                 .foregroundStyle(cluster.trust == .official ? Color.green : cluster.trust == .known ? Color.blue : Color.secondary)
-            if let road = cluster.road { Label(road.line, systemImage: road.status == .reopened ? "road.lanes" : "nosign") }
+            if let line = cluster.roadLine {
+                Label(line, systemImage: cluster.road?.status != .reopened ? "nosign" : cluster.trust == .unconfirmed ? "questionmark.circle" : "road.lanes")
+            }
+            if let conflict = cluster.roadConflict { Label(conflict, systemImage: "exclamationmark.circle").foregroundStyle(.orange) }
             if let m = road511 { Label(m.text, systemImage: "signpost.right") }
             if let d = cluster.damage { Label(d.line, systemImage: "house") }
             if cluster.stayClear {
@@ -357,7 +360,7 @@ struct LocalClusterDetailView: View {
                         CountyScannerRow(county: county, detail: "Listen to scanners here")
                     }
                     LabeledContent("First said by", value: c.firstSource)
-                    LabeledContent("First reported", value: c.firstAt.formatted(date: .omitted, time: .shortened) + " (\(c.firstAt.ago))")
+                    LabeledContent("First reported", value: c.isTimeUnknown ? "Time unknown" : c.firstAt.formatted(date: .omitted, time: .shortened) + " (\(c.firstAt.ago))")
                     if c.point != nil {
                         Button { LocalMapFeeder.shared.showOnMap(clusterID: c.id) } label: { Label("Show on map", systemImage: "map") }
                     }
@@ -374,7 +377,7 @@ struct LocalClusterDetailView: View {
                         HStack {
                             Label(r.sourceKind.label, systemImage: r.sourceKind.systemImage)
                             Spacer()
-                            Text((r.timeApproximate == true ? "about " : "") + r.postedAt.formatted(date: .abbreviated, time: .shortened))
+                            Text(r.isTimeUnknown ? "time unknown" : (r.timeApproximate == true ? "about " : "") + r.postedAt.formatted(date: .abbreviated, time: .shortened))
                         }
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -431,7 +434,7 @@ struct LocalClusterDetailView: View {
     }
 }
 
-/// One report's label, where a repost really comes from, and the source's record.
+/// One report's label, what it quotes or mentions, and the source's record.
 struct LocalReportOrigin: View {
     let report: LocalReport
 
@@ -439,10 +442,10 @@ struct LocalReportOrigin: View {
         Label(report.trustLevel.label, systemImage: report.trustLevel.systemImage).font(.subheadline)
         if let o = report.origin {
             let when = o.postedAt.map { " · " + $0.formatted(date: .abbreviated, time: .shortened) } ?? ""
-            if let u = o.url.flatMap(URL.init(string:)), u.scheme == "https" {
-                Link(destination: u) { Label("First posted by \(o.source ?? "someone else")\(when)", systemImage: "arrow.2.squarepath") }
+            if let u = o.link {
+                Link(destination: u) { Label(o.line + when, systemImage: "quote.bubble") }
             } else {
-                Label("First posted by \(o.source ?? "someone else")\(when)", systemImage: "arrow.2.squarepath")
+                Label(o.line + when, systemImage: "quote.bubble")
             }
         }
         if report.isOld { Label(report.oldWhy ?? "Old post", systemImage: "clock.arrow.circlepath").foregroundStyle(.orange) }

@@ -91,7 +91,8 @@ batches and stops these before pings are affected.
 | `author` | string | no | Handle when it differs from `source` (`@OmahaScanner`). |
 | `text` | string | yes | The post's text, cleaned (no site buttons, real links instead of t.co). Up to ~2,000 characters in the HTTP feed; may be trimmed with "…" on ntfy. |
 | `postedAt` | date | yes | When it was posted. |
-| `timeApproximate` | bool | no | `true` when the site hid the exact time (Facebook: from "2h" labels, or when the engine saw it). |
+| `timeApproximate` | bool | no | `true` when the site only gave a rough time (Facebook: "2h", "March 4"). |
+| `timeUnknown` | bool | no | `true` when no time could be read (a feed item with no date, a hidden Facebook label). `postedAt` is then only when the engine found it. Show "time unknown", never an age; never ping or speak it. |
 | `fetchedAt` | date | yes | When the engine read it. |
 | `url` | string | no | Link to the original post (email alerts have none). |
 | `hasPhoto`, `hasVideo` | bool | yes | Attached media. |
@@ -103,11 +104,11 @@ batches and stops these before pings are affected.
 | `trust` | string | yes | `official` (the agency itself), `known` (established scanner account or media), `unconfirmed`. |
 | `independentSources` | int | yes | How many different sources in the cluster say so. Reposts, and two accounts of one agency, count once. |
 | `sourceType` | string | no | From the source lists: `sheriff`, `emergency`, `police`, `fire`, `roads`, `patrol`, `nws`, `power`, `county`, `city`, `state`, `scanner`, `tv`, `radio`, `paper`. |
-| `origin` | object | no | For a repost: who posted it first (`source`, `url`, `trust`, `postedAt`). Someone not on the lists is "a post on X", never a name. |
-| `repostedBy` | string | no | Who passed it on. |
+| `origin` | object | no | What the post quotes or mentions ("via @agency"): `kind` (`quotes`, `mentions`), `source`, `url`, `postedAt`. It lends no trust: `trust` is always the label of whoever posted the words. Someone not on the lists is "a post on X", never a name. |
+| `repostedBy` | string | no | Who passed it on, when the site itself marks it as a repost. The rest of the item is then the original post, with its own label. |
 | `old`, `oldWhy` | bool, string | no | The post, its text or its photo was around before; `oldWhy` says how that's known. Don't put it on the map or read it out. |
 | `topics` | [string] | no | `road`, `damage`. |
-| `road` | object | no | `status`: `closed`, `blocked`, `noTravel`, `water`, `lines` (power lines on it), `reopened`. Optional `route` ("I-29"), `routeKey` ("I29", for matching 511; `HWY2` when the post didn't say which kind), `alsoRoutes`, `from`, `to`. |
+| `road` | object | no | `status`: `closed`, `blocked`, `noTravel`, `water`, `lines` (power lines on it), `reopened`. Optional `route` ("I-29"), `routeKey` ("I29", for matching 511; `HWY2` when the post didn't say which kind), `alsoRoutes`, `from`, `to`, `partly` (`true`: part of it is open again, and `from`, `to` are the part that isn't). When a post says both open and closed, closed wins. In a group, a `reopened` only replaces a closure from an equally or less trusted source. |
 | `damage` | object | no | `kinds`: `buildings`, `trees`, `lines`, `crops`, `vehicles`, `injuries`, `other`; `survey`: `planned` or `result` for a Weather Service survey. |
 | `stayClear` | bool | no | An active rescue or closed area. |
 | `trackRecord` | object | no | `checked` and `right` counts for this source, only once at least 10 were checked. |
@@ -125,7 +126,8 @@ batches and stops these before pings are affected.
 
 Place names are found offline from the US Census town and county lists (11 states: ND SD NE MN IA KS MO WI MT WY CO).
 
-Before anything is published, phone numbers, house numbers and names in the usual patterns are taken out of `text`.
+Before anything is published, phone numbers, house numbers, exact coordinates and names in the usual patterns are taken
+out of `text`. Links that aren't `http` or `https` are dropped.
 
 ### `damage-events`: one entry per damaged place (PC only)
 
@@ -146,7 +148,7 @@ because a county's middle point would mislead.
 
 ```json
 {"id": "engine-status", "engineVersion": "1.0.0", "startedAt": "…", "generated": "…",
- "chasing": true, "manualChasing": false, "positionAgeMinutes": 3.5, "positionNear": "4 mi from Larimore, ND",
+ "chasing": true, "manualChasing": false,
  "pausedAll": false, "ntfyMessagesLeftToday": 180, "pingsToday": 2, "activeWarnings": 1, "itemsLast24h": 37,
  "sitePauses": {"facebook": "2026-12-11T22:10:00Z"},
  "sources": [{"id": "x-watch-list", "kind": "x", "state": "ok", "lastOk": "…", "problem": "…"}]}
@@ -222,6 +224,8 @@ key. They feed the source's track record.
 {"type": "first-storm", "title": "Tower going up 12 mi W of you", "message": "Cooling −18 °C in 10 min…",
  "priority": 4, "url": "https://…", "key": "tower-2026-12-11-2041", "cooldownMinutes": 30, "lat": 41.2, "lon": -96.3}
 ```
+
+The engine refuses anything sent by a web page other than its own (`403`). Scripts and tools aren't affected.
 
 Only `title` is required. `key` + `cooldownMinutes` stop repeats. Answer: `{"sent": true|false, "reason": "…"}`
 (quiet hours, type turned off, daily limit…). From the command line: `python -m stormengine ping --type first-storm

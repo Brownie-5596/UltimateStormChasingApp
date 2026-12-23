@@ -411,6 +411,24 @@ final class RemoteFeedDeltaTests: XCTestCase {
         XCTAssertEqual(r.feed.items.map(\.id), ["a"])
     }
 
+    /// "Last message from the PC" is the PC's own time, not when the backup channel answered.
+    func testTheBackupTellsWhenThePCLastWrote() async throws {
+        let old = env(#"{"id":"n","text":"three hours old"}"#, extra: #""x":1"#)     // generated 18:00
+        let status = old.replacingOccurrences(of: "local-reports", with: "engine-status").replacingOccurrences(of: "T18:00", with: "T18:20")
+        let lines = try [("m1", old), ("m2", status)].map { id, m in
+            String(decoding: try JSONEncoder().encode(["id": id, "event": "message", "message": m]), as: UTF8.self)
+        }.joined(separator: "\n")
+        var backup = try XCTUnwrap(NtfyBackup(server: "https://ntfy.example", topic: "abc_1"))
+        backup.load = { $0.url!.absoluteString.hasSuffix("since=12h") ? Data(lines.utf8) : Data() }
+        let client = RemoteFeedClient(transport: ScriptedTransport([]), cache: OfflineStore(root: tempDir()), backup: backup)
+        let now = try XCTUnwrap(ISO8601.parse("2026-12-23T21:00:00Z"))
+        for minutes in [0.0, 5] {   // the channel keeps answering, the PC stays silent
+            let r = try await client.fetch("local-reports", as: SampleReport.self, now: now.addingTimeInterval(minutes * 60))
+            XCTAssertTrue(r.backup)
+            XCTAssertEqual(r.lastWord, ISO8601.parse("2026-12-23T18:20:00Z"))
+        }
+    }
+
     func testBackupTopic() async throws {
         let first = env(#"{"id":"a","text":"from the PC"}"#, extra: #""cursor":"e-1","full":true"#)
         let t = ScriptedTransport([first])

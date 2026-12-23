@@ -35,19 +35,25 @@ public enum LocalTrust: String, Codable, CaseIterable, Comparable, Hashable, Sen
     }
 }
 
-/// Where a repost really comes from.
+/// What a post quotes or mentions. It never lends its label: anyone can type "via @agency".
 public struct LocalOrigin: Codable, Hashable, Sendable {
+    /// "quotes" or "mentions".
+    public var kind: String?
     public var source: String?
     public var url: String?
-    public var trust: LocalTrust?
     public var postedAt: Date?
 
-    public init(source: String? = nil, url: String? = nil, trust: LocalTrust? = nil, postedAt: Date? = nil) {
+    public init(kind: String? = nil, source: String? = nil, url: String? = nil, postedAt: Date? = nil) {
+        self.kind = kind
         self.source = source
         self.url = url
-        self.trust = trust
         self.postedAt = postedAt
     }
+
+    /// "Quotes Iowa DOT", "Mentions Iowa DOT".
+    public var line: String { (kind == "quotes" ? "Quotes " : "Mentions ") + (source ?? "another post") }
+
+    public var link: URL? { LocalReport.webLink(url) }
 }
 
 /// A closed, blocked or reopened road named in a post.
@@ -80,20 +86,24 @@ public struct LocalRoad: Codable, Hashable, Sendable {
     public var alsoRoutes: [String]?
     public var from: String?
     public var to: String?
+    /// Part of it is open again; `from`, `to` are the part that isn't.
+    public var partly: Bool?
 
     public init(status: Status, route: String? = nil, routeKey: String? = nil, alsoRoutes: [String]? = nil, from: String? = nil,
-                to: String? = nil) {
+                to: String? = nil, partly: Bool? = nil) {
         self.status = status
         self.route = route
         self.routeKey = routeKey
         self.alsoRoutes = alsoRoutes
         self.from = from
         self.to = to
+        self.partly = partly
     }
 
     /// "US 81: Closed, Grafton to Hoople".
     public var line: String {
         var s = "\(route ?? "Road"): \(status.label)"
+        if partly == true, status != .reopened { s += " (partly reopened)" }
         if let from, let to, !from.isEmpty, !to.isEmpty { s += ", \(from) to \(to)" }
         return s
     }
@@ -146,8 +156,7 @@ public extension LocalReport {
         }
     }
 
-    /// Who it really comes from (the first post's source, for a repost).
-    var saidBy: String { origin?.source ?? source }
+    var isTimeUnknown: Bool { timeUnknown == true }
 
     /// An old post, photo or story going around again.
     var isOld: Bool { old == true }
@@ -160,18 +169,66 @@ public extension LocalCluster {
         return now.isEmpty ? reports : now
     }
 
-    /// The best label among its reports. Old posts don't lend theirs.
-    var trust: LocalTrust { current.map { max($0.trustLevel, $0.origin?.trust ?? .unconfirmed) }.max() ?? .unconfirmed }
+    private static func isOpen(_ r: LocalReport) -> Bool { r.road?.status == .reopened }
+
+    /// The post whose road status counts. A closure always counts; a reopening only replaces it when it comes from an
+    /// equally or more trusted source. A post with no readable time never replaces a dated one. The engine does the
+    /// same (events.py `road_word`).
+    var roadReport: LocalReport? {
+        let list = current.filter { $0.road != nil }.sorted {
+            $0.isTimeUnknown != $1.isTimeUnknown ? $0.isTimeUnknown : $0.postedAt < $1.postedAt
+        }
+        return list.reduce(nil as LocalReport?) { word, r in
+            guard let word else { return r }
+            return r.trustLevel >= word.trustLevel || (Self.isOpen(word) && !Self.isOpen(r)) ? r : word
+        }
+    }
+
+    /// Road posts that say the opposite of what's shown.
+    var disagreeing: [LocalReport] {
+        guard let word = roadReport else { return [] }
+        return current.filter { $0.road != nil && Self.isOpen($0) != Self.isOpen(word) }
+    }
+
+    /// Posts that don't contradict what's shown.
+    var supporting: [LocalReport] {
+        let not = Set(disagreeing.map(\.id))
+        return current.filter { !not.contains($0.id) }
+    }
+
+    /// "Someone not confirmed says it's open": a post that came later than the one shown and didn't count, or a more
+    /// trusted one from before the road was reported closed again.
+    var roadConflict: String? {
+        guard let word = roadReport else { return nil }
+        let since = word.isTimeUnknown ? Date.distantPast : word.postedAt
+        return disagreeing
+            .filter { !$0.isTimeUnknown && ($0.postedAt >= since || !Self.isOpen(word) && $0.trustLevel > word.trustLevel) }
+            .max { ($0.trustLevel, $0.postedAt) < ($1.trustLevel, $1.postedAt) }
+            .map(Self.says)
+    }
+
+    private static func says(_ r: LocalReport) -> String {
+        let who = r.trustLevel == .unconfirmed ? "Someone not confirmed" : "\(r.source) (\(r.trustLevel.label.lowercased()))"
+        return who + (isOpen(r) ? " says it's open" : " says it's closed")
+    }
+
+    /// The label of the post that's shown.
+    var trust: LocalTrust { primary.trustLevel }
+
+    /// No post in it has a readable time, so its age can't be told.
+    var isTimeUnknown: Bool { primary.isTimeUnknown || current.allSatisfy(\.isTimeUnknown) }
 
     /// Everything here is an old post going around again.
     var isOld: Bool { !reports.isEmpty && reports.allSatisfy(\.isOld) }
     var oldWhy: String? { isOld ? reports.lazy.compactMap(\.oldWhy).first : nil }
 
-    /// How many separate sources say it. Reposts and one agency's several accounts count once.
+    /// How many separate sources say it. Reposts and one agency's several accounts count once; posts that say the
+    /// opposite don't count.
     var independentSources: Int {
+        let current = supporting
         let counted = current.compactMap(\.independentSources).max()
         if let counted, current.allSatisfy({ $0.independentSources != nil }) { return max(1, counted) }
-        return max(counted ?? 1, Set(current.map { $0.saidBy.lowercased() }).count)
+        return max(counted ?? 1, Set(current.map { $0.source.lowercased() }).count)
     }
 
     /// "Official", "Known source · 2 separate sources", "Not confirmed".
@@ -185,20 +242,28 @@ public extension LocalCluster {
 
     /// The first report of it.
     var firstSource: String {
-        let first = current.min { ($0.origin?.postedAt ?? $0.postedAt) < ($1.origin?.postedAt ?? $1.postedAt) }
-        return first?.saidBy ?? primary.source
+        (supporting.filter { !$0.isTimeUnknown }.min { $0.postedAt < $1.postedAt } ?? primary).source
     }
 
-    /// The newest road report in the group (so a reopening replaces the closure). The road's name comes from any of them.
+    /// The road status that counts (`roadReport`). The road's name comes from any of them.
     var road: LocalRoad? {
-        let withRoad = current.filter { $0.road != nil }.sorted { $0.postedAt < $1.postedAt }
-        guard var r = withRoad.last?.road else { return nil }
+        let withRoad = supporting.filter { $0.road != nil }.sorted { $0.postedAt < $1.postedAt }
+        guard var r = roadReport?.road else { return nil }
         if r.routeKey == nil, let named = withRoad.last(where: { $0.road?.routeKey != nil })?.road {
             r.route = named.route
             r.routeKey = named.routeKey
         }
-        if r.from == nil, let ends = withRoad.last(where: { $0.road?.from != nil })?.road { r.from = ends.from; r.to = ends.to }
+        if r.from == nil, r.partly != true, let ends = withRoad.last(where: { $0.road?.from != nil })?.road { r.from = ends.from; r.to = ends.to }
         return r
+    }
+
+    /// `road` in words. An unconfirmed reopening is only ever "someone says".
+    var roadLine: String? {
+        guard let road else { return nil }
+        var s = road.status == .reopened && trust == .unconfirmed
+            ? "\(road.route ?? "Road"): Someone says it's open again" : road.line
+        if roadReport?.isTimeUnknown == true { s += " (time unknown)" }
+        return s
     }
 
     /// Everything the group says was damaged.
@@ -216,7 +281,7 @@ public extension LocalCluster {
 
     /// "true", "false" (your answer) or "backed" (another source said the same).
     var verdict: String? {
-        let all = reports.compactMap(\.verdict)
+        let all = (isOld ? reports : supporting).compactMap(\.verdict)
         return all.first { $0 == "true" || $0 == "false" } ?? all.first
     }
 }

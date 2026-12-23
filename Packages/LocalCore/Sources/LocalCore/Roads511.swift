@@ -71,6 +71,9 @@ public struct Official511: Sendable {
         case stillListed(OfficialClosure)
         /// 511 is current and doesn't list it.
         case notListed(state: String)
+        /// 511 lists the same road closed, but on another stretch as far as the app can tell (a post often names only
+        /// the ends of a long closure).
+        case listedElsewhere(OfficialClosure)
         /// 511 is current and doesn't list it, but the post only gives the source's own area, which can cross a state line.
         case notListedNearby(state: String)
         /// A road 511 doesn't cover: county roads and town streets.
@@ -85,6 +88,7 @@ public struct Official511: Sendable {
             case .listed(let c): return "511 also lists it: \(c.title)"
             case .stillListed(let c): return "511 still lists it closed: \(c.title)"
             case .notListed(let s): return "Not in \(s) 511"
+            case .listedElsewhere(let c): return "\(c.state) 511 lists \(c.route ?? "this road") closed, maybe another stretch: \(c.title)"
             case .notListedNearby(let s): return "Not in \(s) 511, but the post doesn't say where"
             case .notCovered(let s): return "Not in \(s) 511, which mostly covers state highways"
             case .notChecked(let s): return s.map { "\($0) 511 couldn't be checked" } ?? "511 not checked: no place given"
@@ -94,7 +98,7 @@ public struct Official511: Sendable {
 
         public var closure: OfficialClosure? {
             switch self {
-            case .listed(let c), .stillListed(let c): return c
+            case .listed(let c), .stillListed(let c), .listedElsewhere(let c): return c
             default: return nil
             }
         }
@@ -136,6 +140,9 @@ public struct Official511: Sendable {
             if let best = near.min(by: { ($0.0.noTravel ? 1 : 0, $0.1) < ($1.0.noTravel ? 1 : 0, $1.1) })?.0 {
                 return reopened ? .stillListed(best) : .listed(best)
             }
+            // The same road, closed somewhere else in the state: say that, never "not in 511".
+            let elsewhere = closures.filter { $0.state == state && !$0.noTravel && Self.sameRoute(key, $0.routeKey) }
+            if let p = c.point, let other = elsewhere.min(by: { ($0.miles(to: p) ?? 999) < ($1.miles(to: p) ?? 999) }) { return .listedElsewhere(other) }
         }
         guard currentStates.contains(state) else { return .notChecked(state: state) }
         if reopened { return .clear(state: state) }

@@ -140,7 +140,7 @@ public struct LocalSpeechPolicy: Sendable {
     public init(settings: LocalSpeechSettings) { self.settings = settings }
 
     public func shouldSpeak(_ c: LocalCluster, alreadySpoken: Set<String>, you: GeoPoint?, now: Date) -> Bool {
-        guard settings.enabled, !c.isOld, c.verdict != "false", c.urgency.level >= settings.minUrgency, !alreadySpoken.contains(c.id) else { return false }
+        guard settings.enabled, !c.isOld, !c.isTimeUnknown, c.verdict != "false", c.urgency.level >= settings.minUrgency, !alreadySpoken.contains(c.id) else { return false }
         guard now.timeIntervalSince(c.lastAt) <= settings.maxAgeMinutes * 60 else { return false }
         if settings.maxMiles > 0 {
             guard let you, let p = c.point else { return false }
@@ -153,7 +153,7 @@ public struct LocalSpeechPolicy: Sendable {
     /// Highway 36." Plain words for speech (no links, handles or emoji).
     public func spokenText(_ c: LocalCluster, you: GeoPoint?) -> String {
         let r = c.primary
-        var s = c.sources.count > 1 ? "Local report from \(c.sources.count) sources" : "Local report from \(LocalText.speakable(r.source))"
+        var s = c.independentSources > 1 && c.disagreeing.isEmpty && c.sources.count > 1 ? "Local report from \(c.sources.count) sources" : "Local report from \(LocalText.speakable(r.source))"
         if c.trust == .unconfirmed { s = c.independentSources > 1 ? s : "Not confirmed. " + s }
         let rough = c.place?.precision?.isRough == true
         if !rough, let you, let p = c.point {
@@ -164,13 +164,15 @@ public struct LocalSpeechPolicy: Sendable {
             // Rough: only the area the source covers, so no distance and no claim that it's there.
             if rough { s += ", exact place not given" } else { s += name.lowercased().hasPrefix("near ") ? ", \(name)" : ", near \(name)" }
         }
+        if c.isTimeUnknown { s += ", time unknown" }
         var body = LocalText.speakable(r.text)
         if body.count > 280 { body = Spoken.firstSentence(body) }
+        if let conflict = c.roadConflict { body += (body.last.map { ".!?".contains($0) } == true ? " " : ". ") + conflict + "." }
         return s + ": " + body
     }
 
-    /// What the radio says about the weather itself. A local report never makes one of these wait.
-    public static let weatherService: Set<AnnouncementCategory> = [.warning, .update, .location, .path, .watch, .md, .stormTrack]
+    /// What the radio says about the weather itself, blowing snow and close lightning included. A local report never makes one of these wait.
+    public static let weatherService: Set<AnnouncementCategory> = [.warning, .update, .location, .path, .watch, .md, .stormTrack, .blowingSnow, .lightning]
 
     /// Is one of them being read or waiting? Then a local report isn't put in the queue at all.
     public static func mustWait(current: Announcement?, queue: [Announcement]) -> Bool {
@@ -188,7 +190,7 @@ public struct LocalSpeechPolicy: Sendable {
 
     /// Short title for the radio's feed ("Urgent local report: Omaha Scanner").
     public func title(_ c: LocalCluster) -> String {
-        "\(c.urgency.level.label) local report: \(c.sources.first ?? c.primary.source)"
+        "\(c.urgency.level.label) local report: \(c.primary.source)"
     }
 }
 

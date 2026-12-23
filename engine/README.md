@@ -238,6 +238,7 @@ internet: only devices signed in to your Tailscale account can reach the PC.
 - On top of that, the feed, your position and the true / false buttons need the **app key**. Without it the answer is
   "The app key is missing or wrong". The key is in `.env` on the PC and in the iPad's keychain, never in the address,
   in GitHub or in a settings export.
+- Another web page open in the PC's browser can't send pings, a position or answers to the engine: it refuses them.
 - The status page doesn't open over Tailscale unless you set `ENGINE_WEB_PASSWORD=` in `.env`.
 - If you lose the iPad: remove it under **Machines** at login.tailscale.com, then delete what's after
   `ENGINE_APP_KEY=` in `.env`, run `setup.bat` again for a new key, restart the engine, and do step 7 on your other

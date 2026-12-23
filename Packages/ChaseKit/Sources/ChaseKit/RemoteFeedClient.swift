@@ -39,6 +39,8 @@ public struct RemoteFeedResult<Item: Codable & Sendable>: Sendable {
     public var error: String?
     /// The engine couldn't be reached, but its backup ntfy topic answered.
     public var backup = false
+    /// When the PC itself last wrote something (its own clock): not when the backup channel or the cache answered.
+    public var lastWord: Date?
 }
 
 /// How feed bytes are fetched. The default reads `<base>/<feed>.json` over HTTPS.
@@ -288,13 +290,14 @@ public struct RemoteFeedClient: Sendable {
             }
             let feed = try Self.decode(data, as: type)
             save(data, name, now: now)
-            return RemoteFeedResult(feed: feed, fetchedAt: now, fromCache: false, error: nil)
+            return RemoteFeedResult(feed: feed, fetchedAt: now, fromCache: false, error: nil, lastWord: feed.generated)
         } catch {
             let why = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             if Self.backupFeeds.contains(name), let data = await fromBackup(name, saved: saved?.data),
                let feed = try? Self.decode(data, as: type) {
                 save(data, name, now: now)
-                return RemoteFeedResult(feed: feed, fetchedAt: now, fromCache: true, error: why, backup: true)
+                return RemoteFeedResult(feed: feed, fetchedAt: now, fromCache: true, error: why, backup: true,
+                                        lastWord: savedField(data, "backupHeard").flatMap(ISO8601.parse) ?? feed.generated)
             }
             if let saved, let feed = try? Self.decode(saved.data, as: type) {
                 return RemoteFeedResult(feed: feed, fetchedAt: saved.savedAt, fromCache: true, error: why)
@@ -319,6 +322,9 @@ public struct RemoteFeedClient: Sendable {
             env["items"] = .array(items + old.filter { v in Self.itemID(v).map { !ids.contains($0) } ?? false })
         }
         if let all = env["items"]?.list, all.count > Self.backupKeep { env["items"] = .array(Array(all.prefix(Self.backupKeep))) }
+        // The newest message of any feed counts as a sign of life.
+        let words = got.envelopes.compactMap { $0["generated"]?.text } + [env["generated"]?.text, env["backupHeard"]?.text].compactMap { $0 }
+        if let newest = words.compactMap(ISO8601.parse).max() { env["backupHeard"] = .string(ISO8601.string(newest)) }
         if let id = got.lastID { env["backupCursor"] = .string(id) }
         return try? JSONEncoder.chaseKit.encode(JSONValue.object(env))
     }

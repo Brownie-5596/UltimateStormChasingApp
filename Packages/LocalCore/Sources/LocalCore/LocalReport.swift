@@ -179,8 +179,10 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
     public var verdict: String?
     /// A rescue, a search or a closed area: keep out of the way.
     public var stayClear: Bool?
-    /// The site hid the exact time (Facebook).
+    /// The site only gave a rough time (Facebook).
     public var timeApproximate: Bool?
+    /// No readable time: `postedAt` is only when it was found. Shown as "time unknown", never spoken.
+    public var timeUnknown: Bool?
 
     public init(id: String, source: String, sourceKind: LocalSourceKind, postedAt: Date, fetchedAt: Date? = nil, text: String,
                 url: String? = nil, hasPhoto: Bool = false, hasVideo: Bool = false, place: LocalPlace? = nil, urgency: Int? = nil,
@@ -205,7 +207,7 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
     enum CodingKeys: String, CodingKey {
         case id, source, sourceKind, postedAt, fetchedAt, text, url, hasPhoto, hasVideo, place, urgency, keywordsMatched,
              clusterId, lsrType, magnitude, trust, independentSources, sourceType, origin, repostedBy, old, oldWhy, road, damage,
-             trackRecord, verdict, stayClear, timeApproximate
+             trackRecord, verdict, stayClear, timeApproximate, timeUnknown
     }
 
     public init(from decoder: Decoder) throws {
@@ -216,7 +218,8 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
         sourceKind = (try? c.decodeIfPresent(LocalSourceKind.self, forKey: .sourceKind)) ?? .other
         let fetched = try? c.decodeIfPresent(Date.self, forKey: .fetchedAt)
         fetchedAt = fetched
-        postedAt = (try? c.decodeIfPresent(Date.self, forKey: .postedAt)) ?? fetched ?? Date()
+        let posted = try? c.decodeIfPresent(Date.self, forKey: .postedAt)
+        postedAt = posted ?? fetched ?? Date()
         url = try? c.decodeIfPresent(String.self, forKey: .url)
         hasPhoto = (try? c.decodeIfPresent(Bool.self, forKey: .hasPhoto)) ?? false
         hasVideo = (try? c.decodeIfPresent(Bool.self, forKey: .hasVideo)) ?? false
@@ -239,6 +242,7 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
         verdict = try? c.decodeIfPresent(String.self, forKey: .verdict)
         stayClear = try? c.decodeIfPresent(Bool.self, forKey: .stayClear)
         timeApproximate = try? c.decodeIfPresent(Bool.self, forKey: .timeApproximate)
+        timeUnknown = posted == nil ? true : (try? c.decodeIfPresent(Bool.self, forKey: .timeUnknown))
     }
 
     public var point: GeoPoint? { place?.point }
@@ -250,8 +254,10 @@ public struct LocalReport: Codable, Identifiable, Hashable, Sendable {
     }
 
     /// A web link to the original, if it is a real http(s) address.
-    public var link: URL? {
-        guard let s = url, let u = URL(string: s), u.scheme == "https" || u.scheme == "http" else { return nil }
+    public var link: URL? { Self.webLink(url) }
+
+    static func webLink(_ s: String?) -> URL? {
+        guard let s, let u = URL(string: s), u.scheme == "https" || u.scheme == "http" else { return nil }
         return u
     }
 }
