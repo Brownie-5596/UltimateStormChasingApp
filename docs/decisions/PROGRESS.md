@@ -37,3 +37,4 @@ shared two-slot queue so lanes don't overload the machine.
 - After #43 and #47 merge: write the adapter from hazards to `RoadHazardProviding` (`MapToolsCenter.shared.hazardSources`), or every route says "Not checked" for closures.
 - 8:45 PM: #43 and #44 review fixes pushed and being re-checked; storm builds waiting for GitHub Mac machines.
 - 8:50 PM: 0.3.66 published (alerts and radio). #44 merged. After #43: publish check, branch restore/storm-ready, issue "Storm test: December 23", tell the owner.
+- 9:00 PM: #44's build on main and #43's final build are queued for Macs. Road rebuild: ND failed, re-run it when MN ends. Storm issue text is drafted. Starting 2E, 3B, 3C now because no Stage 1 agent is running.
