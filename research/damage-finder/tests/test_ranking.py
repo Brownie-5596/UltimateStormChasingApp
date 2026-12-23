@@ -58,6 +58,13 @@ def test_missing_debris_never_lowers_a_spot(tmp_path):
     assert "debris" in " ".join(spot(debris=near).why)
 
 
+def test_debris_area_counts_for_its_whole_time_span():
+    a = box(-96.52, 41.49, -96.5, 41.51)
+    early = T - timedelta(minutes=90)
+    assert spot(debris=[inputs.Debris(a, early, 1.0)]).score == spot().score
+    assert spot(debris=[inputs.Debris(a, early, 1.0, end=T)]).score > spot().score
+
+
 def test_reports_must_match_in_time_and_place():
     def rep(minutes=0, lat=41.5):
         return [Report(T + timedelta(minutes=minutes), T, lat, -96.5, "tornado", 0, "", "PUBLIC", "")]

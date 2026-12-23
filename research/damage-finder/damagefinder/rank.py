@@ -235,7 +235,7 @@ def score(sp: Spot, f: Field | None, reps, debris, posts, cfg: Settings, vel: di
     flat = ar.Flat(sp.lat, sp.lon)
     best = 0.0
     for d in debris:
-        if sp.time is None or _mins(d.time, sp.time) <= cfg.report_min:
+        if sp.time is None or d.minutes_from(sp.time) <= cfg.report_min:
             dist = flat.geom(d.geom).distance(Point(0, 0))
             best = max(best, d.weight * max(0.0, 1 - dist / 8))  # debris drifts, so the match is loose
     if best > 0:

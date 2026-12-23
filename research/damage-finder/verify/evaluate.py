@@ -126,7 +126,8 @@ def run(event: dict, cache: Path, out_dir: Path, log=print, **kw) -> dict:
     start, end = truth.day_window(event["day"])
     res = rank.find(area, start, end, cache, log=log, **kw)
     roads = Roads(cache, log)
-    lists = dict(finder=res.spots, reports=reports_alone(res, area, roads, 20), rotation=rotation_alone(res, area, roads, 20))
+    lists = dict(finder=res.spots, reports=reports_alone(res, area, roads, 20), rotation=rotation_alone(res, area, roads, 20),
+                 radar_only=rank.find(area, start, end, cache, use_reports=False).spots)
     rng = random.Random(event["id"])
     draws = [chance(res, area, roads, 20, rng) for _ in range(DRAWS)]
     hail_row = hail_score(res, area, roads, rng)
@@ -139,7 +140,10 @@ def run(event: dict, cache: Path, out_dir: Path, log=print, **kw) -> dict:
         row[k] = score([place(s) for s in v], survey, event["office"], flat)
     ch = [score([place(s) for s in v], survey, event["office"], flat) for v in draws]
     row["chance"] = {k: round(float(np.mean([c[k] for c in ch])), 2) for k in ch[0] if isinstance(ch[0][k], int)}
-    for k in ("reports", "rotation"):
+    det = [row[k]["track_detail"] for k in ("finder", "reports", "rotation", "radar_only")]
+    row["tracks_detail"] = [dict({k: v for k, v in a.items() if k != "nearest_spot_km"}, finder_km=a["nearest_spot_km"], reports_km=b["nearest_spot_km"],
+                                 rotation_km=c["nearest_spot_km"], radar_only_km=d["nearest_spot_km"]) for a, b, c, d in zip(*det)]
+    for k in lists:
         row[k].pop("track_detail")
     row["groups"] = {g: sum(s.group == g for s in res.spots) for g in ("strong", "fair", "long shot")}
     row["strong_tornado"] = sum(s.group == "strong" and s.kind == "tornado" for s in res.spots)
@@ -166,7 +170,7 @@ def main():
             continue
         rows[e["id"]] = r = run(e, a.cache, a.out)
         print(e["id"], {k: (r[k]["found_top20_3km"], r[k]["tracks"], r[k]["no_survey_top20"]) for k in
-                        ("finder", "reports", "rotation", "chance")}, r["groups"], flush=True)
+                        ("finder", "reports", "rotation", "radar_only", "chance")}, r["groups"], flush=True)
         a.out.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(dict(made=f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%MZ}", days=list(rows.values())), indent=1))
 

@@ -23,6 +23,11 @@ class Debris:
     weight: float
     radar: str = ""
     beam_m: float | None = None
+    end: datetime | None = None     # areas cover a stretch of time
+
+    def minutes_from(self, t: datetime) -> float:
+        """0 while it was being seen, otherwise minutes before the start or after the end."""
+        return max((self.time - t).total_seconds(), (t - (self.end or self.time)).total_seconds(), 0) / 60
 
 
 @dataclass
@@ -69,7 +74,8 @@ def load_debris(path: Path | None, as_of: datetime | None = None) -> tuple[list[
             g = shape(f["geometry"])
             if g.is_empty:
                 raise ValueError("empty shape")
-            out.append(Debris(g, _time(p["time"]), w, str(p.get("radar", "")), p.get("beamHeightM")))
+            out.append(Debris(g, _time(p["time"]), w, str(p.get("radar", "")), p.get("beamHeightM"),
+                              _time(p["endTime"]) if p.get("endTime") else None))
         except (KeyError, TypeError, ValueError, AttributeError):
             bad += 1
     note = f"Debris file: {len(out)} possible debris signatures."

@@ -99,9 +99,9 @@ def draw_map(path: Path, res, area, title="", survey=None):
                 ax.fill(*p.exterior.xy, color="#1d4ed8", alpha=.15, lw=0)
         for r in survey["lines"]:
             for p in getattr(r["geom"], "geoms", [r["geom"]]):
-                ax.plot(*p.xy, color="#1d4ed8", lw=2.2, solid_capstyle="round")
+                ax.plot(*p.xy, color="#1d4ed8", lw=2.2, solid_capstyle="round", zorder=4)
         if survey["points"]:
-            ax.plot([r["geom"].x for r in survey["points"]], [r["geom"].y for r in survey["points"]], ".", color="#1d4ed8", ms=2.5)
+            ax.plot([r["geom"].x for r in survey["points"]], [r["geom"].y for r in survey["points"]], ".", color="#1d4ed8", ms=2.5, zorder=4)
         keys.append(Line2D([], [], color="#1d4ed8", lw=2.2, label="N W S survey (checking only)"))
     for kind, mk in (("tornado", "v"), ("wind damage", "s"), ("gust", "s")):
         q = [r for r in res.reports if r.kind == kind]
@@ -110,8 +110,8 @@ def draw_map(path: Path, res, area, title="", survey=None):
              Line2D([], [], marker="s", ls="", mfc="none", mec="#047857", label="Wind report")]
     for i, sp in reversed(list(enumerate(res.spots, 1))):
         lat, lon = (sp.road["lat"], sp.road["lon"]) if sp.road else (sp.lat, sp.lon)
-        ax.plot(lon, lat, "o", ms=15, color=COLORS[sp.group], mec="white", mew=1)
-        ax.text(lon, lat, str(i), color="white", ha="center", va="center", fontsize=8, weight="bold")
+        ax.plot(lon, lat, "o", ms=13, color=COLORS[sp.group], mec="white", mew=1, zorder=3)
+        ax.text(lon, lat, str(i), color="white", ha="center", va="center", fontsize=8, weight="bold", zorder=5)
     keys += [Line2D([], [], marker="o", ls="", ms=10, color=c, label=f"Spot, {g}") for g, c in COLORS.items()]
     ax.legend(handles=keys, loc="lower left", fontsize=8, framealpha=.95)
     pad = .08

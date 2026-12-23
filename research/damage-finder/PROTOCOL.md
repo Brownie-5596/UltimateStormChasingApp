@@ -59,3 +59,7 @@ Made on tuning days, before any held-out day was downloaded, run or looked at:
 - **Satellite check added**: only a second opinion, never part of the ranking.
 
 The settings and code were frozen in the commit named "Damage finder: settings frozen before held-out days".
+
+After the held-out days were run (settings and ranking code unchanged; the first run's scores and the rerun's match):
+- **"Radar only" comparison added:** the finder with storm reports switched off, to see what each part brings.
+- Distances per track are now kept for every list, and the maps draw the survey on top of the spots so it can be seen.
