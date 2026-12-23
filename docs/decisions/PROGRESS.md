@@ -10,11 +10,11 @@ Started December 22, 7:35 PM. Hourly check-ins scheduled to 9:00 AM. Shared brie
 | 1B winter hazards, 511 | feat/08-winter-hazards | DONE: PR #43 merged, published in 0.3.73 (STAGE 1 DONE, restore/storm-ready, issues #51 and #52) | – | – |
 | 1C road files | fix/24-1c-tiles | DONE: PR #46 merged, all 6 states published and checked | – | – |
 | 1D independent review | – | done for Stage 1 | – | – |
-| 2A rest of spec 08 | feat/08b-map-hazards | draft PR #54; first Mac build failed, compile errors being fixed | Mac build after #56 merges, review | – |
+| 2A rest of spec 08 | feat/08b-map-hazards | draft PR #54, main merged in (7402843), Mac build 51272460222 queued | review, build, merge | – |
 | 2B places | feat/09-map-places | PR #49 re-checked: merge once dead-end claims are fixed (Fort Yates, Wing); fix at 4c26b01, being tested with all states | merge main in, Mac build, merge with [skip data] | review |
-| 2C tools | feat/10-map-tools | PR #47: compiles on a Mac; review found 6 serious (ways out through the storm). Being fixed | re-check with simulations, merge with [skip data], then Data layers pipeline `routing`, states all, publish on | – |
+| 2C tools | feat/10-map-tools | PR #47 fixed (51d6675), Mac build 51274191791 queued, re-review running (r47/REVIEW2.md) | merge with [skip data], then Data layers pipeline routing, states all | – |
 | 2D icons | feat/24-icons | DONE: #39 and #48 merged, published in 0.3.80 | – | – |
-| 2E core check (spec 27) | feat/27-core-check | draft PR #55: review found 8 serious; first fixing wrong storm positions on main (fix/24-storm-center) | that fix first, then #55 | #47 |
+| 2E core check (spec 27) | feat/27-core-check | draft PR #55: engine fixes done, app side and replays in progress | re-review, build | #47 |
 | 3A drift map | feat/17-drift-map | DONE: PR #45 merged | refresh with 06Z run at 2:15 AM (scheduled) in a new PR | – |
 | 3B wrapped + HUD | feat/13-wrapped-hud | DONE: PR #50 merged | – | – |
 | 3C initiation detector | feat/14-initiation-detector | DONE: PR #59 merged (weak results) | – | – |
