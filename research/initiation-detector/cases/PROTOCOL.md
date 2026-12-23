@@ -30,6 +30,7 @@ order. If anything below was changed later, the change and the reason are listed
 - Radar: MRMS reflectivity at the -10 C level reaches **35 dBZ** (Kain et al. 2013) over at least 4 touching pixels
   (about 4 square km), and is still there within 10 km in the next file. No 35 dBZ within 20 km in the 30 minutes before,
   so a moving or splitting storm isn't counted again.
+- "35 dBZ" always means at least 4 touching pixels, and for events, still there in the next file. [Change 1]
 - Radar files are read every 4 minutes, so a start can be up to 4 minutes earlier than recorded.
 - Lightning (second check): a GLM flash with no other flash within 20 km in the 30 minutes before, and at least one more flash
   within 20 km in the 10 minutes after.
@@ -70,4 +71,7 @@ compared here.
 4. If a bug is found after that, fix it, run again, and say so below with both results.
 
 ## Changes after this was committed
-None.
+1. **What "no 35 dBZ in the 30 minutes before" means** (made on the first tuning day, before any test day was opened).
+   As first written, a single 35 dBZ pixel minutes before a storm filled out made that storm "not new", so a day with three
+   obvious new storms had none. Now only echoes that meet the size rule (and, for events, are still there in the next file)
+   count as an earlier storm. In the same way, a lone flash doesn't hide the real first lightning after it.
