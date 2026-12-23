@@ -6,35 +6,25 @@ import MapCore
 /// The one card style for anything tapped on the map.
 struct MapCardView: View {
     let card: MapDetailCard
+    /// Off in the tap list, where the row above already shows the title.
+    var showHeader = true
     var onAction: (MapDetailCard.Action) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 12) {
-                IconImage(card.systemImage)
-                    .font(.title3)
-                    .foregroundStyle(.white)
-                    .frame(width: 40, height: 40)
-                    .background(Color(mapHex: card.color), in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(card.title).font(.headline)
-                    if let sub = card.subtitle, !sub.isEmpty {
-                        Text(sub).font(.subheadline).foregroundStyle(.secondary)
-                    }
-                }
-            }
+        VStack(alignment: .leading, spacing: 6) {
+            if showHeader { MapCardHeader(card: card) }
             if !card.pictures.isEmpty { MapCardPictures(pictures: card.pictures).id(card.id) }
             if !card.rows.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
+                // Label and value side by side, not at opposite edges of the screen.
+                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 2) {
                     ForEach(card.rows, id: \.self) { row in
-                        HStack(alignment: .firstTextBaseline) {
+                        GridRow {
                             Text(row.label).foregroundStyle(.secondary)
-                            Spacer(minLength: 12)
-                            Text(row.value).multilineTextAlignment(.trailing)
+                            Text(row.value)
                         }
-                        .font(.subheadline)
                     }
                 }
+                .font(.subheadline)
             }
             if let text = card.text, !text.isEmpty {
                 Text(text).font(.callout).lineLimit(8)
@@ -63,7 +53,62 @@ struct MapCardView: View {
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 2)
+    }
+}
+
+/// Icon, title and place of a card.
+struct MapCardHeader: View {
+    let card: MapDetailCard
+
+    var body: some View {
+        HStack(spacing: 10) {
+            IconImage(card.systemImage)
+                .font(.subheadline)
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .background(Color(mapHex: card.color), in: Circle())
+            VStack(alignment: .leading, spacing: 0) {
+                Text(card.title).font(.subheadline.weight(.semibold))
+                if let sub = card.subtitle, !sub.isEmpty {
+                    Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                }
+            }
+        }
+    }
+}
+
+/// One thing under the finger in the tap list: a single row that opens in place.
+struct MapTapRow: View {
+    let card: MapDetailCard
+    var onAction: (MapDetailCard.Action) -> Void
+    @State private var open: Bool
+
+    init(card: MapDetailCard, startsOpen: Bool, onAction: @escaping (MapDetailCard.Action) -> Void) {
+        self.card = card
+        self.onAction = onAction
+        _open = State(initialValue: startsOpen)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button { withAnimation(.easeOut(duration: 0.15)) { open.toggle() } } label: {
+                HStack {
+                    MapCardHeader(card: card)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(open ? 180 : 0))
+                }
+                .frame(minHeight: 40)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(open ? "Closes the details" : "Opens the details")
+            if open { MapCardView(card: card, showHeader: false, onAction: onAction).padding(.leading, 40) }
+        }
+        .listRowInsets(MapTapSheet.rowInsets)
     }
 }
 
@@ -74,22 +119,47 @@ struct MapTapSheet: View {
     @Environment(\.openURL) private var openURL
     @State private var route: MapRoute?
 
+    static let rowInsets = EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 12)
+
+    private var reports: [MapDetailCard] { result.cards.filter(MapTapOrder.isReport) }
+    /// Cameras and plows: you tapped them for the picture, so they come first, also inside a warning.
+    private var pictures: [MapDetailCard] { result.cards.filter { !$0.pictures.isEmpty } }
+    private var others: [MapDetailCard] { result.cards.filter { !MapTapOrder.isReport($0) && $0.pictures.isEmpty } }
+
     var body: some View {
         NavigationStack {
             List {
+                if !pictures.isEmpty {
+                    Section("Pictures") {
+                        ForEach(pictures) { card in
+                            MapTapRow(card: card, startsOpen: card.id == pictures.first?.id) { handle($0, card: card) }
+                        }
+                    }
+                }
+                if !reports.isEmpty {
+                    Section("Reports") {
+                        ForEach(reports) { card in
+                            MapTapRow(card: card, startsOpen: reports.count <= 2) { handle($0, card: card) }
+                        }
+                    }
+                }
                 if result.hasAlerts {
                     Section("Alerts here") {
                         ForEach(result.alerts) { info in
                             NavigationLink { AlertDetailView(info: info) } label: { AlertRow(info: info) }
+                                .listRowInsets(Self.rowInsets)
                         }
                         ForEach(result.mapAlerts) { a in
                             NavigationLink { MapAlertDetailView(alert: a) } label: { MapAlertRow(alert: a) }
+                                .listRowInsets(Self.rowInsets)
                         }
                     }
                 }
-                ForEach(result.cards) { card in
-                    Section {
-                        MapCardView(card: card) { handle($0, card: card) }
+                if !others.isEmpty {
+                    Section(reports.isEmpty && !result.hasAlerts ? "What's here" : "Also here") {
+                        ForEach(others) { card in
+                            MapTapRow(card: card, startsOpen: reports.isEmpty && pictures.isEmpty && card.id == others.first?.id) { handle($0, card: card) }
+                        }
                     }
                 }
                 if let c = result.county {
@@ -105,6 +175,8 @@ struct MapTapSheet: View {
                     }
                 }
             }
+            .listSectionSpacing(.compact)
+            .environment(\.defaultMinListRowHeight, 36)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(item: $route) { r in MapRouteView(route: r.route) }

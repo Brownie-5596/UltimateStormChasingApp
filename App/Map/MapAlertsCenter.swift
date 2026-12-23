@@ -76,7 +76,8 @@ final class MapAlertsCenter: ObservableObject {
         }
     }
 
-    private func coverage() -> [String]? {
+    /// The states to download for the map (nil = the whole U.S.). Storm reports use the same ones.
+    func coverage() -> [String]? {
         let s = ChaseServices.shared.chase.module(MapSettings.self)
         return MapAlertCoverage.states(box: box, wholeUS: s.alertsWholeUS, extraArea: !AppModel.shared.savingData)
     }
