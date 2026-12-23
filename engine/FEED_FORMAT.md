@@ -16,42 +16,43 @@ camelCase. **Unknown fields must be ignored**: the engine may add fields at any 
 
 Exactly ChaseKit's `RemoteFeed<Item>`. A higher `version` than the app knows → "update the app".
 
+This is the only description of the format. `tests/fixtures/engine_output/` holds the engine's real output, written by
+`tests/test_engine_output.py` and read by the app's own tests (`Packages/LocalCore/Tests/LocalCoreTests/EngineFeedTests.swift`).
+After a change on purpose: `UPDATE_ENGINE_OUTPUT=1 python -m pytest tests/test_engine_output.py`, then run both.
+
 ## 2. Two ways to read it
 
-### A. HTTP files (works with ChaseKit's `HTTPFeedTransport` today)
+ChaseKit's `RemoteFeedClient` does both: the PC first, the backup topic when the PC doesn't answer.
 
-The engine writes `engine/data/feeds/<feed>.json` and serves them at `http://127.0.0.1:8765/feeds/<feed>.json`.
-In the app, **Settings › Chasing › Background engine** address = the folder URL, e.g.
-`https://<pc-name>.<tailnet>.ts.net/feeds` when the PC is shared with `tailscale serve` (README, "Reading the feed
-on the iPad"). The app fetches `<address>/<feed>.json`. iOS needs HTTPS for this (the app has no plain-HTTP
-exception); Tailscale serve gives a real certificate.
+### A. From the PC (the main way)
 
-Each file holds the whole feed (reports from the last `publish.keep_hours`, default 24 h, newest first).
-`/feeds/…` needs no password; everything else on the engine's web server does.
+`GET <address>/<feed>.json?since=<cursor>` with `Authorization: Bearer <app key>`. The address is typed in the app's
+**Background engine** settings, like `https://<pc-name>.<tailnet>.ts.net/feeds` (README, "Reading the feed on the iPad").
 
-### B. The private ntfy feed topic (reachable from anywhere, no tunnel)
+- **Key:** `ENGINE_APP_KEY` in `.env`, sent in the header only and only over HTTPS. Wrong or missing → `401` with
+  `{"error": "app key", …}`. Reading from the PC itself needs no key. The engine listens on `127.0.0.1` only.
+- **Only what's new:** every answer adds `cursor` and `full` to the envelope. Send the cursor back as `since`:
+  - `"full": true` → `items` is the whole feed (no cursor yet, or the engine restarted). Replace what you have.
+  - `"full": false` → `items` holds only new and changed items (replace by `id`), and `removed` lists ids to drop.
+- Answers are gzip-compressed. The feed holds the last `publish.keep_hours` (24 h), newest first. `publish.max_items` never cuts a road closure. A listed post that's edited and now says something else about a road comes as a new item, with `#2` after its `id`.
+- The same feeds are also written whole to `engine/data/feeds/<feed>.json` for other tools on the PC.
 
-The engine also posts **new and changed items** to the ntfy topic in `.env` → `NTFY_FEED_TOPIC` (a long random
-name; treat it like a password). Each ntfy message's `message` text is **one complete envelope** (compact JSON,
-at most ~3,900 bytes) for one feed, holding one or more items. Long texts are trimmed with "…" to fit.
+### B. The private ntfy topic (the backup)
 
-Reading it (what an `NtfyFeedTransport` in ChaseKit should do; it isn't built yet because ChaseKit belongs to
-spec 00 — see "For the app" below):
+The engine also posts **new and changed items** to the topic in `.env` → `NTFY_FEED_TOPIC` (a long random name; treat
+it like a password). Each message's `message` text is **one complete envelope** (compact JSON, at most ~3,900 bytes),
+without `cursor`. Long texts are trimmed with "…".
 
-1. `GET https://ntfy.sh/<feed-topic>/json?poll=1&since=<last message id, or 12h the first time>`
-   (server from `NTFY_SERVER`). The answer is one JSON object per line; keep lines with `"event": "message"`.
-2. For each, parse `message` as an envelope. Skip it if `format` isn't `ultimate-chase-feed`; refuse a higher
-   `version`.
-3. Group by envelope `feed`. Within a feed, merge items **by `id`; a later message replaces an earlier copy** of the
-   same item (items can gain `alsoFrom` entries, for example).
-4. Remember the last message `id` for the next `since=`. ntfy keeps messages only **12 hours**, so the app keeps
-   its own history (the OfflineStore copy).
-5. Poll no faster than every 60 s (ntfy.sh allows 1 request per 5 s per address, 60 burst).
+1. `GET <ntfy server>/<topic>/json?poll=1&since=<last message id, or 12h the first time>`: one JSON object per line;
+   keep `"event": "message"`.
+2. Parse `message` as an envelope; skip other formats, refuse a higher `version`.
+3. Merge items by `id` within a feed. A later message replaces an earlier copy.
+4. ntfy keeps messages 12 hours, so the app keeps its own copy.
 
-Which feeds go to ntfy: `local-reports` (batched, at most one batch a minute; urgent reports go at once),
-`engine-pings` (each ping as it's sent) and `engine-status` (about hourly). `lightning` is HTTP-only (too chatty).
-When ntfy's daily allowance runs low (250 messages a day per internet address on ntfy.sh) the engine sends
-fewer, bigger batches and stops feed messages before pings are affected.
+On ntfy: `local-reports` (a batch a minute at most; urgent ones at once), `engine-pings`, and `engine-status` about
+hourly, without anything about your position. `lightning`, `damage-events` and `initiation-timing` are only on the PC.
+When ntfy's daily allowance runs low (250 messages a day per internet address) the engine sends fewer, bigger
+batches and stops these before pings are affected.
 
 ## 3. Feeds
 
@@ -90,7 +91,8 @@ fewer, bigger batches and stops feed messages before pings are affected.
 | `author` | string | no | Handle when it differs from `source` (`@OmahaScanner`). |
 | `text` | string | yes | The post's text, cleaned (no site buttons, real links instead of t.co). Up to ~2,000 characters in the HTTP feed; may be trimmed with "…" on ntfy. |
 | `postedAt` | date | yes | When it was posted. |
-| `timeApproximate` | bool | no | `true` when the site hid the exact time (Facebook: from "2h" labels, or when the engine saw it). |
+| `timeApproximate` | bool | no | `true` when the site only gave a rough time (Facebook: "2h", "March 4"). |
+| `timeUnknown` | bool | no | `true` when no time could be read (a feed item with no date, a hidden Facebook label). `postedAt` is then only when the engine found it. Show "time unknown", never an age; never ping or speak it. |
 | `fetchedAt` | date | yes | When the engine read it. |
 | `url` | string | no | Link to the original post (email alerts have none). |
 | `hasPhoto`, `hasVideo` | bool | yes | Attached media. |
@@ -98,7 +100,19 @@ fewer, bigger batches and stops feed messages before pings are affected.
 | `urgency` | int | yes | 3 = life safety (trapped, injuries, collapse, rollover, power lines down, tornado on the ground), 2 = damage and hazards (trees down, hail, flooding, roads closed, whiteout…), 1 = weather talk, 0 = other. Lists are in `config.yaml` (`urgency:`). "No injuries" / "non-injury" don't count. |
 | `urgencyLabel` | string | yes | `top`, `high`, `weather`, `other` (same as `urgency`). |
 | `keywordsMatched` | [string] | yes | The words that set the urgency. |
-| `clusterId` | string | yes | Items with the same `clusterId` are the same event from different sources (close in time and place, similar words). The first item's `id`. |
+| `clusterId` | string | yes | Items with the same `clusterId` are the same event from different sources (close in time and place, similar words). Two road posts share one only when they name exactly the same road. The first item's `id`. |
+| `trust` | string | yes | `official` (the agency itself), `known` (established scanner account or media), `unconfirmed`. |
+| `independentSources` | int | yes | How many different sources in the cluster say so. Reposts, and two accounts of one agency, count once. |
+| `sourceType` | string | no | From the source lists: `sheriff`, `emergency`, `police`, `fire`, `roads`, `patrol`, `nws`, `power`, `county`, `city`, `state`, `scanner`, `tv`, `radio`, `paper`. |
+| `origin` | object | no | What the post quotes or mentions ("via @agency"): `kind` (`quotes`, `mentions`), `source`, `url`, `postedAt`. It lends no trust: `trust` is always the label of whoever posted the words. Someone not on the lists is "a post on X", never a name. |
+| `repostedBy` | string | no | Who passed it on, when the site itself marks it as a repost. The rest of the item is then the original post, with its own label. |
+| `old`, `oldWhy` | bool, string | no | The post, its text or its photo was around before; `oldWhy` says how that's known. A closure is never old because of its words or photo, only by its own date. Don't put it on the map or read it out. |
+| `topics` | [string] | no | `road`, `damage`. |
+| `road` | object | no | `status`: `closed`, `blocked`, `noTravel`, `water`, `lines` (power lines on it), `reopened`. Optional `route` ("I-29"), `routeKey` ("I29", for matching 511; `HWY2` when the post didn't say which kind), `alsoRoutes`, `from`, `to`, `partly` (`true`: part of it is open again, and `from`, `to` are the part that isn't). When a post says both open and closed, closed wins. `reopened` only means the post says so: it never replaces a closure in its group, whoever wrote it, and is never pinged or read out. Show "a post says it reopened, check 511". |
+| `damage` | object | no | `kinds`: `buildings`, `trees`, `lines`, `crops`, `vehicles`, `injuries`, `other`; `survey`: `planned` or `result` for a Weather Service survey. |
+| `stayClear` | bool | no | An active rescue or closed area. |
+| `trackRecord` | object | no | `checked` and `right` counts for this source, only once at least 10 were checked. |
+| `verdict` | string | no | `true` or `false` (your tap, about this post only, not about others in its group), `backed` (another source said it). Missing = not confirmed, which isn't "wrong". |
 | `alsoFrom` | [object] | no | On the first item of a cluster: short entries (`id`, `source`, `sourceKind`, `postedAt`, `url`) for the later duplicates. The duplicates are still in the feed as their own items. |
 
 `place`:
@@ -112,11 +126,29 @@ fewer, bigger batches and stops feed messages before pings are affected.
 
 Place names are found offline from the US Census town and county lists (11 states: ND SD NE MN IA KS MO WI MT WY CO).
 
+Before anything is published, phone numbers, house numbers, exact coordinates and names in the usual patterns are taken
+out of `text`. Links that aren't `http` or `https` are dropped.
+
+### `damage-events`: one entry per damaged place (PC only)
+
+For the damage finder (spec 16, `research/damage-finder`), which reads `engine/data/feeds/damage-events.json` with
+`--damage`. Posts about the same place within 24 hours are one event. Damage known only to the county is left out,
+because a county's middle point would mislead.
+
+```json
+{"id": "damage:bluesky:…", "clusterId": "bluesky:…", "time": "2026-05-18T00:15:05Z", "postedAt": "2026-05-18T18:00:09Z",
+ "text": "…", "source": "KTIV News 4", "trust": "known", "independentSources": 2, "posts": 2, "kinds": ["buildings"],
+ "links": ["https://…", "https://…"], "isSurvey": false, "surveyPlanned": false,
+ "place": {"name": "St. Libory, NE", "lat": 41.082, "lon": -98.359, "precision": "town"}}
+```
+
+`time` is the first post's time, `postedAt` and `text` are from the most trusted one.
+
 ### `engine-status`: is the engine alive? (one item)
 
 ```json
 {"id": "engine-status", "engineVersion": "1.0.0", "startedAt": "…", "generated": "…",
- "chasing": true, "manualChasing": false, "positionAgeMinutes": 3.5, "positionNear": "4 mi from Larimore, ND",
+ "chasing": true, "manualChasing": false,
  "pausedAll": false, "ntfyMessagesLeftToday": 180, "pingsToday": 2, "activeWarnings": 1, "itemsLast24h": 37,
  "sitePauses": {"facebook": "2026-12-11T22:10:00Z"},
  "sources": [{"id": "x-watch-list", "kind": "x", "state": "ok", "lastOk": "…", "problem": "…"}]}
@@ -135,7 +167,7 @@ shortened (first 15 sources). If `generated` is old, the engine (or the PC) is o
  "url": "https://…", "lat": 41.2, "lon": -96.3}
 ```
 
-`type`: `local-urgent`, `local-damage`, `nws-winter`, `nws-warning`, `first-storm`, `lightning`, `module`, or
+`type`: `local-urgent`, `local-damage`, `trusted-urgent`, `trusted-damage`, `road-closed` (these three off by default), `nws-winter`, `nws-warning`, `first-storm`, `lightning`, `module`, or
 whatever another tool sent. `url`, `lat`, `lon` are optional. Engine-health and test pings aren't in the ntfy copy.
 
 ### `lightning`: GOES lightning mapper flashes near you (HTTP only)
@@ -172,18 +204,17 @@ quiet). The file stays after the tool stops, so always show `generated_at` or th
 
 ## 4. What the app sends to the engine
 
-### Its position ("Where's the owner")
+### Its position
 
-Every ~5 minutes while chasing, rounded to 2 decimals (~1 km). Either:
+Every 5 minutes while a chase is open, rounded to 2 decimals (~1 km): `POST <engine>/api/position` with
+`{"lat": 47.91, "lon": -97.63, "chasing": true}` and the app key. `"chasing": false` ends chasing mode. The engine
+keeps it in memory only and counts it as "chasing" for `chasing.position_max_age_minutes` (30). The older way, through
+an ntfy topic, is off unless `position_via_ntfy: true` is set under `chasing:`.
 
-- **ntfy** (works from the hotspot, no tunnel): `POST https://ntfy.sh/<NTFY_POSITION_TOPIC>` with the body
-  `{"lat": 47.91, "lon": -97.63, "time": "2026-12-11T20:41:00Z", "chasing": true}` (or just `47.91,-97.63`).
-  About 120 messages a day from the hotspot's address, under ntfy's 250. The engine reads the topic every minute.
-- **HTTP** (over Tailscale): `POST <engine>/api/position` with the same JSON and
-  `Authorization: Bearer <ENGINE_API_TOKEN>`.
+### Your true / false answers
 
-`"chasing": false` sends a position without turning chasing mode on. The engine keeps it in memory only, and counts
-it as "chasing" for `chasing.position_max_age_minutes` (30) after it was sent.
+`POST <engine>/api/vote` with `{"id": "<report id>", "verdict": "true" | "false" | ""}` (empty takes it back) and the app
+key. They feed the source's track record.
 
 ### Pings from other tools (spec 14's storm detector, scripts)
 
@@ -194,36 +225,10 @@ it as "chasing" for `chasing.position_max_age_minutes` (30) after it was sent.
  "priority": 4, "url": "https://…", "key": "tower-2026-12-11-2041", "cooldownMinutes": 30, "lat": 41.2, "lon": -96.3}
 ```
 
+The engine refuses anything sent by a web page other than its own (`403`). Scripts and tools aren't affected.
+
 Only `title` is required. `key` + `cooldownMinutes` stop repeats. Answer: `{"sent": true|false, "reason": "…"}`
 (quiet hours, type turned off, daily limit…). From the command line: `python -m stormengine ping --type first-storm
 --title "…" --message "…" --priority 4`.
 
 Priorities on the iPhone's ntfy app: 5 and 4 = Time Sensitive (5 only for life safety), 3 = normal, 1–2 = quiet.
-
-## 5. For the app (spec 04 / spec 99)
-
-- HTTP option: nothing to add; point the Background engine address at `https://…/feeds` and decode
-  `RemoteFeed<LocalReportItem>`.
-- ntfy option: add an `NtfyFeedTransport: RemoteFeedTransport` in ChaseKit that does section 2B and returns one merged
-  envelope's bytes per feed, and pick it in `RemoteFeedClient.init(settings:cache:)` when the address looks like
-  `ntfy://ntfy.sh/<feed-topic>` (spec 00 owns ChaseKit; it isn't changed by spec 05).
-- A Codable sketch for LocalCore:
-
-```swift
-public struct EngineReport: Codable, Sendable, Identifiable {
-    public struct Place: Codable, Sendable {
-        public var name: String; public var lat: Double; public var lon: Double; public var precision: String
-        public var town: String?; public var county: String?; public var countyFIPS: String?; public var state: String?
-    }
-    public struct Also: Codable, Sendable {
-        public var id: String; public var source: String; public var sourceKind: String
-        public var postedAt: Date?; public var url: String?
-    }
-    public var id: String; public var source: String; public var sourceKind: String; public var sourceId: String?
-    public var author: String?; public var text: String; public var postedAt: Date; public var fetchedAt: Date?
-    public var timeApproximate: Bool?; public var url: String?; public var hasPhoto: Bool?; public var hasVideo: Bool?
-    public var place: Place?; public var urgency: Int; public var urgencyLabel: String?
-    public var keywordsMatched: [String]?; public var clusterId: String?; public var alsoFrom: [Also]?
-}
-// let result = try await services.remoteFeeds.fetch("local-reports", as: EngineReport.self)
-```

@@ -44,7 +44,10 @@ final class ChaseServices: ObservableObject {
     }
 
     /// The engine feed reader for the current settings.
-    var remoteFeeds: RemoteFeedClient { RemoteFeedClient(settings: chase.remoteFeeds, cache: offline) }
+    var remoteFeeds: RemoteFeedClient {
+        RemoteFeedClient(settings: chase.remoteFeeds, cache: offline, key: KeychainStore.get(EngineKeys.appKey),
+                         backupTopic: KeychainStore.get(EngineKeys.backupTopic))
+    }
 
     /// Called once at launch. Starts the module job loop and each module's `start`.
     func start(model: AppModel) {
@@ -134,6 +137,12 @@ final class ChaseServices: ObservableObject {
         guard let model else { return true }
         return !chase.offline.wifiOnly || !model.network.expensive
     }
+}
+
+/// The background engine's app key and backup topic: Keychain only, never in settings or an exported file.
+enum EngineKeys {
+    static let appKey = "engine-app-key"
+    static let backupTopic = "engine-backup-topic"
 }
 
 /// Where the chase files live.

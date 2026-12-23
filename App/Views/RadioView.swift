@@ -25,6 +25,7 @@ struct RadioView: View {
                         .buttonStyle(.plain)
                     }
                     powerCard
+                    EscapeButton()
                     if let cur = model.speech.current { nowPlaying(cur) }
                     if model.scanner.hasAudio {
                         ScannerNowPlaying(showChips: true)

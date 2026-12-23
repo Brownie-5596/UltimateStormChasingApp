@@ -12,7 +12,7 @@ import logging
 import shutil
 import time as _time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .ntfy import Ntfy
 from .pings import NtfyBudget
@@ -79,9 +79,12 @@ class Publisher:
         self.last_status_ntfy = 0.0
         self.sent_messages = 0
         self.skipped_for_budget = 0
+        self.on_write: Callable[[str, list[dict[str, Any]]], None] | None = None   # the engine's "what's new" log
 
     # ---- files ----
     def write_feed(self, feed: str, items: list[dict[str, Any]]) -> None:
+        if self.on_write:
+            self.on_write(feed, items)
         if not self.cfg.get("file", True):
             return
         path = self.dir / f"{feed}.json"
@@ -120,8 +123,9 @@ class Publisher:
             return 0
         sent = 0
         for feed in list(self.pending):
-            items = sorted(self.pending[feed], key=lambda i: str(i.get("postedAt") or i.get("time") or ""),
-                           reverse=True)
+            items = sorted(self.pending[feed], key=lambda i: str(i.get("postedAt") or i.get("time") or ""), reverse=True)
+            # Closures leave first, in case the day's messages run out.
+            items.sort(key=lambda i: (i.get("road") or {}).get("status") in (None, "reopened") and not i.get("closure"))
             messages = pack(feed, items)
             remaining_msgs = list(messages)
             while remaining_msgs:

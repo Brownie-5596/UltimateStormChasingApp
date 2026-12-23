@@ -1,0 +1,98 @@
+{
+ "cursor": "abc123-3",
+ "feed": "local-reports",
+ "format": "ultimate-chase-feed",
+ "full": false,
+ "generated": "2026-05-18T18:30:00Z",
+ "items": [
+  {
+   "author": "@ktiv.com",
+   "clusterId": "bluesky:at://did:plc:yvqeynrczqvphzcrjh24s5zf/app.bsky.feed.post/3mm3lu7mbse2h",
+   "damage": {
+    "kinds": [
+     "buildings"
+    ]
+   },
+   "fetchedAt": "2026-05-18T18:30:00Z",
+   "hasPhoto": true,
+   "hasVideo": false,
+   "id": "bluesky:at://did:plc:rtj3akotlsupl44yq6rq3egj/app.bsky.feed.post/3mm5hep4utw2j",
+   "independentSources": 2,
+   "keywordsMatched": [
+    "damage"
+   ],
+   "place": {
+    "county": "Howard",
+    "countyFIPS": "31093",
+    "lat": 41.0821,
+    "lon": -98.3591,
+    "name": "St. Libory, NE",
+    "precision": "town",
+    "state": "NE",
+    "town": "St. Libory"
+   },
+   "postedAt": "2026-05-18T18:00:09Z",
+   "source": "KTIV News 4",
+   "sourceId": "test",
+   "sourceKind": "bluesky",
+   "text": "Two homes near St. Libory, Nebraska have suffered heavy damage from a tornado that passed through the area early Sunday evening.\nRead More>>> https://www.ktiv.com/2026/05/17/howard-county-emergency-management-confirms-two-homes-destroyed-by-tornado-near-st-libory-nebraska/",
+   "topics": [
+    "damage"
+   ],
+   "trust": "known",
+   "urgency": 2,
+   "urgencyLabel": "high",
+   "url": "https://bsky.app/profile/ktiv.com/post/3mm5hep4utw2j"
+  },
+  {
+   "alsoFrom": [
+    {
+     "id": "bluesky:at://did:plc:rtj3akotlsupl44yq6rq3egj/app.bsky.feed.post/3mm5hep4utw2j",
+     "postedAt": "2026-05-18T18:00:09Z",
+     "source": "KTIV News 4",
+     "sourceKind": "bluesky",
+     "url": "https://bsky.app/profile/ktiv.com/post/3mm5hep4utw2j"
+    }
+   ],
+   "author": "@1011now.com",
+   "clusterId": "bluesky:at://did:plc:yvqeynrczqvphzcrjh24s5zf/app.bsky.feed.post/3mm3lu7mbse2h",
+   "damage": {
+    "kinds": [
+     "buildings"
+    ]
+   },
+   "fetchedAt": "2026-05-18T00:30:00Z",
+   "hasPhoto": false,
+   "hasVideo": false,
+   "id": "bluesky:at://did:plc:yvqeynrczqvphzcrjh24s5zf/app.bsky.feed.post/3mm3lu7mbse2h",
+   "independentSources": 2,
+   "keywordsMatched": [
+    "tornad"
+   ],
+   "place": {
+    "county": "Howard",
+    "countyFIPS": "31093",
+    "lat": 41.0821,
+    "lon": -98.3591,
+    "name": "St. Libory, NE",
+    "precision": "town",
+    "state": "NE",
+    "town": "St. Libory"
+   },
+   "postedAt": "2026-05-18T00:15:05Z",
+   "source": "10/11 News",
+   "sourceId": "test",
+   "sourceKind": "bluesky",
+   "text": "Howard County Emergency management confirms two homes destroyed by tornado near St. Libory, Nebraska",
+   "topics": [
+    "damage"
+   ],
+   "trust": "known",
+   "urgency": 1,
+   "urgencyLabel": "weather",
+   "url": "https://bsky.app/profile/1011now.com/post/3mm3lu7mbse2h"
+  }
+ ],
+ "removed": [],
+ "version": 1
+}

@@ -44,6 +44,8 @@ _STATE_ALT = "|".join(sorted([*STATE_NAMES, *(re.escape(n) for n in STATE_NAMES.
                               *(re.escape(a) for a in STATE_ALIASES)], key=len, reverse=True))
 STATE_AFTER = re.compile(rf"^\s*,?\s*({_STATE_ALT})\.?(?![A-Za-z])", re.IGNORECASE)
 
+STATE_FULL = re.compile(r"\b(?:" + "|".join(STATE_BY_NAME) + r")\b", re.IGNORECASE)
+
 # Town names that are also ordinary words: only accepted with "in/near/of…", a state, or "3 mi N of" next to them.
 COMMON = set("""
 wall winner center centre mission hope power alliance union liberty friend plain plains story cash ideal bliss welcome
@@ -180,7 +182,12 @@ class Gazetteer:
         if mentions:
             best = max(mentions, key=lambda m: (m.rank, -m.start))
             return best.place
-        return hint.area_place
+        area = hint.area_place
+        if area and area.state:       # "Iowa DOT closing I-35" from an Omaha station isn't about Omaha
+            named = {STATE_BY_NAME[m.group(0).lower()] for m in STATE_FULL.finditer(text or "")}
+            if named and area.state not in named:
+                return None
+        return area
 
     def _mentions(self, text: str, hint: GeoHint) -> list[_Mention]:
         letters = [c for c in text if c.isalpha()]
@@ -205,7 +212,7 @@ class Gazetteer:
                 st = _state_after(after)
                 cands = [c for c in found if c.state == st] if st else found
                 c = self._pick(cands or found, hint)
-                if c is None or not self._plausible(c.lat, c.lon, hint):
+                if c is None or not (st in self.home_states and c.state == st) and not self._plausible(c.lat, c.lon, hint):
                     break
                 out.append(_Mention(1.5 if not st else 2.5, toks[i - size][1],
                                     Place(name=f"{c.name} County, {c.state}", lat=c.lat, lon=c.lon,
@@ -248,7 +255,8 @@ class Gazetteer:
                 if not cands:
                     continue
                 town = self._pick(cands, hint)
-                if town is None or not self._plausible(town.lat, town.lon, hint):
+                # Far from the source's area only counts when the post itself names one of the home states.
+                if town is None or st not in self.home_states and not self._plausible(town.lat, town.lon, hint):
                     continue
                 rank = 1.0 + (1.0 if context else 0) + (1.5 if st else 0)
                 place = Place(name=f"{town.name}, {town.state}", lat=town.lat, lon=town.lon, precision="town",

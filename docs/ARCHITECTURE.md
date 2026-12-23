@@ -172,9 +172,10 @@ App-side, `ChaseServices.shared` (`App/Shared/ChaseServices.swift`, `@MainActor`
 - `try await services.remoteFeeds.fetch("local-reports", as: MyItem.self)` → `RemoteFeedResult` (`feed`,
   `fetchedAt`, `fromCache`, `error`). The last good copy is kept in the OfflineStore (module `remote-feeds`) and
   returned, with its age, when the network fails.
-- Transport: `HTTPFeedTransport` reads `<baseURL>/<feed>.json` (base URL typed in Settings › Chasing › Background
-  engine; never committed). Spec 05 may add another `RemoteFeedTransport` (e.g. ntfy) in ChaseKit and choose it in
-  `RemoteFeedClient.init(settings:cache:)`.
+- Transport: `HTTPFeedTransport` reads `<baseURL>/<feed>.json?since=<cursor>` with the app key as a bearer header (HTTPS
+  only) and merges the changes into the saved copy. If the PC doesn't answer, `NtfyBackup` reads the private backup topic
+  (`result.backup`). The address is in settings; the app key and topic are in the keychain (`EngineKeys`), never exported.
+- `EngineLink` sends the rounded position and the true / false answers to the engine (Feed › Local uses it).
 - Poll from a `BackgroundJob` with `dataUse: .light` (or `.alert` for urgent reports) using
   `services.chase.remoteFeeds.pollSeconds`.
 
@@ -380,6 +381,46 @@ New announcement types live in `AnnouncementCategory` (StormRadioCore): `.stormT
   `SharedGroup`); otherwise the widget downloads alerts for its own location. The Live Activity
   (`RadioActivityAttributes`, content `RadioLiveState`) is started and updated by `RadioLiveActivityController` while
   the radio is on (local updates only, restarted before iOS's 8-hour limit).
+
+### Offline routing (spec 10)
+`Packages/MapToolsCore`, all plain Swift, off the main thread:
+- `RoadGraph(contentsOf:)` reads one state's `routing-<st>.json` (OfflineStore folder `routing`); `RoadNetwork([graphs])`
+  joins states at the line. In the app: `MapToolsCenter.shared.loadRoads(near:)`, then `MapToolsCenter.shared.store.network`.
+- `Router(network:rules:hazards:now:)`: `route(from:to:depart:)`, `reach(from:depart:maxSeconds:avoiding:)` +
+  `route(_:to:)` for many destinations, `turnOffs(along:)`, `isDeadEnd(edge:from:)`.
+- `Route`: timed `points`, `legs`, `position(at:)`, `passages(inside:)` (when and where the drive is inside something that
+  moves), and `cautions` and `notChecked`, which must always be shown with it. Never call a route safe.
+- `TrackedStorm.towardDegrees` is where a storm is GOING; NWS motion is where it comes FROM (`init(alert:)` converts).
+- In the app, `MapToolsCenter.shared.router(near:now:)` gives a `Router` with the roads and everything known about them, and
+  `hazards(near:now:)` only the latter. Outside the app: `RoadHazards.gather(from:near:miles:now:timeout:)`.
+- Junctions, on `RoadNetwork`: `nearestNode(to:meters:)`, `exits(node:)` (each `Exit` has `edge`, `to`, `heading`, `allowed`,
+  `forward`), `ends(edge:)`, `node(across:from:)`, `point(node:)`, `edges(south:west:north:east:)`, `highways(edge:)`
+  ("US81"). Whether you'd use a road: `RoadConditions.blocked(_:_:)`.
+- `Route`, `Route.TimedPoint`, `Route.Leg` and `Route.Step` have public initializers.
+- Ways out: `EscapeCheck.run(from:heading:storm:others:router:now:)`. Pass every storm you know in `others`, with when they were
+  downloaded: without it the answer says other storms weren't checked. `MapToolsCenter.shared.escape(from:storm:)` does that. Start
+  only from `MapToolsCenter.shared.fix` when `positionProblem()` is nil, never from `youPoint` (it can be the radio's listening point).
+- `StormThreat` is the one danger area (5 miles around, 7 miles on the hook side, and a radar storm's outline plus 2 miles) for
+  escapes and `StormSide`. Make radar storms with `TrackedStorm.radar(outline:)`.
+- Show `Route.starts`, `cautions` and `avoids` (closed roads it goes around) with every route.
+- Hazards are loaded for an area (`RoadHazards.area`); a route past it says so. For a long drive use `gather(from:start:end:now:)` or
+  `router(near:miles:now:)`.
+- `ROUTING_DIR=<folder with NE/routing/routing-ne.json …> swift test -c release -Xswiftc -enable-testing --filter SafetyCheckTests`
+  is the safety check of the ways out on real roads. Run it after any change there, with new `SAFETY_SEEDS=1,2,3`.
+- Closures and winter roads come from spec 08 through `StateRoadHazards` (reads `HazardStore` and `WinterStore`). For mud,
+  flooding or anything else: implement `RoadHazardProviding` and add it to `MapToolsCenter.shared.hazardSources`. A kind nobody
+  reports as `.current` is shown as not checked, and so is every kind of a source that takes over 5 seconds.
+- Give a hazard its `road` (number, name, direction) when you know it: then only that road is touched. A closure that isn't on
+  any road here goes in `RoadConditions.unplaced`. Show `RoadConditions.gaps`, not `RoadHazards.gaps`: it has both.
+- `Deadline.within(seconds:)` waits only so long for anything. A task group doesn't: it waits for all its tasks, also after
+  `cancelAll()`.
+
+### Core check (spec 27)
+`Packages/CoreCheckCore`: `CoreVerdict.check(CoreSituation)` is the whole verdict (nil = not checked, which only raises
+the risk). Open a storm's card from anywhere with the map route `corecheck:<ProbSevere storm number>`. Its closures and
+floods come from the same `MapToolsCenter.shared.hazardSources`. Its messages have the kind `Announcement.coreCheckKind`:
+everything else goes before them and stops them (`Announcement.givesWay`). To wait for the radio to be free of other messages, use
+`SpeechCenter.othersBusy`.
 
 ## Folder ownership
 

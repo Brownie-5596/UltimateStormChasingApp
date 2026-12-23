@@ -30,7 +30,7 @@ final class LocalStore: ObservableObject {
     @Published private(set) var lastRefresh: Date?
 
     let history = LocalHistory(directory: Storage.support.appendingPathComponent("LocalReports", isDirectory: true))
-    private var spoken: Set<String> = []
+    private var spoken = LocalSpokenMemory()
     private var lastFetch: [String: Date] = [:]
     private var mergeSettings: LocalMergeSettings?
     private var keywords: UrgencyKeywords?
@@ -43,8 +43,8 @@ final class LocalStore: ObservableObject {
         let now = Date()
         let recent = history.reports(from: now.addingTimeInterval(-Self.keepHours * 3600), to: now)
         for r in recent { reports[r.id] = r }
-        spoken.formUnion(recent.map(\.id))
         remerge(settings: ChaseServices.shared.chase.module(LocalSettings.self))
+        spoken.skip(clusters)
     }
 
     // MARK: Refresh
@@ -74,12 +74,14 @@ final class LocalStore: ObservableObject {
                 do {
                     let result = try await services.remoteFeeds.fetch("local-reports", as: LocalReport.self)
                     incoming += result.feed.items
+                    EngineConnection.shared.record(result, at: Date())
                     setStatus("Background engine", count: result.feed.items.count, error: result.error, fromCache: result.fromCache,
                               updated: result.fetchedAt)
                 } catch {
                     let message = (error as? RemoteFeedError) == .notConfigured
                         ? "Not set up yet (Settings › Chasing › Background engine)." : error.localizedDescription
                     setStatus("Background engine", count: 0, error: message)
+                    EngineConnection.shared.recordFailure(message)
                 }
             }
         } else {
@@ -137,23 +139,32 @@ final class LocalStore: ObservableObject {
     /// Adds reports, forgets old ones, saves history and merges again.
     func ingest(_ incoming: [LocalReport], settings: LocalSettings, now: Date = Date()) {
         var newOnes: [LocalReport] = []
+        var changed = false
         for var r in incoming {
             if r.fetchedAt == nil { r.fetchedAt = now }
             // Work out the county once here, so filtering stays quick.
             if r.place?.countyFIPS == nil, let c = r.place?.resolvedCounty { r.place?.countyFIPS = c.fips }
+            if let v = EngineConnection.shared.votes[r.id] { r.verdict = v }
             if let old = reports[r.id] {
                 r.fetchedAt = old.fetchedAt ?? r.fetchedAt
-                if old != r { reports[r.id] = r }
+                if old != r { reports[r.id] = r; changed = true }
             } else {
                 reports[r.id] = r
                 newOnes.append(r)
             }
         }
         let cutoff = now.addingTimeInterval(-Self.keepHours * 3600)
-        reports = reports.filter { $0.value.postedAt >= cutoff }
+        reports = LocalReport.current(reports, since: cutoff)
         // Example items aren't kept in the history.
         history.append(newOnes.filter { !$0.id.hasPrefix("sample-") })
-        remerge(settings: settings, force: !newOnes.isEmpty)
+        EngineConnection.shared.keepVotes(for: Set(reports.keys))
+        remerge(settings: settings, force: changed || !newOnes.isEmpty)
+    }
+
+    /// Shows your true / false answers right away.
+    func applyVotes(_ ids: [String]) {
+        for id in ids where reports[id] != nil { reports[id]?.verdict = EngineConnection.shared.votes[id] }
+        remerge(settings: ChaseServices.shared.chase.module(LocalSettings.self))
     }
 
     /// Merges again (when reports or the merge / keyword settings changed).
@@ -209,18 +220,22 @@ final class LocalStore: ObservableObject {
     private func speakNew(settings: LocalSettings, model: AppModel, now: Date) {
         let policy = LocalSpeechPolicy(settings: settings.speech)
         let you = model.youPoint
-        let candidates = visible(settings: settings, model: model).filter {
-            policy.shouldSpeak($0, alreadySpoken: spoken, you: you, now: now)
-        }
+        let candidates = spoken.candidates(visible(settings: settings, model: model), policy: policy,
+                                           ranker: UrgencyRanker(keywords: settings.keywords), you: you, now: now)
+        // A warning is being read or waiting: say nothing, and look again at the next check.
+        if settings.speech.enabled, !candidates.isEmpty,
+           LocalSpeechPolicy.mustWait(current: model.speech.current, queue: model.speech.queue) { return }
         // Everything seen counts as handled, so turning speech on later doesn't read a backlog.
-        spoken.formUnion(clusters.map(\.id))
-        guard settings.speech.enabled, !model.isSnoozed else { return }
-        for c in candidates.prefix(2) {
+        guard settings.speech.enabled, !model.isSnoozed else { return spoken.skip(clusters) }
+        // Two at a time.
+        let reading = Array(candidates.prefix(2))
+        spoken.read(reading, left: Array(candidates.dropFirst(2)), all: clusters, now: now)
+        for c in reading {
             let a = Announcement(
-                id: "local-\(c.id)", date: now, category: .report, title: policy.title(c), spokenText: policy.spokenText(c, you: you),
+                id: "local-\(c.speechKey)", date: now, category: .report, title: policy.title(c), spokenText: policy.spokenText(c, you: you),
                 detailText: c.primary.text, mode: settings.speech.tone == "none" ? .speak : .toneThenSpeak,
                 tone: ToneID(rawValue: settings.speech.tone), priority: min(7, max(1, settings.speech.priority)),
-                canInterrupt: false, notify: false, link: c.primary.link, kind: "Local report", point: c.point)
+                canInterrupt: false, notify: false, link: c.primary.link, kind: LocalSpeechPolicy.speechKind, point: c.point)
             model.speech.enqueue(a)
         }
     }

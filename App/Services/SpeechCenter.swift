@@ -87,6 +87,13 @@ final class SpeechCenter: NSObject, ObservableObject {
     /// local reports their own type and settings, and applies quiet hours). Return nil to drop it. Not used for
     /// `speakNow` (things you asked for).
     var willEnqueue: (@MainActor (Announcement) -> Announcement?)?
+    /// Spec 27 hook: a message that gives way asks here right before it starts, so it never says old numbers. Nil = not now.
+    var willStart: (@MainActor (Announcement) -> Announcement?)?
+    /// Goes up with every Stop, and with a Skip that wasn't for another message: whoever is still working out something to
+    /// say checks it right before speaking (spec 27).
+    private(set) var stops = 0
+    /// Something other than a message that gives way is playing or waiting.
+    var othersBusy: Bool { current.map { !$0.givesWay } ?? false || queue.contains { !$0.givesWay } }
 
     func enqueue(_ a: Announcement) {
         var a = a
@@ -95,17 +102,21 @@ final class SpeechCenter: NSObject, ObservableObject {
             a = routed
         }
         guard a.mode != .off, a.mode != .notifyOnly else { return }
-        if let cur = current, shouldInterrupt(cur, with: a) {
-            interruptCurrent(requeue: interrupts.resumeInterrupted)
+        // Spec 27: anything stops the core check, which starts over after it.
+        if let cur = current, cur.givesWay ? !a.givesWay : shouldInterrupt(cur, with: a) {
+            interruptCurrent(requeue: cur.givesWay || interrupts.resumeInterrupted)
         }
         insert(a)
-        if current == nil { playNext() }
+        // One that gives way doesn't cut short the pause before the next one either.
+        if current == nil, !(a.givesWay && othersBusy) { playNext() }
     }
 
     /// Plays something right now because the user asked for it (buttons, "speak" in the feed).
     func speakNow(_ a: Announcement) {
         var item = a
         if item.mode == .off || item.mode == .notifyOnly || item.mode == .tone { item.mode = .speak }
+        // Spec 27: said again because you asked, as it was. Warnings may still cut in.
+        if item.givesWay { item.kind = nil; item.priority = 1 }
         if current != nil { interruptCurrent(requeue: true) }
         queue.insert(item, at: 0)
         playNext()
@@ -148,6 +159,7 @@ final class SpeechCenter: NSObject, ObservableObject {
 
     /// Stops talking and clears the queue.
     func stopAll() {
+        stops += 1
         for a in queue { contexts[a.id] = nil }
         queue.removeAll()
         interruptCurrent(requeue: false)
@@ -156,8 +168,15 @@ final class SpeechCenter: NSObject, ObservableObject {
 
     /// Stops the current message and moves to the next one.
     func skip() {
+        if current.map(\.givesWay) ?? true { stops += 1 }
         interruptCurrent(requeue: false)
         playNext()
+    }
+
+    /// Spec 27: the core check's voice was turned off.
+    func stopGivingWay() {
+        queue.removeAll(where: \.givesWay)
+        if current?.givesWay == true { skip() }
     }
 
     func preview(tone: ToneID) {
@@ -166,8 +185,7 @@ final class SpeechCenter: NSObject, ObservableObject {
     }
 
     private func insert(_ a: Announcement) {
-        let i = queue.firstIndex(where: { $0.priority < a.priority }) ?? queue.endIndex
-        queue.insert(a, at: i)
+        queue.insert(a, at: Announcement.place(of: a, in: queue))
     }
 
     private func shouldInterrupt(_ cur: Announcement, with new: Announcement) -> Bool {
@@ -184,7 +202,9 @@ final class SpeechCenter: NSObject, ObservableObject {
             lastUtterance = nil
             utteranceBases.removeAll()
             synth.stopSpeaking(at: .immediate)
-            if requeue {
+            if requeue, cur.givesWay {
+                insert(cur)
+            } else if requeue {
                 // Long readings resume where they were cut off; short alerts start over.
                 let ns = cur.spokenText as NSString
                 if wasSpeaking, spokenLocation > 0, spokenLocation < ns.length, contexts[cur.id] != nil || ns.length > 400 {
@@ -210,7 +230,11 @@ final class SpeechCenter: NSObject, ObservableObject {
     private func playNext() {
         guard current == nil else { return }
         guard !queue.isEmpty else { scheduleDeactivate(); return }
-        let a = queue.removeFirst()
+        var a = queue.removeFirst()
+        if a.givesWay, let willStart {
+            guard let fresh = willStart(a) else { playNext(); return }
+            a = fresh
+        }
         current = a
         deactivateTask?.cancel()
         setActivity(true)

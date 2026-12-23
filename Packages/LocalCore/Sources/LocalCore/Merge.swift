@@ -15,17 +15,27 @@ public struct LocalCluster: Identifiable, Hashable, Sendable {
         self.urgency = urgency
     }
 
-    /// The report to show: an official one if any, otherwise the one with the most to say.
+    /// The report to show: the post whose road status counts (`roadReport`); otherwise an official one if any, else the one with the most to
+    /// say. Old posts only when there's nothing else.
     public var primary: LocalReport {
-        reports.first(where: { $0.sourceKind.isOfficial })
-            ?? reports.max(by: { $0.text.count < $1.text.count })
+        let now = reports.filter { !$0.isOld }
+        let list = now.isEmpty ? reports : now
+        if let road = roadReport { return road }
+        return list.filter({ $0.trustLevel == .official }).min(by: { !$0.isTimeUnknown && $1.isTimeUnknown })
+            ?? list.filter({ $0.trustLevel == .known }).max(by: { $0.text.count < $1.text.count })
+            ?? list.max(by: { $0.text.count < $1.text.count })
             ?? reports[0]
     }
 
     /// First time anyone reported it.
-    public var firstAt: Date { reports.map(\.postedAt).min() ?? Date.distantPast }
+    public var firstAt: Date { dated.map(\.postedAt).min() ?? Date.distantPast }
     /// Last time anyone reported it.
-    public var lastAt: Date { reports.map(\.postedAt).max() ?? Date.distantPast }
+    public var lastAt: Date { dated.map(\.postedAt).max() ?? Date.distantPast }
+    /// Posts with a readable time (all of them when none has one: then it's when they were found).
+    private var dated: [LocalReport] {
+        let known = reports.filter { !$0.isTimeUnknown }
+        return known.isEmpty ? reports : known
+    }
 
     /// Source names, in the order they reported.
     public var sources: [String] {
@@ -34,16 +44,22 @@ public struct LocalCluster: Identifiable, Hashable, Sendable {
         return out
     }
 
+    /// Where it is, from the closure's own posts when others say it reopened.
+    private var placed: [LocalReport] {
+        let own = disagreeing.isEmpty ? [] : supporting
+        return own.contains { $0.place != nil } ? own : reports
+    }
+
     /// The best-known place: the most exact one.
     public var place: LocalPlace? {
         let ranked: [LocalPlacePrecision] = [.exact, .town, .county, .area, .state, .unknown]
-        return reports.compactMap(\.place).min { a, b in
+        return placed.compactMap(\.place).min { a, b in
             (ranked.firstIndex(of: a.precision ?? .unknown) ?? 5, a.point == nil ? 1 : 0)
                 < (ranked.firstIndex(of: b.precision ?? .unknown) ?? 5, b.point == nil ? 1 : 0)
         }
     }
 
-    public var point: GeoPoint? { place?.point ?? reports.lazy.compactMap(\.point).first }
+    public var point: GeoPoint? { place?.point ?? placed.lazy.compactMap(\.point).first }
     public var hasPhoto: Bool { reports.contains(where: \.hasPhoto) }
     public var hasVideo: Bool { reports.contains(where: \.hasVideo) }
 }
@@ -67,7 +83,7 @@ public struct LocalMergeSettings: Codable, Hashable, Sendable {
 }
 
 /// Groups duplicate reports: same place (same county or within 8 km) + within 30 minutes + similar words (≥ 0.5),
-/// or the same link, or the same engine group.
+/// or the same link, or the same engine group. Posts about different roads never (`LocalReport.mayJoin`).
 public struct LocalMerger: Sendable {
     public var settings: LocalMergeSettings
     public var ranker: UrgencyRanker
@@ -124,22 +140,30 @@ public struct LocalMerger: Sendable {
         }
         var groups: [[Prepared]] = []
         for p in prepared {
-            if let i = groups.firstIndex(where: { g in g.contains { same(p, $0) } }) {
+            if let i = groups.firstIndex(where: { g in
+                // Never a second closure into the same group, whatever else matches: it would disappear behind the first.
+                g.allSatisfy { p.report.mayJoin($0.report) } && g.contains { same(p, $0) }
+            }) {
                 groups[i].append(p)
             } else {
                 groups.append([p])
             }
         }
-        return groups.map { g in
-            let rs = g.map(\.report)
-            let best = rs.map { ranker.rank($0) }.max { a, b in
-                a.level != b.level ? a.level < b.level : a.matched.count < b.matched.count
-            } ?? UrgencyResult(level: .normal, matched: [])
+        var out: [LocalCluster] = []
+        for g in groups {
+            let rs: [LocalReport] = g.map(\.report)
+            var best = UrgencyResult(level: .low, matched: [])
             var matched: [String] = []
-            for r in rs { for k in ranker.rank(r).matched where !matched.contains(k) { matched.append(k) } }
-            return LocalCluster(id: rs[0].id, reports: rs, urgency: UrgencyResult(level: best.level, matched: matched))
+            for (i, r) in rs.enumerated() {
+                let u = ranker.rank(r)
+                if i == 0 || u.level > best.level { best = u }
+                for k in u.matched where !matched.contains(k) { matched.append(k) }
+            }
+            out.append(LocalCluster(id: rs[0].id, reports: rs, urgency: UrgencyResult(level: best.level, matched: matched)))
         }
-        .sorted { a, b in a.urgency.level != b.urgency.level ? a.urgency.level > b.urgency.level : a.lastAt > b.lastAt }
+        return LocalRanking.reopeningsBelow(out.sorted { (a: LocalCluster, b: LocalCluster) -> Bool in
+            a.urgency.level != b.urgency.level ? a.urgency.level > b.urgency.level : a.lastAt > b.lastAt
+        })
     }
 
     /// Storm reports all link to one general page (the NWS report map, SpotterNetwork, mPING), so the same link
@@ -177,15 +201,49 @@ public enum LocalRanking {
 
     /// Most urgent first (among items from the last 90 minutes), then newest first.
     public static func feedOrder(_ a: LocalCluster, _ b: LocalCluster, now: Date) -> Bool {
-        let ra = now.timeIntervalSince(a.lastAt) <= urgencyWindow ? a.urgency.level.rawValue : 0
-        let rb = now.timeIntervalSince(b.lastAt) <= urgencyWindow ? b.urgency.level.rawValue : 0
+        // Old posts going around again never sit on top.
+        if a.isOld != b.isOld { return b.isOld }
+        // No readable time: it could be from any day, so it never counts as urgent now.
+        let ra = !a.isTimeUnknown && now.timeIntervalSince(a.lastAt) <= urgencyWindow ? a.urgency.level.rawValue : 0
+        let rb = !b.isTimeUnknown && now.timeIntervalSince(b.lastAt) <= urgencyWindow ? b.urgency.level.rawValue : 0
         if ra != rb { return ra > rb }
         return a.lastAt > b.lastAt
     }
 
     /// Sorts clusters for the feed at `now`.
     public static func sorted(_ clusters: [LocalCluster], now: Date, newestFirst: Bool = false) -> [LocalCluster] {
-        if newestFirst { return clusters.sorted { $0.lastAt > $1.lastAt } }
-        return clusters.sorted { feedOrder($0, $1, now: now) }
+        reopeningsBelow(clusters.sorted { newestFirst ? $0.lastAt > $1.lastAt : feedOrder($0, $1, now: now) })
+    }
+
+    /// An item that only says a road reopened goes below every closure of that road ("Highway 2" may be US 2, and a post
+    /// without a road's name may be about any).
+    static func reopeningsBelow(_ list: [LocalCluster]) -> [LocalCluster] {
+        guard list.contains(where: \.isOnlyReopening) else { return list }
+        func about(_ o: LocalCluster, _ c: LocalCluster) -> Bool {
+            guard c.isLiveClosure else { return false }
+            guard let a = o.road?.routeKey, let b = c.road?.routeKey else { return true }
+            return Official511.sameRoute(a, b)
+        }
+        var out: [LocalCluster] = [], waiting: [LocalCluster] = []
+        for (i, c) in list.enumerated() {
+            let rest = list[(i + 1)...]
+            if c.isOnlyReopening, rest.contains(where: { about(c, $0) }) { waiting.append(c); continue }
+            out.append(c)
+            guard c.isLiveClosure else { continue }
+            out += waiting.filter { w in !rest.contains { about(w, $0) } }
+            waiting.removeAll { w in !rest.contains { about(w, $0) } }
+        }
+        return out + waiting
+    }
+
+    /// The first `limit` items, but every closure that's shown as closed stays in, whatever the limit, and at least half
+    /// of the places are for the rest (people trapped matter more than the tenth closed road).
+    public static func top(_ list: [LocalCluster], _ limit: Int) -> [LocalCluster] {
+        var room = max(limit / 2, limit - list.filter(\.isLiveClosure).count)
+        return list.filter { c in
+            if c.isLiveClosure { return true }
+            room -= 1
+            return room >= 0
+        }
     }
 }

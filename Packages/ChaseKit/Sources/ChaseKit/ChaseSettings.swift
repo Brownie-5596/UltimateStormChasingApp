@@ -38,10 +38,18 @@ public struct RemoteFeedSettings: Codable, Hashable, Sendable {
     /// Base address of the feeds (empty = not set up). Not committed anywhere: typed in on the device.
     public var baseURL: String
     public var pollSeconds: Int
+    /// While chasing, tell the engine roughly where you are (rounded to about half a mile), so it watches the sources
+    /// around you and ahead of you. Only ever sent to your own engine, with its app key.
+    public var sharePosition: Bool
+    /// ntfy server for the backup topic, used when the PC can't be reached. The app key and the topic name aren't
+    /// settings: they stay in the Keychain so they're never in an exported file.
+    public var ntfyServer: String
 
-    public init(baseURL: String = "", pollSeconds: Int = 120) {
+    public init(baseURL: String = "", pollSeconds: Int = 120, sharePosition: Bool = true, ntfyServer: String = "https://ntfy.sh") {
         self.baseURL = baseURL
         self.pollSeconds = pollSeconds
+        self.sharePosition = sharePosition
+        self.ntfyServer = ntfyServer
     }
 }
 

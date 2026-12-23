@@ -1,0 +1,143 @@
+{
+ "note": "Real public posts of three TV stations and newspapers on Bluesky (public API, no login), trimmed to the fields the engine reads. No private people are named in them.",
+ "posts": [
+  {
+   "uri": "at://did:plc:rtj3akotlsupl44yq6rq3egj/app.bsky.feed.post/3li7qqytbzg27",
+   "author": {
+    "did": "did:plc:rtj3akotlsupl44yq6rq3egj",
+    "handle": "ktiv.com",
+    "displayName": "KTIV News 4"
+   },
+   "record": {
+    "text": "We've heard of at least one accident Saturday morning during the winter weather and it is on I-29 between Sloan and Onawa. I-29 in both directions is closed in that area as authorities respond to the crash. \n\nTo see the latest road conditions >> https://www.511ia.org/ ",
+    "createdAt": "2025-02-15T12:46:26.585Z"
+   },
+   "embed": {
+    "$type": "app.bsky.embed.images#view",
+    "images": [
+     {
+      "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:rtj3akotlsupl44yq6rq3egj/bafkreid44dc66w3etkmp3o5gdzun6gw4hhpvv3fwac34mh2nkds67ujlni"
+     }
+    ]
+   },
+   "indexedAt": "2025-02-15T12:46:27.452Z"
+  },
+  {
+   "uri": "at://did:plc:rtj3akotlsupl44yq6rq3egj/app.bsky.feed.post/3mjximvg6du2g",
+   "author": {
+    "did": "did:plc:rtj3akotlsupl44yq6rq3egj",
+    "handle": "ktiv.com",
+    "displayName": "KTIV News 4"
+   },
+   "record": {
+    "text": "I-29 Southbound blocked due to a grassfire.\n\n",
+    "createdAt": "2026-04-20T22:16:16.269Z"
+   },
+   "embed": {
+    "$type": "app.bsky.embed.external#view"
+   },
+   "indexedAt": "2026-04-20T22:16:16.749Z"
+  },
+  {
+   "uri": "at://did:plc:rtj3akotlsupl44yq6rq3egj/app.bsky.feed.post/3mjxmilo5k52n",
+   "author": {
+    "did": "did:plc:rtj3akotlsupl44yq6rq3egj",
+    "handle": "ktiv.com",
+    "displayName": "KTIV News 4"
+   },
+   "record": {
+    "text": "I-29 Southbound, near Sloan reopens after grassfire",
+    "createdAt": "2026-04-20T23:25:26.815Z"
+   },
+   "embed": {
+    "$type": "app.bsky.embed.external#view"
+   },
+   "indexedAt": "2026-04-20T23:25:28.872Z"
+  },
+  {
+   "uri": "at://did:plc:yvqeynrczqvphzcrjh24s5zf/app.bsky.feed.post/3mm3lu7mbse2h",
+   "author": {
+    "did": "did:plc:yvqeynrczqvphzcrjh24s5zf",
+    "handle": "1011now.com",
+    "displayName": "10/11 News"
+   },
+   "record": {
+    "text": "Howard County Emergency management confirms two homes destroyed by tornado near St. Libory, Nebraska",
+    "createdAt": "2026-05-18T00:15:05.280Z"
+   },
+   "embed": {
+    "$type": "app.bsky.embed.external#view"
+   },
+   "indexedAt": "2026-05-18T00:15:06.177Z"
+  },
+  {
+   "uri": "at://did:plc:y5l7alfp6orou647tpisqvgg/app.bsky.feed.post/3mm3sxdmkoz2y",
+   "author": {
+    "did": "did:plc:y5l7alfp6orou647tpisqvgg",
+    "handle": "journalstar.com",
+    "displayName": "Lincoln Journal Star"
+   },
+   "record": {
+    "text": "A storm system spawned a tornado north of St. Libory and south of St. Paul on Sunday.",
+    "createdAt": "2026-05-18T02:22:06.351Z"
+   },
+   "embed": {
+    "$type": "app.bsky.embed.external#view"
+   },
+   "indexedAt": "2026-05-18T02:22:07.667Z"
+  },
+  {
+   "uri": "at://did:plc:y5l7alfp6orou647tpisqvgg/app.bsky.feed.post/3mm5btjw3vb2h",
+   "author": {
+    "did": "did:plc:y5l7alfp6orou647tpisqvgg",
+    "handle": "journalstar.com",
+    "displayName": "Lincoln Journal Star"
+   },
+   "record": {
+    "text": "The tornado passed north of St. Libory toward Palmer in Merrick County on Sunday, doing \"considerable damage\" to at least three homes before dissipating at 5:22 p.m.",
+    "createdAt": "2026-05-18T16:21:04.586Z"
+   },
+   "embed": {
+    "$type": "app.bsky.embed.external#view"
+   },
+   "indexedAt": "2026-05-18T16:21:05.568Z"
+  },
+  {
+   "uri": "at://did:plc:rtj3akotlsupl44yq6rq3egj/app.bsky.feed.post/3mm5hep4utw2j",
+   "author": {
+    "did": "did:plc:rtj3akotlsupl44yq6rq3egj",
+    "handle": "ktiv.com",
+    "displayName": "KTIV News 4"
+   },
+   "record": {
+    "text": "Two homes near St. Libory, Nebraska have suffered heavy damage from a tornado that passed through the area early Sunday evening. \nRead More>>> https://www.ktiv.com/2026/05/17/howard-county-emergency-management-confirms-two-homes-destroyed-by-tornado-near-st-libory-nebraska/  ",
+    "createdAt": "2026-05-18T18:00:09.191Z"
+   },
+   "embed": {
+    "$type": "app.bsky.embed.images#view",
+    "images": [
+     {
+      "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:rtj3akotlsupl44yq6rq3egj/bafkreigk5vaenpplr343hm3rxkr2qantzm2tbhp7zt2mv4imlgjzc6pc7i"
+     }
+    ]
+   },
+   "indexedAt": "2026-05-18T18:00:10.161Z"
+  },
+  {
+   "uri": "at://did:plc:y5l7alfp6orou647tpisqvgg/app.bsky.feed.post/3mm5hy7hapd2m",
+   "author": {
+    "did": "did:plc:y5l7alfp6orou647tpisqvgg",
+    "handle": "journalstar.com",
+    "displayName": "Lincoln Journal Star"
+   },
+   "record": {
+    "text": "A tornado that ripped through Howard County destroyed two homes near St. Libory.",
+    "createdAt": "2026-05-18T18:11:03.848Z"
+   },
+   "embed": {
+    "$type": "app.bsky.embed.external#view"
+   },
+   "indexedAt": "2026-05-18T18:11:04.866Z"
+  }
+ ]
+}

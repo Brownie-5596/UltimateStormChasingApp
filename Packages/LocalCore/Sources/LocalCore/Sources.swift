@@ -153,9 +153,11 @@ public enum LocalSources {
                 text += "\n" + String(body.prefix(iembot ? 900 : 600))
             }
             let id = "rss|\(item.guid ?? item.link ?? item.title)"
-            return LocalReport(id: id, source: sourceName, sourceKind: kind, postedAt: item.pubDate ?? fetchedAt, fetchedAt: fetchedAt,
+            var r = LocalReport(id: id, source: sourceName, sourceKind: kind, postedAt: item.pubDate ?? fetchedAt, fetchedAt: fetchedAt,
                                text: text.trimmingCharacters(in: .whitespacesAndNewlines), url: item.link, hasPhoto: item.hasImage,
                                place: geocoder?.locate(item.title + " " + body, near: near))
+            if item.pubDate == nil { r.timeUnknown = true }
+            return r
         }
     }
 

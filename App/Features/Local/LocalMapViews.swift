@@ -29,6 +29,7 @@ final class LocalMapFeeder {
             store.$clusters.map { _ in () }.eraseToAnyPublisher(),
             ChaseServices.shared.$chase.map { _ in () }.eraseToAnyPublisher(),
             AppModel.shared.$activeAlerts.map { _ in () }.eraseToAnyPublisher(),
+            store.$lastRefresh.map { _ in () }.eraseToAnyPublisher(),
             AppModel.shared.location.$location.map { _ in () }.eraseToAnyPublisher(),
         ]
         Publishers.MergeMany(changes)
@@ -45,7 +46,7 @@ final class LocalMapFeeder {
     }
 
     func push() {
-        MapLayerCenter.shared.setGeoJSON(LocalMapLayer.builder(visible), source: LocalReportsLayer.source)
+        MapLayerCenter.shared.setGeoJSON(LocalMapLayer.builder(visible, roads: Official511.now()), source: LocalReportsLayer.source)
     }
 
     /// Feed › Local › Map: switches to the Map tab, turns the layer on and zooms to the reports (or to one report).
@@ -102,7 +103,7 @@ struct LocalPin: View {
 }
 
 /// The card for a tapped report on a map: only as tall as its text, an X to close, **Open** for the full report and
-/// **Open the original post**.
+/// **Open the post**.
 struct LocalReportCard: View {
     let cluster: LocalCluster
     let you: GeoPoint?
@@ -125,7 +126,7 @@ struct LocalReportCard: View {
                 }
                 .buttonStyle(.borderedProminent)
                 if let url = cluster.primary.link {
-                    Link(destination: url) { Label("Open the original post", systemImage: "arrow.up.forward.square").frame(minHeight: 36) }
+                    Link(destination: url) { Label("Open the post", systemImage: "arrow.up.forward.square").frame(minHeight: 36) }
                         .buttonStyle(.bordered)
                 }
             }
