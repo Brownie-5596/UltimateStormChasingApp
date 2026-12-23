@@ -1,0 +1,1116 @@
+{
+ "type": "FeatureCollection",
+ "title": "2022-05-09-MPX",
+ "experimental": true,
+ "caution": "Ranked guesses from radar and reports, not a survey. Real damage can be missing from this list. Ask before going onto private land, and stay clear of emergency crews and downed power lines.",
+ "windowStart": "2022-05-09T12:00:00Z",
+ "windowEnd": "2022-05-10T12:00:00Z",
+ "generated": "2026-12-23T04:45:38Z",
+ "notes": [
+  "136 storm reports used. 0 written by or quoting a survey were left out, and 0 came after the cutoff time.",
+  "No debris file, so debris signatures were not checked. That says nothing about any spot.",
+  "No damage posts file from the engine, so local posts were not checked.",
+  "Newest rotation file used: 2022-05-10 12:00 UTC."
+ ],
+ "sources": "NOAA MRMS and ProbSevere, NEXRAD Level II, N W S storm reports via Iowa Environmental Mesonet, U.S. Census TIGER roads",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.93042,
+     45.37268
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 1,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 87.7,
+    "time": "2022-05-09T15:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.014 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 23%",
+     "KMPX saw 40 kt of rotation, 3442 ft up",
+     "radar wind up to 91 mph, 3442 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 35.0,
+     "tornado chance": 11.5,
+     "radar rotation": 17.7,
+     "radar wind": 10.0,
+     "wind reports": 13.6
+    },
+    "road": "Scenic Dr",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.16,
+    "radarPeak": [
+     -92.9325,
+     45.3725
+    ],
+    "rotation_per_s": 0.0144,
+    "storm_heading": 21,
+    "probtor_pct": 23,
+    "radar": "KMPX",
+    "beam_height_km": 1.0,
+    "vrot_kt": 40,
+    "radar_wind_mph": 91,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.12572,
+     44.99796
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 2,
+    "hazard": "tornado",
+    "confidence": "strong",
+    "points": 76.6,
+    "time": "2022-05-09T23:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.012 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 90%",
+     "KMPX saw 42 kt of rotation, 6012 ft up",
+     "radar wind up to 67 mph, 6012 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 29.6,
+     "tornado chance": 25.0,
+     "radar rotation": 19.2,
+     "radar wind": 2.7
+    },
+    "road": "Co Rd Q",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.26,
+    "radarPeak": [
+     -92.1225,
+     44.9975
+    ],
+    "rotation_per_s": 0.0125,
+    "storm_heading": 38,
+    "probtor_pct": 90,
+    "radar": "KMPX",
+    "beam_height_km": 1.8,
+    "vrot_kt": 42,
+    "radar_wind_mph": 67
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.77404,
+     44.95488
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 3,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 71.8,
+    "time": "2022-05-10T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 39%",
+     "1 tornado report within 6 km",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 6.2,
+     "tornado chance": 19.5,
+     "tornado reports": 28.8,
+     "wind reports": 17.4
+    },
+    "road": "Smith Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.29,
+    "radarPeak": [
+     -91.7725,
+     44.9525
+    ],
+    "rotation_per_s": 0.0058,
+    "storm_heading": 63,
+    "probtor_pct": 39,
+    "radar": "KARX",
+    "beam_height_km": 2.3,
+    "vrot_kt": 18,
+    "radar_wind_mph": 69,
+    "tornado_reports": 1,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.31235,
+     44.47259
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 4,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 71.4,
+    "time": "2022-05-10T00:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.007 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 57%",
+     "KMPX saw 31 kt of rotation, 5483 ft up",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 9.5,
+     "tornado chance": 25.0,
+     "radar rotation": 10.1,
+     "tornado reports": 26.7
+    },
+    "road": "Territorial Road Trl",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.02,
+    "radarPeak": [
+     -92.3125,
+     44.4725
+    ],
+    "rotation_per_s": 0.0067,
+    "storm_heading": 54,
+    "probtor_pct": 57,
+    "radar": "KMPX",
+    "beam_height_km": 1.7,
+    "vrot_kt": 31,
+    "radar_wind_mph": 40,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.86154,
+     45.53694
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 5,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 69.3,
+    "time": "2022-05-09T21:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.013 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 64%",
+     "KMPX saw 26 kt of rotation, 3628 ft up",
+     "radar wind up to 81 mph, 3628 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 31.9,
+     "tornado chance": 25.0,
+     "radar rotation": 5.3,
+     "radar wind": 7.0
+    },
+    "road": "145th Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.68,
+    "radarPeak": [
+     -93.8675,
+     45.5325
+    ],
+    "rotation_per_s": 0.0131,
+    "storm_heading": 44,
+    "probtor_pct": 64,
+    "radar": "KMPX",
+    "beam_height_km": 1.1,
+    "vrot_kt": 26,
+    "radar_wind_mph": 81
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.66732,
+     45.6975
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 6,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 67.9,
+    "time": "2022-05-09T22:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.012 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 88%",
+     "KMPX saw 32 kt of rotation, 4591 ft up",
+     "radar wind up to 72 mph, 4591 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 28.0,
+     "tornado chance": 25.0,
+     "radar rotation": 10.7,
+     "radar wind": 4.3
+    },
+    "road": "Co Rd 5",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.01,
+    "radarPeak": [
+     -93.6675,
+     45.6975
+    ],
+    "rotation_per_s": 0.012,
+    "storm_heading": 38,
+    "probtor_pct": 88,
+    "radar": "KMPX",
+    "beam_height_km": 1.4,
+    "vrot_kt": 32,
+    "radar_wind_mph": 72
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.96748,
+     45.3281
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 7,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 74.8,
+    "time": "2022-05-09T15:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.014 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 23%",
+     "KMPX saw 42 kt of rotation, 3116 ft up",
+     "radar wind up to 93 mph, 3116 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 33.6,
+     "tornado chance": 11.5,
+     "radar rotation": 19.7,
+     "radar wind": 10.0
+    },
+    "road": "262nd St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.07,
+    "radarPeak": [
+     -92.9675,
+     45.3275
+    ],
+    "rotation_per_s": 0.0136,
+    "storm_heading": 21,
+    "probtor_pct": 23,
+    "radar": "KMPX",
+    "beam_height_km": 0.9,
+    "vrot_kt": 42,
+    "radar_wind_mph": 93
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.35488,
+     44.88749
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 8,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 57.2,
+    "time": "2022-05-09T23:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.009 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 51%",
+     "KMPX saw 32 kt of rotation, 4658 ft up",
+     "radar wind up to 66 mph, 4658 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 18.7,
+     "tornado chance": 25.0,
+     "radar rotation": 11.1,
+     "radar wind": 2.4
+    },
+    "road": "222nd St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.19,
+    "radarPeak": [
+     -92.3525,
+     44.8875
+    ],
+    "rotation_per_s": 0.0093,
+    "storm_heading": 56,
+    "probtor_pct": 51,
+    "radar": "KMPX",
+    "beam_height_km": 1.4,
+    "vrot_kt": 32,
+    "radar_wind_mph": 66
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.48885,
+     44.65699
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 9,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 55.3,
+    "time": "2022-05-10T01:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.010 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 46%",
+     "KARX saw 20 kt of rotation, 4670 ft up",
+     "radar wind up to 92 mph, 4670 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 21.7,
+     "tornado chance": 23.0,
+     "radar rotation": 0.6,
+     "radar wind": 10.0
+    },
+    "road": "W Lowes Creek Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.29,
+    "radarPeak": [
+     -91.4925,
+     44.6575
+    ],
+    "rotation_per_s": 0.0102,
+    "storm_heading": 64,
+    "probtor_pct": 46,
+    "radar": "KARX",
+    "beam_height_km": 1.4,
+    "vrot_kt": 20,
+    "radar_wind_mph": 92
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.8818,
+     45.33738
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 10,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 71.1,
+    "time": "2022-05-09T15:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.012 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 23%",
+     "KMPX saw 28 kt of rotation, 3430 ft up",
+     "radar wind up to 103 mph, 3430 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 27.6,
+     "tornado chance": 11.5,
+     "radar rotation": 7.6,
+     "radar wind": 10.0,
+     "wind reports": 14.3
+    },
+    "road": "Lofton Ave",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.06,
+    "radarPeak": [
+     -92.8825,
+     45.3375
+    ],
+    "rotation_per_s": 0.0119,
+    "storm_heading": 21,
+    "probtor_pct": 23,
+    "radar": "KMPX",
+    "beam_height_km": 1.0,
+    "vrot_kt": 28,
+    "radar_wind_mph": 103,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.36509,
+     45.35722
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 11,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 50.7,
+    "time": "2022-05-09T14:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 29%",
+     "KMPX saw 27 kt of rotation, 2441 ft up",
+     "radar wind up to 59 mph, 2441 ft up",
+     "2 wind damage or gust reports within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 7.0,
+     "tornado chance": 14.5,
+     "radar rotation": 6.1,
+     "radar wind": 0.3,
+     "wind reports": 22.8
+    },
+    "road": "Rum River Dr",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.2,
+    "radarPeak": [
+     -93.3625,
+     45.3575
+    ],
+    "rotation_per_s": 0.006,
+    "storm_heading": 58,
+    "probtor_pct": 29,
+    "radar": "KMPX",
+    "beam_height_km": 0.7,
+    "vrot_kt": 27,
+    "radar_wind_mph": 59,
+    "wind_reports": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.24747,
+     44.70538
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 12,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 50.0,
+    "time": "2022-05-10T01:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.008 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 84%",
+     "KARX saw 32 kt of rotation, 4846 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 14.5,
+     "tornado chance": 25.0,
+     "radar rotation": 10.5
+    },
+    "road": "Co Rd Jj",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.24,
+    "radarPeak": [
+     -91.2475,
+     44.7075
+    ],
+    "rotation_per_s": 0.0081,
+    "storm_heading": 63,
+    "probtor_pct": 84,
+    "radar": "KARX",
+    "beam_height_km": 1.5,
+    "vrot_kt": 32,
+    "radar_wind_mph": 55
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.89753,
+     44.62999
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 13,
+    "hazard": "wind",
+    "confidence": "fair",
+    "points": 48.0,
+    "time": "2022-05-09T22:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.010 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 68%",
+     "KMPX did not see clear rotation there",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 9.7,
+     "tornado chance": 25.0,
+     "wind reports": 13.3
+    },
+    "road": "220th St E",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.28,
+    "radarPeak": [
+     -92.8975,
+     44.6325
+    ],
+    "rotation_per_s": 0.0095,
+    "storm_heading": 46,
+    "probtor_pct": 68,
+    "radar": "KMPX",
+    "beam_height_km": 0.7,
+    "vrot_kt": 16,
+    "radar_wind_mph": 50,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.61249,
+     44.74644
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 14,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 46.1,
+    "time": "2022-05-09T22:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.009 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 68%",
+     "KMPX saw 25 kt of rotation, 3412 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 16.1,
+     "tornado chance": 25.0,
+     "radar rotation": 5.0
+    },
+    "road": "Cross Town Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.12,
+    "radarPeak": [
+     -92.6125,
+     44.7475
+    ],
+    "rotation_per_s": 0.0086,
+    "storm_heading": 46,
+    "probtor_pct": 68,
+    "radar": "KMPX",
+    "beam_height_km": 1.0,
+    "vrot_kt": 25,
+    "radar_wind_mph": 36
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.71242,
+     45.4988
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 15,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 44.5,
+    "time": "2022-05-09T22:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "radar tornado chance (ProbTor) reached 62%",
+     "KMPX saw 21 kt of rotation, 4838 ft up",
+     "radar wind up to 64 mph, 4838 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "tornado chance": 25.0,
+     "radar rotation": 1.3,
+     "radar wind": 1.8,
+     "wind reports": 16.3
+    },
+    "road": "Co Hwy 16",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.14,
+    "radarPeak": [
+     -92.7125,
+     45.4975
+    ],
+    "storm_heading": 51,
+    "probtor_pct": 62,
+    "radar": "KMPX",
+    "beam_height_km": 1.5,
+    "vrot_kt": 21,
+    "radar_wind_mph": 64,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.85748,
+     44.94422
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 16,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 50.8,
+    "time": "2022-05-10T00:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.006 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 39%",
+     "1 tornado report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 5.8,
+     "tornado chance": 19.5,
+     "tornado reports": 25.5
+    },
+    "road": "W Town Line Rd",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.19,
+    "radarPeak": [
+     -91.8575,
+     44.9425
+    ],
+    "rotation_per_s": 0.0056,
+    "storm_heading": 63,
+    "probtor_pct": 39,
+    "radar": "KMPX",
+    "beam_height_km": 2.3,
+    "vrot_kt": 23,
+    "radar_wind_mph": 75,
+    "tornado_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.89248,
+     45.42184
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 17,
+    "hazard": "tornado",
+    "confidence": "fair",
+    "points": 70.0,
+    "time": "2022-05-09T15:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.011 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 23%",
+     "KMPX saw 58 kt of rotation, 3824 ft up",
+     "radar wind up to 94 mph, 3824 ft up"
+    ],
+    "pointsBy": {
+     "rotation": 23.5,
+     "tornado chance": 11.5,
+     "radar rotation": 25.0,
+     "radar wind": 10.0
+    },
+    "road": "Ivywood Trl",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.07,
+    "radarPeak": [
+     -92.8925,
+     45.4225
+    ],
+    "rotation_per_s": 0.0107,
+    "storm_heading": 21,
+    "probtor_pct": 23,
+    "radar": "KMPX",
+    "beam_height_km": 1.2,
+    "vrot_kt": 58,
+    "radar_wind_mph": 94
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.88758,
+     45.12145
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 18,
+    "hazard": "rotation",
+    "confidence": "long shot",
+    "points": 39.9,
+    "time": "2022-05-09T23:45:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.008 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 90%"
+    ],
+    "pointsBy": {
+     "rotation": 14.9,
+     "tornado chance": 25.0
+    },
+    "road": "State Hwy 64",
+    "roadKind": "highway",
+    "kmFromRadarPeak": 0.12,
+    "radarPeak": [
+     -91.8875,
+     45.1225
+    ],
+    "rotation_per_s": 0.0083,
+    "storm_heading": 38,
+    "probtor_pct": 90,
+    "radar": "KMPX",
+    "beam_height_km": 2.3,
+    "vrot_kt": 37,
+    "radar_wind_mph": 60
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.64628,
+     45.36242
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 19,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 38.9,
+    "time": "2022-05-09T23:15:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.005 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 31%",
+     "KMPX saw 22 kt of rotation, 4388 ft up",
+     "radar wind up to 68 mph, 4388 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 4.2,
+     "tornado chance": 15.5,
+     "radar rotation": 2.4,
+     "radar wind": 3.2,
+     "wind reports": 13.7
+    },
+    "road": "240th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.49,
+    "radarPeak": [
+     -92.6525,
+     45.3625
+    ],
+    "rotation_per_s": 0.0052,
+    "storm_heading": 51,
+    "probtor_pct": 31,
+    "radar": "KMPX",
+    "beam_height_km": 1.3,
+    "vrot_kt": 22,
+    "radar_wind_mph": 68,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.64097,
+     45.57426
+    ]
+   },
+   "properties": {
+    "kind": "damage-spot",
+    "rank": 20,
+    "hazard": "wind",
+    "confidence": "long shot",
+    "points": 37.8,
+    "time": "2022-05-09T15:26:00Z",
+    "timeWithinMinutes": 20,
+    "why": [
+     "rotation track, 0.004 per second above its surroundings, averaged along 8 km",
+     "radar tornado chance (ProbTor) reached 18%",
+     "KMPX did not see clear rotation there",
+     "radar wind up to 88 mph, 5556 ft up",
+     "1 wind damage or gust report within 6 km"
+    ],
+    "pointsBy": {
+     "rotation": 0.8,
+     "tornado chance": 9.0,
+     "radar wind": 9.4,
+     "wind reports": 18.6
+    },
+    "road": "235th St",
+    "roadKind": "local road",
+    "kmFromRadarPeak": 0.38,
+    "radarPeak": [
+     -92.6425,
+     45.5775
+    ],
+    "rotation_per_s": 0.0044,
+    "storm_heading": 38,
+    "probtor_pct": 18,
+    "radar": "KMPX",
+    "beam_height_km": 1.7,
+    "vrot_kt": 19,
+    "radar_wind_mph": 88,
+    "wind_reports": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.64587,
+     44.86327
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 1,
+    "road": "320th Ave",
+    "kmFromRadarPeak": 0.2,
+    "radarHailInches": 3.85,
+    "time": "2022-05-09T12:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.53428,
+     44.915
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 2,
+    "road": "30th Ave SE",
+    "kmFromRadarPeak": 0.06,
+    "radarHailInches": 3.84,
+    "time": "2022-05-09T12:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.72668,
+     44.79499
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 3,
+    "road": "460th St",
+    "kmFromRadarPeak": 0.13,
+    "radarHailInches": 3.8,
+    "time": "2022-05-09T12:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.35074,
+     44.92495
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 4,
+    "road": "Co Rd 2",
+    "kmFromRadarPeak": 0.45,
+    "radarHailInches": 3.69,
+    "time": "2022-05-09T12:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.49504,
+     45.54101
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 5,
+    "road": "230th Ave",
+    "kmFromRadarPeak": 0.44,
+    "radarHailInches": 3.53,
+    "time": "2022-05-09T15:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.8982,
+     45.39344
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 6,
+    "road": "University Ave",
+    "kmFromRadarPeak": 0.56,
+    "radarHailInches": 3.34,
+    "time": "2022-05-09T14:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.24795,
+     45.00502
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 7,
+    "road": "150th St SW",
+    "kmFromRadarPeak": 0.23,
+    "radarHailInches": 3.33,
+    "time": "2022-05-09T12:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.395,
+     44.84717
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 8,
+    "road": "Co Rd 11",
+    "kmFromRadarPeak": 0.24,
+    "radarHailInches": 3.27,
+    "time": "2022-05-09T12:45:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.96864,
+     45.32624
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 9,
+    "road": "Duffield Ave NW",
+    "kmFromRadarPeak": 0.32,
+    "radarHailInches": 3.27,
+    "time": "2022-05-09T14:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.14857,
+     44.7153
+    ]
+   },
+   "properties": {
+    "kind": "hail-swath-spot",
+    "rank": 10,
+    "road": "",
+    "kmFromRadarPeak": 0.28,
+    "radarHailInches": 3.21,
+    "time": "2022-05-09T12:15:00Z",
+    "timeWithinMinutes": 15
+   }
+  }
+ ]
+}
