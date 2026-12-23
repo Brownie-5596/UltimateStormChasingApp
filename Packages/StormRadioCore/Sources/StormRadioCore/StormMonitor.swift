@@ -119,6 +119,7 @@ public actor StormMonitor {
         let hadReference = referencePoint != nil
         gpsPoint = p
         guard tracker.initialized else { return [] }
+        updateFocus()
         if !hadReference && referencePoint != nil {
             // First fix after alerts were already loaded: baseline quietly and give one summary
             // instead of announcing every in-range alert as "came into range".
@@ -132,7 +133,7 @@ public actor StormMonitor {
     /// Marks the current range/inside state of every alert as already known, without announcing.
     func baselineQuietly(now: Date) {
         guard let ref = referencePoint else { return }
-        for e in tracker.activeEvents {
+        for e in liveEvents(now: now) {
             let a = e.current
             let zm = zoneMatch(a)
             let inRange = isInRange(a, zoneMatch: zm)
@@ -189,6 +190,18 @@ public actor StormMonitor {
     func zoneMatch(_ a: WeatherAlert) -> Bool {
         guard let info = pointInfo, let ref = referencePoint, Geo.distanceMiles(info.point, ref) < 3 else { return false }
         return !info.ugcCodes.isDisjoint(with: Set(a.ugc))
+    }
+
+    /// Tells the tracker where you are, so a county-based alert's times and text come from the part that covers you.
+    func updateFocus() {
+        let ref = referencePoint
+        let codes = pointInfo.flatMap { info in ref.map { Geo.distanceMiles(info.point, $0) < 3 ? info.ugcCodes : [] } } ?? []
+        tracker.setFocus(codes: codes, point: ref)
+    }
+
+    /// Tracked alerts that haven't run out. With no signal nothing tells us an alert ended, so its own end time does.
+    func liveEvents(now: Date) -> [TrackedEvent] {
+        tracker.activeEvents.filter { $0.latest.endTime.map { $0 > now } ?? true }
     }
 
     func inMonitoredArea(_ a: WeatherAlert, zoneMatch zm: Bool) -> Bool {
@@ -301,10 +314,24 @@ public actor StormMonitor {
 
     // MARK: Alerts
 
+    /// Outlines bundled with the app by zone/county code ("NDZ027"), slightly simplified. Used until the exact outline
+    /// is downloaded, so an alert isn't silent while api.weather.gov struggles.
+    private var bundledOutline: (@Sendable (String) -> GeoShape?)?
+    public func setBundledOutlines(_ lookup: @escaping @Sendable (String) -> GeoShape?) { bundledOutline = lookup }
+
     func attachZoneGeometry(_ alerts: inout [WeatherAlert]) async {
         var needed: [String] = []
+        var bundled: [String: GeoShape] = [:]
+        let ref = referencePoint
         for a in alerts where a.geometry == nil {
-            for z in a.affectedZones where zoneCache[z] == nil && !needed.contains(z) { needed.append(z) }
+            for z in a.affectedZones where zoneCache[z] == nil && bundled[z] == nil && !needed.contains(z) {
+                if let code = z.split(separator: "/").last, let s = bundledOutline?(String(code)) {
+                    bundled[z] = s
+                    // Exact outlines only matter near you; the rest would hold up the warnings and use data.
+                    if let r = ref, (Geo.distance(from: r, to: s)?.miles ?? 0) > 30 { continue }
+                }
+                needed.append(z)
+            }
         }
         if !needed.isEmpty {
             let batch = Array(needed.prefix(40))
@@ -324,7 +351,7 @@ public actor StormMonitor {
             for (z, s) in fetched { if let s = s { zoneCache[z] = s } }
         }
         for i in alerts.indices where alerts[i].geometry == nil {
-            let polys = alerts[i].affectedZones.compactMap { zoneCache[$0] }.flatMap { $0.polygons }
+            let polys = alerts[i].affectedZones.compactMap { zoneCache[$0] ?? bundled[$0] }.flatMap { $0.polygons }
             if !polys.isEmpty {
                 alerts[i].geometry = GeoShape(polygons: polys)
                 alerts[i].geometryFromZones = true
@@ -346,9 +373,15 @@ public actor StormMonitor {
             let problem = AlertDownloadProblem(error)
             alertProblem = problem
             // While api.weather.gov fails (and the internet works), warnings come from the backup source.
-            guard problem != .noInternet, let backup = await pollBackupAlerts(now: now) else { return [] }
+            guard problem != .noInternet else { return [] }
+            guard let backup = await pollBackupAlerts(now: now) else {
+                // Neither server could be reached: on a hotspot with no cell signal requests just time out.
+                if problem == .serverNotAnswering, backupUnreachable { alertProblem = .noInternet }
+                return []
+            }
             alerts = backup
         }
+        alerts = AlertSegments.resolve(alerts, now: now)
         alerts = alerts.filter { let r = profile.rule(for: $0.event); return r.enabled && r.mode != .off }
         await attachZoneGeometry(&alerts)
         return process(alerts: alerts, now: now)
@@ -367,6 +400,8 @@ public actor StormMonitor {
     public private(set) var alertProblem: AlertDownloadProblem?
     var lastBackupPoll: Date?
     var lastBackupAlerts: [WeatherAlert]?
+    /// The backup server couldn't be reached either (no answer at all, not an error page).
+    var backupUnreachable = false
 
     /// The status name of the backup source.
     public static let backupStatusName = "Backup alerts (Iowa Environmental Mesonet)"
@@ -388,24 +423,26 @@ public actor StormMonitor {
                     return alertStates.isEmpty || !alertStates.isDisjoint(with: states)
                 }
                 lastBackupAlerts = warnings
+                backupUnreachable = false
                 markOK(Self.backupStatusName, count: warnings?.count ?? 0)
             } catch {
                 markError(Self.backupStatusName, error)
                 lastBackupAlerts = nil
+                backupUnreachable = [.noInternet, .serverNotAnswering].contains(AlertDownloadProblem(error))
                 alertSource = .nws
                 return nil
             }
         }
         guard let warnings else { return nil }
         alertSource = .backup
-        return Self.mergeBackup(warnings, tracked: tracker.initialized ? tracker.activeEvents.map(\.current) : [], now: now)
+        return Self.mergeBackup(warnings, tracked: tracker.initialized ? tracker.activeEvents.flatMap(\.activeMessages) : [], now: now)
     }
 
     /// Storm-based warnings the backup source lists (so one missing from it has really ended).
     static let backupCovers: Set<String> = ["TO.W", "SV.W", "FF.W", "SQ.W", "EW.W", "MA.W", "DS.W"]
 
     /// Backup warnings, plus tracked alerts the backup doesn't cover and that haven't run out.
-    static func mergeBackup(_ backup: [WeatherAlert], tracked: [WeatherAlert], now: Date) -> [WeatherAlert] {
+    public static func mergeBackup(_ backup: [WeatherAlert], tracked: [WeatherAlert], now: Date) -> [WeatherAlert] {
         let keys = Set(backup.map(\.eventKey))
         var out = backup
         for a in tracked where !keys.contains(a.eventKey) {
@@ -418,6 +455,7 @@ public actor StormMonitor {
 
     /// Processing step separated from networking (used by tests and the simulator).
     public func process(alerts: [WeatherAlert], now: Date) -> [Announcement] {
+        updateFocus()
         let life = tracker.ingest(alerts, now: now)
         var out = handle(life, now: now)
         out += evaluateLocation(now: now)
@@ -473,7 +511,16 @@ public actor StormMonitor {
                 }
             case .partiallyCancelled(_, let cancel, _, let changes):
                 tracker.update(l.key) { $0.inRange = inRange; $0.userInside = inside }
-                if wasAnnounced && rule.announceEnding && u.cancellations {
+                if wasAnnounced && !inside && zoneMatch(cancel) {
+                    // Your county was the part that's cancelled: say that, not that "part of it" was.
+                    tracker.update(l.key) { $0.announced = false }
+                    if rule.announceEnding && u.cancellations {
+                        let ctx = context(cancel, now: now, verb: .updated)
+                        out.append(makeAlertAnnouncement(.update, key: l.key, alert: cancel,
+                                                         text: phraser.cancelText(cancel, cancel: cancel, includeReason: u.cancelReason, ctx),
+                                                         now: now, escalation: false, priorityOffset: -2))
+                    }
+                } else if wasAnnounced && rule.announceEnding && u.cancellations {
                     let ctx = context(a, now: now, verb: .updated)
                     out.append(makeAlertAnnouncement(.update, key: l.key, alert: a,
                                                      text: phraser.partialCancelText(a, cancel: cancel, changes: filteredChanges(changes), ctx),
@@ -501,8 +548,18 @@ public actor StormMonitor {
             case .upgraded(_, let toEvent):
                 if wasAnnounced && rule.announceUpdates {
                     let ctx = context(a, now: now, verb: .updated)
-                    let text = Spoken.joinSentences(["\(Spoken.capitalizeFirst(phraser.reference(a, ctx))) has been upgraded to \(Spoken.article(for: toEvent)) \(toEvent.lowercased())"])
-                    out.append(makeAlertAnnouncement(.update, key: l.key, alert: a, text: text, now: now, escalation: false, priorityOffset: -1))
+                    out.append(makeAlertAnnouncement(.update, key: l.key, alert: a, text: phraser.upgradedText(a, toEvent: toEvent, ctx),
+                                                     now: now, escalation: false, priorityOffset: -1))
+                }
+            case .partiallyUpgraded(_, let msg, let toEvent):
+                // Only your counties' upgrade matters to you. You haven't "left" the old one, so that isn't said.
+                let mine = zoneMatch(msg) || (e.userInside && !inside)
+                guard mine, !inside else { break }
+                tracker.update(l.key) { $0.inRange = inRange; $0.userInside = false; $0.announced = false }
+                if wasAnnounced && rule.announceUpdates {
+                    let ctx = context(msg, now: now, verb: .updated)
+                    out.append(makeAlertAnnouncement(.update, key: l.key, alert: msg, text: phraser.upgradedText(msg, toEvent: toEvent, ctx),
+                                                     now: now, escalation: false, priorityOffset: -1))
                 }
             }
         }
@@ -515,7 +572,7 @@ public actor StormMonitor {
         var out: [Announcement] = []
         let u = profile.updates
         let ps = profile.path
-        for e in tracker.activeEvents {
+        for e in liveEvents(now: now) {
             let a = e.current
             let rule = profile.rule(for: a.event)
             guard rule.enabled, rule.mode != .off else { continue }
@@ -579,7 +636,7 @@ public actor StormMonitor {
 
     public func activeAlertInfos(now: Date = Date()) -> [ActiveAlertInfo] {
         let ref = referencePoint
-        return tracker.activeEvents.map { e in
+        return liveEvents(now: now).map { e in
             let a = e.current
             let zm = zoneMatch(a)
             let ctx = context(a, now: now, verb: .inEffect)

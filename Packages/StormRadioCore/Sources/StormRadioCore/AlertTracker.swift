@@ -78,7 +78,7 @@ public enum AlertChange: Hashable, Sendable {
 public struct TrackedEvent: Identifiable, Sendable {
     public var key: String
     public var id: String { key }
-    /// Newest message that is not a cancellation/expiration.
+    /// The message that counts for you: the segment covering your county (else the closest one, else the newest).
     public var latest: WeatherAlert
     /// Active (non-ending) messages for this event from the latest poll; zone-based events can have several segments.
     public var activeMessages: [WeatherAlert]
@@ -87,6 +87,8 @@ public struct TrackedEvent: Identifiable, Sendable {
     public var seenAsNew: Bool
     public var ended: Bool = false
     public var endedAt: Date?
+    /// When the message that ended it was sent (nil when it just vanished from the feed).
+    public var endedBy: Date?
     public var missingPolls: Int = 0
 
     // State maintained by the monitor
@@ -104,7 +106,10 @@ public struct TrackedEvent: Identifiable, Sendable {
         var a = latest
         if !a.geometryFromZones, a.geometry != nil { return a }
         let shapes = activeMessages.compactMap { $0.geometry }.flatMap { $0.polygons }
-        if !shapes.isEmpty { a.geometry = GeoShape(polygons: shapes) }
+        if !shapes.isEmpty {
+            a.geometry = GeoShape(polygons: shapes)
+            a.geometryFromZones = true
+        }
         a.ugc = Array(ugc).sorted()
         if activeMessages.count > 1 {
             var names: [String] = []
@@ -129,12 +134,15 @@ public enum AlertLifecycle: Sendable {
     /// Vanished before its end time with no cancellation message.
     case ended(String)
     /// The event was replaced by another (VTEC UPG), e.g. watch -> warning.
+    /// `toEvent` is empty when the replacement isn't known.
     case upgraded(String, toEvent: String)
+    /// Some of its counties were upgraded (`message` lists them); the rest of the event goes on.
+    case partiallyUpgraded(String, message: WeatherAlert, toEvent: String)
 
     public var key: String {
         switch self {
         case .initial(let k), .issued(let k), .ended(let k): return k
-        case .updated(let k, _, _), .partiallyCancelled(let k, _, _, _), .cancelled(let k, _), .expired(let k, _), .upgraded(let k, _): return k
+        case .updated(let k, _, _), .partiallyCancelled(let k, _, _, _), .cancelled(let k, _), .expired(let k, _), .upgraded(let k, _), .partiallyUpgraded(let k, _, _): return k
         }
     }
 }
@@ -146,7 +154,46 @@ public final class AlertTracker {
     public private(set) var initialized = false
     public var areaChangeThresholdPercent: Int = 15
 
+    /// Your county/zone codes and position: decides which segment of a county-based alert is yours.
+    private var focusCodes: Set<String> = []
+    private var focusPoint: GeoPoint?
+
     public init() {}
+
+    /// Call when your position changes, so each event's times and text come from the segment that covers you.
+    public func setFocus(codes: Set<String>, point: GeoPoint?) {
+        guard codes != focusCodes || point != focusPoint else { return }
+        focusCodes = codes
+        focusPoint = point
+        for (k, e) in events where !e.ended && e.activeMessages.count > 1 {
+            if let best = bestSegment(e.activeMessages) { events[k]?.latest = best }
+        }
+    }
+
+    /// The segment that covers you, else the closest, else the newest.
+    private func bestSegment(_ list: [WeatherAlert]) -> WeatherAlert? {
+        guard list.count > 1 else { return list.first }
+        func rank(_ a: WeatherAlert) -> (Double, Double, String) {
+            var miles = Double.greatestFiniteMagnitude
+            if !focusCodes.isDisjoint(with: a.ugc) { miles = 0 }
+            else if let p = focusPoint, let g = a.geometry { miles = Geo.contains(g, p) ? 0 : Geo.distance(from: p, to: g)?.miles ?? miles }
+            return (miles, -(a.sent?.timeIntervalSince1970 ?? 0), a.id)
+        }
+        return list.map { ($0, rank($0)) }.min { $0.1 < $1.1 }?.0
+    }
+
+    /// What an upgraded alert became: the alert from the same office that now covers the same counties.
+    private static func upgradeTarget(_ m: WeatherAlert, old: String, in alerts: [WeatherAlert]) -> String {
+        if m.event != old, !AlertSegments.isEnding(m) { return m.event }
+        guard let v = m.primaryVTEC else { return "" }
+        let codes = Set(m.ugc)
+        let replacement = alerts.filter { a in
+            guard let w = a.primaryVTEC, !AlertSegments.isEnding(a), w.office == v.office, w.eventKey != v.eventKey, a.event != old else { return false }
+            return !codes.isDisjoint(with: a.ugc) && (a.sent ?? .distantPast) >= (m.sent ?? .distantPast)
+                && [.new, .exa, .exb].contains(w.action) && w.significance == "W"
+        }
+        return replacement.max { ($0.sent ?? .distantPast, $0.id) < ($1.sent ?? .distantPast, $1.id) }?.event ?? ""
+    }
 
     public func reset() {
         events = [:]
@@ -179,49 +226,66 @@ public final class AlertTracker {
     /// Feed the full list of currently active alerts. Returns what changed.
     public func ingest(_ alerts: [WeatherAlert], now: Date) -> [AlertLifecycle] {
         var out: [AlertLifecycle] = []
-        let actual = alerts.filter { $0.status.lowercased() == "actual" }
+        let actual = AlertSegments.resolve(alerts.filter { $0.status.lowercased() == "actual" }, now: now)
         var byKey: [String: [WeatherAlert]] = [:]
         for a in actual { byKey[Self.key(a), default: []].append(a) }
 
-        // Upgrades: a message carrying an UPG VTEC ends that older event.
+        // Upgrades: a message carrying an UPG VTEC ends that older event for the counties it lists. The event itself
+        // goes on when other counties are still under it.
+        var upgrades: [String: [WeatherAlert]] = [:]
         for a in actual where seen[a.id] == nil {
-            for v in a.vtec where v.action == .upg {
-                let k = Self.eventKey(for: v)
-                if var e = events[k], !e.ended {
-                    e.ended = true
-                    e.endedAt = now
-                    events[k] = e
-                    out.append(.upgraded(k, toEvent: a.event))
-                }
+            for v in a.vtec where v.action == .upg { upgrades[Self.eventKey(for: v), default: []].append(a) }
+        }
+        for (k, messages) in upgrades {
+            guard var e = events[k], !e.ended, let m = bestSegment(messages) else { continue }
+            let to = Self.upgradeTarget(m, old: e.latest.event, in: actual)
+            if (byKey[k] ?? []).contains(where: { !AlertSegments.isEnding($0) }) {
+                out.append(.partiallyUpgraded(k, message: m, toEvent: to))
+            } else {
+                e.ended = true
+                e.endedAt = now
+                e.endedBy = messages.compactMap(\.sent).max()
+                events[k] = e
+                out.append(.upgraded(k, toEvent: to))
             }
         }
 
         for (key, msgs) in byKey {
             let fresh = msgs.filter { seen[$0.id] == nil }.sorted { ($0.sent ?? .distantPast) < ($1.sent ?? .distantPast) }
-            let ongoing = msgs.filter { !($0.primaryVTEC?.action.isEnding ?? false) && $0.messageType != "Cancel" }
+            let ongoing = msgs.filter { !AlertSegments.isEnding($0) }
             for m in fresh { seen[m.id] = now }
 
-            if var e = events[key] {
+            // An event that had ended (or run out while there was no signal) and is in effect again starts over.
+            var known = events[key]
+            if let e = known, e.ended, let end = ongoing.compactMap(\.endTime).max(), end > now,
+               ongoing.contains(where: { ($0.sent ?? .distantPast) > (e.endedBy ?? .distantPast) }) {
+                known = nil
+            }
+
+            if var e = known {
                 let before = e.current
                 e.missingPolls = 0
-                if !ongoing.isEmpty { e.activeMessages = ongoing }
+                if !ongoing.isEmpty, !e.ended {
+                    e.activeMessages = ongoing
+                    if let best = bestSegment(ongoing) { e.latest = best }
+                }
                 guard !fresh.isEmpty, !e.ended else { events[key] = e; continue }
-                let cancels = fresh.filter { $0.primaryVTEC?.action == .can || ($0.messageType == "Cancel" && $0.primaryVTEC?.action != .exp) }
+                let cancels = fresh.filter { $0.primaryVTEC?.action == .can || ($0.messageType == "Cancel" && $0.primaryVTEC?.action != .exp && $0.primaryVTEC?.action != .upg) }
                 let exps = fresh.filter { $0.primaryVTEC?.action == .exp }
-                let others = fresh.filter { m in !cancels.contains(where: { $0.id == m.id }) && !exps.contains(where: { $0.id == m.id }) }
+                let others = fresh.filter { !AlertSegments.isEnding($0) }
                 let previous = before
-                if let newest = others.last {
-                    e.latest = newest
+                if !others.isEmpty {
                     let changes = Self.diff(before, e.current, areaThreshold: areaChangeThresholdPercent)
-                    if let c = cancels.last {
+                    if let c = bestSegment(cancels) {
                         out.append(.partiallyCancelled(key, cancel: c, previous: previous, changes: changes))
                     } else {
                         out.append(.updated(key, previous: previous, changes: changes))
                     }
-                } else if let c = cancels.last {
+                } else if let c = bestSegment(cancels) {
                     if ongoing.isEmpty {
                         e.ended = true
                         e.endedAt = now
+                        e.endedBy = c.sent
                         out.append(.cancelled(key, message: c))
                     } else {
                         // Some segments cancelled, others still active (zone-based products).
@@ -232,13 +296,14 @@ public final class AlertTracker {
                     if ongoing.isEmpty {
                         e.ended = true
                         e.endedAt = now
+                        e.endedBy = x.sent
                         out.append(.expired(key, message: x))
                     }
                 }
                 events[key] = e
             } else {
                 // Unknown event. Ignore if all we have is its ending.
-                guard let newest = ongoing.max(by: { ($0.sent ?? .distantPast) < ($1.sent ?? .distantPast) }) else { continue }
+                guard let newest = bestSegment(ongoing) else { continue }
                 if let end = newest.endTime, end < now { continue }
                 let isNew = fresh.contains { $0.primaryVTEC?.action == .new } || newest.primaryVTEC == nil && newest.messageType == "Alert"
                 let e = TrackedEvent(key: key, latest: newest, activeMessages: ongoing, firstSeen: now, seenAsNew: initialized && isNew)

@@ -119,8 +119,9 @@ final class BackupAlertsTests: XCTestCase {
                              problem: .serverError(503), onBackup: true)
         XCTAssertEqual(server?.title, "The N W S alert server isn't answering")
         XCTAssertEqual(server?.spokenText, "The N W S alert server isn't answering. Your internet is working. Ultimate Chase "
-                       + "hasn't had new alerts from it for 3 minutes. Warnings are coming from the backup source, the Iowa "
-                       + "Environmental Mesonet, until it's back.")
+                       + "hasn't had new alerts from it for 3 minutes. Tornado, severe thunderstorm, flash flood and snow squall "
+                       + "warnings are coming from the backup source, the Iowa Environmental Mesonet. New blizzard, winter storm "
+                       + "and other county-wide alerts won't come in until it's back.")
         var w2 = ConnectionWatch()
         let offline = w2.check(lastSuccess: start, startedAt: start, now: start.addingTimeInterval(200), minutes: 3, problem: .noInternet)
         XCTAssertEqual(offline?.title, "No internet connection")

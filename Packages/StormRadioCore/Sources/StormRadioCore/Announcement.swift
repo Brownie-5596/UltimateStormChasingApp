@@ -101,6 +101,37 @@ public extension AlertPhraser {
         Spoken.clock(d, use24Hour: options.use24Hour, sayAMPM: options.sayAMPM, timeZone: ctx.timeZone)
     }
 
+    /// The start time when it hasn't begun yet (winter warnings are issued hours ahead).
+    func startsLater(_ a: WeatherAlert, _ ctx: AlertContext) -> Date? {
+        guard let s = a.onset, s.timeIntervalSince(ctx.now) > 15 * 60, a.endTime.map({ s < $0 }) ?? true else { return nil }
+        return s
+    }
+
+    /// A time with its day when it's more than 3 hours off and not today: "6:00 AM Thursday", "midnight tonight".
+    func dayClock(_ d: Date, _ ctx: AlertContext, sayAMPM: Bool = false) -> String {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = ctx.timeZone
+        // Always with AM or PM when there's a day: "6:00 Thursday" could be either.
+        func time(_ ampm: Bool) -> String { Spoken.clock(d, use24Hour: options.use24Hour, sayAMPM: ampm, timeZone: ctx.timeZone) }
+        let ahead = d.timeIntervalSince(ctx.now)
+        guard ahead > 180 * 60, !cal.isDate(d, inSameDayAs: ctx.now) else { return time(sayAMPM || options.sayAMPM) }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = ctx.timeZone
+        if ahead > 6 * 86_400 {
+            f.dateFormat = "MMMM d"
+            return "\(time(true)) on \(f.string(from: d))"
+        }
+        f.dateFormat = "EEEE"
+        let t = cal.dateComponents([.hour, .minute], from: d)
+        if t.hour == 0 && t.minute == 0 {
+            // "Midnight" belongs to the night before it.
+            let evening = d.addingTimeInterval(-3600)
+            return cal.isDate(evening, inSameDayAs: ctx.now) ? "midnight tonight" : "midnight \(f.string(from: evening)) night"
+        }
+        return "\(time(true)) \(f.string(from: d))"
+    }
+
     /// ", reported by trained weather spotters" when the SOURCE names someone.
     func reportedBy(_ a: WeatherAlert) -> String {
         guard let src = a.source, src.kind == .reporter, let who = src.who else { return "" }
@@ -110,8 +141,8 @@ public extension AlertPhraser {
     func changeSentence(_ c: AlertChange, _ a: WeatherAlert, _ ctx: AlertContext) -> String? {
         func size(_ h: Double) -> String { Spoken.hail(h, style: options.hailStyle).replacingOccurrences(of: " hail", with: "") }
         switch c {
-        case .extended(let to): return "It has been extended until \(clock(to, ctx))"
-        case .shortened(let to): return "It now ends at \(clock(to, ctx))"
+        case .extended(let to): return "It has been extended until \(dayClock(to, ctx))"
+        case .shortened(let to): return "It now ends at \(dayClock(to, ctx))"
         case .hail(let from, let to, let basis):
             guard let t = to else { return "Hail is no longer mentioned" }
             let observed = basis == .observed ? ", now observed\(reportedBy(a))" : ""
@@ -205,7 +236,8 @@ public extension AlertPhraser {
         guard let end = a.endTime else { return nil }
         let mins = Spoken.minutesBetween(ctx.now, end)
         guard mins > 0 else { return nil }
-        if mins > 180 { return "It remains in effect until \(clock(end, ctx))" }
+        if let start = startsLater(a, ctx) { return "It is in effect from \(dayClock(start, ctx, sayAMPM: true)) until \(dayClock(end, ctx, sayAMPM: true))" }
+        if mins > 180 { return "It remains in effect until \(dayClock(end, ctx))" }
         return "It expires in \(Spoken.duration(minutes: mins)), at \(clock(end, ctx))"
     }
 
@@ -245,9 +277,15 @@ public extension AlertPhraser {
 
     func expiredText(_ a: WeatherAlert, message: WeatherAlert?, _ ctx: AlertContext) -> String {
         if let end = a.endTime, end.timeIntervalSince(ctx.now) > 60 {
-            return Spoken.joinSentences(["\(Spoken.capitalizeFirst(reference(a, ctx))) will be allowed to expire at \(clock(end, ctx))"])
+            return Spoken.joinSentences(["\(Spoken.capitalizeFirst(reference(a, ctx))) will be allowed to expire at \(dayClock(end, ctx))"])
         }
         return Spoken.joinSentences(["\(Spoken.capitalizeFirst(reference(a, ctx))) has expired"])
+    }
+
+    /// "The winter storm warning over your location has been upgraded to a blizzard warning."
+    func upgradedText(_ a: WeatherAlert, toEvent: String, _ ctx: AlertContext) -> String {
+        let to = toEvent.isEmpty ? "" : " to \(Spoken.article(for: toEvent)) \(toEvent.lowercased())"
+        return Spoken.joinSentences(["\(Spoken.capitalizeFirst(reference(a, ctx))) has been upgraded\(to)"])
     }
 
     func endedText(_ a: WeatherAlert, _ ctx: AlertContext) -> String {

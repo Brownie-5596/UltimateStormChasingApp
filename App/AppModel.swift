@@ -4,6 +4,7 @@ import CoreLocation
 import Combine
 import StormRadioCore
 import ChaseKit
+import MapCore
 
 /// App-wide state: settings, the monitor loop, the feed and the speech queue.
 @MainActor
@@ -95,7 +96,10 @@ final class AppModel: ObservableObject {
         chaserMonitor = ChaserMonitor(settings: s.general.chasers)
         feed = Storage.loadFeed()
         applyLocalSettings()
-        Task { [monitor] in await monitor.setZoneCache(Storage.loadZones()) }
+        Task { [monitor] in
+            await monitor.setBundledOutlines { NWSOutlines.shared.shape(ugc: $0) }
+            await monitor.setZoneCache(Storage.loadZones())
+        }
         location.onUpdate = { [weak self] loc in self?.locationChanged(loc) }
         NotificationService.shared.onOpen = { [weak self] id in
             self?.openAnnouncementID = id
